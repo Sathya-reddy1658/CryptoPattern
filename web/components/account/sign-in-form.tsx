@@ -255,15 +255,16 @@ export function SignInForm({ locale }: { locale: Locale }) {
 
       {step === "email" ? (
         <>
-          {session?.signInMethods.includes("google") && (
-            <>
+          {/* Until the session reply arrives, an invisible button holds the space so the form does not jump. */}
+          {(session ? session.signInMethods.includes("google") : signInIsOn) && (
+            <div className={session ? "grid gap-5" : "invisible grid gap-5"}>
               {/* Google's own button artwork. Its rules forbid recolouring or stretching it. */}
               <button type="button" onClick={google} disabled={busy} className="justify-self-start rounded-md">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 14 KB file needs no resizing */}
                 <img src="/google-sign-in.png" alt={t.google} width={234} height={52} />
               </button>
               <p className="text-muted">{t.or}</p>
-            </>
+            </div>
           )}
           <div>
             <label htmlFor="email" className="block font-bold">

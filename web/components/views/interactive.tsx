@@ -184,7 +184,12 @@ export function SignInView({ locale }: P) {
   const en = locale === "en";
   return (
     <div className="shell py-10 md:py-16">
-      <h1>{en ? "Keep your progress" : "Apni progress sambhalo"}</h1>
+      <h1>
+        {/* Fixed line break: otherwise the page jumps when the font arrives. */}
+        {en ? "Keep your" : "Apni progress"}
+        <br />
+        {en ? "progress" : "sambhalo"}
+      </h1>
       <p className="mb-8 mt-4 max-w-[52ch]">
         {en ? "Sign-in is only for saving lessons and streaks across phones. Every lesson, game and tool works without it. " : "Sign-in sirf lessons aur streak ko har phone par save rakhne ke liye hai. Lesson, game aur tools iske bina bhi chalte hain. "}
         <Link className="link" href={href(locale, "/privacy")}>

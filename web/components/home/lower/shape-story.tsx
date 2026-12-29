@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Shape, type PatternCard } from "@/components/patterns/library";
 import type { Locale } from "@/lib/contracts";
+import { fill } from "@/lib/ui/fill";
 import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
 import { follow, placeOf } from "@/lib/ui/place";
@@ -172,12 +173,11 @@ export function ShapeStory({ words: w, flag, example, locale }: { words: HomeWor
     setStep(i);
   };
   const buy = () => {
-    // Every second try is the time the same shape failed.
-    const way: Outcome = trade?.way === "win" ? "lose" : "win";
+    // The first try fails. Most people press once, and nobody should leave thinking the shape always pays.
+    const way: Outcome = trade?.way === "lose" ? "win" : "lose";
     Object.assign(cam.current, { way, ran: 0, running: true });
     setTrade({ way, over: false });
   };
-  const now = w.steps[step];
   const links = ["/academy", "/signals", "/paper-trading?symbol=BTCUSDT"];
   const sum = trade?.over ? Math.round(results[trade.way]) : 0;
   return (
@@ -205,27 +205,32 @@ export function ShapeStory({ words: w, flag, example, locale }: { words: HomeWor
               </button>
             ))}
           </div>
-          <div key={step} className="shape-now" aria-live="polite">
-            <div>
-              <h3 className="big-3">{now.big}</h3>
-              <p className="mt-2 max-w-[46ch] text-lg leading-snug md:text-xl">{step === 2 && trade?.over ? w[trade.way] : now.text}</p>
-            </div>
-            {step === 2 && (
-              <div className="shape-trade num">
-                {trade?.over && (
-                  <strong className={`display text-5xl md:text-7xl ${sum > 0 ? "text-up" : "text-[var(--down-text)]"}`}>
-                    {sum > 0 ? "+" : "−"}₹{Math.abs(sum).toLocaleString("en-IN")}
-                  </strong>
+          {/* All three are in the page, so they can be read without scripts running. Only one shows. */}
+          <div aria-live="polite">
+            {w.steps.map((s, i) => (
+              <div key={s.name} hidden={i !== step} className="shape-now">
+                <div>
+                  <h3 className="big-3">{s.big}</h3>
+                  <p className="mt-2 max-w-[46ch] text-lg leading-snug md:text-xl">{i === 2 && trade?.over ? fill(w[trade.way], { loss: `₹${Math.abs(Math.round(results.lose))}` }) : s.text}</p>
+                </div>
+                {i === 2 && (
+                  <div className="shape-trade num">
+                    {trade?.over && (
+                      <strong className={`display text-5xl md:text-7xl ${sum > 0 ? "text-up" : "text-[var(--down-text)]"}`}>
+                        {sum > 0 ? "+" : "−"}₹{Math.abs(sum).toLocaleString("en-IN")}
+                      </strong>
+                    )}
+                    <button type="button" onClick={buy} disabled={trade?.over === false} className="btn btn-solid shape-buy">
+                      {trade ? (trade.over ? w.again : w.moving) : w.buy}
+                    </button>
+                    <span className="text-base text-muted">{w.virtual}</span>
+                  </div>
                 )}
-                <button type="button" onClick={buy} disabled={trade?.over === false} className="btn btn-solid shape-buy">
-                  {trade ? (trade.over ? w.again : w.moving) : w.buy}
-                </button>
-                <span className="text-base text-muted">{w.virtual}</span>
+                <Link href={href(locale, links[i])} className={i === 2 ? "link inline-flex min-h-11 items-center" : "btn btn-solid"}>
+                  {s.link}
+                </Link>
               </div>
-            )}
-            <Link href={href(locale, links[step])} className={step === 2 ? "link inline-flex min-h-11 items-center" : "btn btn-solid"}>
-              {now.link}
-            </Link>
+            ))}
           </div>
         </div>
       </div>

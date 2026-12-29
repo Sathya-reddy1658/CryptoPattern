@@ -92,7 +92,7 @@ async function look() {
   const good = [...site.pages].filter(([, p]) => p.status === 200).map(([p]) => p).sort();
   const seen = has("no-browser") ? null : await lookAt(base, has("every-page") ? good.filter((p) => !p.includes("seo-check")) : kinds(good));
   server.kill();
-  console.log(`Read ${good.length} pages${seen ? `, ${Object.keys(seen).length} of them in Chrome` : ""}, ${seconds()} s in all`);
+  console.log(`Read ${good.length} pages${seen ? `, ${Object.keys(seen).length} of them in Chrome` : ""}, ${seconds()} s in all\nLocked signals: ${site.lockedNote}, ${good.filter((p) => /\/signals\/[0-9a-f]{8}-/.test(p)).length} real signal pages read`);
   return snapshot(site, check(site), seen, { branch, commit, at: new Date().toISOString() });
 }
 

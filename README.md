@@ -1,2 +1,22 @@
 # CryptoPattern
 # CryptoPattern
+
+## Folder layout
+
+| Folder | What it holds |
+|---|---|
+| `web/` | The website app (Next.js) |
+
+**Hosting:** set the root directory to `web/`, not the repo root.
+
+## Branches
+
+Each build session works on its own branch, in its own git worktree. Only the owner merges into `main`.
+
+| Branch | Work |
+|---|---|
+| `backend` | Database, accounts, API, admin |
+| `frontend` | Pages, components, design |
+| `content-seo` | Lessons, pattern study, SEO |
+
+Each folder in `web/` has a README naming the branch that owns it.

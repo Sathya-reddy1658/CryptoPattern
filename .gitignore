@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+dist/
+web/build/
+.vercel/
+*.tsbuildinfo
+
+# Secrets
+.env*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Git worktrees
+.claude/worktrees/
+.worktrees/
+worktrees/
+
+# Private planning files, kept on the owner's computer only
+/build/
+/reports/
+/research_notes/

@@ -6,37 +6,41 @@
 
 > ### If you ask the assistant something
 >
-> The answers are written by Claude, an AI made by a company called Anthropic. To get an answer we send Anthropic your question, the recent messages in that chat, and the parts of our lessons that match.
+> The answers are written by Claude, an AI made by a company called Anthropic. To get an answer we send Anthropic your question, the recent messages in that chat, and the parts of our lessons that match. We also send the title of the page you are on, any text you selected on it, and the details of a signal on that page if you are allowed to see it. For PRO members that can include the other open signals.
 >
-> We never add your name, email or account number. Anything you type yourself is sent as you typed it, so please leave out names, passwords, keys and bank details.
+> We never add your name, email or account number. We try to remove emails, phone numbers, cards and similar details from what you type, but we can miss some. So please leave out names, passwords, keys and bank details.
 >
 > **Your journal is separate.** If a PRO member asks about their own trades, we ask first, every time. Say no and nothing is sent.
 >
-> **What we keep:** one number, how many questions you asked today. Not the words. The chat stays in your browser and is cleared when you sign out.
+> **What we keep:** one number, how many questions you asked today. Not the words. It is stored under a scrambled code and removed by the next day's clean-up. The chat stays in your browser and is cleared when you sign out. If you have no account, a small cookie remembers for 30 days that you accepted this and confirmed your age. We set it only after you accept.
 >
 > **What Anthropic keeps:** it says it deletes questions and answers sent this way within 30 days. If its safety systems flag something as breaking its rules, it can keep that text for up to 2 years and the safety scores for up to 7 years. It can also keep data longer where the law requires it. It says it does not use this data to train its AI by default. [Read Anthropic's own page](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data).
 >
+> The assistant is for people who are 18 or older. Before your first question we ask you to confirm that.
+>
 > The assistant is AI and can be wrong. Check its facts yourself before you act on them.
 
-**Row for the companies table:** `| Anthropic | Writes the assistant's answers | Your question, that chat, matching lesson text, and journal entries only if you say yes |`
+**Row for the companies table:** `| Anthropic | Writes the assistant's answers | Your question, that chat, matching lesson text, page and signal details, and journal entries only if you say yes |`
 
 ## Hinglish
 
 > ### Assistant se kuch poocha to
 >
-> Jawaab Claude likhta hai, jo Anthropic naam ki company ka AI hai. Jawaab ke liye hum Anthropic ko tumhara sawaal, usi chat ke pichhle message, aur hamare lesson ka milta hua hissa bhejte hain.
+> Jawaab Claude likhta hai, jo Anthropic naam ki company ka AI hai. Jawaab ke liye hum Anthropic ko tumhara sawaal, usi chat ke pichhle message, aur hamare lesson ka milta hua hissa bhejte hain. Saath mein us page ka naam jahan tum ho, wahan jo text tumne select kiya, aur us page ke signal ki detail, agar woh tumhare liye khula hai. PRO mein baaki open signal bhi ja sakte hain.
 >
-> Tumhara naam, email ya account number hum kabhi nahi jodte. Par jo tum khud likhoge woh waisa hi jaayega, isliye naam, password, key ya bank ki detail mat likhna.
+> Tumhara naam, email ya account number hum kabhi nahi jodte. Tumhare likhe hue mein se email, phone, card jaisi cheezein hatane ki koshish karte hain, par kuch chhoot sakta hai. Isliye naam, password, key ya bank ki detail mat likhna.
 >
 > **Journal alag hai.** PRO member apne trade ke baare mein pooche to hum har baar pehle poochte hain. Nahi bola to kuch nahi jaata.
 >
-> **Hum kya rakhte hain:** ek ginti, aaj kitne sawaal pooche. Shabd nahi. Chat tumhare browser mein rehti hai aur sign-out par saaf ho jaati hai.
+> **Hum kya rakhte hain:** ek ginti, aaj kitne sawaal pooche. Shabd nahi. Yeh ginti ek chhupe hue code ke saath rehti hai aur agle din ki safai mein hat jaati hai. Chat tumhare browser mein rehti hai aur sign-out par saaf ho jaati hai. Account nahi hai to ek chhoti cookie 30 din yaad rakhti hai ki tumne yeh maana aur apni umar batayi. Woh tumhari haan ke baad hi lagti hai.
 >
 > **Anthropic kya rakhta hai:** uska kehna hai ki aise bheje gaye sawaal aur jawaab 30 din ke andar delete ho jaate hain. Uska safety system kisi cheez ko rule ke khilaaf maane to woh text 2 saal tak aur safety score 7 saal tak rakh sakta hai. Kanoon maange to aur zyada bhi. Uske hisaab se is data se AI ko aam taur par train nahi kiya jaata. [Anthropic ka apna page padho](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data).
 >
+> Assistant sirf 18 saal ya usse upar walon ke liye hai. Pehle sawaal se pehle hum yeh poochte hain.
+>
 > Assistant AI hai aur galat ho sakta hai. Uski baat par kuch karne se pehle khud check karo.
 
-**Table ki line:** `| Anthropic | Assistant ke jawaab likhna | Tumhara sawaal, woh chat, lesson ka milta hissa, aur journal sirf tumhari haan ke baad |`
+**Table ki line:** `| Anthropic | Assistant ke jawaab likhna | Tumhara sawaal, woh chat, lesson ka milta hissa, page aur signal ki detail, aur journal sirf tumhari haan ke baad |`
 
 ## Where the facts come from
 
@@ -53,8 +57,8 @@ Read on 29 December 2026. Check them again on launch day.
 
 ## Questions to settle before it goes live
 
-1. **Backend: is every sentence true in the code?** No question text in our database, logs or error reports. No name, email or account number in the request, including any "user id" field. The journal question appears every time. How long is the daily count kept, and what is it tied to for guests?
+1. **Checked with Backend on 29 December 2026:** their code sends no name, email, account number or user id field, and their tests confirm that no question or answer text is kept in our database, logs or error reports. The journal question appears every time. Check again if the code changes.
 2. **Where is the data processed?** The pages we read did not say. The lawyer may need this for data leaving India. Anthropic's list of its own suppliers is at [anthropic.com/subprocessors](https://www.anthropic.com/subprocessors), not read yet.
-3. **Under 18s.** Guests can ask without confirming their age, and Anthropic has extra rules for products that serve minors. The owner and lawyer should decide whether guests confirm they are 18 or older first.
+3. **Under 18s.** Guests also confirm that they are 18 or older, in the same tap as the notice before the first question. This is a statement by the visitor, not a check. Ask the lawyer whether it is enough. The server refuses a guest's question without it, and the guest cookie remembers the answer.
 4. **The model.** The plan uses Claude Haiku 5.5. Some other Claude models have their own data rules, so check again if the model changes.
 5. **Journal and distress messages** can reveal money trouble or health. Ask the lawyer what that changes.

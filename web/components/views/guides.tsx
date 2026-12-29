@@ -4,7 +4,7 @@ import { BoardHook, boardWords } from "@/components/academy/board-lesson";
 import { Related } from "@/components/academy/door";
 import { Drawing } from "@/components/academy/drawing";
 import { Track } from "@/components/academy/kit/track";
-import { libraryWords, more } from "@/components/academy/library-words";
+import { more } from "@/components/academy/library-words";
 import { Mdx } from "@/components/content/mdx";
 import { JsonLd, TrustBox } from "@/components/content/trust-box";
 import { StudyTable } from "@/components/academy/study-table";
@@ -25,6 +25,10 @@ import "@/components/academy/lesson.css";
 import "@/components/academy/blocks.css";
 import "@/components/academy/shelf.css";
 
+const studyWords = (locale: Locale) => {
+  const p = academyCopy[locale].patterns.page;
+  return { few: p.tooFew, cases: p.cases, worked: p.worked, failed: p.failed, chance: p.chance, average: p.average, sort: more[locale].sort };
+};
 const STUDY = "we-tested-45-patterns";
 /** Each guide has the light of one of the eight skies. */
 const skyFor = (i: number) => ((i * 3) % 8) + 1;
@@ -141,7 +145,7 @@ export function GuideView({ slug, locale }: { slug: string; locale: Locale }) {
                   {s.heading}
                 </h2>
                 <div className="min-w-0">
-                  {board && <StudyTable rows={studyRows(locale).filter((p) => p.kind === kind)} words={{ ...libraryWords(locale), sort: m.sort }} />}
+                  {board && <StudyTable rows={studyRows(locale).filter((p) => p.kind === kind)} words={{ ...studyWords(locale), sort: m.sort }} />}
                   {text && <Mdx source={text} designed className={board ? "mt-6" : ""} />}
                 </div>
               </section>

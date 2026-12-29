@@ -114,10 +114,10 @@ export class SkyScene {
     const size: number[] = [];
     const tint: number[] = [];
     const who: number[] = [];
-    const box = (n: number, order: number, x: number, y: number, w: number, h: number, d: number, tone: keyof typeof TONES, tilt = 0) => {
+    const box = (n: number, order: number, x: number, y: number, w: number, h: number, d: number, tone: keyof typeof TONES, tilt = 0, lit = 1) => {
       at.push(x, y, 0);
       size.push(w, h, d);
-      tint.push(...TONES[tone].toArray());
+      tint.push(...TONES[tone].toArray().map((v) => v * lit));
       who.push(n, order, tilt);
     };
     shapes.forEach((shape, n) => {
@@ -128,9 +128,10 @@ export class SkyScene {
       for (let i = 0; i < count; i++) {
         const [o, h, l, c] = shape.c.slice(i * 4, i * 4 + 4).map(Y);
         const tone = c >= o ? "up" : "down";
+        const lit = shape.p && (i < shape.p[0] || i > shape.p[1]) ? 0.4 : 1;
         const deep = Math.min(5, Math.max(2.4, slot * 0.34));
-        box(n, i / count, X(i), (o + c) / 2, slot * 0.5, Math.max(1.4, Math.abs(c - o)), deep, tone);
-        box(n, i / count, X(i), (h + l) / 2, Math.max(0.5, slot * 0.06), h - l, Math.max(0.5, slot * 0.06), tone);
+        box(n, i / count, X(i), (o + c) / 2, slot * 0.5, Math.max(1.4, Math.abs(c - o)), deep, tone, 0, lit);
+        box(n, i / count, X(i), (h + l) / 2, Math.max(0.5, slot * 0.06), h - l, Math.max(0.5, slot * 0.06), tone, 0, lit);
       }
       for (const [x1, y1, x2, y2] of shape.l) {
         const [dx, dy] = [X(x2) - X(x1), Y(y2) - Y(y1)];

@@ -258,14 +258,18 @@ export class StageScene {
       { ...base, head: road, yaw: -0.62, pitch: 0.2, view: near(road + 2, first), area: area(1) },
       { ...base, head: Math.min(n, Math.max(road, 4)), tide: 1, yaw: -0.2, pitch: 0.12, view: near(road + 2, first), area: area(2) },
     ];
-    data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, tide: 1, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: area(i + 3) }));
+    data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, tide: n > 16 ? 1 : 0, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: area(i + 3) }));
     const next = poses.length;
     const from = Math.max(0, n - Math.max(14, n * (wide ? 0.6 : 0.4)));
     const prices: Pick<Pose, "head" | "view"> = { head: n, view: [Math.max(from, n - 13), n + 13, lowest, highest] };
     const right = wide ? 0.86 : 0.82;
-    poses.push({ ...base, ...prices, entry: 1, yaw: -0.3, pitch: 0.1, area: area(next, right, 0.03) });
-    poses.push({ ...base, ...prices, entry: 1, target: 1, win: 1, yaw: -0.55, pitch: 0.18, area: area(next + 1, right) });
-    poses.push({ ...base, ...prices, entry: 1, target: 1, stop: 1, win: 1, lose: 1, yaw: -0.74, pitch: 0.24, area: area(next + 2, right) });
+    poses.push({ ...base, ...prices, entry: 1, yaw: -0.2, pitch: 0.05, area: area(next, right, 0.03) });
+    poses.push({ ...base, ...prices, entry: 1, target: 1, win: 1, yaw: -0.3, pitch: 0.06, area: area(next + 1, right) });
+    // Closer, and almost straight on: the price has to be seen touching the red line.
+    const [stopY, entryY] = [this.y(stop), this.y(data.levels.entry)];
+    const [c0, c1] = tops(n - 3, n);
+    const edge = [stopY - (entryY - stopY) * 0.35, entryY + (entryY - stopY) * 1.5, c0, c1];
+    poses.push({ ...base, ...prices, view: [Math.max(0, n - 9), n + 13, Math.min(...edge), Math.max(...edge)], entry: 1, target: 1, stop: 1, win: 1, lose: 1, yaw: -0.2, pitch: 0.03, area: area(next + 2, right) });
     const { width, height, x, y } = this.tower;
     poses.push({ ...base, head: n, burst: 1, yaw: -0.42, pitch: 0.08, view: [x - width / 2 - 1, x + width / 2 + 1, y - height / 2, y + height / 2], area: wide ? [this.text + 175 / this.width, 0.86, 0.12, 0.88] : [0.2, 0.74, 0.13, Math.max(0.3, (this.edges[next + 3] ?? 0.46) - 0.04)] });
     this.poses = poses;
@@ -364,7 +368,7 @@ export class StageScene {
     const [win, lose] = [now("win"), now("lose")];
     // While the bad ending runs, the good one steps back.
     const runs = [
-      [this.good, 1, win, 1 - lose * 0.88],
+      [this.good, 1, win, 1 - lose * 0.95],
       [this.bad, -1, lose, 1],
     ] as const;
     for (const [road, side, run, share] of runs) road.forEach((c, i) => void this.candle(c, n + i, side * (0.8 + i * 0.55), clamp(run * (road.length + 1) - i), whole * share, 0.4));
@@ -399,7 +403,7 @@ export class StageScene {
       const c = candles[part.at];
       this.pin(this.pins.parts[i], part.at, this.y(part.price ?? (part.below ? c.low : c.high)), part.below ? 1 : -1, near(i + FIRST_PART));
     });
-    (["entry", "target", "stop"] as const).forEach((name, i) => void this.pin(this.pins[name], n - 1 + long, this.y(data.levels[name]), 0, near(i + FIRST_PART + data.parts.length)));
+    (["entry", "target", "stop"] as const).forEach((name, i) => void this.pin(this.pins[name], n - 1 + long, this.y(data.levels[name]), name === "entry" ? 0 : (name === "target") === data.levels.target > data.levels.entry ? -1 : 1, near(i + FIRST_PART + data.parts.length)));
     const settled = clamp((burst - 0.8) * 6);
     const [side, foot] = [tower.x + tower.width / 2, tower.y - tower.height / 2];
     this.pin(this.pins.worked, side, foot + (data.worked / data.cases) * tower.height * 0.5, 0, settled, 1);
@@ -463,7 +467,8 @@ export class StageScene {
     }
     const [w, h] = [el.offsetWidth, el.offsetHeight];
     const left = clamp((this.point.x * 0.5 + 0.5) * this.width - w / 2 + side * (w / 2 + 10), 6, this.width - w - 6);
-    const top = clamp((0.5 - this.point.y * 0.5) * this.height - h / 2 + lift * (h / 2 + 12), 72, this.height - h - 6);
+    const top = clamp((0.5 - this.point.y * 0.5) * this.height - h / 2 + lift * (h / 2 + 26), 72, this.height - h - 6);
+    el.dataset.lift = String(lift);
     el.style.transform = `translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)`;
     return [left, top, left + w, top + h];
   }

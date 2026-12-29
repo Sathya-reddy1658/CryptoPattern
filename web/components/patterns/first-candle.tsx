@@ -91,6 +91,12 @@ export function FirstCandle({ words: w }: { words: PatternCopy["candle"] }) {
         </span>
         <span aria-hidden className="one-wick" style={{ bottom: `${c.low}%`, height: `${c.high - c.low}%` }} />
         <span aria-hidden className="one-body" style={{ bottom: `${bottom}%`, height: `max(3px, ${top - bottom}%)` }} />
+        <span aria-hidden className="one-end" style={{ bottom: `${c.high}%`, opacity: c.high - top > 3 ? 1 : 0 }}>
+          {w.high}
+        </span>
+        <span aria-hidden className="one-end one-low" style={{ bottom: `${c.low}%`, opacity: bottom - c.low > 3 ? 1 : 0 }}>
+          {w.low}
+        </span>
         <span
           role="slider"
           tabIndex={0}
@@ -109,7 +115,10 @@ export function FirstCandle({ words: w }: { words: PatternCopy["candle"] }) {
           onKeyDown={key}
         >
           <i aria-hidden>↕</i>
-          <b>{touched ? w.now : w.drag}</b>
+          <b>
+            {!touched && <em>{w.drag}</em>}
+            {w.now}
+          </b>
         </span>
       </div>
       <ul className="one-says">

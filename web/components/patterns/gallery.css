@@ -33,7 +33,7 @@
   --light: 255 60 96;
   --tone: var(--down);
   position: relative;
-  height: clamp(17rem, 42svh, 23rem);
+  height: clamp(15rem, 36svh, 23rem);
 }
 .one-stage[data-up="true"] {
   --light: 25 245 140;
@@ -113,6 +113,24 @@
   font-size: 0.9375rem;
   line-height: 1.15;
 }
+.one-hand em {
+  display: block;
+  color: var(--gold);
+  font-style: normal;
+}
+.one-end {
+  position: absolute;
+  left: 50%;
+  padding-bottom: 0.2rem;
+  translate: -50% 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.one-low {
+  padding: 0.2rem 0 0;
+  translate: -50% 100%;
+}
 .one-says {
   display: grid;
   align-content: center;
@@ -123,7 +141,7 @@
 .one-says [data-say] {
   padding-left: 0.8rem;
   border-left: 4px solid var(--tone);
-  color: #c9c3e6;
+  color: #e4dff6;
   transition: color 0.2s;
 }
 .one-says [data-on] {
@@ -297,6 +315,9 @@
   cursor: grab;
   touch-action: pan-y;
 }
+.sphere:has(.pulled) .sphere-hint {
+  visibility: hidden;
+}
 .sphere-hint {
   display: flex;
   align-items: center;
@@ -335,6 +356,20 @@
   }
   .sphere {
     padding-block: 5.5rem 9rem;
+  }
+  /* It takes the place of the hint too, and nothing fades at its foot. */
+  .sphere:has(.pulled) .drum-wall {
+    height: 41rem;
+    overflow: clip visible;
+    mask-image: none;
+  }
+  .sphere:has(.pulled) .sphere-hint {
+    display: none;
+  }
+  .pulled {
+    grid-template-rows: minmax(10rem, 1fr) auto;
+    gap: 0.5rem;
+    padding-block: 0;
   }
   .sphere-chips {
     flex-wrap: nowrap;

@@ -135,6 +135,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               <p className="says">{patternSays[slug][locale]}</p>
               <p className="text-muted">{patternWhat[slug][locale]}</p>
               <Direction direction={star.direction} text={w.way[star.direction]} />
+              <p className="num">{fill(w.test, { worked: data.worked.toLocaleString("en-IN"), cases })}</p>
             </div>
             <p className="stage-hint">
               <span aria-hidden>↓</span> {w.scroll}
@@ -146,6 +147,9 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
             <h2 className="chapter-name">{w.formTitle}</h2>
             <h3 className="step-name mt-5">{w.road[road][0]}</h3>
             <p className="mt-2 text-lg">{w.road[road][1]}</p>
+            <p className="mt-3 text-base">
+              {w.candleNote[0]} <b className="text-up">{w.candleNote[1]}</b> {w.candleNote[2]} <b className="text-[var(--down-text)]">{w.candleNote[3]}</b> {w.candleNote[4]} <b>{w.candleNote[5]}</b> {w.candleNote[6]}
+            </p>
           </div>,
           <div key="volume" className="stage-flow">
             <h3 className="chapter-name">{w.volume[0]}</h3>
@@ -180,11 +184,13 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               ))}
             </p>
             <p className="mt-3 text-lg font-bold text-gold">{meaning(star, w)}</p>
-            <p className="num mt-2">
+            <p className="num mt-1">{fill(w.countRandom, { n: Math.round(star.chance * star.cases).toLocaleString("en-IN") })}</p>
+            <p className="num mt-2 text-base">
               {w.countText} {fill(w.countFailed, { n: data.failed.toLocaleString("en-IN") })} {rest > 0 && (rest === 1 ? w.restOne : fill(w.rest, { n: rest.toLocaleString("en-IN") }))}
             </p>
             {apart && !star.few && <p className="mt-2 text-base text-muted">{w.luck}</p>}
-            <p className="mt-5">
+            <p className="mt-3 font-semibold">{w.so}</p>
+            <p className="mt-3">
               <Link href={href(locale, "/paper-trading")} className="btn btn-solid">
                 {w.practice}
               </Link>

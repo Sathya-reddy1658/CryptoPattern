@@ -159,7 +159,8 @@ export function Sky({ stars, words: w, head, wallHead, skyHead }: { stars: Star[
                   <p className="display big-3">{out.name}</p>
                   <p className="mt-3 text-xl font-semibold leading-snug md:text-3xl">{out.says}</p>
                   <p className="mt-2 text-muted md:mt-4">{out.what}</p>
-                  <p className="num mt-3 font-semibold max-md:hidden">
+                  <p className="mt-2 font-semibold md:mt-4">{w.way[out.direction]}</p>
+                  <p className="num mt-2 font-semibold md:mt-3">
                     {count(out, w)} <span className="text-gold">{meaning(out, w)}</span>
                   </p>
                 </div>

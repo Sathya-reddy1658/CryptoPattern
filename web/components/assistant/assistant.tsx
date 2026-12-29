@@ -59,6 +59,9 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
   const path = usePathname();
   /** Where the keyboard was before the panel opened. */
   const from = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (open) from.current = document.activeElement as HTMLElement | null;
+  }, [open]);
   const close = useCallback(() => {
     setOpen(false);
     setTimeout(() => (from.current?.isConnected && from.current !== document.body && from.current.offsetParent ? from.current : button.current)?.focus(), 0);
@@ -77,7 +80,6 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
 
   useEffect(() => {
     const go = () => {
-      from.current = document.activeElement as HTMLElement | null;
       setUsed(true);
       setOpen(true);
     };
@@ -143,7 +145,6 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
           onBlur={() => setNear(false)}
           onPointerDown={() => setFocus(window.getSelection()?.toString().trim().slice(0, 300) ?? "")}
           onClick={() => {
-            from.current = null;
             setUsed(true);
             setOpen(true);
           }}

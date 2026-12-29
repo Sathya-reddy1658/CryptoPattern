@@ -44,6 +44,8 @@ export const REQUIRED_FIELDS = {
 
 export const SHARE_TAGS = ["og:title", "og:description", "og:url", "og:site_name", "og:locale", "og:type", "og:image", "og:image:alt", "twitter:card", "twitter:title", "twitter:description", "twitter:image"];
 export const IMAGE = { width: 1200, height: 630, maxBytes: 300 * 1024, address: /^\/og\/|opengraph-image|twitter-image/ };
-export const WARN = { title: [15, 65], description: [70, 165], htmlBytes: 200 * 1024 };
+export const WARN = { title: [15, 65], description: [70, 165], htmlBytes: 200 * 1024, timesTypical: 1.5 };
+// Page weight: a page is named when it is over htmlBytes and also 1.5 times the typical page. The stylesheet is inside every
+// page (inlineCss, measured faster on slow phones), so a fixed limit would name all of them or none.
 
 export const { searchBots: SEARCH_BOTS, trainingBots: TRAINING_BOTS, closed: CLOSED } = JSON.parse(readFileSync(new URL("../../lib/seo/crawlers.json", import.meta.url), "utf8"));

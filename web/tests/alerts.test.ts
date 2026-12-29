@@ -194,6 +194,10 @@ describe("signal emails", () => {
     await turnOn();
     for (let i = 0; i < 23; i++) await postSignal(100 - i);
     expect(await sendSignalEmails()).toEqual({ sent: 23, failed: 0 });
+    // A full batch of finished work must not stand in the way of something new.
+    await getDb().update(signalEmails).set({ claimedAt: new Date(Date.now() - 11 * MINUTE) });
+    await postSignal(1);
+    expect(await sendSignalEmails()).toEqual({ sent: 1, failed: 0 });
   });
 
   it("starts by itself when the owner posts", async () => {

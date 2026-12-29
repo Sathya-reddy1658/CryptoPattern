@@ -15,6 +15,11 @@ Learning and reading signals need no account. Without one, nothing is stored abo
 | 18+ and privacy policy confirmations, with version and time | `consents` | Proof of consent | Account deleted |
 | Lessons opened and finished, streak | `lesson_progress`, `streaks` | Saving progress | Account deleted |
 | PRO access: from, until, given by hand | `entitlements` | Opening locked signals | Account deleted |
+| Course levels finished | `level_completions` | Level cards | Account deleted |
+| Trade journal: market, prices, size in rupees, fees, setup, mistakes, notes, real or paper | `journal_trades` | The person's own trade diary and statistics | They delete the trade, or the account |
+| Signal emails on or off, language, when turned on | `alert_settings` | Sending the emails they asked for | Account deleted |
+| Which signal emails were sent, and when | `signal_emails` | Never sending the same one twice | 30 days |
+| Saved risk settings: account size, risk per trade, fees, leverage | `risk_settings` | Filling in the calculators | They remove them, or delete the account |
 | Deletion links, as a hash | `deletion_tokens` | Deleting without signing in | 1 hour, then the daily clean-up |
 
 ## Stored about a person without an account
@@ -30,7 +35,9 @@ Also stored, but not readable as personal data:
 - **Request counts** (`rate_limits`): a scrambled key made from the network address, email or account id, used to stop abuse. Up to 1 hour, then the daily clean-up.
 - **Admin records** (`audit_log`): what admins did, under an internal id with no email. Kept permanently, because an audit log that can be deleted proves nothing.
 
-**Never stored:** names, photos, phone numbers, network addresses, device details, card details, wallet addresses, holdings, exchange keys.
+**Never stored:** names, photos, phone numbers, network addresses, device details, card details, wallet addresses, exchange keys. We never connect to an exchange account: the journal and account size hold only what the person types in.
+
+**For the lawyer:** the journal and account size are financial details about a person. They were not part of version 2, so the privacy policy must name them.
 
 ## Companies that handle data for us
 
@@ -50,8 +57,8 @@ Choose the regions when these are set up, and list them in the privacy policy.
 |---|---|
 | See and download their data | `GET /api/account/export` while signed in |
 | Delete everything | `POST /api/account/delete` while signed in, or the page at `/api/account/delete`, which works from any link with no sign-in |
-| Withdraw consent | Delete the account: both consents are needed to hold one. For a waiting list, the link in every email |
-| Correct data | Email is the only fact held. Changing it is not built: delete and join again |
+| Withdraw consent | Delete the account: both consents are needed to hold one. For a waiting list or signal emails, the link in every email |
+| Correct data | Journal trades and settings can be changed at any time. Changing the email address is not built: delete and join again |
 
 Deletion is immediate in the live database. Neon keeps a restore history, now set to 6 hours, so deleted data can still exist there until that window passes. Put the final length in the privacy policy.
 

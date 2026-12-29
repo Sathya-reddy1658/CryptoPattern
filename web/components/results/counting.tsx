@@ -68,7 +68,14 @@ export function Counting({ children, rules, locale }: { children: ReactNode; rul
               {[...targets.map((v) => [v, "var(--up)"] as const), [0, "var(--gold)"] as const, [STOP, "var(--down)"] as const].map(([v, ink]) => (
                 <path key={v} d={`M0 ${y(v)}H100`} stroke={ink} strokeOpacity={0.6} vectorEffect="non-scaling-stroke" />
               ))}
-              <path d={`M0 ${y(0)}L14 ${y(Math.max(0.001, top * 0.5))}L24 ${y(top * 0.28)}L58 ${y(top)}${hit < 3 ? `L100 ${y(back)}` : ""}`} fill="none" stroke="var(--fg)" strokeWidth={3} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <path
+                d={`M0 ${y(0)}L14 ${y(Math.max(0.001, top * 0.5))}L24 ${y(top * 0.28)}L58 ${y(top)}${hit < 3 ? `L100 ${y(back)}` : ""}`}
+                fill="none"
+                stroke="var(--fg)"
+                strokeWidth={3}
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
             </svg>
             {targets.map((v, i) => (
               <span key={i} className="count-name text-up" style={{ top: `${y(v)}%` }}>

@@ -1,3 +1,4 @@
+import "@/components/scenes/poster.css";
 import "@/components/tools/tools.css";
 import { Calculators } from "@/components/tools/calculators";
 import type { Locale } from "@/lib/contracts";
@@ -13,7 +14,7 @@ export function ToolsView({ locale }: { locale: Locale }) {
   return (
     <div className="tools-page">
       <Calculators items={c.items} locale={locale} falls={falls}>
-        <h1>{c.hero}</h1>
+        <h1 className="big">{c.hero}</h1>
         <p className="lead mt-4 max-w-[40ch]">{c.note}</p>
         <ul className="brink-jump">
           {Object.entries(jump).map(([id, name]) => (

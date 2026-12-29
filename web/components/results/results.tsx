@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Terms } from "@/components/scenes/terms";
 import type { BoardCopy } from "@/components/signals/board-card";
 import type { FullSignal, Locale, ResultsRange, ResultsResponse } from "@/lib/contracts";
 import { getResults } from "@/lib/ui/api";
@@ -10,6 +11,9 @@ import { fill } from "@/lib/ui/fill";
 import { href, percent } from "@/lib/ui/i18n";
 import { motionAllowed } from "@/lib/ui/motion";
 import { signedPercent, when } from "@/lib/ui/signals";
+import { BigTitle } from "@/components/home/lower/big-title";
+import { Coin } from "./coin";
+import { FeeBite } from "./fee-bite";
 import { Player } from "./player";
 import { Sea } from "./sea";
 
@@ -17,8 +21,24 @@ type Copy = (typeof resultsCopy)["en"];
 /** Below this many trades the page says the numbers prove little. */
 const FEW = 100;
 const own = {
-  en: { list: "All of them", replay: "Replay a trade", range: "How far back", pick: "Pick a trade", none: "Nothing finished in this time.", noScript: "The trades load with JavaScript. Turn it on to see them. The counting rules are below." },
-  hinglish: { list: "Saare ke saare", replay: "Trade phir se dekho", range: "Kitna peeche tak", pick: "Ek trade chuno", none: "Is time mein kuch khatam nahi hua.", noScript: "Trades JavaScript se aate hain. Dekhne ke liye usse chalu karo. Ginti ke rules neeche hain." },
+  en: {
+    title: "Pick a trade. Watch it happen.",
+    list: "All of them",
+    replay: "Replay a trade",
+    range: "How far back",
+    pick: "Pick a trade",
+    none: "Nothing finished in this time.",
+    noScript: "The trades load with JavaScript. Turn it on to see them. The counting rules are below.",
+  },
+  hinglish: {
+    title: "Ek trade chuno. Poora hota dekho.",
+    list: "Saare ke saare",
+    replay: "Trade phir se dekho",
+    range: "Kitna peeche tak",
+    pick: "Ek trade chuno",
+    none: "Is time mein kuch khatam nahi hua.",
+    noScript: "Trades JavaScript se aate hain. Dekhne ke liye usse chalu karo. Ginti ke rules neeche hain.",
+  },
 };
 
 /** The page from the first trade to the last row. The server sends the words, the trades come after. */
@@ -105,7 +125,9 @@ export function Results({ children, copy, board, locale, after }: { children: Re
       {data && !empty && (
         <>
           <section id="replay" aria-label={t.replay} className="shell replay">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <BigTitle id="replay-title" text={t.title} />
+            <Terms locale={locale} />
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
               <div role="group" aria-label={t.range} className="flex flex-wrap gap-2">
                 {(["30", "90", "all"] as const).map((r) => (
                   <button
@@ -133,18 +155,20 @@ export function Results({ children, copy, board, locale, after }: { children: Re
             {chosen && trades.length > 0 && <Player signal={chosen} tallest={tallest} board={board} locale={locale} onStep={{ older: step(spot + 1), newer: step(spot - 1) }} />}
           </section>
 
-          <section className="shell tally">
-            {totals && totals.count < FEW && <p className="display tally-few">{fill(copy.small, { count: totals.count })}</p>}
-            <dl className="num mt-10 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+          <FeeBite locale={locale} />
+
+          <Tally few={!everything || finished(everything) < FEW} count={finished(everything ?? trades)} locale={locale}>
+            {totals && totals.count < FEW && <p className="lead tally-few">{fill(copy.small, { count: totals.count })}</p>}
+            <dl className="num mt-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
               {rows.map(([name, value]) => (
                 <div key={name}>
-                  <dt className="text-base text-muted">{name}</dt>
+                  <dt className="text-base">{name}</dt>
                   <dd className="text-2xl font-semibold">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-6 text-muted">{copy.past}</p>
-          </section>
+            <p className="mt-6">{copy.past}</p>
+          </Tally>
         </>
       )}
 
@@ -152,7 +176,7 @@ export function Results({ children, copy, board, locale, after }: { children: Re
 
       {data && !empty && trades.length > 0 && (
         <section id="list" className="shell pb-20">
-          <h2>{t.list}</h2>
+          <h2 className="big">{t.list}</h2>
           {label && <div className="mt-5">{label}</div>}
           <ul className="num rows">
             {trades.map((x) => {
@@ -184,6 +208,19 @@ export function Results({ children, copy, board, locale, after }: { children: Re
       )}
     </>
   );
+}
+
+const finished = (list: FullSignal[]) => list.filter((x) => x.resultAfterFees !== null).length;
+
+/** The numbers stand under the coin while there are few trades. Once there are enough, the coin has nothing left to say. */
+function Tally({ few, count, children, locale }: { few: boolean; count: number; children: ReactNode; locale: Locale }) {
+  if (few && count > 0)
+    return (
+      <Coin key={count} count={count} locale={locale}>
+        <div className="tally">{children}</div>
+      </Coin>
+    );
+  return <section className="shell tally py-20">{children}</section>;
 }
 
 /** Every trade as a small block, oldest on the left. This is what keyboards and screen readers use to choose. */

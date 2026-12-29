@@ -10,6 +10,7 @@ import { href, percent, rupees } from "@/lib/ui/i18n";
 import { CESS_RATE, MAINTENANCE, readNumber, TAX_RATE, wipeOutPrice, type Side } from "@/lib/ui/money";
 import { priceText } from "@/lib/ui/signals";
 import { accountStore } from "@/lib/ui/store";
+import { BigTitle } from "@/components/home/lower/big-title";
 import { NumberField } from "./field";
 import { Balance, neat, Notes, StopChart, Tank } from "./instruments";
 import { Wall } from "./wall";
@@ -21,8 +22,94 @@ export interface Fall {
 }
 
 const own = {
-  en: { account: "Trading account (₹)", learn: "The lesson behind it", bad: "Write a number, like 50,000", same: "Entry and stop can't be the same price.", saved: "Filled in from your saved risk settings.", long: "Long", short: "Short", loss: "Loss if the stop hits", ofAccount: "{p} of your account", gross: "Price move", fees: "Fees", away: "{p} away from your entry", none: "With 1x there's no forced exit on a long.", taxed: "Taxed gains", ignored: "Losses the tax ignores", cess: "tax and cess", due: "Left to pay after TDS", back: "TDS is more than the tax by", futures: "Futures tax is disputed, so this covers spot only.", stop: "Stop", entry: "Entry", pull: "Pull the stop line. The loss stays the same, the size moves.", example: "Example candles", glass: "Your account", even: "You only start making money at {p}.", exit: "Drag the exit price", tilt: "Drag the exit and watch which side wins.", losses: "Drag your losses", still: "Pull it all the way. The tax doesn't move.", sign: "{p} down: {share} of days", you: "You're standing on your entry. The red wall is where the exchange closes you out." },
-  hinglish: { account: "Trading account (₹)", learn: "Iske peeche ka lesson", bad: "Number likho, jaise 50,000", same: "Entry aur stop ek hi price nahi ho sakte.", saved: "Tumhari saved risk settings se bhara hai.", long: "Long", short: "Short", loss: "Stop laga to loss", ofAccount: "account ka {p}", gross: "Price ka farak", fees: "Fees", away: "entry se {p} door", none: "1x par long mein forced exit nahi hota.", taxed: "Jis kamai par tax", ignored: "Loss jise tax nahi dekhta", cess: "tax aur cess", due: "TDS ke baad baaki", back: "TDS tax se itna zyada", futures: "Futures ke tax par vivaad hai, isliye yahan sirf spot hai.", stop: "Stop", entry: "Entry", pull: "Stop ki line kheencho. Loss wahi rahega, size badlega.", example: "Example candles", glass: "Tumhara account", even: "Kamai {p} ke baad hi shuru hoti hai.", exit: "Exit price kheencho", tilt: "Exit kheencho aur dekho kaunsa palda bhaari hai.", losses: "Apna loss kheencho", still: "Poora kheench do. Tax hilta hi nahi.", sign: "{p} neeche: {share} din", you: "Tum apni entry par khade ho. Laal deewar par exchange trade zabardasti band karega." },
+  en: {
+    account: "Trading account (₹)",
+    learn: "The lesson behind it",
+    bad: "Write a number, like 50,000",
+    same: "Entry and stop can't be the same price.",
+    saved: "Filled in from your saved risk settings.",
+    long: "Long",
+    short: "Short",
+    loss: "Loss if the stop hits",
+    ofAccount: "{p} of your account",
+    gross: "Price move",
+    fees: "Fees",
+    none: "With 1x there's no forced exit on a long.",
+    taxed: "Taxed gains",
+    ignored: "Losses the tax ignores",
+    cess: "tax and cess",
+    due: "Left to pay after TDS",
+    back: "TDS is more than the tax by",
+    futures: "Futures tax is disputed, so this covers spot only.",
+    stop: "Stop",
+    entry: "Entry",
+    pull: "Pull the stop line. The loss stays the same, the size moves.",
+    example: "Example candles",
+    glass: "Your account",
+    even: "You only start making money at {p}.",
+    exit: "Drag the exit price",
+    tilt: "Drag the exit and watch which side wins.",
+    losses: "Drag your losses",
+    still: "Pull it all the way. The tax doesn't move.",
+    sign: "{p} down: {share} of days",
+    you: "You're standing on your entry. The red wall is where the exchange closes you out.",
+    borrow: "Leverage is borrowed money. At {x}x, ₹1,000 of yours moves like {big}.",
+    own: "At 1x you only use your own money. ₹1,000 moves like ₹1,000.",
+    gone: { long: "If the price falls {p}, your ₹1,000 is gone.", short: "If the price rises {p}, your ₹1,000 is gone." },
+    earns: { long: "Long: you earn when the price rises.", short: "Short: you earn when the price falls." },
+    keep: "Maintenance margin is the small part the exchange makes you keep. 0.5% is usual.",
+    stopIs: "Your stop is the price where you admit you were wrong and get out.",
+    sized: { long: "Buy {size} worth. If the price drops to {stop}, you're out and {loss} is gone.", short: "Short {size} worth. If the price climbs to {stop}, you're out and {loss} is gone." },
+    kept: "The price made you {gross}. Fees took {cost}. You keep {net}.",
+    ate: "The price made you {gross}. Fees took {cost}. You still lose {net}.",
+    hurt: "The price cost you {gross}. Fees took {cost} more. You lose {net}.",
+    taxedSay: "You won {gains} and lost {losses}. The tax only sees the wins: {due}.",
+    tds: "TDS is tax the exchange has already cut from your sales.",
+  },
+  hinglish: {
+    account: "Trading account (₹)",
+    learn: "Iske peeche ka lesson",
+    bad: "Number likho, jaise 50,000",
+    same: "Entry aur stop ek hi price nahi ho sakte.",
+    saved: "Tumhari saved risk settings se bhara hai.",
+    long: "Long",
+    short: "Short",
+    loss: "Stop laga to loss",
+    ofAccount: "account ka {p}",
+    gross: "Price ka farak",
+    fees: "Fees",
+    none: "1x par long mein forced exit nahi hota.",
+    taxed: "Jis kamai par tax",
+    ignored: "Loss jise tax nahi dekhta",
+    cess: "tax aur cess",
+    due: "TDS ke baad baaki",
+    back: "TDS tax se itna zyada",
+    futures: "Futures ke tax par vivaad hai, isliye yahan sirf spot hai.",
+    stop: "Stop",
+    entry: "Entry",
+    pull: "Stop ki line kheencho. Loss wahi rahega, size badlega.",
+    example: "Example candles",
+    glass: "Tumhara account",
+    even: "Kamai {p} ke baad hi shuru hoti hai.",
+    exit: "Exit price kheencho",
+    tilt: "Exit kheencho aur dekho kaunsa palda bhaari hai.",
+    losses: "Apna loss kheencho",
+    still: "Poora kheench do. Tax hilta hi nahi.",
+    sign: "{p} neeche: {share} din",
+    you: "Tum apni entry par khade ho. Laal deewar par exchange trade zabardasti band karega.",
+    borrow: "Leverage matlab udhaar ka paisa. {x}x par tumhare ₹1,000, {big} ki tarah chalte hain.",
+    own: "1x par sirf tumhara apna paisa lagta hai. ₹1,000, ₹1,000 ki tarah chalte hain.",
+    gone: { long: "Price {p} gira, to tumhare ₹1,000 gaye.", short: "Price {p} chadha, to tumhare ₹1,000 gaye." },
+    earns: { long: "Long: price upar gaya to kamai.", short: "Short: price neeche gaya to kamai." },
+    keep: "Maintenance margin woh chhota hissa hai jo exchange rakhwata hai. Aam taur par 0.5%.",
+    stopIs: "Stop woh price hai jahan tum maan lete ho ki galat the, aur bahar aa jaate ho.",
+    sized: { long: "{size} ka kharido. Price {stop} tak gira, to tum bahar aur {loss} gaye.", short: "{size} ka short karo. Price {stop} tak chadha, to tum bahar aur {loss} gaye." },
+    kept: "Price se bana {gross}. Fees le gayi {cost}. Tumhare haath aaya {net}.",
+    ate: "Price se bana {gross}. Fees le gayi {cost}. Phir bhi {net} gaya.",
+    hurt: "Price se gaya {gross}. Fees upar se {cost}. Kul gaya {net}.",
+    taxedSay: "Jeete {gains}, haare {losses}. Tax sirf jeet dekhta hai: {due}.",
+    tds: "TDS woh tax hai jo exchange tumhari sale se pehle hi kaat chuka hai.",
+  },
 };
 type Own = (typeof own)["en"];
 
@@ -40,6 +127,7 @@ function SidePick({ side, onPick, label, t }: { side: Side; onPick: (s: Side) =>
           </button>
         ))}
       </div>
+      <p className="mt-2 text-base">{t.earns[side]}</p>
     </fieldset>
   );
 }
@@ -65,7 +153,7 @@ function Tool({ id, name, line, children }: { id: string; name: string; line: st
     <section id={id} aria-labelledby={`${id}-name`} className={`tool tool-${id}`}>
       <div className="shell">
         <div className="tool-head">
-          <h2 id={`${id}-name`}>{name}</h2>
+          <BigTitle id={`${id}-name`} text={name} className="big-3" />
           <p className="lead max-w-[36ch]">{line}</p>
         </div>
         {children}
@@ -168,10 +256,10 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
           <div className="shell brink-top">{children}</div>
           <div className="shell brink-hold">
             <div>
-              <h2 id="liquidation-name" className="!text-[clamp(1.5rem,1.2rem+1.2vw,2.4rem)]">
+              <h2 id="liquidation-name" className="big-3">
                 {items.liquidation.name}
               </h2>
-              <p className="mt-1.5 max-w-[44ch]">{items.liquidation.line}</p>
+              <p className="mt-2 max-w-[44ch] text-lg font-semibold">{liq.leverage === 1 ? t.own : fill(t.borrow, { x: liq.leverage, big: rupees(liq.leverage * 1000) })}</p>
               <label className="mt-4 block font-semibold">
                 <span className="flex items-baseline justify-between">
                   {items.liquidation.inputs.leverage} <span className="display num text-5xl text-gold md:text-6xl">{liq.leverage}x</span>
@@ -181,7 +269,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
                   min={1}
                   max={100}
                   value={liq.leverage}
-                  className="slider w-full"
+                  className="slider brink-slider w-full"
                   onChange={(e) => {
                     touched.current = true;
                     setLiq({ ...liq, leverage: Number(e.target.value) });
@@ -198,7 +286,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
                 <>
                   <p>{items.liquidation.output}</p>
                   <p className="display text-[clamp(2.6rem,1.8rem+3vw,4.8rem)]">{priceText(Math.round(wall))}</p>
-                  <p className="font-semibold">{fill(t.away, { p: percent(gap, 1) })}</p>
+                  <p className="say">{fill(t.gone[liq.side], { p: percent(gap, 1) })}</p>
                 </>
               )}
             </div>
@@ -212,6 +300,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
           </div>
           <div>
             <p>{t.you}</p>
+            <p className="mt-3">{t.keep}</p>
             {near && !noWall && liq.side === "long" && <p className="mt-3 font-semibold text-gold">{fill(items.liquidation.warning, { share: percent(near.share, near.share < 0.01 ? 1 : 0) })}</p>}
             <Learn to={items.liquidation.learn} locale={locale} />
           </div>
@@ -222,7 +311,9 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
         {Number.isFinite(amount) ? (
           <div className="size-play">
             <div className="min-w-0">
-              <p className="mb-3 font-semibold">{t.pull}</p>
+              <p className="mb-3 text-lg font-semibold">
+                {t.stopIs} {t.pull}
+              </p>
               <StopChart
                 entry={entry}
                 stop={stop}
@@ -241,10 +332,14 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
             <Tank amount={amount} account={account} loss={readNumber(size.loss)} words={{ account: t.glass, loss: t.loss }} />
             <div className="size-out">
               <Big name={items.positionSize.output} value={rupees(amount)} tone={tooBig ? "text-gold" : ""} />
-              <p className="num mt-4 border-l-4 border-down pl-4">
-                {t.loss}: <strong>{rupees(readNumber(size.loss))}</strong>
-                {account > 0 && <span className="text-muted">, {fill(t.ofAccount, { p: short })}</span>}
+              <p className="say num mt-4" aria-live="polite">
+                {fill(t.sized[stop < entry ? "long" : "short"], { size: rupees(amount), stop: priceText(stop), loss: rupees(readNumber(size.loss)) })}
               </p>
+              {account > 0 && (
+                <p className="num mt-3 border-l-4 border-down pl-4">
+                  {t.loss}: <strong>{fill(t.ofAccount, { p: short })}</strong>
+                </p>
+              )}
               <p className="mt-3 min-h-14 font-semibold text-gold">{tooBig && items.positionSize.warning}</p>
             </div>
           </div>
@@ -287,8 +382,9 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
             )}
           </div>
           <div>
-            <p className="text-muted">{t.tilt}</p>
+            <p className="text-lg font-semibold">{t.tilt}</p>
             <div className="mt-5">{Number.isFinite(net) && <Big name={items.profitLoss.output} value={`${net > 0 ? "+" : ""}${rupees(net)}`} tone={net < 0 ? "text-[var(--down-text)]" : "text-up"} />}</div>
+            {Number.isFinite(net) && <p className="say num mt-3">{fill(gross < 0 ? t.hurt : net < 0 ? t.ate : t.kept, { gross: rupees(Math.abs(gross)), cost: rupees(cost), net: rupees(Math.abs(net)) })}</p>}
             {Number.isFinite(even) && even > 0 && <p className="num mt-4">{fill(t.even, { p: priceText(neat(even)) })}</p>}
             <p className="mt-2 min-h-14 font-semibold text-gold">{gross > 0 && net <= 0 && items.profitLoss.warning}</p>
           </div>
@@ -308,6 +404,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
           <Notes gains={gains} losses={losses} due={due} words={{ gains: t.taxed, losses: t.ignored, tax: `31.2% ${t.cess}` }} />
           <div>
             <Big name={items.tax.output} value={rupees(due)} />
+            <p className="say num mt-3">{fill(t.taxedSay, { gains: rupees(gains), losses: rupees(losses), due: rupees(due) })}</p>
             <p className="num mt-3 text-lg" aria-live="polite">
               {left >= 0 ? t.due : t.back}: <strong>{rupees(Math.abs(left))}</strong>
             </p>
@@ -335,7 +432,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
           {field(items.tax.inputs.tds, tax.tds, (tds) => setTax({ ...tax, tds }))}
         </div>
         <p className="mt-5 max-w-[60ch]">
-          {items.tax.warning} {t.futures}
+          {t.tds} {items.tax.warning} {t.futures}
         </p>
         <Learn to={items.tax.learn} locale={locale} />
       </Tool>

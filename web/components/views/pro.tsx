@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BigTitle } from "@/components/home/lower/big-title";
 import { Gate } from "@/components/pro/gate";
 import { JournalRoom, WeekSheet } from "@/components/pro/journal-room";
 import { LessonDeck } from "@/components/pro/lesson-deck";
@@ -6,6 +7,7 @@ import { NotForPro, Plans, Waitlist } from "@/components/pro/parts";
 import { Phone } from "@/components/pro/phone";
 import { ReplayRoom } from "@/components/pro/replay-room";
 import { Scan } from "@/components/pro/scan";
+import { Terms } from "@/components/scenes/terms";
 import { brand } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
 import { boardCopy } from "@/lib/ui/board-copy";
@@ -15,6 +17,7 @@ import { exampleSignal } from "@/lib/ui/example-signal";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href } from "@/lib/ui/i18n";
 import { planCopy, planNumbers, withPlan } from "@/lib/ui/plan-copy";
+import "@/components/scenes/poster.css";
 import "@/components/pro/pro.css";
 
 const words = {
@@ -27,6 +30,11 @@ const words = {
     quiet: "Quiet. The board still updates on the site.",
     reason: "Sharp rise, then a tidy pullback. Entry sits above the flag, stop below it.",
     level: "Level {n}",
+    facts: {
+      get: ["You get", "Every open signal in full, the top two levels, and tools that study your own trades."],
+      free: ["Stays free", "{n} lessons, 45 patterns, and every finished signal, win or lose."],
+      sale: ["Not on sale yet", "Join the waitlist. We email you once, when it opens."],
+    },
     go: { signals: "Open the board", alerts: "Set your emails", replay: "Open Market replay", journal: "Open your journal", weekly: "Open your weekly review" },
   },
   hinglish: {
@@ -38,6 +46,11 @@ const words = {
     quiet: "Shaanti. Site par board phir bhi update hota rahega.",
     reason: "Tez chadhai, phir saaf sa pullback. Entry flag ke upar, stop uske neeche.",
     level: "Level {n}",
+    facts: {
+      get: ["Kya milega", "Har khula signal poora, upar ke do levels, aur tools jo tumhare apne trades padhte hain."],
+      free: ["Free rahega", "{n} lessons, 45 patterns, aur har khatam signal, jeet ho ya haar."],
+      sale: ["Abhi bik nahi raha", "Waitlist mein aao. Khulne par ek hi email aayega."],
+    },
     go: { signals: "Board kholo", alerts: "Email set karo", replay: "Market replay kholo", journal: "Apna journal kholo", weekly: "Hafte ka review kholo" },
   },
 };
@@ -78,11 +91,31 @@ export function ProView({ locale }: { locale: Locale }) {
         href: lessonHref(locale, x.slug),
       })),
     );
+  const lessons = levels.filter((l) => l.access !== "pro").reduce((n, l) => n + l.lessons.length, 0);
+  // Three answers before anything else: what you get, what stays free, and that nothing is for sale yet.
+  const facts = (
+    <dl className="gate-facts num">
+      <div>
+        <dt>{w.facts.get[0]}</dt>
+        <dd>{w.facts.get[1]}</dd>
+      </div>
+      <div>
+        <dt>{w.facts.free[0]}</dt>
+        <dd>{w.facts.free[1].replace("{n}", String(lessons))}</dd>
+      </div>
+      <NotForPro>
+        <div>
+          <dt>{w.facts.sale[0]}</dt>
+          <dd>{w.facts.sale[1]}</dd>
+        </div>
+      </NotForPro>
+    </dl>
+  );
   return (
     <div data-room="pro" className="pro-page">
-      <Gate signs={plans.pro.slice(1)} card={{ name: p.hero.cardName, member: w.member, alt: p.hero.altText, brand: brand.name }} locale={locale}>
-        <h1 className="max-w-[9ch]">{p.hero.title}</h1>
-        <p className="lead mt-6 max-w-[38ch]">{p.hero.sub}</p>
+      <Gate signs={plans.pro.slice(1, 5)} facts={facts} card={{ name: p.hero.cardName, member: w.member, alt: p.hero.altText, brand: brand.name }} locale={locale}>
+        <h1 className="big max-w-[8ch] max-md:max-w-[12ch]">{p.hero.title}</h1>
+        <p className="lead mt-5 max-w-[38ch] max-md:hidden">{p.hero.sub}</p>
         <NotForPro
           instead={
             <div className="mt-8">
@@ -93,7 +126,7 @@ export function ProView({ locale }: { locale: Locale }) {
             </div>
           }
         >
-          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
             <a href={p.hero.button.href} className="btn btn-solid">
               {p.hero.button.label}
             </a>
@@ -105,10 +138,13 @@ export function ProView({ locale }: { locale: Locale }) {
       </Gate>
 
       <section id="inside" className="pro-inside">
-        <div className="shell pb-20 pt-24 md:pb-28 md:pt-32">
+        <div className="shell pb-16 pt-16 md:pb-20 md:pt-24">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
-            <h2>{p.slider.title}</h2>
+            <BigTitle id="views-title" text={p.slider.title} />
             <p className="lead">{p.slider.sub}</p>
+          </div>
+          <div className="mb-8">
+            <Terms locale={locale} />
           </div>
           <Scan signal={exampleSignal(w.reason)} copy={p.slider} board={board} />
           <p className="mt-4 max-w-[66ch] text-muted">{p.slider.note}</p>
@@ -117,8 +153,8 @@ export function ProView({ locale }: { locale: Locale }) {
       </section>
 
       <section className="pro-post">
-        <div className="shell py-20 md:py-28">
-          <h2 className="max-w-[16ch]">{p.alerts.title}</h2>
+        <div className="shell py-16 md:py-20">
+          <BigTitle id="alerts-title" text={p.alerts.title} className="max-w-[13ch]" />
           <p className="lead mb-10 mt-4 max-w-[44ch]">{p.alerts.sub}</p>
           <Phone sample={p.alerts.sample} example={label} label={w.switch} quiet={w.quiet} locale={locale} />
           <p className="mt-8 max-w-[52ch] text-muted">{p.alerts.late}</p>
@@ -128,11 +164,11 @@ export function ProView({ locale }: { locale: Locale }) {
 
       {replay && (
         <section className="pro-replay">
-          <div className="mx-auto max-w-[52rem] px-5 pt-20 text-center md:pt-28">
-            <h2>{replay.title}</h2>
+          <div className="mx-auto max-w-[74rem] px-5 pt-16 text-center md:pt-20">
+            <BigTitle id="replay-title" text={replay.title} />
             <p className="lead mx-auto mt-5 max-w-[46ch]">{replay.sub}</p>
           </div>
-          <div className="shell pb-20 pt-10 md:pb-28">
+          <div className="shell pb-16 pt-10 md:pb-20">
             <ReplayRoom locale={locale} example={label} />
             <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-2 text-lg font-semibold">
               {replay.points.map((x) => (
@@ -147,10 +183,10 @@ export function ProView({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <section className="shell py-20 md:py-28">
-        <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.75fr]">
+      <section className="pro-journal">
+        <div className="shell grid items-center gap-x-16 gap-y-10 py-16 md:py-20 lg:grid-cols-[1fr_1.75fr]">
           <div>
-            <h2>{p.journal.title}</h2>
+            <BigTitle id="journal-title" text={p.journal.title} />
             <p className="lead mt-4">{p.journal.sub}</p>
             <p className="mt-4 text-muted">{p.journal.keep}</p>
             {member("/journal", w.go.journal)}
@@ -160,29 +196,31 @@ export function ProView({ locale }: { locale: Locale }) {
       </section>
 
       {weekly && (
-        <section className="shell grid items-start gap-x-16 gap-y-10 pb-24 md:pb-36 lg:grid-cols-[1.5fr_1fr]">
-          <WeekSheet points={weekly.points} note={weekly.note} example={p.journal.example} locale={locale} />
-          <div className="max-lg:order-first lg:sticky lg:top-28">
-            <h2>{weekly.title}</h2>
-            <p className="lead mt-4">{weekly.sub}</p>
-            {member("/journal/weekly-review", w.go.weekly)}
+        <section className="pro-week">
+          <div className="shell grid items-start gap-x-16 gap-y-10 py-16 md:py-20 lg:grid-cols-[1.5fr_1fr]">
+            <WeekSheet points={weekly.points} note={weekly.note} example={p.journal.example} locale={locale} />
+            <div className="max-lg:order-first lg:sticky lg:top-28">
+              <BigTitle id="weekly-title" text={weekly.title} />
+              <p className="lead mt-4">{weekly.sub}</p>
+              {member("/journal/weekly-review", w.go.weekly)}
+            </div>
           </div>
         </section>
       )}
 
       <section className="pro-deck">
-        <div className="shell pt-20 text-center md:pt-28">
-          <h2>{p.lessons.title}</h2>
+        <div className="shell pt-16 text-center md:pt-20">
+          <BigTitle id="lessons-title" text={p.lessons.title} />
           <p className="lead mt-3">{p.lessons.sub}</p>
         </div>
         <LessonDeck lessons={deck} words={{ open: p.lessons.open, inside: p.lessons.inside, locked: p.lessons.locked }} locale={locale} />
-        <p className="shell pb-20 text-lg md:pb-28">{p.lessons.freeFirst}</p>
+        <p className="shell pb-16 text-lg md:pb-20">{p.lessons.freeFirst}</p>
       </section>
 
       {assistant && (
-        <section className="shell grid items-center gap-x-16 gap-y-10 py-20 md:py-28 lg:grid-cols-2">
+        <section className="shell grid items-center gap-x-16 gap-y-10 py-16 md:py-20 lg:grid-cols-2">
           <div>
-            <h2>{assistant.title}</h2>
+            <BigTitle id="assistant-title" text={assistant.title} />
             <p className="lead mt-4">{assistant.sub}</p>
           </div>
           <div>
@@ -213,7 +251,7 @@ export function ProView({ locale }: { locale: Locale }) {
       )}
 
       <section id="plans" className="pro-plans">
-        <div className="shell py-20 md:py-28">
+        <div className="shell py-16 md:py-20">
           <Plans
             free={{ ...free, features: plans.free, button: { label: free.button.label, href: href(locale, free.button.href) } }}
             pro={{ ...pro, features: plans.pro }}
@@ -226,7 +264,7 @@ export function ProView({ locale }: { locale: Locale }) {
       </section>
 
       <section id="compare" className="shell scroll-mt-20 py-16">
-        <h2>{p.table.title}</h2>
+        <BigTitle id="table-title" text={p.table.title} />
         <table className="pro-table mt-10 w-full text-left max-md:block">
           <thead className="max-md:sr-only">
             <tr className="border-b border-gold/60 text-xl">
@@ -255,10 +293,10 @@ export function ProView({ locale }: { locale: Locale }) {
         </table>
       </section>
 
-      <section className="bg-[#f5f1e8] text-[#17130c]">
+      <section className="pro-honest bg-[#f5f1e8] text-[#17130c]">
         <div className="shell band grid gap-x-16 gap-y-12 lg:grid-cols-[1.6fr_1fr]">
           <div>
-            <h2>{p.honest.title}</h2>
+            <BigTitle id="honest-title" text={p.honest.title} className="max-w-[11ch]" />
             <ol className="mt-8 grid gap-5">
               {p.honest.items.map((x, i) => (
                 <li key={x} className="flex gap-5 text-xl md:text-2xl">
@@ -276,7 +314,7 @@ export function ProView({ locale }: { locale: Locale }) {
       </section>
 
       <section className="shell band grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.6fr]">
-        <h2>{p.faq.title}</h2>
+        <BigTitle id="faq-title" text={p.faq.title} />
         <div className="border-t border-rule">
           {plans.faq.map((f) => (
             <details key={f.id} className="group border-b border-rule">
@@ -297,7 +335,7 @@ export function ProView({ locale }: { locale: Locale }) {
         <section id="waitlist" className="scroll-mt-20 bg-[radial-gradient(60rem_30rem_at_80%_100%,rgb(255_190_60/0.22),transparent_70%)]">
           <div className="shell band">
             <div className="mb-12 grid items-end gap-x-16 gap-y-4 lg:grid-cols-[1.15fr_1fr]">
-              <h2>{p.waitlist.title}</h2>
+              <BigTitle id="waitlist-title" text={p.waitlist.title} />
               <div>
                 <p className="lead max-w-[36ch]">{p.waitlist.text}</p>
                 <p className="num mt-2 text-muted">

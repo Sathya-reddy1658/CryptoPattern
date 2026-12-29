@@ -9,15 +9,15 @@ import type { SeaScene } from "./sea-scene";
 
 const own = {
   en: {
-    up: ["This line is zero.", "Whatever a trade made after fees stands on it."],
-    down: ["Now look underneath.", "Whatever a trade lost hangs here. Same scale, nothing shrunk."],
+    up: ["This line is zero.", "A block above it earned that much, after fees."],
+    down: ["Now look underneath.", "These trades lost money. Same scale as the wins, nothing shrunk."],
     end: ["Pick one. Watch it again.", "Tap a block, or start with the latest."],
     replay: "Replay a trade",
     list: "Skip to the list",
   },
   hinglish: {
-    up: ["Yeh line zero hai.", "Fees ke baad jo bacha, woh iske upar khada hai."],
-    down: ["Ab neeche dekho.", "Jo gaya, woh yahan latka hai. Scale wahi, kuch chhota nahi kiya."],
+    up: ["Yeh line zero hai.", "Jo block iske upar hai, usne fees ke baad utna kamaya."],
+    down: ["Ab neeche dekho.", "In trades mein paisa gaya. Scale wahi, kuch chhota nahi kiya."],
     end: ["Ek chuno. Phir se dekho.", "Kisi block par tap karo, ya sabse naye se shuru karo."],
     replay: "Trade phir se chalao",
     list: "Seedha list par jao",
@@ -46,11 +46,11 @@ function StillSea({ line }: { line: FullSignal[] }) {
       <rect y={400} width={1000} height={200} fill="url(#sea-water)" />
       <g data-many={last.length > 6 || undefined}>
         {last.map((t, i) => {
-        const v = t.resultAfterFees;
-        const x = (last.length > 6 ? 500 : 500 - last.length * 18) + i * 36;
-        const h = v === null ? 0 : (Math.abs(v) / max) * 170;
-        return v === null ? <rect key={t.id} x={x + 7} y={394} width={12} height={12} fill="#a9a79f" /> : <rect key={t.id} x={x} y={v > 0 ? 400 - h : 400} width={26} height={h} fill={v > 0 ? "var(--up)" : "var(--down)"} />;
-      })}
+          const v = t.resultAfterFees;
+          const x = (last.length > 6 ? 500 : 500 - last.length * 18) + i * 36;
+          const h = v === null ? 0 : (Math.abs(v) / max) * 170;
+          return v === null ? <rect key={t.id} x={x + 7} y={394} width={12} height={12} fill="#a9a79f" /> : <rect key={t.id} x={x} y={v > 0 ? 400 - h : 400} width={26} height={h} fill={v > 0 ? "var(--up)" : "var(--down)"} />;
+        })}
       </g>
       <path d="M0 400H1000" stroke="#b8efff" strokeWidth={2} />
     </svg>
@@ -61,7 +61,23 @@ function StillSea({ line }: { line: FullSignal[] }) {
  * The way in: every trade on one line. Wins stand over the water, losses hang under it, and scrolling takes
  * you along them and then down. Tapping a block opens that trade in the player.
  */
-export function Sea({ children, trades, chosen, onPick, cancelled, tag, locale }: { children: ReactNode; trades: FullSignal[] | null; chosen: string | null; onPick: (t: FullSignal) => void; cancelled: string; tag: ReactNode; locale: Locale }) {
+export function Sea({
+  children,
+  trades,
+  chosen,
+  onPick,
+  cancelled,
+  tag,
+  locale,
+}: {
+  children: ReactNode;
+  trades: FullSignal[] | null;
+  chosen: string | null;
+  onPick: (t: FullSignal) => void;
+  cancelled: string;
+  tag: ReactNode;
+  locale: Locale;
+}) {
   const t = own[locale];
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -134,7 +150,7 @@ export function Sea({ children, trades, chosen, onPick, cancelled, tag, locale }
       scene.current?.go(smooth(ramp(p, 0.06, 0.4)) - smooth(ramp(p, 0.44, 0.86)), eye);
       const beats = words.current?.children;
       if (!beats) return;
-      const show = [1 - ramp(p, 0.07, 0.16), Math.min(ramp(p, 0.17, 0.24), 1 - ramp(p, 0.36, 0.43)), Math.min(ramp(p, 0.52, 0.59), 1 - ramp(p, 0.73, 0.8)), ramp(p, 0.86, 0.94)];
+      const show = [1 - ramp(p, 0.07, 0.16), Math.min(ramp(p, 0.13, 0.18), 1 - ramp(p, 0.4, 0.45)), Math.min(ramp(p, 0.46, 0.51), 1 - ramp(p, 0.74, 0.79)), ramp(p, 0.8, 0.86)];
       show.forEach((v, i) => {
         const beat = beats[i] as HTMLElement | undefined;
         if (!beat) return;
@@ -190,7 +206,7 @@ export function Sea({ children, trades, chosen, onPick, cancelled, tag, locale }
           {has &&
             (["up", "down", "end"] as const).map((k) => (
               <div key={k} className={`sea-beat sea-${k}`}>
-                <p className="display text-[clamp(2rem,1.3rem+3.2vw,4.4rem)]">{t[k][0]}</p>
+                <p className="big sea-line">{t[k][0]}</p>
                 <p className="lead mt-3 max-w-[34ch]">{t[k][1]}</p>
                 {k === "end" && (
                   <a href="#replay" className="btn btn-solid mt-6">

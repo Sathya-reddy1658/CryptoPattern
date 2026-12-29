@@ -54,7 +54,7 @@ function StillGate() {
  * The way in. Swipe the card, or just scroll, and the candles of the gate slide apart. Then the page walks
  * through it, past a sign for everything that is inside.
  */
-export function Gate({ children, signs, card, locale }: { children: ReactNode; signs: string[]; card: { name: string; member: string; alt: string; brand: string }; locale: Locale }) {
+export function Gate({ children, signs, facts, card, locale }: { children: ReactNode; signs: string[]; facts: ReactNode; card: { name: string; member: string; alt: string; brand: string }; locale: Locale }) {
   const t = own[locale];
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -101,19 +101,21 @@ export function Gate({ children, signs, card, locale }: { children: ReactNode; s
       }
       const steps = hall.current?.children;
       if (steps) {
-        const walked = ramp(now, 0.1, 0.94) * (steps.length + 0.5);
+        // The last sign is still in front of you when the walk ends, so no screen is ever empty.
+        const walked = ramp(now, 0.1, 0.97) * steps.length;
+        const phone = window.innerWidth < 900;
         for (let i = 0; i < steps.length; i++) {
           // How far ahead this sign still is. 1 is right in front of you.
-          const far = (i + 1 - walked) * 1.5 + 1;
+          const far = (i + 1 - walked) * (phone ? 1.25 : 1.5) + 1;
           const sign = steps[i] as HTMLElement;
           const seen = now > 0.09 && far > 0.36 && far < 2.4;
           sign.style.visibility = seen ? "visible" : "hidden";
           if (!seen) continue;
-          sign.style.opacity = Math.min(ramp(far, 0.4, 0.72), 1 - ramp(far, 1.35, 1.95)).toFixed(3);
+          sign.style.opacity = (phone ? Math.min(ramp(far, 0.72, 0.84), 1 - ramp(far, 1.8, 2.05)) : Math.min(ramp(far, 0.38, 0.5), 1 - ramp(far, 1.6, 1.85))).toFixed(3);
           sign.style.transform = `translate(-50%, -50%) translate(${((i % 2 ? 1 : -1) * 9 * (1 / far - 0.4)).toFixed(2)}vw, ${((1 - 1 / far) * -7).toFixed(2)}svh) scale(${(1 / far).toFixed(3)})`;
         }
       }
-      if (flash.current) flash.current.style.opacity = ramp(now, 0.9, 1).toFixed(3);
+      if (flash.current) flash.current.style.opacity = (ramp(now, 0.9, 1) * 0.3).toFixed(3);
     };
     const near = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(frame);
@@ -141,6 +143,7 @@ export function Gate({ children, signs, card, locale }: { children: ReactNode; s
         <div aria-hidden className="gate-shade" />
         <div ref={text} className="shell gate-text">
           <div className="min-w-0">{children}</div>
+          {facts}
           <div className="gate-reader" data-open={opened}>
             <div className="gate-rail" aria-hidden>
               <span className="gate-slot" />
@@ -183,7 +186,7 @@ export function Gate({ children, signs, card, locale }: { children: ReactNode; s
             const [first, ...rest] = s.split(": ");
             return (
               <li key={s}>
-                <span className="display block text-[clamp(2.4rem,1.2rem+4.6vw,5.4rem)] text-[#ffedc2]">{first}</span>
+                <span className="big block text-[#ffedc2]">{first}</span>
                 {rest.length > 0 && <span className="mt-3 block text-[clamp(1.15rem,1rem+0.9vw,1.8rem)] font-semibold text-gold">{rest.join(": ")}</span>}
               </li>
             );

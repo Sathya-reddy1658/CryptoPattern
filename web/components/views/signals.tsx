@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import "@/components/scenes/poster.css";
 import "@/components/results/results.css";
 import { Counting } from "@/components/results/counting";
 import { Results } from "@/components/results/results";
@@ -48,6 +49,26 @@ export function SignalView({ locale }: { locale: Locale }) {
   );
 }
 
+const key = {
+  en: { one: "One block is one finished trade.", up: "Above the water: it made money.", down: "Under the water: it lost money." },
+  hinglish: { one: "Ek block matlab ek khatam trade.", up: "Paani ke upar: paisa bana.", down: "Paani ke neeche: paisa gaya." },
+};
+/** What the picture shows, readable before anything moves. */
+function Key({ locale }: { locale: Locale }) {
+  const k = key[locale];
+  return (
+    <div className="sea-key">
+      <p>{k.one}</p>
+      <p>
+        <i aria-hidden /> {k.up}
+      </p>
+      <p>
+        <i aria-hidden data-down /> {k.down}
+      </p>
+    </div>
+  );
+}
+
 export function ResultsView({ locale }: { locale: Locale }) {
   const c = resultsCopy[locale];
   return (
@@ -58,13 +79,14 @@ export function ResultsView({ locale }: { locale: Locale }) {
         locale={locale}
         after={
           <Counting rules={c.method.rules} locale={locale}>
-            <h2>{c.method.title}</h2>
+            <h2 className="big">{c.method.title}</h2>
             <p className="lead mt-4">{c.method.intro}</p>
           </Counting>
         }
       >
-        <h1>{c.hero}</h1>
+        <h1 className="big">{c.hero}</h1>
         <p className="lead mt-5 max-w-[42ch]">{c.sub}</p>
+        <Key locale={locale} />
       </Results>
       <div className="shell grid gap-x-16 gap-y-8 pb-28 pt-4 lg:grid-cols-2">
         <p className="border-l-4 border-room pl-5">{c.method.log}</p>

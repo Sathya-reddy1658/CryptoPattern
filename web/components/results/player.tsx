@@ -12,8 +12,36 @@ import { priceText, signedPercent, when, windowFor } from "@/lib/ui/signals";
 import { makeRun, partsOf, stateAt, type Run } from "./replay";
 
 const own = {
-  en: { play: "Play", stop: "Pause", again: "Play again", drag: "Drag through the trade", wait: "Not in the trade yet", running: "Result so far, after fees", final: "Final result, after fees", none: "Never entered. Nothing made, nothing lost.", size: "Where the trade's size went", open: "still open", older: "Older trade", newer: "Newer trade", parts: ["Not in yet", "Running"] },
-  hinglish: { play: "Chalao", stop: "Roko", again: "Phir chalao", drag: "Trade ko aage peeche kheencho", wait: "Abhi entry nahi hui", running: "Ab tak ka result, fees ke baad", final: "Aakhri result, fees ke baad", none: "Entry hui hi nahi. Na kuch bana, na gaya.", size: "Trade ka kaunsa hissa kahan band hua", open: "abhi khula", older: "Purana trade", newer: "Naya trade", parts: ["Entry baaki", "Chal raha"] },
+  en: {
+    play: "Play",
+    stop: "Pause",
+    again: "Play again",
+    drag: "Drag through the trade",
+    wait: "Not in the trade yet",
+    running: "Result so far, after fees",
+    final: "Final result, after fees",
+    none: "Never entered. Nothing made, nothing lost.",
+    size: "Where the trade's size went",
+    open: "still open",
+    older: "Older trade",
+    newer: "Newer trade",
+    parts: ["Not in yet", "Running"],
+  },
+  hinglish: {
+    play: "Chalao",
+    stop: "Roko",
+    again: "Phir chalao",
+    drag: "Trade ko aage peeche kheencho",
+    wait: "Abhi entry nahi hui",
+    running: "Ab tak ka result, fees ke baad",
+    final: "Aakhri result, fees ke baad",
+    none: "Entry hui hi nahi. Na kuch bana, na gaya.",
+    size: "Trade ka kaunsa hissa kahan band hua",
+    open: "abhi khula",
+    older: "Purana trade",
+    newer: "Naya trade",
+    parts: ["Entry baaki", "Chal raha"],
+  },
 };
 /** How long one trade plays, in seconds. */
 const LONG = 8;
@@ -160,7 +188,11 @@ export function Player({ signal, tallest, board, locale, onStep }: { signal: Ful
       <div className="min-w-0">
         {run ? (
           <>
-            <div role="img" aria-label={`${signal.symbol} ${signal.direction}. ${board.names.entry} ${signal.entry}, ${board.names.stop} ${signal.stop}, TP ${signal.targets.join(", ")}. ${signal.events.map((e) => board.events[e.kind]).join(", ")}.`} className="player-chart">
+            <div
+              role="img"
+              aria-label={`${signal.symbol} ${signal.direction}. ${board.names.entry} ${signal.entry}, ${board.names.stop} ${signal.stop}, TP ${signal.targets.join(", ")}. ${signal.events.map((e) => board.events[e.kind]).join(", ")}.`}
+              className="player-chart"
+            >
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
                 {posted && (
                   <>

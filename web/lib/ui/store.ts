@@ -5,7 +5,7 @@ import type { ProgressResponse } from "@/lib/contracts";
 import { emptyProgress, indiaDate } from "./progress";
 
 /** A value kept on this phone. Works without sign-in, and in private mode falls back to memory. */
-function createStore<T>(key: string, initial: T) {
+export function createStore<T>(key: string, initial: T) {
   let value = initial;
   let loaded = false;
   const listeners = new Set<() => void>();

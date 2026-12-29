@@ -1,0 +1,592 @@
+/* The trading screen. Colours, type and shapes come from styles/globals.css; this file only lays them out. */
+@layer components {
+  .text-down-soft {
+    color: var(--down-text);
+  }
+  .paper-shell {
+    padding: 4.75rem 0 3rem;
+  }
+  .paper-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    scroll-margin-top: 4.5rem;
+    gap: 1px;
+  }
+  .paper-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 0.5rem 1rem;
+  }
+  .paper-notes {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .paper-notes:empty {
+    display: none;
+  }
+  .paper-note {
+    border-left: 3px solid var(--gold);
+    background: var(--night-3);
+    padding: 0.75rem 1rem;
+  }
+  .paper-panel {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    background: var(--night-2);
+  }
+  .paper-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    background: var(--night);
+  }
+  .paper-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.5rem 1rem;
+  }
+  /* The big price changes many times a second, so only its colour moves. */
+  .paper-tick-up {
+    animation: paper-up 0.9s ease-out;
+  }
+  .paper-tick-down {
+    animation: paper-down 0.9s ease-out;
+  }
+  @keyframes paper-up {
+    from {
+      color: var(--up);
+    }
+  }
+  @keyframes paper-down {
+    from {
+      color: var(--down);
+    }
+  }
+  .paper-pick {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .paper-live {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--gold);
+  }
+  .paper-live i {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .paper-live[data-status="live"] {
+    color: var(--up);
+  }
+  .paper-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-block: 1px solid var(--rule);
+  }
+  .paper-tool {
+    display: flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.7rem;
+    font-weight: 650;
+  }
+  .paper-tool:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .paper-tool[aria-pressed="true"] {
+    box-shadow: inset 0 -3px 0 var(--room-2);
+    color: var(--room-2);
+  }
+  .paper-studies {
+    position: relative;
+  }
+  .paper-studies > div {
+    position: absolute;
+    right: 0;
+    z-index: 5;
+    width: max-content;
+    background: var(--night-3);
+    box-shadow: 0 0 0 1px var(--rule), 0 20px 50px rgb(0 0 0 / 0.6);
+  }
+  .paper-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .paper-chart {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .paper-chart:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* The name on a line. It is what a finger takes hold of. */
+  .paper-chip {
+    --tone: var(--fg);
+    position: absolute;
+    top: 0;
+    left: 0.5rem;
+    display: flex;
+    align-items: center;
+    max-width: calc(100% - 6rem);
+    visibility: hidden;
+    font-size: 0.875rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .paper-chip[data-tone="up"] {
+    --tone: var(--up);
+  }
+  .paper-chip[data-tone="down"] {
+    --tone: var(--down);
+  }
+  .paper-chip[data-tone="gold"] {
+    --tone: var(--gold);
+  }
+  .paper-chip[data-tone="wipe"] {
+    --tone: #c77dff;
+  }
+  .paper-chip-grab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    padding: 0 0.6rem;
+    background: var(--tone);
+    color: #0a0508;
+    font-weight: 600;
+    touch-action: none;
+  }
+  .paper-chip:not([data-fixed]) .paper-chip-grab {
+    cursor: ns-resize;
+  }
+  .paper-chip[data-fixed] .paper-chip-grab {
+    background: var(--night-3);
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--tone);
+  }
+  .paper-chip[data-beyond="below"] .paper-chip-grab::after {
+    content: "↓" / "";
+  }
+  .paper-chip[data-beyond="above"] .paper-chip-grab::after {
+    content: "↑" / "";
+  }
+  .paper-grip {
+    width: 0.5rem;
+    height: 0.75rem;
+    background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 5px);
+  }
+  .paper-chip button {
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--night-3);
+    box-shadow: inset 0 0 0 1px var(--tone);
+    font-size: 1.125rem;
+  }
+  @media (pointer: coarse) {
+    .paper-chip-grab {
+      min-height: 2.25rem;
+    }
+    .paper-chip button {
+      width: 2.5rem;
+      height: 2.25rem;
+    }
+  }
+
+  .paper-coin {
+    display: flex;
+    width: 100%;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 1rem;
+    text-align: left;
+  }
+  .paper-coin:hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+  .paper-coin[aria-current] {
+    background: color-mix(in oklab, var(--room) 22%, var(--night-2));
+    box-shadow: inset 3px 0 0 var(--room-2);
+  }
+
+  .paper-side {
+    display: grid;
+    align-content: center;
+    gap: 0.35rem;
+    min-height: 4.25rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  }
+  .paper-side[data-side="long"][aria-pressed="true"],
+  .paper-go[data-side="long"] {
+    background: var(--up);
+    color: #00170b;
+    box-shadow: none;
+  }
+  .paper-side[data-side="short"][aria-pressed="true"],
+  .paper-go[data-side="short"] {
+    background: var(--down);
+    color: #21000a;
+    box-shadow: none;
+  }
+  .paper-go {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    font-size: 1.0625rem;
+    font-weight: 750;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .paper-go:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  .paper-go:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  .paper-go:disabled {
+    background: var(--night-3);
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .paper-risk {
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    background: var(--gold);
+    color: #1d1000;
+    font-weight: 700;
+  }
+  .paper-add {
+    min-height: 2.75rem;
+    border: 1px dashed color-mix(in oklab, var(--tone, var(--up)) 70%, transparent);
+    padding-inline: 0.9rem;
+    font-weight: 650;
+    text-align: left;
+  }
+  .paper-add[data-tone="down"],
+  .paper-box[data-tone="down"] {
+    --tone: var(--down);
+  }
+  .paper-box[data-tone="up"] {
+    --tone: var(--up);
+  }
+  .paper-box {
+    --tone: var(--gold);
+    display: flex;
+    align-items: center;
+    border: 1px solid rgb(255 214 160 / 0.28);
+    border-left: 3px solid var(--tone);
+    background: var(--night);
+    padding: 0.4rem 0 0.4rem 0.75rem;
+  }
+  .paper-box:focus-within {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .paper-sum > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--rule);
+    padding-block: 0.35rem;
+  }
+  .paper-sum dt {
+    color: var(--muted);
+  }
+  .paper-sum dd {
+    font-weight: 650;
+    text-align: right;
+  }
+  .paper-place {
+    position: sticky;
+    bottom: 0;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(transparent, var(--night-2) 0.75rem);
+  }
+
+  .paper-desk {
+    padding: 1.5rem 1rem;
+  }
+  .paper-trade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.9rem;
+    background: var(--night-2);
+    box-shadow: inset 0 1px 0 var(--rule);
+    padding: 1rem;
+  }
+  .paper-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: 0.5rem 1rem;
+  }
+  .paper-facts dt {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .paper-facts dd {
+    font-weight: 650;
+  }
+  /* From the stop to the next target. The dark mark is the entry, the light one the price. */
+  .paper-track {
+    position: relative;
+    height: 0.5rem;
+    background: linear-gradient(90deg, rgb(255 74 104 / 0.55), rgb(255 74 104 / 0.12) var(--entry), rgb(25 245 140 / 0.12) var(--entry), rgb(25 245 140 / 0.55));
+  }
+  .paper-track i {
+    position: absolute;
+    top: -0.25rem;
+    left: var(--entry);
+    width: 2px;
+    height: 1rem;
+    background: var(--gold);
+  }
+  .paper-track i + i {
+    left: var(--now);
+    width: 0.875rem;
+    margin-left: -0.4375rem;
+    border-radius: 50%;
+    height: 0.875rem;
+    top: -0.1875rem;
+    background: var(--down);
+    box-shadow: 0 0 0 2px var(--night), 0 0 16px var(--down);
+  }
+  .paper-track[data-win="true"] i + i {
+    background: var(--up);
+    box-shadow: 0 0 0 2px var(--night), 0 0 16px var(--up);
+  }
+  .paper-end {
+    color: var(--down-text);
+    box-shadow: inset 0 0 0 1px rgb(255 74 104 / 0.6);
+  }
+  .paper-rules {
+    margin: 1rem 1rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Something happened to a trade. */
+  .paper-moment {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 6;
+    width: min(30rem, calc(100% - 1.5rem));
+    translate: -50% -50%;
+    background: rgb(5 6 10 / 0.94);
+    border-top: 4px solid var(--tone);
+    box-shadow: 0 0 90px color-mix(in oklab, var(--tone) 45%, transparent);
+    padding: 1.1rem 1.25rem 0.5rem;
+    animation: paper-moment 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .paper-moment .display {
+    font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
+    color: var(--tone);
+  }
+  /* Small news sits where the empty space is, so the lines stay in reach. */
+  .paper-moment[data-kind="entry"],
+  .paper-moment[data-kind="manual"] {
+    top: auto;
+    left: auto;
+    right: 5.5rem;
+    bottom: 2.5rem;
+    width: min(21rem, calc(100% - 6.5rem));
+    translate: none;
+  }
+  .paper-moment[data-kind="entry"] .display,
+  .paper-moment[data-kind="manual"] .display {
+    font-size: 1.6rem;
+  }
+  @keyframes paper-moment {
+    from {
+      opacity: 0;
+      transform: scale(1.25);
+    }
+  }
+
+  .paper-thumb,
+  .paper-sheet-top {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .paper-shell {
+      padding-inline: 1rem;
+    }
+    .paper-only-phone {
+      display: none;
+    }
+    .paper-pick {
+      pointer-events: none;
+    }
+    .paper-grid {
+      grid-template-columns: 13.5rem minmax(0, 1fr) 21.5rem;
+      grid-template-areas: "head head head" "notes notes notes" "coins main ticket" "desk desk desk";
+      column-gap: 0.5rem;
+    }
+    .paper-head {
+      grid-area: head;
+    }
+    .paper-notes {
+      grid-area: notes;
+      padding-bottom: 0.5rem;
+    }
+    .paper-coins,
+    .paper-main,
+    .paper-ticket {
+      height: max(36rem, calc(100dvh - 9rem));
+    }
+    .paper-coins {
+      grid-area: coins;
+    }
+    .paper-main {
+      grid-area: main;
+    }
+    .paper-ticket {
+      grid-area: ticket;
+    }
+    .paper-desk {
+      grid-area: desk;
+      padding-inline: 0;
+    }
+  }
+  @media (min-width: 1400px) {
+    .paper-grid {
+      grid-template-columns: 16rem minmax(0, 1fr) 24rem;
+    }
+  }
+
+  /* A phone: chart on top, everything else slides up from the thumb. */
+  @media (max-width: 1023px) {
+    .paper-moment[data-kind] {
+      left: 0.75rem;
+      right: 0.75rem;
+      top: auto;
+      bottom: 0.75rem;
+      width: auto;
+      translate: none;
+      padding: 0.75rem 1rem 0.25rem;
+    }
+    /* The sheets must be able to cover the site's own bottom menu. */
+    .paper-room {
+      isolation: auto;
+    }
+    .paper-bar {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+    .paper-day {
+      display: none;
+    }
+    .paper-stage {
+      height: max(17rem, 46svh);
+      flex: none;
+    }
+    .paper-tools {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .paper-tool {
+      padding-inline: 0.5rem;
+    }
+    .paper-studies {
+      position: static;
+    }
+    .paper-studies > div {
+      right: 0.5rem;
+      margin-top: 1px;
+    }
+    .paper-main {
+      position: relative;
+    }
+    .paper-shell {
+      padding-bottom: 9rem;
+    }
+    .paper-thumb {
+      position: fixed;
+      inset-inline: 0;
+      bottom: calc(3.8rem + env(safe-area-inset-bottom));
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: linear-gradient(transparent, var(--night) 40%);
+    }
+    .paper-panel {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 55;
+      height: 56dvh;
+      visibility: hidden;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.28s;
+      box-shadow: 0 -1px 0 var(--gold), 0 -30px 80px rgb(0 0 0 / 0.7);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .paper-coins {
+      height: 82dvh;
+    }
+    .paper-grid[data-sheet="ticket"] .paper-ticket,
+    .paper-grid[data-sheet="coins"] .paper-coins {
+      visibility: visible;
+      transform: none;
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .paper-sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.25rem 1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    /* The chart makes room, so the lines can be dragged while the order is open. */
+    .paper-grid[data-sheet="ticket"] :is(.paper-head, .paper-notes, .paper-tools) {
+      display: none;
+    }
+    .paper-grid[data-sheet="ticket"] .paper-stage {
+      height: calc(44dvh - 8.6rem);
+      min-height: 9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .paper-moment {
+      animation: none;
+    }
+    .paper-panel {
+      transition: none !important;
+    }
+  }
+  html[data-motion="off"] .paper-moment {
+    animation: none;
+  }
+}

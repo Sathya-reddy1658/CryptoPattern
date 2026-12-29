@@ -9,6 +9,8 @@ export const MAX_ACTIVE = 30;
 /** Per account until it is reset. Far above real use: stops one account from filling the database. */
 export const MAX_TRADES = 1000;
 export const MAX_IMPORT = 60;
+/** Changes to one guest trade that can be brought over. */
+export const MAX_ACTIONS = 100;
 export const RECENT = 50;
 export const CURVE_POINTS = 400;
 

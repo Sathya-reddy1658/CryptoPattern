@@ -385,43 +385,6 @@
       "href": "/hinglish/academy/guides/we-tested-45-patterns"
     }
   },
-  "scene9Record": {
-    "eyebrow": "Results",
-    "title": "Haare hue trade bhi yahin hain.",
-    "sub": "Har khatam signal list mein aata hai, fees kaat ke. Kharab wala chupke se hatana possible nahi.",
-    "columns": {
-      "closed": "Band hua",
-      "coin": "Coin",
-      "direction": "Side",
-      "ended": "Kaise khatam hua",
-      "result": "Fees ke baad"
-    },
-    "empty": "List pehle asli signal se shuru hogi. Tab tak dikhane ko kuch nahi, to dikha bhi nahi rahe.",
-    "button": {
-      "label": "Har band trade dekho",
-      "href": "/hinglish/results"
-    }
-  },
-  "scene10Tools": {
-    "eyebrow": "Free tools",
-    "title": "Leverage kheencho. Laal line ko apni taraf bhaagte dekho.",
-    "sub": "20x par lagbhag 5% ki chaal aur trade khatam. August 2017 se September 2026 tak Bitcoin lagbhag har aathve din apne open se itna gira.",
-    "slider": "Leverage",
-    "liquidationLabel": "Liquidation",
-    "entryLabel": "Tumhari entry",
-    "calculator": {
-      "title": "Yeh trade kitna bada hona chahiye?",
-      "risk": "Zyada se zyada itna jaaye to chalega",
-      "stop": "Stop kitna door",
-      "fees": "Fees, dono taraf",
-      "result": "Trade ka size",
-      "note": "Trade haare to lagbhag {risk} gaya. Zyada nahi, jab tak price stop ke upar se kood na jaaye."
-    },
-    "button": {
-      "label": "Saare calculator kholo",
-      "href": "/hinglish/tools"
-    }
-  },
   "scene11Pro": {
     "eyebrow": "PRO",
     "title": "Poora board, kuch dhaka hua nahi.",

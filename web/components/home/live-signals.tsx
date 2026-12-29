@@ -74,9 +74,12 @@ export function LiveSignals({ copy, words: w, board, locale, first }: { copy: Ho
           ))}
         </ul>
       )}
-      <div className="shell mt-10">
+      <div className="shell mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
         <Link href={href(locale, "/signals")} className="btn btn-solid">
           {copy.allButton}
+        </Link>
+        <Link href={href(locale, "/results")} className="link inline-flex min-h-11 items-center">
+          {w.results}
         </Link>
       </div>
     </section>

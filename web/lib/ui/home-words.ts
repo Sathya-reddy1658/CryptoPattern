@@ -52,10 +52,10 @@ export const homeWords = {
       entry: "Buy",
       last: "Last profit",
       open: "Open this signal",
+      results: "See every finished trade, losses too",
     },
     climb: { level: "Level {n}", free: "Free", can: "After this you can", lessons: "Lessons in this level" },
     wall: { open: "Open this pattern", cases: "{n} real cases tested", above: "Slightly above random entries. That could be luck.", below: "No better than random entries.", few: "Too few cases to judge.", left: "Turn left", right: "Turn right", model: "Clean model, not real prices" },
-    dial: { ends: "Forced exit at {price}", gone: "A fall of {move} and it's over", one: "With 1x there is no forced exit.", bad: "Write a number, like 500" },
     pro: { switchLabel: "Price" },
     behind: {
       proof: ["The whole story, and what we got wrong, is on the About page.", "None of the 45 patterns clearly beat random entries. We published every result.", "We're not registered with SEBI and we don't sell advice. Everything here is for education."],
@@ -125,10 +125,10 @@ export const homeWords = {
       entry: "Kharido",
       last: "Aakhri profit",
       open: "Yeh signal kholo",
+      results: "Har khatam trade dekho, loss bhi",
     },
     climb: { level: "Level {n}", free: "Free", can: "Iske baad aap kar paoge", lessons: "Is level ke lessons" },
     wall: { open: "Yeh pattern kholo", cases: "{n} asli case test kiye", above: "Bina soche entry se thoda upar. Yeh kismat bhi ho sakti hai.", below: "Bina soche entry se behtar nahi.", few: "Faisle ke liye case bahut kam.", left: "Baayein ghumao", right: "Daayein ghumao", model: "Saaf model, asli price nahi" },
-    dial: { ends: "{price} par forced exit", gone: "{move} gira aur khel khatam", one: "1x par forced exit nahi hota.", bad: "Number likho, jaise 500" },
     pro: { switchLabel: "Price" },
     behind: {
       proof: ["Poori kahani, galtiyon ke saath, About page par hai.", "45 mein se koi bhi pattern bina soche entry se saaf behtar nahi nikla. Humne har result chhaap diya.", "Hum SEBI mein registered nahi hain aur advice nahi bechte. Yahan sab seekhne ke liye hai."],

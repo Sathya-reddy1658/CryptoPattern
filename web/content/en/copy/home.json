@@ -385,43 +385,6 @@
       "href": "/academy/guides/we-tested-45-patterns"
     }
   },
-  "scene9Record": {
-    "eyebrow": "Results",
-    "title": "The losses are in here too.",
-    "sub": "Every finished signal goes on the list, after fees. Nobody can quietly delete a bad one.",
-    "columns": {
-      "closed": "Closed",
-      "coin": "Coin",
-      "direction": "Side",
-      "ended": "How it ended",
-      "result": "After fees"
-    },
-    "empty": "The list starts with our first real signal. Until then, there is nothing to brag about.",
-    "button": {
-      "label": "See every closed trade",
-      "href": "/results"
-    }
-  },
-  "scene10Tools": {
-    "eyebrow": "Free tools",
-    "title": "Drag the leverage. Watch the red line run at you.",
-    "sub": "At 20x, a move of about 5% ends the trade. Bitcoin fell that far below its daily open on about one day in eight, from August 2017 to September 2026.",
-    "slider": "Leverage",
-    "liquidationLabel": "Liquidation",
-    "entryLabel": "Your entry",
-    "calculator": {
-      "title": "How big should this trade be?",
-      "risk": "Most I'm okay losing",
-      "stop": "Stop distance",
-      "fees": "Fees, both ways",
-      "result": "Trade size",
-      "note": "Lose the trade and about {risk} is gone. Not more, unless price jumps past your stop."
-    },
-    "button": {
-      "label": "Open all the calculators",
-      "href": "/tools"
-    }
-  },
   "scene11Pro": {
     "eyebrow": "PRO",
     "title": "The board, with nothing covered up.",

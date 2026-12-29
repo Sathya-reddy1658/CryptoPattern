@@ -1,0 +1,363 @@
+/* The signals section: every signal is a lift in one building. Loaded by the signals pages only. */
+.tone-up { --tone: var(--up); --tone-text: var(--up); }
+.tone-down { --tone: var(--down); --tone-text: var(--down-text); }
+.tone-gold { --tone: var(--gold); --tone-text: var(--gold); }
+.tone-grey { --tone: #8e93a3; --tone-text: #c3c6d0; }
+.tone-pro { --tone: #ffe08a; --tone-text: #ffe08a; }
+
+.tower {
+  --h: 24rem;
+  --w: 6.4rem;
+  --deep: 130px;
+  --foot: 6.4rem;
+  position: relative;
+  background: radial-gradient(70% 60% at 50% 20%, color-mix(in oklab, var(--room) 34%, transparent), transparent), linear-gradient(#070b18, #05060a);
+  box-shadow: inset 0 1px 0 rgb(127 227 255 / 0.35);
+}
+@media (min-width: 900px) {
+  .tower {
+    --h: min(29rem, 52svh);
+    --w: 7.4rem;
+    --deep: 210px;
+  }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .tower { --h: 23rem; }
+}
+.tower-names {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  width: 3.6rem;
+  height: var(--h);
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(5 6 10 / 0.96) 55%, transparent);
+}
+.tower-names span {
+  position: absolute;
+  left: 0.6rem;
+  translate: 0 -112%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--tone-text);
+}
+.tower-view {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(127 227 255 / 0.4) transparent;
+  perspective: 640px;
+  perspective-origin: 50% 38%;
+  outline: none;
+}
+.hall {
+  position: relative;
+  width: max(100%, calc(var(--n) * var(--w) + 4.2rem));
+  height: calc(var(--h) + var(--foot));
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tip, 0deg)) rotateY(var(--turn, 0deg));
+  transition: transform 0.35s ease-out, width 0.5s;
+  animation: hall-in 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes hall-in {
+  from { transform: translateZ(-160px) rotateX(16deg); }
+}
+.hall-back {
+  position: absolute;
+  inset: 0 -45% auto;
+  height: var(--h);
+  transform: translateZ(calc(var(--deep) * -1));
+  background:
+    linear-gradient(rgb(127 227 255 / 0.13) 1px, transparent 1px) 0 0 / 100% 2.2rem,
+    linear-gradient(90deg, rgb(127 227 255 / 0.13) 1px, transparent 1px) 0 0 / 3.7rem 100%,
+    linear-gradient(#0c1738, #0a0c18 80%);
+}
+/* A floor: lit along its front edge, running back into the building. */
+.slab {
+  position: absolute;
+  inset-inline: -20% -20%;
+  top: calc(var(--y) * var(--h) / 100);
+  height: var(--deep);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: linear-gradient(color-mix(in oklab, var(--tone) 46%, transparent), color-mix(in oklab, var(--tone) 9%, transparent));
+  box-shadow: 0 -2px 0 var(--tone);
+  animation: slab-in 0.8s calc(var(--i) * 90ms) ease-out backwards;
+}
+@keyframes slab-in {
+  from { opacity: 0.25; }
+}
+.shaft {
+  position: absolute;
+  left: 3.9rem;
+  top: 0;
+  width: var(--w);
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--at) * 100%), 0, 0);
+  transition: transform 0.65s cubic-bezier(0.3, 0.9, 0.25, 1), opacity 0.3s, visibility 0.65s;
+}
+.shaft[data-out] { opacity: 0; visibility: hidden; transform: translate3d(calc(var(--at) * 100%), 3rem, -200px); }
+.shaft[data-on] { z-index: 2; }
+.shaft[data-on] .car-front { outline: 3px solid #fff; outline-offset: -3px; }
+.shaft-inside { position: absolute; inset: 0 0 auto; height: var(--h); transform-style: preserve-3d; }
+.shaft-side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--deep);
+  height: var(--h);
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, rgb(127 227 255 / 0.16), transparent);
+}
+.shaft-button { position: absolute; inset: 0; width: 100%; }
+.shaft-button:focus-visible { outline-offset: -4px; }
+.shaft-light {
+  position: absolute;
+  inset: 0 4% auto;
+  height: calc(var(--h) * 0.915);
+  transform: translateZ(-70px);
+  background: linear-gradient(transparent, color-mix(in oklab, var(--tone) 38%, transparent));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.shaft:hover .shaft-light { opacity: 0.45; }
+.shaft[data-on] .shaft-light { opacity: 1; }
+.shaft-label {
+  position: absolute;
+  inset: calc(var(--h) - 0.6rem) 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  line-height: 1.1;
+}
+.shaft[data-on] .shaft-label::after { content: ""; width: 60%; height: 3px; background: var(--tone); }
+.shaft-state { display: flex; align-items: center; gap: 0.25rem; max-width: 100%; padding-inline: 0.2rem; font-size: 0.8125rem; font-weight: 650; line-height: 1.05; color: var(--tone-text); text-align: center; }
+
+.cable { position: absolute; left: calc(50% - 1px); top: 0; width: 2px; height: 91%; transform: translateZ(-46px); background: rgb(255 255 255 / 0.16); }
+.trail {
+  position: absolute;
+  left: 27%;
+  right: 27%;
+  transform: translateZ(-50px);
+  background: linear-gradient(color-mix(in oklab, var(--up) 75%, transparent), color-mix(in oklab, var(--up) 12%, transparent));
+  transition: top 1.2s cubic-bezier(0.3, 0.8, 0.2, 1), height 1.2s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+[data-low="true"] .trail, .shaft[data-kind="stopped"] .trail { background: linear-gradient(color-mix(in oklab, var(--down) 12%, transparent), color-mix(in oklab, var(--down) 75%, transparent)); }
+/* Below the stop the shaft is closed off: the lift cannot fall further than this. */
+.brake {
+  position: absolute;
+  inset-inline: 12%;
+  transform: translateZ(-24px);
+  background: repeating-linear-gradient(135deg, rgb(255 197 61 / 0.2) 0 5px, transparent 5px 12px);
+  box-shadow: 0 -4px 0 var(--down);
+}
+.reached { position: absolute; right: 0.15rem; translate: 0 -115%; font-weight: 800; color: var(--up); }
+.car {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 0;
+  height: 3.5rem;
+  transform-style: preserve-3d;
+  transform: translate3d(0, calc(var(--y) * var(--h) / 100 - 100%), -14px);
+  transition: transform 1.2s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+.car > * { position: absolute; }
+.car-front {
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.1rem;
+  font-size: 0.9375rem;
+  font-weight: 750;
+  line-height: 1.05;
+  color: #04120b;
+  background: linear-gradient(color-mix(in oklab, var(--tone) 82%, #fff), var(--tone) 60%);
+  box-shadow: 0 0 34px color-mix(in oklab, var(--tone) 55%, transparent), inset 0 -3px 0 rgb(0 0 0 / 0.35);
+}
+.car-top { inset: 0 0 auto; height: 44px; transform-origin: top; transform: rotateX(-90deg); background: color-mix(in oklab, var(--tone) 55%, #fff); }
+.car-left, .car-right { top: 0; width: 44px; height: 100%; background: color-mix(in oklab, var(--tone) 45%, #000); }
+.car-left { left: 0; transform-origin: left; transform: rotateY(90deg); }
+.car-right { left: 100%; transform-origin: left; transform: rotateY(90deg); }
+.shaft-inside[data-low="true"], .row-mark[data-low] { --tone: #ff9f43; }
+.shaft[data-kind="stopped"] .car-front { color: #fff; background: linear-gradient(#a81c38, #5e0c1e); box-shadow: inset 0 0 0 2px var(--down); }
+.shaft[data-kind="stopped"] :is(.car-top, .car-left, .car-right) { background: #3f0915; }
+.shaft:is([data-kind="top"], [data-kind="ground"], [data-kind="parked"]) .car-front { color: var(--tone-text); background: linear-gradient(color-mix(in oklab, var(--tone) 34%, #0b0d14), color-mix(in oklab, var(--tone) 16%, #0b0d14)); box-shadow: inset 0 0 0 2px var(--tone); }
+.shaft:is([data-kind="top"], [data-kind="ground"], [data-kind="parked"]) :is(.car-top, .car-left, .car-right) { background: color-mix(in oklab, var(--tone) 28%, #05060a); }
+.shaft:is([data-kind="waiting"], [data-kind="cancelled"]) .car-front, [data-lost] .car-front { color: var(--tone-text); background: rgb(5 6 10 / 0.7); box-shadow: none; outline: 2px dashed var(--tone); outline-offset: -2px; }
+.shaft:is([data-kind="waiting"], [data-kind="cancelled"]) :is(.car-top, .car-left, .car-right), [data-lost] :is(.car-top, .car-left, .car-right) { display: none; }
+.shaft[data-kind="cancelled"] .car-front { background: linear-gradient(to top right, transparent 47%, var(--tone) 47% 53%, transparent 53%), rgb(5 6 10 / 0.8); }
+.shaft[data-kind="cancelled"] .car-front svg { display: none; }
+.shaft[data-kind="running"] .car-front::after, .shaft[data-kind="waiting"] .car-front::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--tone);
+  opacity: 0;
+  animation: call 2.6s ease-out infinite;
+}
+@keyframes call {
+  30% { opacity: 0.7; transform: none; }
+  80%, 100% { opacity: 0; transform: scale(1.22); }
+}
+[data-asleep] * { animation-play-state: paused !important; }
+
+/* Sealed doors. The picture is the same for every locked signal. */
+.lift-doors { position: absolute; inset: 0; overflow: hidden; }
+.shaft .lift-doors { inset: 6% 5% auto; height: calc(var(--h) * 0.85); transform: translateZ(-10px); }
+.lift-door {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  background:
+    linear-gradient(90deg, transparent 46%, rgb(255 240 190 / 0.4) 50%, transparent 54%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 9px),
+    linear-gradient(165deg, #f6cf6b, #a8741c 38%, #5d3c0c 72%, #c2902f);
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.lift-door-left { left: 0; box-shadow: inset -2px 0 0 #2a1a04; }
+.lift-door-right { right: 0; box-shadow: inset 2px 0 0 #2a1a04; }
+.lift-door-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0.6rem;
+  translate: -50% -50%;
+  rotate: 45deg;
+  color: #ffe08a;
+  background: #1a1206;
+  box-shadow: 0 0 0 2px #ffe08a, 0 0 26px rgb(255 197 61 / 0.6);
+  transition: opacity 0.3s;
+}
+.lift-door-seal > * { rotate: -45deg; }
+.lift-doors[data-open] .lift-door-left { transform: translateX(-101%); }
+.lift-doors[data-open] .lift-door-right { transform: translateX(101%); }
+.lift-doors[data-open] .lift-door-seal { opacity: 0; }
+
+/* The price, pulled between the stop and the next target. */
+.pull { position: relative; height: 0.7rem; overflow: hidden; background: color-mix(in oklab, var(--up) 30%, #0b0d14); }
+.pull-stop { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, var(--down), var(--gold)); transition: transform 1.2s cubic-bezier(0.3, 0.8, 0.2, 1); }
+.pull-mark { position: absolute; inset: 0; transition: transform 1.2s cubic-bezier(0.3, 0.8, 0.2, 1); }
+.pull-mark i { position: absolute; left: -2px; top: 0; width: 5px; height: 100%; background: #fff; }
+.route-line { stroke-dasharray: 1; }
+:is(a, button):is(:hover, :focus-visible) .route-line { animation: route 0.9s ease-out; }
+@keyframes route { from { stroke-dashoffset: 1; } }
+
+/* The list. Each state is built differently, not only coloured differently. */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.9rem 1.1rem 0.9rem 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--tone) 12%, var(--night-2)), var(--night-2) 60%);
+  transition: background 0.2s, translate 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.row:hover { translate: 6px 0; background: linear-gradient(90deg, color-mix(in oklab, var(--tone) 24%, var(--night-2)), var(--night-2) 80%); }
+.row-mark { align-self: stretch; display: grid; place-items: center; min-height: 3.2rem; margin-block: -0.9rem; color: var(--tone-text); background: color-mix(in oklab, var(--tone) 18%, transparent); }
+.row[data-kind="running"] .row-mark { color: #04120b; background: var(--tone); }
+.row[data-kind="stopped"] .row-mark { color: #fff; background: #8c1730; }
+.row[data-kind="waiting"] { background: transparent; outline: 2px dashed rgb(255 197 61 / 0.55); outline-offset: -2px; }
+.row[data-kind="cancelled"] { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 14px); }
+.row[data-kind="locked"] { background: linear-gradient(100deg, #4a3410, #1a1206 45%, #0b0906); box-shadow: inset 0 0 0 1px rgb(255 224 138 / 0.45); }
+.row[data-kind="locked"] .row-mark { overflow: hidden; background: none; position: relative; }
+.row .lift-doors .lift-door-seal { width: 1.9rem; height: 1.9rem; padding: 0.4rem; }
+.row-extra { grid-column: 2 / -1; }
+@media (min-width: 900px) {
+  .row { grid-template-columns: 4rem 19.5rem minmax(0, 1fr) minmax(9rem, auto); gap: 0 1.6rem; min-height: 5.4rem; }
+  .row-extra { grid-column: 3; grid-row: 1; }
+  .row-end { grid-column: 4; text-align: right; }
+}
+/* Fresh from the record: a short light over the row. */
+.fresh::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%); transform: translateX(-100%); animation: fresh 1.4s 0.3s ease-out; }
+@keyframes fresh { to { transform: translateX(100%); } }
+
+/* Stepping into a lift: what was touched grows into the signal page. */
+::view-transition-group(.step-in) { animation-duration: 0.52s; animation-timing-function: cubic-bezier(0.3, 0.9, 0.25, 1); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+.panel { background: linear-gradient(170deg, color-mix(in oklab, var(--tone, var(--room)) 17%, var(--night-2)), var(--night-2) 60%); box-shadow: inset 0 3px 0 var(--tone, var(--room-2)); }
+.panel.gold-edge { background: linear-gradient(150deg, #33240a, #0b0906 75%); }
+
+/* The signal page: the story beside a chart that runs into the lift shaft. */
+.ride { display: grid; gap: 1.5rem 3.5rem; }
+.ride-stage { position: sticky; top: 4.3rem; z-index: 5; margin-inline: -1.25rem; padding: 0.5rem 1.25rem 0; background: var(--night); overflow: hidden; }
+.ride-head { grid-row: 1; }
+@media (min-width: 1024px) {
+  .ride { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .ride-stage { grid-column: 1; grid-row: 1 / 3; align-self: start; top: 5.5rem; margin: 0; padding: 0; }
+  .ride-head { grid-column: 2; grid-row: 1; padding-bottom: 2.5rem; }
+  .ride-story { grid-column: 2; }
+}
+.chapter { padding: 1.5rem 0 3.5rem 1.4rem; box-shadow: inset 3px 0 0 rgb(255 255 255 / 0.16); transition: box-shadow 0.3s; }
+.chapter[data-on] { box-shadow: inset 5px 0 0 var(--tone); }
+@media (min-width: 1024px) { .chapter { min-height: 34svh; } .chapter:last-child { min-height: 52svh; } }
+.plan-floor { display: grid; grid-template-columns: 4.2rem auto 1fr; align-items: baseline; gap: 0 1rem; padding: 0.55rem 0.9rem; background: linear-gradient(90deg, color-mix(in oklab, var(--tone) 17%, transparent), transparent); box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--tone) 70%, transparent); }
+.plan-floor dd:last-child { text-align: right; line-height: 1.3; }
+.next-door { display: block; padding: 2rem 1.75rem 2.25rem; background: linear-gradient(150deg, color-mix(in oklab, var(--room) 34%, var(--night-2)), var(--night-2) 75%); box-shadow: inset 0 3px 0 var(--room-2); transition: translate 0.25s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.next-door-paper { color: #1a0800; background: var(--fire); box-shadow: none; }
+.next-door:hover { translate: 0 -5px; }
+
+.stage { --sh: 38svh; --sw: 4.6rem; }
+@media (min-width: 640px) { .stage { --sw: 8rem; } }
+@media (min-width: 1024px) { .stage { --sh: min(calc(100svh - 10.5rem), 44rem); --sw: 10rem; } }
+.stage-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--sw) auto; height: var(--sh); overflow: hidden; background: linear-gradient(90deg, transparent, rgb(63 140 255 / 0.12) 60%, transparent); }
+.stage-chart { position: relative; }
+.stage-chart g { transition: opacity 0.18s; }
+.stage-shaft { position: relative; overflow: hidden; perspective: 520px; perspective-origin: 20% 42%; }
+.stage-shaft > * { position: absolute; }
+.stage-back { inset: 0 -20% 0 -12%; transform: translateZ(-120px); background: linear-gradient(rgb(127 227 255 / 0.16) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, rgb(127 227 255 / 0.16) 1px, transparent 1px) 0 0 / 2.4rem 100%, #0b1530; }
+.stage-floor { inset-inline: 0; top: 0; height: 120px; transform-origin: top; transform: translateY(calc(var(--y) * var(--sh) / 100)) rotateX(-90deg); background: linear-gradient(color-mix(in oklab, var(--tone) 55%, transparent), transparent); box-shadow: 0 -2px 0 var(--tone); }
+.stage-cable { left: calc(50% - 1px); top: 0; width: 2px; height: 100%; transform: translateZ(-40px); background: rgb(255 255 255 / 0.2); }
+.stage-brake { left: 0; right: 0; top: 0; height: 5px; background: var(--down); box-shadow: 0 0 18px var(--down); transform: translateY(calc(var(--brake) * var(--sh) / 100 - 50%)); transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.25, 1); }
+.stage-car { inset: 0 16% auto; height: clamp(2.8rem, calc(var(--sw) * 0.62), 5.4rem); transform-style: preserve-3d; transform: translate3d(0, calc(var(--lift) * var(--sh) / 100 - 50%), -20px); transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1); }
+.stage-car > * { position: absolute; }
+.stage-car-front { inset: 0; display: grid; place-items: center; color: #04120b; background: linear-gradient(color-mix(in oklab, var(--tone) 80%, #fff), var(--tone) 60%); box-shadow: 0 0 44px color-mix(in oklab, var(--tone) 60%, transparent); }
+.stage-car-front svg { width: 45%; height: 60%; }
+.stage-car-top { inset: 0 0 auto; height: 60px; transform-origin: top; transform: rotateX(-90deg); background: color-mix(in oklab, var(--tone) 50%, #fff); }
+.stage-car-side { left: 0; top: 0; width: 60px; height: 100%; transform-origin: left; transform: rotateY(90deg); background: color-mix(in oklab, var(--tone) 45%, #000); }
+.stage[data-in="no"] .stage-car-front { color: var(--gold); background: rgb(5 6 10 / 0.75); outline: 2px dashed var(--gold); outline-offset: -2px; box-shadow: none; }
+.stage[data-in="no"] :is(.stage-car-top, .stage-car-side) { display: none; }
+.stage[data-kind="running"][data-in="yes"][data-low="true"] { --tone: #ff9f43; }
+.stage[data-kind="running"][data-low="true"] .stage-car-front svg { rotate: 180deg; }
+.stage[data-kind="stopped"] .stage-car-front { color: #fff; background: linear-gradient(#a81c38, #5e0c1e); box-shadow: inset 0 0 0 2px var(--down), 0 0 40px rgb(255 74 104 / 0.4); }
+.stage[data-kind="stopped"] :is(.stage-car-top, .stage-car-side) { background: #3f0915; }
+.stage[data-kind="stopped"][data-in="no"] .stage-car-front { color: var(--gold); background: rgb(5 6 10 / 0.75); box-shadow: none; }
+/* The price hangs on the lift, over the chart's last candles. */
+.stage-price { position: absolute; top: 0; right: 0; z-index: 1; padding: 0.15rem 0.8rem 0.15rem 0.6rem; font-weight: 750; color: #05060a; background: var(--fg); clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 50%, calc(100% - 0.5rem) 100%, 0 100%); transform: translateY(calc(var(--lift) * var(--sh) / 100 - 50%)); transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1); }
+.stage-names { position: relative; display: grid; align-content: start; padding-left: 0.6rem; font-size: 0.875rem; font-weight: 600; }
+@media (min-width: 640px) { .stage-names { font-size: 1.0625rem; } }
+.stage-names span { grid-area: 1 / 1; white-space: nowrap; line-height: 1.5rem; color: var(--tone-text); transform: translateY(calc(var(--y) * var(--sh) / 100 - 50%)); }
+.stage-names span[data-hit="true"]::after { content: " ✓"; font-weight: 800; }
+.stage-names [data-floor="stopped"][data-hit="true"]::after { content: " ✕"; }
+.vault-doors { position: relative; min-height: 13rem; box-shadow: 0 0 90px rgb(255 197 61 / 0.22); }
+@media (min-width: 1024px) { .vault-doors { min-height: calc(100svh - 9.5rem); } }
+.vault-doors .lift-door-seal { width: 5.5rem; height: 5.5rem; padding: 1.3rem; }
+.vault-doors::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 250 220 / 0.32) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat; animation: frost 6s ease-in-out infinite; }
+.ride-stage > .lift-doors .lift-door { animation: door-l 1s 0.25s cubic-bezier(0.7, 0, 0.2, 1) backwards; }
+.ride-stage > .lift-doors { pointer-events: none; }
+@keyframes door-l { from { transform: none; } }
+
+/* Locked signals in the list: a row of doors, not a stack of lines. */
+.sealed-row { display: grid; gap: 0.6rem; }
+@media (min-width: 900px) {
+  .sealed-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sealed-row .row { grid-template-columns: 5.5rem 1fr; gap: 0.3rem 1.2rem; padding-block: 1.2rem; height: 100%; }
+  .sealed-row .row-mark { grid-row: 1 / 4; margin-block: -1.2rem; }
+  .sealed-row :is(.row-extra, .row-end) { grid-column: 2; grid-row: auto; text-align: left; }
+}
+@media (max-width: 899px) {
+  .row { grid-template-columns: 3.2rem minmax(0, 1fr); }
+  .row-mark { grid-row: 1 / 4; }
+  .row-extra { grid-column: 2; }
+  .row-end { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+}

@@ -1,0 +1,76 @@
+{
+  "note": "Homepage copy. Scenes follow build/02-frontend-prompt.md. Same keys in en and hinglish. Prices here are made up, so anything using them must show exampleLabel on screen.",
+  "common": {
+    "exampleLabel": "Example",
+    "exampleNote": "Prices banaye hue hain, bas signal samjhane ke liye",
+    "educationLine": "Seekhne ke liye hai, financial advice nahi",
+    "nav": { "signals": "Signals", "results": "Results", "academy": "Academy", "howToUse": "Kaise use karein", "tools": "Tools", "pro": "PRO", "signIn": "Sign in", "menu": "Menu", "close": "Band karo", "language": "English" },
+    "skipToContent": "Seedha content par jao"
+  },
+  "scene1Loader": { "status": "Pehli candle jal rahi hai", "skip": "Skip" },
+  "scene2Hero": {
+    "eyebrow": "Crypto signals + free trading course",
+    "headlineOptions": [
+      { "id": "a", "lines": ["Trade lene se pehle", "poora trade dekho."], "recommended": true, "why": "Signal mein kya milta hai, seedha bol deta hai. Saath wala terminal wahi dikhata hai." },
+      { "id": "b", "lines": ["Entry. Stop.", "Teen target. Chalo."], "why": "Sabse chhota aur sabse tez. Har word alag se girega to mast lagega." },
+      { "id": "c", "lines": ["Chart padho.", "Trade chalao."], "why": "Seekhna aur signals, dono ko barabar jagah." }
+    ],
+    "sub": "Kahan ghusna hai, kahan nikalna hai aur kyun, sab ek signal mein. Setup khud pakadna ho to course free hai.",
+    "subShort": "Kahan ghusna hai, kahan nikalna hai, aur kyun.",
+    "primaryButton": "Live signals dekho",
+    "secondaryButton": "Free course shuru karo",
+    "scrollHint": "Scroll karo, trade chalega",
+    "terminal": {
+      "title": "BTC/USDT · 4h",
+      "direction": "LONG",
+      "pattern": "Bull flag",
+      "labels": { "entry": "Entry", "stop": "Stop", "tp1": "TP1", "tp2": "TP2", "tp3": "TP3", "price": "Price" },
+      "values": { "entry": 60000, "stop": 58800, "tp1": 61200, "tp2": 62400, "tp3": 64200 },
+      "log": [
+        { "at": "waiting", "text": "60,000 ka wait hai" },
+        { "at": "active", "text": "Entry ho gayi. Stop 58,800 par" },
+        { "at": "tp1", "text": "TP1 laga. Stop ab entry par" },
+        { "at": "tp2", "text": "TP2 laga. Stop ab TP1 par" },
+        { "at": "tp3", "text": "TP3 laga. Trade khatam" }
+      ],
+      "replay": "Phir se",
+      "altText": "Bitcoin ka example trade. Price 60,000 par entry leta hai, 61,200, 62,400 aur 64,200 ke teen target chhoota hai, aur har baar stop upar aata hai."
+    }
+  },
+  "scene3Ticker": { "label": "Live prices", "change": "24h", "paused": "Prices ruke hue hain", "error": "Prices abhi nahi aa rahe. Dobara try kar rahe hain.", "updated": "{time} ko update hua" },
+  "scene4Story": {
+    "eyebrow": "Ek signal, shuru se end tak",
+    "title": "Scroll karo. Steering tumhare haath mein.",
+    "beats": [
+      { "id": "chaos", "line": "Yeh hai market.", "detail": "Har minute hazaaron trade. Aur har kisi ke paas ek tip.", "short": "Yeh hai market. Shor hi shor." },
+      { "id": "candles", "line": "Ab dhyan se dekho.", "detail": "Saara shor candle mein aa gaya. Open, high, low, close.", "short": "Wahi shor, ab candle mein." },
+      { "id": "flag", "line": "Woh raha. Dikha?", "detail": "Pehle seedhi chadhai, phir chhota sa aaram. Isko bolte hain bull flag.", "short": "Chadhai, phir aaram. Bull flag." },
+      { "id": "levels", "line": "Paanch line. Yahi plan hai.", "detail": "Ek entry. Ek stop. Teen target. Price hilne se pehle sab tay.", "short": "Ek entry. Ek stop. Teen target." },
+      { "id": "tp1", "line": "TP1 laga. Stop entry par.", "detail": "Thoda profit book. Baaki ka exit ab wahin, jahan khareeda tha.", "short": "TP1 laga. Stop entry par." },
+      { "id": "tp2", "line": "TP2 bhi. Stop aur upar.", "detail": "Sochna nahi pada. Yeh step pehle se likha tha.", "short": "TP2 bhi. Stop aur upar." },
+      { "id": "tp3", "line": "TP3. Khatam.", "detail": "Trade band. Phone side mein. Jao, chai piyo.", "short": "TP3. Khatam." },
+      { "id": "rewind", "line": "Ruko. Rewind.", "detail": "Wahi coin. Wahi flag. Wahi paanch line.", "short": "Wahi setup. Ek baar aur." },
+      { "id": "fail", "line": "Aisa bhi hota hai.", "detail": "Stop isi din ke liye hai. Utna hi gaya jitna tumne tay kiya tha. Agle trade ke liye tum abhi bhi khade ho.", "short": "Aisa bhi hota hai. Stop isi din ke liye hai." },
+      { "id": "card", "line": "Poori kahani, ek card par.", "detail": "Coin, direction, entry, stop, target, wajah.", "short": "Poori kahani, ek card par." }
+    ],
+    "lineLabels": { "entry": "Entry 60,000", "stop": "Stop 58,800", "tp1": "TP1 61,200", "tp2": "TP2 62,400", "tp3": "TP3 64,200" },
+    "partLabels": { "pole": "Pole", "flag": "Flag", "breakout": "Breakout candle" },
+    "stopMovedLabel": "Stop entry par aa gaya",
+    "stopHitLabel": "Stop laga. Trade khatam.",
+    "costNote": "Fees aur tez market mein asli exit line se kharab ho sakta hai.",
+    "skip": "Story skip karo",
+    "altText": "Ek example signal do baar. Pehli baar price bull flag se nikal kar teen target chhoota hai aur stop upar aata jata hai. Doosri baar wahi setup fail hota hai aur stop lag jata hai."
+  },
+  "scene5Signals": {
+    "eyebrow": "Live signals",
+    "title": "Abhi board par kya chal raha hai",
+    "sub": "Koi bhi kholo. Chart, levels aur wajah, sab andar hai.",
+    "filters": { "all": "Sab", "active": "Chalu", "waiting": "Wait mein", "closed": "Band", "long": "Long", "short": "Short", "coin": "Coin" },
+    "status": { "waiting": "Entry ka wait", "active": "Chalu hai", "tp1": "TP1 laga", "tp2": "TP2 laga", "tp3": "TP3 laga", "stopped": "Stop laga", "breakeven": "Entry par band", "closed": "Band", "cancelled": "Cancel" },
+    "card": { "entry": "Entry", "stop": "Stop", "targets": "Target", "now": "Abhi", "reason": "Kyun", "posted": "{time} ko aaya", "open": "Signal kholo" },
+    "locked": { "badge": "PRO", "title": "Yeh wala PRO ka hai", "text": "Band hote hi poora yahin dikhega, jeete ya haare.", "button": "PRO dekho" },
+    "empty": { "title": "Abhi koi signal open nahi. Normal hai.", "text": "Saaf setup nahi, to signal nahi. Jab aata hai to aisa dikhta hai.", "button": "Example signal dekho" },
+    "error": { "title": "Board load nahi hua", "text": "Net check karo aur phir try karo.", "button": "Phir try karo" },
+    "allButton": "Saare signals dekho"
+  }
+}

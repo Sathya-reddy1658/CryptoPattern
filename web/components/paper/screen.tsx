@@ -432,7 +432,8 @@ export function OrderPanel({ panel, coin, step, onStep, onClose }: { panel: Pane
   const { order, words: w } = panel;
   const simple = order.mode === "simple";
   return (
-    <aside data-keep-clear data-name="ticket" data-mode={order.mode} aria-label={w.order} className="paper-panel paper-ticket">
+    // Before anything is planned its lower part is empty, and the assistant may stand there.
+    <aside data-keep-clear={order.mode === "full" || order.chosen ? "" : undefined} data-name="ticket" data-mode={order.mode} aria-label={w.order} className="paper-panel paper-ticket">
       <Split panel="ticket" label={w.sizeTicket} />
       <SheetTop title={`${coin} ${order.draft.side === "long" ? w.long : w.short}`} note={simple ? put(w.step, { n: step }) : undefined} onClose={onClose} words={w} />
       <div className="paper-mode">

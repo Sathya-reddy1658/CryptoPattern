@@ -116,8 +116,8 @@ export function FirstCandle({ words: w }: { words: PatternCopy["candle"] }) {
         >
           <i aria-hidden>↕</i>
           <b>
-            {!touched && <em>{w.drag}</em>}
             {w.now}
+            {!touched && <em>{w.drag}</em>}
           </b>
         </span>
       </div>

@@ -115,6 +115,7 @@
 }
 .one-hand em {
   display: block;
+  margin-top: 0.4rem;
   color: var(--gold);
   font-style: normal;
 }

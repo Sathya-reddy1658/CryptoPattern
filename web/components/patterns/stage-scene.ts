@@ -371,7 +371,7 @@ export class StageScene {
       [this.good, 1, win, 1 - lose * 0.95],
       [this.bad, -1, lose, 1],
     ] as const;
-    for (const [road, side, run, share] of runs) road.forEach((c, i) => void this.candle(c, n + i, side * (0.8 + i * 0.55), clamp(run * (road.length + 1) - i), whole * share, 0.4));
+    for (const [road, side, run, share] of runs) road.forEach((c, i) => void this.candle(c, n + i, side > 0 ? 0.8 + i * 0.55 : -0.2, clamp(run * (road.length + 1) - i), whole * share, 0.4));
 
     // The gold line of random entries marks its score in the wall of cases, once the reader asks for the numbers.
     const { tower } = this;

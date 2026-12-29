@@ -101,6 +101,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
   const other = Math.max(0, 1 - star.worked - star.failed);
   const apart = star.low > star.chance || star.high < star.chance;
   const cases = star.cases.toLocaleString("en-IN");
+  const random = Math.round(star.chance * star.cases).toLocaleString("en-IN");
   const lines = [
     { name: p.entry, title: w.waitTitle, text: w.wait[star.direction], tone: "var(--gold)" },
     { name: p.target, title: w.hopeTitle, text: w.hopeText, tone: "var(--up)" },
@@ -135,7 +136,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               <p className="says">{patternSays[slug][locale]}</p>
               <p className="text-muted">{patternWhat[slug][locale]}</p>
               <Direction direction={star.direction} text={w.way[star.direction]} />
-              <p className="num">{fill(w.test, { worked: data.worked.toLocaleString("en-IN"), cases })}</p>
+              <p className="num">{fill(w.test, { worked: data.worked.toLocaleString("en-IN"), cases, random })}</p>
             </div>
             <p className="stage-hint">
               <span aria-hidden>↓</span> {w.scroll}
@@ -184,7 +185,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               ))}
             </p>
             <p className="mt-3 text-lg font-bold text-gold">{meaning(star, w)}</p>
-            <p className="num mt-1">{fill(w.countRandom, { n: Math.round(star.chance * star.cases).toLocaleString("en-IN") })}</p>
+            <p className="num mt-1">{fill(w.countRandom, { n: random })}</p>
             <p className="num mt-2 text-base">
               {w.countText} {fill(w.countFailed, { n: data.failed.toLocaleString("en-IN") })} {rest > 0 && (rest === 1 ? w.restOne : fill(w.rest, { n: rest.toLocaleString("en-IN") }))}
             </p>

@@ -1,6 +1,6 @@
 # Draft: privacy text for the assistant
 
-**DRAFT for the owner and a lawyer. Not live, and not legal advice.** The assistant uses the Claude API, chosen by the owner on 29 December 2026. This text must be in `content/<locale>/pages/privacy.mdx`, after "If you join a waiting list", **before any visitor can use the assistant.**
+**DRAFT for the owner and a lawyer. Not live, and not legal advice.** Since 29 December 2026 this text is also in `content/<locale>/pages/privacy.mdx`. That page is itself a draft: search engines may not have it, and the owner and a lawyer must approve it before launch. The assistant uses the Claude API, chosen by the owner on 29 December 2026. This text must be in `content/<locale>/pages/privacy.mdx`, after "If you join a waiting list", **before any visitor can use the assistant.**
 
 ## English
 

@@ -1,0 +1,14 @@
+{
+  "title": "Contact aur shikayat",
+  "description": "Yeh site kaun chalata hai, kahan likhna hai, aur shikayat ka kya hota hai: 48 ghante mein jawaab, ek mahine mein hal.",
+  "intro": "Koi sawaal hai, lesson mein galti dikhi, ya kuch gadbad hui? Humein likho. Padhne wala insaan hai.",
+  "sections": [
+    { "id": "write", "title": "Humein likho", "text": "Sawaal ho ya site par koi galti, dono ke liye: {contactEmail}. Kisi page ki baat hai to uska link bhi bhej do." },
+    { "id": "complaint", "title": "Shikayat karo", "text": "Shikayat {complaintsName} dekhte hain. {complaintsEmail} par email karo ya {complaintsPhone} par call karo. Batao kya hua, kab hua, aur tum humse kya chahte ho." },
+    { "id": "after", "title": "Uske baad kya hoga", "list": ["48 ghante ke andar hum batayenge ki shikayat mil gayi, aur jaisi humne likhi hai uski copy bhi bhejenge.", "Ek mahine ke andar hal, ya seedha jawaab ki kyun nahi ho sakta.", "Iske liye koi tumse password, OTP, wallet ke shabd ya paisa nahi maangega."] },
+    { "id": "who", "title": "Site kaun chalata hai", "text": "{legalName}, {address}." },
+    { "id": "fake", "title": "Hamare naam se message aaya?", "text": "Hum kabhi pehle message nahi karte, aur tumhara paisa kabhi nahi rakhte. Hamare naam se koi aisa kare to woh nakli hai. Paisa mat bhejo. Screenshot humein bhej do." }
+  ],
+  "report": "Nakli group ne thag liya? Pehle ek ghante mein kya karna hai, yahan padho.",
+  "reportHref": "/hinglish/academy/guides/what-to-do-if-cheated"
+}

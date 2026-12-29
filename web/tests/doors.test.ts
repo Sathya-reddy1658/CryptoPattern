@@ -14,6 +14,12 @@ import { captureEmails, SITE, signIn, signInAdmin } from "./setup";
 
 const at = vi.hoisted(() => ({ cookie: "" }));
 vi.mock("@/server/assistant/model", async (original) => ({ ...(await original<object>()), chatModel: () => world.model }));
+// Outside a real build this reads all 400 pages again for every picture. Once is enough here.
+vi.mock("@/lib/seo/share", async (original) => {
+  const real = await original<typeof import("@/lib/seo/share")>();
+  let pages: ReturnType<typeof real.sharePages> | undefined;
+  return { ...real, sharePages: () => (pages ??= real.sharePages()) };
+});
 // Drawing needs files this test world cuts off. What matters here: which page is asked for, and by whom.
 vi.mock("@/lib/seo/share-image", () => ({ drawShareImage: (page: object) => new Response(JSON.stringify(page), { headers: { "content-type": "image/png" } }) }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ cookie: at.cookie }) }));

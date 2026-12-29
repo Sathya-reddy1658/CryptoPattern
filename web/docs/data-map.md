@@ -30,7 +30,7 @@ Learning and reading signals need no account. Without one, nothing is stored abo
 | Data | Table | Why | Kept until |
 |---|---|---|---|
 | Email, which list (PRO or the app), language, consent version, date | `waitlist` | One email when PRO or the app is ready | They use the removal link, or delete an account with the same email |
-| Assistant, for a guest who accepted the notice: a random number in a cookie (`cp_guest`), and today's count under a scrambled form of it | `assistant_usage` | The daily limit, and remembering the notice and the 18+ answer | Cookie: 30 days. Count: the next day's clean-up |
+| Assistant, for a guest who accepted the notice: a random number in a cookie (`cp_guest`, on https `__Host-cp_guest`), and today's count under a scrambled form of it | `assistant_usage` | The daily limit, and remembering the notice and the 18+ answer | Cookie: 30 days. Count: the next day's clean-up |
 
 Paper trading without an account stays in that browser only (`cp.paper` and `cp.paper.*`). It reaches us only if the person signs in and taps "Bring them over". The browser's copy is then emptied.
 
@@ -39,6 +39,7 @@ The owner can download the waiting list as a file. Copies on a computer are not 
 Also stored, but not readable as personal data:
 
 - **Request counts** (`rate_limits`): a scrambled key made from the network address, email or account id, used to stop abuse. Up to 1 hour, or 24 hours for assistant questions by guests, then the daily clean-up.
+- **Security log** (`security_events`): what was refused or looked unusual, for example a wrong code or too many requests, with the time in UTC. The account and the network address are stored only in scrambled form: the same person always gives the same letters, but the letters cannot be turned back without our secret key. No emails, codes, tokens, questions or readable addresses. 365 days, then the daily clean-up. At most 1,000 entries of each kind a day.
 - **Assistant cost** (`assistant_spend`): dollars, calls and word counts for each day. Nothing about who asked or what.
 - **Admin records** (`audit_log`): what admins did, under an internal id with no email. Kept permanently, because an audit log that can be deleted proves nothing.
 
@@ -71,11 +72,21 @@ Choose the regions when these are set up, and list them in the privacy policy.
 | Withdraw consent | Delete the account: both consents are needed to hold one. For a waiting list or signal emails, the link in every email |
 | Correct data | Journal trades and settings can be changed at any time. Changing the email address is not built: delete and join again |
 
-Deletion is immediate in the live database. Neon keeps a restore history, now set to 6 hours, so deleted data can still exist there until that window passes. Put the final length in the privacy policy.
+### What goes at once, and what stays
+
+| | What | Why |
+|---|---|---|
+| **At once** | The account, every session on every device, progress, journal, paper trades, risk settings, PRO access, email settings, consents, and waiting list entries with the same email | They belong to the person |
+| **About two weeks** | Daily backup copies on the owner's Mac: the newest 14 of each database. Copies made by hand before a change stay until the owner deletes them | To repair the site after a fault |
+| **Up to one year** | Scrambled entries in the security log | To notice attacks and find out what happened |
+| **Always** | Admin records (`audit_log`), for example "PRO given", under an internal number with no email | A log that can be deleted proves nothing |
+
+With Neon as the live database, its own restore history (now set to 6 hours) also counts. So never promise that everything disappears at once. Put the final lengths in the privacy policy.
 
 ## Still to decide
 
+- **For the lawyer:** is it enough to keep network addresses in scrambled form only, or must readable ones be kept, and for how long? CERT-In asks for 180 days of logs. Until there is an answer we store none in readable form.
 - Privacy policy text and its version. When it changes, update `CONSENT_VERSIONS` in `server/auth.ts`. Asking existing users to accept a new version is not built.
 - A contact for privacy complaints.
-- Who tells users and the Data Protection Board if there is a breach, and how fast.
+- Who tells users and the Data Protection Board if there is a breach. The steps are in `docs/incident-plan.md`.
 - Whether ticking "I am 18 or older" is enough. It is a statement by the visitor, not a check.

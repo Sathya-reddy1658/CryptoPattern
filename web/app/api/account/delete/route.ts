@@ -14,6 +14,7 @@ export const GET = route({ name: "delete-page", max: 120, windowSeconds: 60 }, a
   htmlPage(
     "Delete your account",
     `<p>This removes your account, lesson progress, streak, trade journal, saved settings, any PRO access, and your place on our waiting lists. It cannot be undone.</p>
+<p>A few things stay for a while. Backup copies are replaced within about two weeks. Our security log keeps scrambled entries without your name or email for up to one year, so we can find out about attacks.</p>
 <p>Enter your email and we will send you a link to confirm.</p>
 <form method="post" action="/api/account/delete/request"><label>Email <input type="email" name="email" required autocomplete="email"></label><button>Send the link</button></form>`,
   ),

@@ -4,6 +4,7 @@ const LINKS = [
   ["/admin", "Overview"],
   ["/admin/signals", "Signals"],
   ["/admin/breakdowns", "Breakdowns"],
+  ["/admin/content", "Pages"],
   ["/admin/pro", "PRO"],
   ["/admin/waitlist", "Waiting list"],
   ["/admin/flags", "Settings"],

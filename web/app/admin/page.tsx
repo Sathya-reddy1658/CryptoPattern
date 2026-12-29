@@ -37,7 +37,7 @@ export default async function OverviewPage() {
     recentSpend(),
   ]);
   const groups = Object.entries(Object.groupBy(content, (p) => `${p.locale} / ${p.type}`));
-  const unfinished = content.filter((p) => p.status !== "reviewed");
+  const unfinished = content.filter((p) => p.status !== "reviewed").length;
   return (
     <>
       <AdminHeader title="Overview" />
@@ -106,17 +106,12 @@ export default async function OverviewPage() {
               ))}
             </Table>
           )}
-          {unfinished.length > 0 && (
-            <details className="mt-4">
-              <summary className="cursor-pointer">Pages not reviewed yet ({unfinished.length})</summary>
-              <ul className="list-disc pl-6">
-                {unfinished.map((p) => (
-                  <li key={`${p.locale}/${p.type}/${p.slug}`}>
-                    {p.locale}/{p.type}/{p.slug}: {p.title || "no title"} (updated {p.updated || "unknown"})
-                  </li>
-                ))}
-              </ul>
-            </details>
+          {unfinished > 0 && (
+            <p className="mt-2">
+              <a href="/admin/content" className="underline">
+                {unfinished} pages not reviewed yet
+              </a>
+            </p>
           )}
         </section>
       </main>

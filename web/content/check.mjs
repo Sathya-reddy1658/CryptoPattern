@@ -120,7 +120,7 @@ for (const [key, p] of pages) {
 }
 
 // Openings: every page starts with its own hook, and no trick is used again and again.
-const DULL = /^(in this (lesson|guide|article|page)|this (lesson|guide|page) (will|covers|explains)|is lesson mein|is guide mein|let'?s (learn|look at|dive)|welcome|have you ever|imagine|aaj hum|.{3,40} (is|refers to) an? .{0,40}(pattern|term|candle|indicator|tool)\b)/i;
+const DULL = /^(in this (lesson|guide|article|page)|this (lesson|guide|page) (will|covers|explains)|is lesson mein|is guide mein|let'?s (learn|look at|dive)|welcome|have you ever|imagine|aaj hum|[^.]{3,40} (is|refers to) an? [^.]{0,40}(pattern|term|candle|indicator|tool)\b)/i;
 const openings = new Map();
 for (const p of pages.values()) {
   const first = p.body.split("\n").map((l) => l.trim()).find((l) => l && !l.startsWith("[OWNER") && !l.startsWith("#")) ?? "", plain = first.replace(/\*\*|\[([^\]]*)\]\([^)]*\)/g, "$1").toLowerCase();

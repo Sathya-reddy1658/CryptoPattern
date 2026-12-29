@@ -10,8 +10,8 @@ export interface NavItem {
 const paper: Text = { en: "Paper trading", hinglish: "Paper trading" };
 const paperShort: Text = { en: "Practice", hinglish: "Practice" };
 
-/** Every menu on the site is built from this list. */
-export function navItems(locale: Locale) {
+/** Every menu on the site is built from this list. `contact` is true once the owner's details are filled in. */
+export function navItems(locale: Locale, contact = false) {
   const n = homeCopy[locale].common.nav;
   const item = (id: string, path: string, label: string): NavItem => ({ id, href: href(locale, path), label });
   const all = {
@@ -43,7 +43,7 @@ export function navItems(locale: Locale) {
     footer: [
       [all.signals, all.results, all.paper, all.tools, all.journal, all.pro],
       [all.academy, all.patterns, all.glossary, all.guides, all.howTo],
-      [all.about, all.faq, all.risk, all.privacy, all.terms],
+      [all.about, ...(contact ? [item("contact", "/contact", locale === "en" ? "Contact" : "Contact karo")] : []), all.faq, all.risk, all.privacy, all.terms],
     ],
   };
 }

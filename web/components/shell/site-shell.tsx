@@ -4,6 +4,7 @@ import assistantEn from "@/content/en/copy/assistant.json";
 import assistantHi from "@/content/hinglish/copy/assistant.json";
 import { brand, isSet, taglineIn } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
+import { contactReady } from "@/lib/seo";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href, langTag } from "@/lib/ui/i18n";
 import { navItems } from "@/lib/ui/nav";
@@ -22,7 +23,7 @@ const assistantCopy = { en: assistantEn, hinglish: assistantHi };
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const en = locale === "en";
   const { nav, skipToContent } = homeCopy[locale].common;
-  const items = navItems(locale);
+  const items = navItems(locale, contactReady());
   return (
     <div lang={langTag[locale]} className="flex min-h-dvh flex-col">
       <a href="#main" className="fixed left-3 top-3 z-[90] -translate-y-24 bg-gold px-4 py-3 font-bold text-black focus:translate-y-0">

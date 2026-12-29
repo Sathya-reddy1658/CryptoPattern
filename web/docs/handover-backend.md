@@ -1,6 +1,6 @@
 # Backend handover, version 2
 
-Branch `backend`, in the worktree `.worktrees/backend/`. Committed on this computer only. **Not pushed**, because the GitHub repo is public. Nothing was deployed, bought or signed up for.
+Branch `backend`, in the worktree `.worktrees/backend/`. Committed on this computer only. **Not pushed**, because the GitHub repo is public. Nothing was deployed or bought.
 
 ## Your prompt, item by item
 
@@ -19,7 +19,7 @@ Branch `backend`, in the worktree `.worktrees/backend/`. Committed on this compu
 | 11 | Sample data command | **Done.** `npm run signals:sample` |
 | | Quality and tests | **Done.** See below |
 | | Migrations on a new and an existing database | **Done.** Your local database was upgraded, not reset. Your account and all 108,533 saved candles are unchanged |
-| | Vercel and Neon | **Not tested.** They do not exist yet |
+| | Vercel and Neon | **Not tested.** The Neon project exists but is still empty. Vercel is not set up |
 
 ## What was checked
 
@@ -65,7 +65,7 @@ A signal posted at the live price can show "waiting" for about a minute before i
 Ask me before any of these if you want help. Each needs your decision or your account.
 
 1. **Make the GitHub repo private**, or tell me pushing to a public repo is fine.
-2. **Neon** (database). Approve creating a project. Pick the region closest to India and copy the *pooled* connection string.
+2. **Neon** (database). The project `crypto-pattern` was created on 29 December 2026 on your free plan: Singapore (Neon has no region in India), Postgres 16. It is empty. Next: run the migrations on it, and put its *pooled* connection string in Vercel's settings.
 3. **Email.** Approve a Resend account, or name another company. It needs a domain you own. Until then nobody can receive a sign-in code or waiting list email on the live site.
 4. **Vercel plan.** I believe the free plan is for non-commercial use only. I did not confirm this, so read their terms before launch.
 5. **Binance data terms.** Their bulk data site rules out commercial use without a licence. I found no clear rule for the public prices we use. Ask Binance or your lawyer. Changing exchange means rewriting one file, `server/market/exchange.ts`.

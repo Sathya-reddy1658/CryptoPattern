@@ -36,7 +36,7 @@ Also stored, but not readable as personal data:
 
 | Company | What it sees | Status |
 |---|---|---|
-| Neon (database) | Everything above | Not set up yet |
+| Neon (database), Singapore | Everything above | Project created, still empty |
 | Vercel (hosting) | All web traffic, including network addresses in its own logs | Not set up yet |
 | Resend (email) | Email addresses and the messages sent to them | Not set up yet |
 | Google (optional sign-in) | That a person signed in here | Set up for local testing |
@@ -53,7 +53,7 @@ Choose the regions when these are set up, and list them in the privacy policy.
 | Withdraw consent | Delete the account: both consents are needed to hold one. For a waiting list, the link in every email |
 | Correct data | Email is the only fact held. Changing it is not built: delete and join again |
 
-Deletion is immediate in the live database. Neon keeps a short restore history, so deleted data can still exist there until that window passes. Put the length chosen in the privacy policy.
+Deletion is immediate in the live database. Neon keeps a restore history, now set to 6 hours, so deleted data can still exist there until that window passes. Put the final length in the privacy policy.
 
 ## Still to decide
 

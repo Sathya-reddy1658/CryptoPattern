@@ -197,7 +197,7 @@
 }
 .exhibit > button {
   align-self: start;
-  min-height: 2.9rem;
+  min-height: 3.6rem;
   padding: 0 0.9rem;
   font-weight: 600;
   color: var(--room-2);

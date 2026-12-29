@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Climb } from "@/components/academy/climb";
 import { Behind, ProCompare, StaySafe } from "@/components/home/closing";
 import { Dial } from "@/components/home/dial";
 import { LiveSignals } from "@/components/home/live-signals";
+import { Ascent } from "@/components/home/lower/ascent";
+import { BigTitle, Wipe } from "@/components/home/lower/big-title";
 import { Loader } from "@/components/home/loader";
 import { Magnetic } from "@/components/home/magnetic";
 import { Platform } from "@/components/home/platform";
@@ -16,7 +17,6 @@ import { Terminal } from "@/components/home/terminal";
 import { TickerBar } from "@/components/home/ticker";
 import { Wall } from "@/components/home/wall";
 import { MemberCard } from "@/components/pro/member-card";
-import { climbWords } from "@/components/academy/words";
 import { brand } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
 import { homeData, toJsonLd } from "@/lib/seo";
@@ -31,6 +31,7 @@ import { sampleSignals } from "@/lib/ui/mock/signals";
 import { patternCards } from "@/lib/ui/pattern-cards";
 import { withPlan } from "@/lib/ui/plan-copy";
 import { ready, type Feature } from "@/lib/ui/ready";
+import "@/styles/home.css";
 
 /** Chosen by the owner on 29 December 2026. */
 const HEADLINE = "c";
@@ -104,59 +105,56 @@ export function HomeView({ locale }: { locale: Locale }) {
       <Story copy={copy.scene4Story} example={copy.common.exampleLabel} />
       <LiveSignals copy={copy.scene5Signals} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />
       <Steps copy={copy.scene6Steps} words={w.steps} flag={cards.find((c) => c.slug === "bull-flag")!} signal={exampleSignal("")} board={board} locale={locale} />
-      <section data-room="academy" aria-labelledby="climb-title" className="room-light relative z-10 py-20 md:py-28">
-        <div className="shell">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
-            <div>
-              <h2 id="climb-title">{copy.scene7Academy.title}</h2>
-              <p className="lead mt-4 max-w-[46ch]">{copy.scene7Academy.sub}</p>
-            </div>
-            <Link href={href(locale, copy.scene7Academy.button.href)} className="btn btn-solid">
-              {copy.scene7Academy.button.label}
-            </Link>
-          </div>
-          <Climb levels={courseCards(locale)} words={climbWords(locale)} compact />
-          <Link href={href(locale, copy.scene7Academy.allButton.href)} className="link mt-6 inline-flex min-h-11 items-center">
-            {copy.scene7Academy.allButton.label}
-          </Link>
-        </div>
-      </section>
+      <Ascent copy={copy.scene7Academy} words={w.climb} levels={courseCards(locale)} locale={locale} />
       <Wall copy={copy.scene8Patterns} words={w.wall} patterns={cards} locale={locale} />
+      <Wipe to="#04080c" />
       <Record copy={copy.scene9Record} words={w.record} board={board} examples={resultsCopy[locale].examples} locale={locale} />
       <Dial copy={copy.scene10Tools} words={w.dial} example={copy.common.exampleLabel} locale={locale} />
-      <section data-room="pro" aria-labelledby="pro-title" className="room-light relative z-10 bg-[linear-gradient(#0d0a05,var(--night))] py-20 md:py-28">
-        <div className="shell grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.25fr] lg:items-center">
-          <div>
-            <h2 id="pro-title">{pro.title}</h2>
-            <p className="lead mt-4 max-w-[40ch]">{pro.sub}</p>
-            <MemberCard name={proCopy[locale].hero.cardName} member="Member" alt={proCopy[locale].hero.altText} brand={brand.name} />
+      <section data-room="pro" aria-labelledby="pro-title" className="vault-room relative z-10 overflow-clip pt-24 md:pt-32">
+        <div className="shell">
+          <BigTitle id="pro-title" text={pro.title} className="gold-title mx-auto text-center" />
+          <div className="grid items-start gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.5fr]">
+            <div className="lg:sticky lg:top-24">
+              <div className="card-turn">
+                <MemberCard name={proCopy[locale].hero.cardName} member="Member" alt={proCopy[locale].hero.altText} brand={brand.name} />
+              </div>
+              <p className="lead max-w-[36ch]">{pro.sub}</p>
+            </div>
+            <div className="lg:pt-10">
+              <ProCompare copy={pro} rows={rows} prices={{ monthly: withPlan(pro.priceMonthly), yearly: withPlan(pro.priceYearly) }} saves={withPlan(pro.yearlySaves)} locale={locale} />
+            </div>
           </div>
-          <ProCompare copy={pro} rows={rows} prices={{ monthly: withPlan(pro.priceMonthly), yearly: withPlan(pro.priceYearly) }} saves={withPlan(pro.yearlySaves)} locale={locale} />
         </div>
       </section>
-      <Behind copy={{ title: copy.behind.title, facts: copy.behind.facts, button: copy.behind.button }} words={w.behind} below={below} locale={locale} />
+      <Wipe to="#efe6d6" />
+      <Behind copy={{ title: copy.behind.title, facts: copy.behind.facts, button: copy.behind.button }} words={w.behind} below={below} tested={cards.map((c) => ({ slug: c.slug, name: c.name, href: c.href, beat: !(c.few || c.worked === null || c.chance === null || c.worked <= c.chance) }))} locale={locale} />
       <StaySafe copy={copy.staySafe} words={w.safe} locale={locale} />
-      <section aria-labelledby="faq-title" className="relative z-10 bg-bg pb-20 md:pb-28">
-        <div className="shell grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.8fr]">
-          <div>
-            <h2 id="faq-title">{faq.title}</h2>
-            <Link href={href(locale, faq.button.href)} className="link mt-5 inline-flex min-h-11 items-center">
-              {faq.button.label}
-            </Link>
-          </div>
-          <div className="border-t border-rule">
-            {faq.items.map((f) => (
-              <details key={f.q} name="home-faq" className="border-b border-rule">
-                <summary className="flex min-h-16 items-center py-4 text-xl font-semibold">{f.q}</summary>
-                <p className="max-w-[60ch] pb-6 text-lg">{f.a}</p>
-              </details>
-            ))}
-          </div>
+      <section aria-labelledby="faq-title" className="relative z-10 bg-bg pb-24 pt-10 md:pb-36">
+        <div className="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+          <BigTitle id="faq-title" text={faq.title} />
+          <Link href={href(locale, faq.button.href)} className="link inline-flex min-h-11 items-center">
+            {faq.button.label}
+          </Link>
+        </div>
+        <div className="asks mt-8">
+          {faq.items.map((f) => (
+            <details key={f.q} name="home-faq" className="ask">
+              <summary>
+                <span className="shell flex items-center gap-5 md:gap-8">
+                  <span aria-hidden className="ask-candle" />
+                  <span className="ask-words">{f.q}</span>
+                </span>
+              </summary>
+              <div className="shell">
+                <p className="max-w-[58ch] pb-9 pl-9 text-xl md:pl-14 md:text-2xl md:leading-snug">{f.a}</p>
+              </div>
+            </details>
+          ))}
         </div>
       </section>
       <section id="sunrise" aria-labelledby="final-title" className="sunrise relative z-10">
-        <div className="shell flex min-h-[86svh] flex-col items-center justify-end pb-20 pt-32 text-center">
-          <h2 id="final-title" className="story-text max-w-[14ch] !text-[clamp(2.8rem,1.6rem+5vw,6.4rem)]">
+        <div className="shell flex min-h-svh flex-col items-center justify-end pb-20 pt-32 text-center">
+          <h2 id="final-title" className="final-title story-text">
             {final.title}
           </h2>
           <p className="lead story-text mt-4">{final.sub}</p>

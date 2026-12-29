@@ -16,7 +16,7 @@ export const homeWords = {
         tp2: "Another quarter closes. The stop moves to TP1.",
         tp3: "The last quarter closes. Trade over.",
       },
-      quiz: { ask: "Did this candle close up or down?", up: "Up", down: "Down", open: "Open", close: "Close", yesUp: "Yes. It closed above its open, so it's green.", yesDown: "Yes. It closed below its open, so it's red.", no: "Look again. It opened at {open} and closed at {close}.", next: "Next candle", end: "{n} of 5. You just read a candle.", again: "Play again" },
+      candle: { open: "Open", close: "Close", drag: "Drag the close", green: "Closed above its open. Buyers won this one.", red: "Closed below its open. Sellers won this one.", flat: "Closed where it opened. Nobody won." },
       size: "{mine} of yours is moving a trade of {trade}.",
       vault: { turn: "Turn the lock" },
       turn: "Turn it",
@@ -27,6 +27,7 @@ export const homeWords = {
     },
     signals: { rest: "Also on the board", paper: "Practise on paper" },
     steps: { path: "One signal, three steps", build: "Draw the pattern", price: "Move the price", parts: ["Pole", "Flag", "Breakout"], profit: "Result after fees", size: "₹22,700 trade, ₹500 at risk", paper: "Practise it on paper", next: "Next step", seen: "The setup from the lesson, now as a signal." },
+    climb: { level: "Level {n}", free: "Free", can: "After this you can", lessons: "Lessons in this level" },
     wall: { open: "Open this pattern", cases: "{n} real cases tested", above: "Did better than random entries.", below: "Did not do better than random entries.", few: "Too few cases to judge.", left: "Turn left", right: "Turn right", model: "Clean model, not real prices" },
     record: { pick: "Touch a trade to see it.", loading: "Loading the record" },
     dial: { ends: "Forced exit at {price}", gone: "A fall of {move} and it's over", one: "With 1x there is no forced exit.", bad: "Write a number, like 500" },
@@ -34,6 +35,7 @@ export const homeWords = {
     behind: {
       proof: ["The whole story, and what we got wrong, is on the About page.", "{below} of 45 patterns did not do better than random entries. We published every one.", "We're not registered with SEBI and we don't sell advice. Everything here is for education."],
       links: ["About us", "Read the test", "What can go wrong"],
+      touch: "Touch a candle. Red ones didn't beat random entries.",
     },
     safe: {
       prompt: "Three fake messages. Tap each one to block it.",
@@ -62,7 +64,7 @@ export const homeWords = {
         tp2: "Ek chauthai aur band. Stop TP1 par aa jaata hai.",
         tp3: "Aakhri chauthai band. Trade khatam.",
       },
-      quiz: { ask: "Yeh candle upar band hui ya neeche?", up: "Upar", down: "Neeche", open: "Open", close: "Close", yesUp: "Sahi. Open se upar close hui, isliye green.", yesDown: "Sahi. Open se neeche close hui, isliye red.", no: "Phir se dekho. {open} par khuli, {close} par band hui.", next: "Agli candle", end: "5 mein se {n}. Tumne abhi candle padhi.", again: "Phir se khelo" },
+      candle: { open: "Open", close: "Close", drag: "Close kheencho", green: "Open se upar close hui. Yeh buyers jeet gaye.", red: "Open se neeche close hui. Yeh sellers jeet gaye.", flat: "Jahan khuli, wahin close hui. Koi nahi jeeta." },
       size: "Tumhare {mine} se {trade} ka trade chal raha hai.",
       vault: { turn: "Lock ghumao" },
       turn: "Ghumao",
@@ -73,6 +75,7 @@ export const homeWords = {
     },
     signals: { rest: "Board par aur bhi", paper: "Paper par practice karo" },
     steps: { path: "Ek signal, teen step", build: "Pattern banao", price: "Price hilao", parts: ["Pole", "Flag", "Breakout"], profit: "Fees ke baad result", size: "₹22,700 ka trade, ₹500 risk", paper: "Paper par practice karo", next: "Agla step", seen: "Lesson wala setup, ab signal ban ke." },
+    climb: { level: "Level {n}", free: "Free", can: "Iske baad aap kar paoge", lessons: "Is level ke lessons" },
     wall: { open: "Yeh pattern kholo", cases: "{n} asli case test kiye", above: "Bina soche entry se behtar raha.", below: "Bina soche entry se behtar nahi raha.", few: "Faisle ke liye case bahut kam.", left: "Baayein ghumao", right: "Daayein ghumao", model: "Saaf model, asli price nahi" },
     record: { pick: "Trade chhuo, details dekho.", loading: "Record aa raha hai" },
     dial: { ends: "{price} par forced exit", gone: "{move} gira aur khel khatam", one: "1x par forced exit nahi hota.", bad: "Number likho, jaise 500" },
@@ -80,6 +83,7 @@ export const homeWords = {
     behind: {
       proof: ["Poori kahani, galtiyon ke saath, About page par hai.", "45 mein se {below} pattern bina soche entry se behtar nahi nikle. Humne sab chhaap diye.", "Hum SEBI mein registered nahi hain aur advice nahi bechte. Yahan sab seekhne ke liye hai."],
       links: ["Hamare baare mein", "Test padho", "Kya galat ho sakta hai"],
+      touch: "Kisi candle ko chhuo. Red wale bina soche entry se behtar nahi nikle.",
     },
     safe: {
       prompt: "Teen nakli message. Har ek ko tap karke block karo.",

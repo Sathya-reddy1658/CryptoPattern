@@ -619,12 +619,14 @@ a.slab:is(:hover, :focus-visible) {
 }
 .film-tag {
   position: absolute;
-  right: 1.25rem;
+  /* The bottom right corner belongs to the assistant. */
+  right: 7rem;
   bottom: 1.4rem;
 }
 @media (max-width: 1023px) {
   .film-tag {
     top: 4.7rem;
+    right: 1.25rem;
     bottom: auto;
   }
   .film-words {
@@ -932,7 +934,7 @@ a.slab:is(:hover, :focus-visible) {
   margin-block: 0.25em;
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 1.35rem + 1.3vw, 2.5rem);
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -1151,7 +1153,7 @@ a.slab:is(:hover, :focus-visible) {
 .blocks table[data-form="facts"] td:first-child {
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.9rem);
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.08;
 }
 .blocks table[data-form="facts"] td:last-child {
@@ -1181,7 +1183,7 @@ a.slab:is(:hover, :focus-visible) {
   background: rgb(255 255 255 / 0.07);
   font-family: var(--font-display);
   font-size: 1.2em;
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.2;
   text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 2px #000;
   color: #fff !important;
@@ -1213,7 +1215,7 @@ a.slab:is(:hover, :focus-visible) {
 .blocks table:is([data-form="versus"], [data-form="ledger"]) td:first-child {
   font-family: var(--font-display);
   font-size: 1.28em;
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.12;
 }
 .blocks table:is([data-form="versus"], [data-form="ledger"]) thead {

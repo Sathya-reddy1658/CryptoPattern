@@ -1,4 +1,5 @@
-import type { GameTotals, LearningStreak, ProgressResponse } from "@/lib/contracts";
+import type { LearningStreak, ProgressResponse } from "@/lib/contracts";
+import type { Totals } from "./backend-types";
 
 /** Pure rules for streaks and scores, shared by the mock API and the screens. */
 
@@ -9,7 +10,7 @@ export const emptyProgress: ProgressResponse = {
   streak: { currentDays: 0, longestDays: 0, lastActiveDate: null, freezeDaysLeft: FREEZE_DAYS },
 };
 
-export const emptyTotals: GameTotals = { played: 0, correct: 0, currentStreak: 0, bestStreak: 0 };
+export const emptyTotals: Totals = { played: 0, correct: 0, currentStreak: 0, bestStreak: 0, expectedByChance: 0 };
 
 /** Today's date in India as YYYY-MM-DD. */
 export function indiaDate(now: number): string {
@@ -40,13 +41,14 @@ export function visibleStreak(streak: LearningStreak, today: string): number {
   return missed <= streak.freezeDaysLeft ? streak.currentDays : 0;
 }
 
-export function recordGuess(t: GameTotals, correct: boolean): GameTotals {
+export function recordGuess(t: Totals, correct: boolean, chanceRate = 0.5): Totals {
   const currentStreak = correct ? t.currentStreak + 1 : 0;
   return {
     played: t.played + 1,
     correct: t.correct + (correct ? 1 : 0),
     currentStreak,
     bestStreak: Math.max(t.bestStreak, currentStreak),
+    expectedByChance: t.expectedByChance + chanceRate,
   };
 }
 

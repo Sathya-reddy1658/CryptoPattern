@@ -38,7 +38,7 @@ while (rounds.length < 60) {
   const rows = set.k.slice(at, at + VISIBLE + 1);
   const next = rows[VISIBLE];
   // Skip near-flat candles: "up or down" has no fair answer there.
-  if (Math.abs(next[4] / next[1] - 1) < 0.002) continue;
+  if (Math.abs(next[4] / rows[VISIBLE - 1][4] - 1) < 0.002) continue;
   rounds.push({ id: `mock-${rounds.length + 1}`, symbol: set.symbol, interval: set.interval, rows });
 }
 writeFileSync("public/mock/rounds.json", JSON.stringify(rounds));

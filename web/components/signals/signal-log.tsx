@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Locale, Signal } from "@/lib/contracts";
+import type { Locale } from "@/lib/contracts";
 import { getSignals } from "@/lib/ui/api";
+import type { LoggedSignal } from "@/lib/ui/backend-types";
 import { shortDate } from "@/lib/ui/i18n";
 
 const copy = {
@@ -31,12 +32,12 @@ const copy = {
 /** The full log and nothing else. No win rate, on purpose. */
 export function SignalLog({ locale }: { locale: Locale }) {
   const t = copy[locale];
-  const [signals, setSignals] = useState<Signal[] | null>(null);
+  const [signals, setSignals] = useState<LoggedSignal[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let gone = false;
     getSignals().then(
-      (r) => !gone && setSignals([...r.signals].sort((a, b) => b.sequence - a.sequence)),
+      (r) => !gone && setSignals([...r].sort((a, b) => b.sequence - a.sequence)),
       () => !gone && setFailed(true),
     );
     return () => {
@@ -74,7 +75,7 @@ export function SignalLog({ locale }: { locale: Locale }) {
                 <td className="py-3 pr-4">{s.status === "closed" ? s.exit : t.open}</td>
                 <td className="py-3 pr-4 font-bold">{s.status === "closed" ? `${s.resultAfterFees > 0 ? "+" : "−"}${Math.abs(s.resultAfterFees * 100).toFixed(1)}%` : "–"}</td>
                 <td className="whitespace-nowrap py-3 pr-4">{shortDate(s.createdAt)}</td>
-                <td className="min-w-56 py-3 pr-4">{s.reason}</td>
+                <td className="min-w-56 py-3 pr-4">{s.reason}{s.status === "closed" && s.closeNote && <span className="mt-1 block text-muted">{s.closeNote}</span>}</td>
                 <td className="py-3 font-mono text-sm">{s.hash.slice(0, 14)}</td>
               </tr>
             ))}

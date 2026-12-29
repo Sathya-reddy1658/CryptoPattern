@@ -2,23 +2,34 @@
 
 import type {
   GameAnswerRequest,
-  GameAnswerResponse,
-  GameRoundResponse,
+  Locale,
   ProgressResponse,
   ProgressUpdateRequest,
   QuizResultRequest,
   QuizResultResponse,
-  SignalsResponse,
 } from "@/lib/contracts";
+import type { Answer, Consents, LoggedSignal, Round, SessionResponse } from "./backend-types";
 import { answerFor, roundFrom, type MockRound } from "./mock/rounds";
-import { indiaDate, recordLearningDay } from "./progress";
-import { progressStore } from "./store";
+import { emptyProgress, emptyTotals, indiaDate, recordLearningDay } from "./progress";
+import { accountStore, gameStore, progressStore } from "./store";
 
 /**
  * The only file that talks to the backend.
  * Mock mode is the default. Set NEXT_PUBLIC_API_MODE=live once the backend is merged.
  */
 const live = process.env.NEXT_PUBLIC_API_MODE === "live";
+
+/** A refusal from the backend. `code` is one of the contract's ApiErrorCode values. */
+export class ApiFailure extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    /** Seconds to wait, when the backend says so. */
+    readonly retryAfter: number | null,
+  ) {
+    super(`${status} ${code}`);
+  }
+}
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -27,7 +38,10 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(12_000),
   });
-  if (!res.ok) throw new Error(`${path} answered ${res.status}`);
+  if (!res.ok) {
+    const problem = await res.json().catch(() => null);
+    throw new ApiFailure(res.status, problem?.error?.code ?? "SERVER_ERROR", Number(res.headers.get("retry-after")) || null);
+  }
   return res.json();
 }
 
@@ -39,7 +53,7 @@ const loadRounds = () =>
     throw e;
   }));
 
-export async function getRound(): Promise<GameRoundResponse> {
+export async function getRound(): Promise<Round> {
   if (live) return call("/api/game/round");
   const all = await loadRounds();
   // The first round is already on the page.
@@ -53,7 +67,7 @@ export async function getRound(): Promise<GameRoundResponse> {
   return roundFrom(pick);
 }
 
-export async function postAnswer(body: GameAnswerRequest): Promise<GameAnswerResponse> {
+export async function postAnswer(body: GameAnswerRequest): Promise<Answer> {
   // The homepage's first chart is built into the page, so the backend does not know it.
   if (live && !body.roundId.startsWith("mock-")) return call("/api/game/answer", body);
   const round = (await loadRounds()).find((r) => r.id === body.roundId);
@@ -86,13 +100,23 @@ export async function saveProgress(body: ProgressUpdateRequest): Promise<Progres
   return next;
 }
 
-/** Pulls saved progress for a signed-in learner. Signed out, the phone's own copy is used. */
-export async function refreshProgress(): Promise<void> {
+/**
+ * Joins this phone's progress with the account's. Lessons finished before signing in are
+ * sent up first, because the account's copy then replaces the one on the phone.
+ */
+export async function syncProgress(locale: Locale): Promise<void> {
   if (!live) return;
   try {
-    progressStore.set(await call<ProgressResponse>("/api/progress"));
+    let saved = await call<ProgressResponse>("/api/progress");
+    const known = new Set(saved.lessons.filter((l) => l.status === "completed").map((l) => l.lessonSlug));
+    for (const l of progressStore.get().lessons) {
+      if (l.status === "completed" && !known.has(l.lessonSlug)) {
+        saved = await call<ProgressResponse>("/api/progress", { lessonSlug: l.lessonSlug, locale, status: "completed" });
+      }
+    }
+    progressStore.set(saved);
   } catch {
-    // Signed out or offline.
+    // Signed out or offline: the phone keeps its own copy, and the next visit tries again.
   }
 }
 
@@ -105,7 +129,44 @@ export async function saveQuiz(body: QuizResultRequest): Promise<QuizResultRespo
   }
 }
 
-export async function getSignals(): Promise<SignalsResponse> {
-  if (live) return call("/api/signals");
+export async function getSignals(): Promise<LoggedSignal[]> {
+  if (live) return (await call<{ signals: LoggedSignal[] }>("/api/signals")).signals;
   return (await import("./mock/signals")).sampleSignals;
+}
+
+// Accounts. An account is optional and only saves progress.
+
+export async function getSession(): Promise<SessionResponse> {
+  if (!live) return { signedIn: false, signInMethods: ["email"] };
+  const session = await call<SessionResponse>("/api/auth/session");
+  accountStore.set({ signedIn: session.signedIn });
+  return session;
+}
+
+/** False in mock mode, where there is nobody to send the email. */
+export const signInIsOn = live;
+
+export const sendCode = (email: string) => call("/api/auth/email/send-code", { email });
+
+export const signInWithCode = (email: string, code: string, consents: Consents) => call("/api/auth/email/sign-in", { email, code, ...consents });
+
+export async function googleUrl(returnTo: string, consents: Consents): Promise<string> {
+  return (await call<{ url: string }>("/api/auth/google/start", { returnTo, ...consents })).url;
+}
+
+/** Phones are often shared, so leaving also clears this phone's copy. */
+function forget() {
+  accountStore.set({ signedIn: false });
+  progressStore.set(emptyProgress);
+  gameStore.set(emptyTotals);
+}
+
+export async function signOut() {
+  await call("/api/auth/sign-out", {});
+  forget();
+}
+
+export async function deleteAccount() {
+  await call("/api/account/delete", { confirm: true });
+  forget();
 }

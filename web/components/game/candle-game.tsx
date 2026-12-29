@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PowderChart } from "@/components/chart/powder-chart";
 import { Icon } from "@/components/shell/icons";
-import type { GameAnswerResponse, GameGuess, GameRoundResponse, Locale } from "@/lib/contracts";
-import { getRound, postAnswer } from "@/lib/ui/api";
+import type { GameGuess, Locale } from "@/lib/contracts";
+import { ApiFailure, getRound, postAnswer } from "@/lib/ui/api";
+import type { Answer, Round } from "@/lib/ui/backend-types";
 import { isUp } from "@/lib/ui/chart";
 import { percent, shortDate } from "@/lib/ui/i18n";
 import { luckRange, recordGuess } from "@/lib/ui/progress";
@@ -22,8 +23,10 @@ const copy = {
     right: "Right.",
     wrong: "Not this time.",
     late: "Time up.",
-    wentUp: "The next candle went up.",
-    wentDown: "The next candle went down.",
+    wentUp: (n: number) => (n === 1 ? "The next candle went up." : `After ${n} candles, price closed higher.`),
+    wentDown: (n: number) => (n === 1 ? "The next candle went down." : `After ${n} candles, price closed lower.`),
+    many: (n: number) => `${n} candles are hidden. Will the last one close higher or lower than now?`,
+    notCounted: "Your guess was right, but it reached us too late to count.",
     next: "Next round, 10 seconds",
     nextCalm: "Next round",
     start: "Start, 10 seconds",
@@ -52,8 +55,10 @@ const copy = {
     right: "Sahi pakde!",
     wrong: "Is baar nahi.",
     late: "Time khatam.",
-    wentUp: "Agli candle upar gayi.",
-    wentDown: "Agli candle neeche gayi.",
+    wentUp: (n: number) => (n === 1 ? "Agli candle upar gayi." : `${n} candles baad price upar band hua.`),
+    wentDown: (n: number) => (n === 1 ? "Agli candle neeche gayi." : `${n} candles baad price neeche band hua.`),
+    many: (n: number) => `${n} candles chhupi hain. Aakhri wali abhi ke price se upar band hogi ya neeche?`,
+    notCounted: "Guess sahi tha, par der se pahuncha, isliye gina nahi gaya.",
     next: "Agla round, 10 second",
     nextCalm: "Agla round",
     start: "Shuru karo, 10 second",
@@ -74,11 +79,16 @@ const copy = {
   },
 };
 
+/** Rounds are ten seconds even if the server allows longer. */
+const ROUND_SECONDS = 10;
+/** More candles than this turn into hairlines on a phone. */
+const MOST_CANDLES = 24;
+
 type Phase = "idle" | "loading" | "open" | "sending" | "answered" | "error";
 
 interface Props {
   locale: Locale;
-  first: GameRoundResponse;
+  first: Round;
   /** On the homepage the first chart is open straight away, with no timer. */
   hero?: boolean;
 }
@@ -87,11 +97,12 @@ export function CandleGame({ locale, first, hero = false }: Props) {
   const t = copy[locale];
   const [round, setRound] = useState(first);
   const [phase, setPhase] = useState<Phase>(hero ? "open" : "idle");
-  const [result, setResult] = useState<GameAnswerResponse | null>(null);
+  const [result, setResult] = useState<Answer | null>(null);
   const [late, setLate] = useState(false);
+  const [guessed, setGuessed] = useState<GameGuess | null>(null);
   const [timerOn, setTimerOn] = useState(true);
   const [deadline, setDeadline] = useState<number | null>(null);
-  const [left, setLeft] = useState(first.timeLimitSeconds);
+  const [left, setLeft] = useState(ROUND_SECONDS);
   const [nudge, setNudge] = useState(false);
   const saved = gameStore.use();
   const totals = result?.totals ?? saved;
@@ -99,9 +110,10 @@ export function CandleGame({ locale, first, hero = false }: Props) {
   const pending = useRef<GameGuess | null>(null);
 
   const open = useCallback(
-    (r: GameRoundResponse) => {
-      setLeft(r.timeLimitSeconds);
-      setDeadline(timerOn ? Date.now() + r.timeLimitSeconds * 1000 : null);
+    (r: Round) => {
+      const seconds = Math.min(ROUND_SECONDS, r.timeLimitSeconds);
+      setLeft(seconds);
+      setDeadline(timerOn ? Date.now() + seconds * 1000 : null);
       setPhase("open");
     },
     [timerOn],
@@ -110,16 +122,19 @@ export function CandleGame({ locale, first, hero = false }: Props) {
   const answer = useCallback(
     async (guess: GameGuess | null) => {
       pending.current = guess;
+      setGuessed(guess);
       setDeadline(null);
       setNudge(false);
       setPhase("sending");
       try {
         const res = await postAnswer({ roundId: round.roundId, guess });
-        gameStore.set(res.totals ?? recordGuess(gameStore.get(), res.correct));
+        gameStore.set(res.totals ?? recordGuess(gameStore.get(), res.correct, res.chanceRate));
         setLate(guess === null);
         setResult(res);
         setPhase("answered");
-      } catch {
+      } catch (e) {
+        // The first reply was lost and this round is closed, or it no longer exists: deal a new one.
+        if (e instanceof ApiFailure && (e.status === 409 || e.status === 404)) pending.current = null;
         setPhase("error");
       }
     },
@@ -156,17 +171,26 @@ export function CandleGame({ locale, first, hero = false }: Props) {
     if (phase === "answered") nextButton.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  const ups = round.candles.filter(isUp).length;
-  const n = round.candles.length;
-  const change = round.candles[n - 1].close / round.candles[0].open - 1;
+  const [shown, revealed] = useMemo(
+    () => [
+      round.candles.slice(-MOST_CANDLES),
+      result && result.revealed.map((c) => ({ open: c.open * result.scale.price, high: c.high * result.scale.price, low: c.low * result.scale.price, close: c.close * result.scale.price })),
+    ],
+    [round, result],
+  );
+  const ups = shown.filter(isUp).length;
+  const n = shown.length;
+  const change = shown[n - 1].close / shown[0].open - 1;
   const label =
     locale === "en"
-      ? `Real past chart with ${n} candles: ${ups} up and ${n - ups} down. Price moved ${percent(change, 1)} from first to last. The next candle is hidden.`
-      : `Asli purana chart, ${n} candles: ${ups} upar, ${n - ups} neeche. Shuru se ab tak price ${percent(change, 1)} hila. Agli candle chhupi hui hai.`;
+      ? `Real past chart with ${n} candles: ${ups} up and ${n - ups} down. Price moved ${percent(change, 1)} from first to last. What came next is hidden.`
+      : `Asli purana chart, ${n} candles: ${ups} upar, ${n - ups} neeche. Shuru se ab tak price ${percent(change, 1)} hila. Aage kya hua, woh chhupa hai.`;
 
   const timed = phase === "open" && deadline !== null;
   const { played, correct } = totals;
   const answered = phase === "answered" && result;
+  // Without the timer, a very slow answer can miss the server's own limit.
+  const overtime = !late && result !== null && !result.correct && guessed === result.answer;
 
   return (
     <div>
@@ -185,7 +209,7 @@ export function CandleGame({ locale, first, hero = false }: Props) {
         {timed && (
           <p className="flex items-center gap-2" role="timer" aria-live="off">
             <span className="hidden gap-1 min-[380px]:flex" aria-hidden="true">
-              {Array.from({ length: round.timeLimitSeconds }, (_, i) => (
+              {Array.from({ length: ROUND_SECONDS }, (_, i) => (
                 <span key={i} className={`size-1.5 rounded-full ${i < left ? "bg-accent" : "bg-rule"}`} />
               ))}
             </span>
@@ -196,7 +220,7 @@ export function CandleGame({ locale, first, hero = false }: Props) {
       </div>
 
       <div className={phase === "idle" || phase === "loading" ? "opacity-45" : ""}>
-        <PowderChart candles={round.candles} label={label} drawable onDraw={phase === "open" ? (g) => (g ? void answer(g) : setNudge(true)) : undefined} revealed={answered ? result.revealed[0] : null} />
+        <PowderChart candles={shown} label={label} drawable hidden={round.hiddenCount} onDraw={phase === "open" ? (g) => (g ? void answer(g) : setNudge(true)) : undefined} revealed={revealed} />
       </div>
 
       <div className="mt-3 min-h-[7.75rem]">
@@ -211,7 +235,7 @@ export function CandleGame({ locale, first, hero = false }: Props) {
               </button>
             </div>
             <p className="mt-2 text-base text-muted" aria-live="polite">
-              {nudge ? t.more : t.hint}
+              {nudge ? t.more : round.hiddenCount > 1 ? t.many(round.hiddenCount) : t.hint}
             </p>
           </>
         )}
@@ -232,7 +256,7 @@ export function CandleGame({ locale, first, hero = false }: Props) {
         {answered && (
           <div className="grid gap-2">
             <p role="status" className="text-xl font-bold leading-snug">
-              {late ? t.late : result.correct ? t.right : t.wrong} {result.answer === "up" ? t.wentUp : t.wentDown}
+              {late ? t.late : result.correct ? t.right : overtime ? t.notCounted : t.wrong} {(result.answer === "up" ? t.wentUp : t.wentDown)(result.revealed.length)}
             </p>
             <button ref={nextButton} type="button" className="btn btn-solid min-h-16 text-xl" onClick={() => void next()}>
               {timerOn ? t.next : t.nextCalm}
@@ -258,7 +282,7 @@ export function CandleGame({ locale, first, hero = false }: Props) {
           {played >= 3 && (
             <div className="mt-4">
               <h2 className="text-xl">{t.luck}</h2>
-              <LuckChart played={played} correct={correct} locale={locale} p={result?.chanceRate} />
+              <LuckChart played={played} correct={correct} locale={locale} p={totals.expectedByChance / played || undefined} />
               <Verdict played={played} correct={correct} t={t} />
             </div>
           )}

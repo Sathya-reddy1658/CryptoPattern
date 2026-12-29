@@ -50,24 +50,25 @@ interface Props {
   /** Leaves room on the right for the hidden candle and lets the visitor draw it. */
   drawable?: boolean;
   onDraw?: (guess: GameGuess | null) => void;
-  /** The hidden candle, once the answer is known. */
-  revealed?: Ohlc | null;
+  /** How many candles are hidden. */
+  hidden?: number;
+  /** The hidden candles, once the answer is known. */
+  revealed?: Ohlc[] | null;
   height?: number;
   include?: number[];
   /** SVG drawn above the powder, in chart units. */
   children?: (l: ChartLayout) => ReactNode;
 }
 
-const AFTER = 4;
 
-export function PowderChart({ candles, label, drawable = false, onDraw, revealed = null, height = 270, include, children }: Props) {
+export function PowderChart({ candles, label, drawable = false, hidden = 1, onDraw, revealed = null, height = 270, include, children }: Props) {
   const base = useRef<HTMLCanvasElement>(null);
   const top = useRef<HTMLCanvasElement>(null);
   const [painted, setPainted] = useState(false);
   const includeKey = include?.join();
   const l = useMemo(
-    () => layoutChart(candles, { height, after: drawable ? AFTER : 0, include: includeKey ? includeKey.split(",").map(Number) : [] }),
-    [candles, height, drawable, includeKey],
+    () => layoutChart(candles, { height, after: drawable ? Math.max(4, hidden + 1) : 0, include: includeKey ? includeKey.split(",").map(Number) : [] }),
+    [candles, height, drawable, hidden, includeKey],
   );
 
   // Pour the chart, left to right, then stop.
@@ -115,39 +116,35 @@ export function PowderChart({ candles, label, drawable = false, onDraw, revealed
     };
   }, [candles, l]);
 
-  // Pour the hidden candle once the answer arrives.
+  // Pour the hidden candles once the answer arrives.
   useEffect(() => {
     const canvas = top.current;
     if (!canvas) return;
     const fit = fitCanvas(canvas);
-    if (!fit || !revealed) return;
+    if (!fit || !revealed?.length) return;
     const { ctx } = fit;
     ctx.scale(fit.w / VIEW_W, fit.w / VIEW_W);
     const colors = readColors(canvas);
     const r = seeded(11);
-    const x = l.x(candles.length + 1);
-    const wide = { ...l, body: l.body * 1.5 };
-    const { top: y0, height: h } = bodyBox(revealed, l);
-    const color = isUp(revealed) ? colors.up : colors.down;
-    const finish = () => {
-      ctx.clearRect(0, 0, VIEW_W, l.height);
-      powderPuff(ctx, x, y0 + h / 2, 34, color, r, 0.35);
-      powderCandle(ctx, revealed, x, wide, colors, r);
-    };
-    if (!motionAllowed()) return finish();
-    let frame = 0;
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / 420);
-      if (t >= 1) return finish();
-      const reach = Math.max(1.5, h * t);
-      const y = isUp(revealed) ? y0 + h - reach : y0;
-      ctx.clearRect(0, 0, VIEW_W, l.height);
-      powderRect(ctx, x - wide.body / 2, y, wide.body, reach, color, r);
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    const one = revealed.length === 1;
+    // A single answer is drawn wider, in the middle of the box.
+    const shape = one ? { ...l, body: l.body * 1.5 } : l;
+    const place = (i: number) => l.x(candles.length + i + (one ? 1 : 0.5));
+    const land = (i: number) => powderCandle(ctx, revealed[i], place(i), shape, colors, r);
+    if (one) {
+      const { top: y, height: h } = bodyBox(revealed[0], l);
+      powderPuff(ctx, place(0), y + h / 2, 34, isUp(revealed[0]) ? colors.up : colors.down, r, 0.35);
+    }
+    if (!motionAllowed()) return revealed.forEach((_, i) => land(i));
+    let i = 0;
+    const timer = setInterval(
+      () => {
+        land(i++);
+        if (i === revealed.length) clearInterval(timer);
+      },
+      one ? 120 : 160,
+    );
+    return () => clearInterval(timer);
   }, [revealed, l, candles.length]);
 
   // Finger drawing.

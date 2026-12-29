@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import type { Locale } from "@/lib/contracts";
-import { refreshProgress } from "@/lib/ui/api";
+import { syncProgress } from "@/lib/ui/api";
 import { href, percent } from "@/lib/ui/i18n";
 import { visibleStreak } from "@/lib/ui/progress";
 import { traderTypes, type TraderType } from "@/lib/ui/quiz";
-import { gameStore, progressStore, quizStore, useIndiaToday } from "@/lib/ui/store";
+import { accountStore, gameStore, progressStore, quizStore, useIndiaToday } from "@/lib/ui/store";
 
 const copy = {
   en: {
@@ -29,6 +29,8 @@ const copy = {
     quizNone: "Take the 30-second quiz",
     local: "This is saved on this phone only. Clearing your browser removes it.",
     signin: "Sign in",
+    cloud: "This is saved in your account.",
+    account: "Your account",
   },
   hinglish: {
     streak: "Seekhne ki streak",
@@ -49,6 +51,8 @@ const copy = {
     quizNone: "30 second ka quiz khelo",
     local: "Yeh sirf isi phone par save hai. Browser clear kiya toh hat jaayega.",
     signin: "Sign in karo",
+    cloud: "Yeh aapke account mein save hai.",
+    account: "Aapka account",
   },
 };
 
@@ -57,10 +61,11 @@ export function ProgressPanel({ locale, lessons }: { locale: Locale; lessons: { 
   const today = useIndiaToday();
   const progress = progressStore.use();
   const game = gameStore.use();
+  const { signedIn } = accountStore.use();
   const { outcome } = quizStore.use();
   useEffect(() => {
-    void refreshProgress();
-  }, []);
+    void syncProgress(locale);
+  }, [locale]);
 
   const days = today ? visibleStreak(progress.streak, today) : 0;
   const done = new Set(progress.lessons.filter((l) => l.status === "completed").map((l) => l.lessonSlug));
@@ -119,9 +124,9 @@ export function ProgressPanel({ locale, lessons }: { locale: Locale; lessons: { 
           </Link>
         </section>
         <p className="border-t border-rule pt-6 text-base text-muted">
-          {t.local}{" "}
+          {signedIn ? t.cloud : t.local}{" "}
           <Link className="link" href={href(locale, "/sign-in")}>
-            {t.signin}
+            {signedIn ? t.account : t.signin}
           </Link>
         </p>
       </div>

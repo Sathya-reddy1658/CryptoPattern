@@ -66,7 +66,7 @@ test("luck", () => {
   near((coinTossOdds(10)[4] + coinTossOdds(10)[5] + coinTossOdds(10)[6]) * 1024, 672);
   const [lo, hi] = luckRange(10);
   assert.deepEqual([lo, hi], [3, 7]);
-  assert.deepEqual(recordGuess({ played: 4, correct: 2, currentStreak: 2, bestStreak: 2 }, true), { played: 5, correct: 3, currentStreak: 3, bestStreak: 3 });
+  assert.deepEqual(recordGuess({ played: 4, correct: 2, currentStreak: 2, bestStreak: 2, expectedByChance: 2 }, true), { played: 5, correct: 3, currentStreak: 3, bestStreak: 3, expectedByChance: 2.5 });
 });
 test("language links and rupees", () => {
   assert.equal(href("hinglish", "/"), "/hinglish");

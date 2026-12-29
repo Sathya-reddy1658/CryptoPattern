@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { brand, isSet } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
 import { href, langTag, type Text } from "@/lib/ui/i18n";
+import { AccountLink } from "./account-link";
 import { MotionSwitch } from "./motion-switch";
 import { DesktopNav, LanguageSwitch, PageState, TabBar } from "./nav";
 import { RiskNote } from "./risk-note";
@@ -34,9 +35,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
             <DesktopNav locale={locale} />
           </Suspense>
           <div className="flex items-center gap-2">
-            <Link href={href(locale, "/sign-in")} className="flex min-h-11 items-center px-2 text-base font-bold">
-              {en ? "Sign in" : "Sign in"}
-            </Link>
+            <AccountLink locale={locale} />
             <Suspense fallback={null}>
               <LanguageSwitch locale={locale} />
             </Suspense>
@@ -67,6 +66,14 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
                   </Link>
                 </li>
               ))}
+              {process.env.NEXT_PUBLIC_API_MODE === "live" && (
+                <li>
+                  {/* A backend page that works without signing in, as the app stores ask for. */}
+                  <a href="/api/account/delete" className="flex min-h-11 items-center font-semibold decoration-accent decoration-2 underline-offset-4 hover:underline">
+                    {en ? "Delete my account" : "Mera account delete karo"}
+                  </a>
+                </li>
+              )}
               {isSet(brand.social.instagram) && <li className="flex min-h-11 items-center">Instagram: {brand.social.instagram}</li>}
               {isSet(brand.social.youtube) && <li className="flex min-h-11 items-center">YouTube: {brand.social.youtube}</li>}
             </ul>

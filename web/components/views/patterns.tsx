@@ -138,7 +138,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
             <LiveChart {...x.c.chart} replay={academyCopy[locale].lesson.replay} size="h-72 md:h-[min(30rem,60svh)]" className="mt-8" />
             <p className="real-sum num">
               <span>{m.onTrade}</span>
-              <strong className={`display ${x.c.moveAfterCosts < 0 ? "text-[var(--down-text)]" : "text-up"}`}>
+              <strong className={`font-extrabold ${x.c.moveAfterCosts < 0 ? "text-[var(--down-text)]" : "text-up"}`}>
                 {x.c.moveAfterCosts > 0 ? "+" : ""}
                 {rupees(20_000 * x.c.moveAfterCosts)}
               </strong>

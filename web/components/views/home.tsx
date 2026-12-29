@@ -3,6 +3,7 @@ import { Behind, ProCompare, StaySafe } from "@/components/home/closing";
 import { Dial } from "@/components/home/dial";
 import { LiveSignals } from "@/components/home/live-signals";
 import { Ascent } from "@/components/home/lower/ascent";
+import { ShapeStory } from "@/components/home/lower/shape-story";
 import { BigTitle, Wipe } from "@/components/home/lower/big-title";
 import { Loader } from "@/components/home/loader";
 import { Magnetic } from "@/components/home/magnetic";
@@ -11,7 +12,6 @@ import { Record } from "@/components/home/record";
 import { Scramble } from "@/components/home/scramble";
 import { Slam } from "@/components/home/slam";
 import { StageHost } from "@/components/home/stage-host";
-import { Steps } from "@/components/home/steps";
 import { Story } from "@/components/home/story";
 import { Terminal } from "@/components/home/terminal";
 import { TickerBar } from "@/components/home/ticker";
@@ -23,7 +23,6 @@ import { homeData, toJsonLd } from "@/lib/seo";
 import { boardCopy } from "@/lib/ui/board-copy";
 import { proCopy, resultsCopy } from "@/lib/ui/copy";
 import { courseCards } from "@/lib/ui/course";
-import { exampleSignal } from "@/lib/ui/example-signal";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { homeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
@@ -42,7 +41,6 @@ export function HomeView({ locale }: { locale: Locale }) {
   const board = boardCopy(locale);
   const cards = patternCards(locale);
   const shown = ["bull-flag", "head-and-shoulders", "ascending-triangle", "double-bottom"].flatMap((s) => cards.filter((c) => c.slug === s));
-  const below = cards.filter((c) => c.few || c.worked === null || c.chance === null || c.worked <= c.chance).length;
   const pro = copy.scene11Pro;
   const rows = [...pro.compare.rows, ...pro.compare.whenReady.filter((r) => ready.has(r.feature as Feature))].map((r) => ({ name: r.name, free: withPlan(r.free), pro: withPlan(r.pro) }));
   const { faq, final } = copy.scene12Final;
@@ -64,7 +62,7 @@ export function HomeView({ locale }: { locale: Locale }) {
           <div>
             <Scramble text={hero.eyebrow} className="story-text w-fit bg-bg/70 px-2 py-0.5 -ml-2" />
             <div className="hero-title mt-4">
-              <Slam lines={lines} />
+              <Slam lines={lines} topic={w.topic} />
             </div>
             <p className="rise story-text mt-6 max-w-[42ch] text-lg md:text-xl">
               <span className="sm:hidden">{hero.subShort}</span>
@@ -93,7 +91,16 @@ export function HomeView({ locale }: { locale: Locale }) {
               ))}
             </ul>
           </div>
-          <Terminal words={w.terminal} copy={hero.terminal} example={copy.common.exampleLabel} note={copy.common.exampleNote} />
+          <div>
+            <Terminal words={w.terminal} copy={hero.terminal} example={copy.common.exampleLabel} note={copy.common.exampleNote} />
+            <p className="mt-3 bg-bg/85 px-4 py-2.5 text-base leading-snug">
+              {w.plain.map(([term, meaning]) => (
+                <span key={term}>
+                  <strong className="text-gold">{term}:</strong> {meaning}{" "}
+                </span>
+              ))}
+            </p>
+          </div>
         </div>
         <a href="#story" className="scroll-hint story-text mx-auto mt-7 flex min-h-11 flex-col items-center gap-2 font-bold">
           {hero.scrollHint}
@@ -103,8 +110,8 @@ export function HomeView({ locale }: { locale: Locale }) {
       <TickerBar copy={copy.scene3Ticker} locale={locale} />
       <Platform copy={copy.platform} words={w.board} board={board} patterns={shown} pro={{ rows: rows.map((r) => ({ name: r.name, pro: r.pro })), price: withPlan(pro.priceMonthly) }} locale={locale} />
       <Story copy={copy.scene4Story} example={copy.common.exampleLabel} />
-      <LiveSignals copy={copy.scene5Signals} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />
-      <Steps copy={copy.scene6Steps} words={w.steps} flag={cards.find((c) => c.slug === "bull-flag")!} signal={exampleSignal("")} board={board} locale={locale} />
+      <LiveSignals copy={copy.scene5Signals} words={w.signal} boardWords={w.board2} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />
+      <ShapeStory words={w.shape} flag={cards.find((c) => c.slug === "bull-flag")!} example={copy.common.exampleLabel} locale={locale} />
       <Ascent copy={copy.scene7Academy} words={w.climb} levels={courseCards(locale)} locale={locale} />
       <Wall copy={copy.scene8Patterns} words={w.wall} patterns={cards} locale={locale} />
       <Wipe to="#04080c" />
@@ -127,7 +134,7 @@ export function HomeView({ locale }: { locale: Locale }) {
         </div>
       </section>
       <Wipe to="#efe6d6" />
-      <Behind copy={{ title: copy.behind.title, facts: copy.behind.facts, button: copy.behind.button }} words={w.behind} below={below} tested={cards.map((c) => ({ slug: c.slug, name: c.name, href: c.href, beat: !(c.few || c.worked === null || c.chance === null || c.worked <= c.chance) }))} locale={locale} />
+      <Behind copy={{ title: copy.behind.title, facts: copy.behind.facts, button: copy.behind.button }} words={w.behind} tested={cards.map((c) => ({ slug: c.slug, name: c.name, href: c.href, beat: !(c.few || c.worked === null || c.chance === null || c.worked <= c.chance) }))} locale={locale} />
       <StaySafe copy={copy.staySafe} words={w.safe} locale={locale} />
       <section aria-labelledby="faq-title" className="relative z-10 bg-bg pb-24 pt-10 md:pb-36">
         <div className="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-4">

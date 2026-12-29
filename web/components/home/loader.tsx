@@ -17,7 +17,11 @@ export function Loader({ status, skip }: { status: string; skip: string }) {
     if (played) end();
     const events = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
     events.forEach((e) => window.addEventListener(e, end, { once: true, passive: true }));
-    const timer = setTimeout(() => (played = true), 1050);
+    const timer = setTimeout(() => {
+      played = true;
+      // It has faded out by now. Left in place it would keep the graphics chip busy.
+      root.current?.style.setProperty("display", "none");
+    }, 1100);
     return () => {
       clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, end));

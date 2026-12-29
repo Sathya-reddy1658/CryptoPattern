@@ -250,6 +250,8 @@
       "label": "What we send",
       "href": "/privacy"
     },
-    "ok": "Got it"
+    "ok": "I'm 18 or older, and I understand",
+    "under18": "This assistant is for people who are 18 or older. The lessons are open to read without it.",
+    "no": "I'm under 18"
   }
 }

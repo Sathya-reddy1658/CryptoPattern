@@ -16,7 +16,9 @@ import plan from "./plan";
 import ruler from "./ruler";
 import setup from "./setup";
 import shapes from "./shapes";
+import signal from "./signal";
 import size from "./size";
+import temper from "./temper";
 import trend from "./trend";
 
 /** Lessons told as a story. All others use the pictures in lib/ui/boards. */
@@ -38,6 +40,8 @@ const stories: Record<string, (locale: Locale, p: StoryProps) => Story> = {
   "moving-averages": calm,
   "entries-stops-targets": plan,
   "risk-and-position-size": size,
+  "trading-psychology": temper,
+  "follow-a-signal": signal,
   "leverage-and-liquidation": leverage,
 };
 

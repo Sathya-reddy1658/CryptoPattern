@@ -1,0 +1,201 @@
+import type { Locale } from "./content";
+
+/*
+ * Request and response types for the routes in app/api/.
+ * Candle times are Unix milliseconds (UTC). All other times are ISO 8601 UTC strings.
+ * Rates are fractions: 0.5 means 50%.
+ */
+
+/** Body of every non-2xx response. */
+export interface ApiError {
+  error: { code: string; message: string };
+}
+
+// GET /api/market/candles?symbol&interval&from&to
+
+export type CandleInterval = "15m" | "1h" | "4h" | "1d" | "1w";
+
+export interface Candle {
+  /** Unix milliseconds, UTC. */
+  openTime: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface CandlesQuery {
+  /** For example "BTCUSDT". */
+  symbol: string;
+  interval: CandleInterval;
+  /** Unix milliseconds, inclusive. */
+  from: number;
+  /** Unix milliseconds, exclusive. */
+  to: number;
+}
+
+export interface CandlesResponse {
+  symbol: string;
+  interval: CandleInterval;
+  /** Oldest first. */
+  candles: Candle[];
+}
+
+// GET /api/game/round
+
+/** Has no time, so a player cannot look the chart up. */
+export type GameCandle = Omit<Candle, "openTime">;
+
+export interface GameRoundResponse {
+  roundId: string;
+  interval: CandleInterval;
+  /** Oldest first. The answer is not included. */
+  candles: GameCandle[];
+  timeLimitSeconds: number;
+}
+
+// POST /api/game/answer
+
+export type GameGuess = "up" | "down";
+
+export interface GameAnswerRequest {
+  roundId: string;
+  /** Null when the player ran out of time. */
+  guess: GameGuess | null;
+}
+
+export interface GameAnswerResponse {
+  roundId: string;
+  correct: boolean;
+  answer: GameGuess;
+  /** What the chart was, shown only after answering. */
+  symbol: string;
+  /** The candles that were hidden, oldest first. */
+  revealed: Candle[];
+  /** Score expected from pure guessing. */
+  chanceRate: number;
+  /** Null when the player is not signed in. */
+  totals: GameTotals | null;
+}
+
+export interface GameTotals {
+  played: number;
+  correct: number;
+  currentStreak: number;
+  bestStreak: number;
+}
+
+// GET and POST /api/progress
+
+export type LessonStatus = "started" | "completed";
+
+export interface LessonProgress {
+  lessonSlug: string;
+  status: LessonStatus;
+  updatedAt: string;
+}
+
+export interface LearningStreak {
+  currentDays: number;
+  longestDays: number;
+  /** YYYY-MM-DD in India time, or null if there is no activity yet. */
+  lastActiveDate: string | null;
+  freezeDaysLeft: number;
+}
+
+export interface ProgressResponse {
+  lessons: LessonProgress[];
+  streak: LearningStreak;
+}
+
+export interface ProgressUpdateRequest {
+  lessonSlug: string;
+  locale: Locale;
+  status: LessonStatus;
+}
+
+/** POST returns the full updated progress. */
+export type ProgressUpdateResponse = ProgressResponse;
+
+// POST /api/quiz/result
+
+export interface QuizResultRequest {
+  quizId: string;
+  /** Result key, for example a trader type or "passed". */
+  outcome: string;
+  /** Question id to chosen option id. */
+  answers: Record<string, string>;
+}
+
+export interface QuizResultResponse {
+  /** False when the visitor is not signed in, so nothing was stored. */
+  saved: boolean;
+}
+
+// GET /api/signals (404 with ApiError unless the feature flag is on)
+
+interface SignalBase {
+  id: string;
+  /** Position in the append-only log, starting at 1. */
+  sequence: number;
+  symbol: string;
+  direction: "long" | "short";
+  /** Prices are decimal strings so hashing never depends on number rounding. */
+  entry: string;
+  stop: string;
+  targets: string[];
+  reason: string;
+  createdAt: string;
+  /** Hash of the previous log entry. Null for the first entry. */
+  previousHash: string | null;
+  hash: string;
+}
+
+export interface OpenSignal extends SignalBase {
+  status: "open";
+}
+
+export interface ClosedSignal extends SignalBase {
+  status: "closed";
+  closedAt: string;
+  exit: string;
+  /** Signed result after fees, as a fraction. */
+  resultAfterFees: number;
+}
+
+export type Signal = OpenSignal | ClosedSignal;
+
+/** The whole log, open entries included. Deliberately has no win rate. */
+export interface SignalsResponse {
+  signals: Signal[];
+}
+
+// POST /api/account/delete
+
+export interface AccountDeleteRequest {
+  confirm: true;
+}
+
+export interface AccountDeleteResponse {
+  deleted: true;
+}
+
+// GET /api/account/export
+
+export interface ConsentRecord {
+  /** For example "age_18_plus" or "privacy_policy". */
+  kind: string;
+  /** Version of the text the person agreed to. */
+  version: string;
+  givenAt: string;
+}
+
+export interface AccountExportResponse {
+  exportedAt: string;
+  account: { email: string; createdAt: string };
+  progress: ProgressResponse;
+  quizResults: (QuizResultRequest & { createdAt: string })[];
+  gameTotals: GameTotals;
+  consents: ConsentRecord[];
+}

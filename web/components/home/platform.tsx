@@ -9,6 +9,7 @@ import type { HomeCopy } from "@/lib/ui/home-copy";
 import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
 import { useNear } from "@/lib/ui/near";
+import { Lit } from "./top/wide-title";
 import { AcademyRoom, PaperRoom, PatternRoom, ProRoom, SignalRoom, ToolsRoom } from "./rooms";
 
 const ROOMS = ["signals", "paper", "patterns", "academy", "tools", "pro"] as const;
@@ -60,11 +61,13 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
     return <ProRoom w={w.vault} {...pro} />;
   };
   return (
-    <section id="inside" aria-labelledby="platform-title" className="relative z-10 overflow-x-clip bg-bg/85 py-20 lg:py-24">
+    <section id="inside" aria-labelledby="platform-title" className="rooms">
       <div className="shell">
         <div className="grid items-end gap-x-12 gap-y-4 lg:grid-cols-[1.6fr_1fr]">
-          <h2 id="platform-title">{copy.title}</h2>
-          <p className="lead">{w.sub}</p>
+          <h2 id="platform-title" className="wide-title">
+            <Lit text={copy.title.replace(/\S+$/, "*$&*")} />
+          </h2>
+          <p className="rooms-sub">{w.sub}</p>
         </div>
         <div ref={house} className="house mt-9" style={{ "--light": LIGHT[open] } as CSSProperties}>
           {ROOMS.map((id) => {
@@ -84,17 +87,20 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
                   <div className="door-room">
                     <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
                       <div>
-                        <p aria-hidden className="display text-5xl max-xl:hidden xl:text-6xl">
+                        <p aria-hidden className="door-big max-xl:hidden">
                           {t.title}
                         </p>
                         <p className="text-lg xl:mt-2">{t.line}</p>
                       </div>
-                      <Link href={href(locale, t.to)} className="btn btn-solid max-xl:hidden">
+                      <Link href={href(locale, t.to)} className="pill pill-fire max-xl:hidden">
                         {t.button}
+                        <span aria-hidden className="pill-arrow">
+                          →
+                        </span>
                       </Link>
                     </header>
                     <div className="door-scene">{seen.includes(id) && scene(id)}</div>
-                    <Link href={href(locale, t.to)} className="btn btn-solid mt-5 w-full xl:hidden">
+                    <Link href={href(locale, t.to)} className="pill pill-fire mt-5 w-full xl:hidden">
                       {t.button}
                     </Link>
                   </div>

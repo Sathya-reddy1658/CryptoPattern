@@ -3,15 +3,13 @@ import { Behind, ProCompare, StaySafe } from "@/components/home/closing";
 import { LiveSignals } from "@/components/home/live-signals";
 import { Ascent } from "@/components/home/lower/ascent";
 import { BigTitle, Wipe } from "@/components/home/lower/big-title";
-import { Loader } from "@/components/home/loader";
 import { Magnetic } from "@/components/home/magnetic";
 import { Platform } from "@/components/home/platform";
-import { Scramble } from "@/components/home/scramble";
-import { Slam } from "@/components/home/slam";
 import { StageHost } from "@/components/home/stage-host";
 import { Story } from "@/components/home/story";
-import { Terminal } from "@/components/home/terminal";
 import { TickerBar } from "@/components/home/ticker";
+import { topFonts } from "@/components/home/top/fonts";
+import { Hero } from "@/components/home/top/hero";
 import { Wall } from "@/components/home/wall";
 import { MemberCard } from "@/components/pro/member-card";
 import { brand } from "@/config/brand";
@@ -29,9 +27,7 @@ import { withPlan } from "@/lib/ui/plan-copy";
 import { ready, type Feature } from "@/lib/ui/ready";
 import "@/styles/big.css";
 import "@/styles/home.css";
-
-/** Chosen by the owner on 29 December 2026. */
-const HEADLINE = "c";
+import "@/styles/home-top.css";
 
 export function HomeView({ locale }: { locale: Locale }) {
   const copy = homeCopy[locale];
@@ -42,70 +38,13 @@ export function HomeView({ locale }: { locale: Locale }) {
   const pro = copy.scene11Pro;
   const rows = [...pro.compare.rows, ...pro.compare.whenReady.filter((r) => ready.has(r.feature as Feature))].map((r) => ({ name: r.name, free: withPlan(r.free), pro: withPlan(r.pro) }));
   const { faq, final } = copy.scene12Final;
-  const inside = [
-    ["/signals", w.insideItems.signals],
-    ["/academy", w.insideItems.lessons],
-    ["/academy/patterns", w.insideItems.patterns],
-    ["/paper-trading", w.insideItems.paper],
-  ];
-  const hero = copy.scene2Hero;
-  const lines = hero.headlineOptions.find((o) => o.id === HEADLINE)?.lines ?? hero.headlineOptions[0].lines;
   return (
-    <StageHost>
+    <StageHost className={topFonts}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(homeData(locale)) }} />
-      <Loader status={copy.scene1Loader.status} skip={copy.scene1Loader.skip} />
-      <section className="relative z-10 flex min-h-svh flex-col justify-center pb-6 pt-20">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_44rem_at_8%_45%,rgb(5_6_10/0.92),rgb(5_6_10/0.6)_45%,transparent_78%)]" />
-        <div className="shell grid items-center gap-10 lg:grid-cols-[1.12fr_1fr]">
-          <div>
-            <Scramble text={hero.eyebrow} className="story-text w-fit bg-bg/70 px-2 py-0.5 -ml-2" />
-            <div className="hero-title mt-4">
-              <Slam lines={lines} topic={w.topic} />
-            </div>
-            <p className="rise story-text mt-6 max-w-[42ch] text-lg md:text-xl">
-              <span className="sm:hidden">{hero.subShort}</span>
-              <span className="max-sm:hidden">{hero.sub}</span>
-            </p>
-            <div className="rise mt-7 flex flex-wrap gap-4" style={{ "--delay": "1.2s" } as React.CSSProperties}>
-              <Magnetic className="max-sm:w-full">
-                <Link href={href(locale, "/signals")} className="btn btn-solid w-full">
-                  {hero.primaryButton}
-                </Link>
-              </Magnetic>
-              <Magnetic className="max-sm:w-full">
-                <Link href={href(locale, "/academy")} className="btn btn-line w-full">
-                  {hero.secondaryButton}
-                </Link>
-              </Magnetic>
-            </div>
-            <ul aria-label={w.inside} className="rise story-text mt-5 flex flex-wrap gap-x-6" style={{ "--delay": "1.35s" } as React.CSSProperties}>
-              {inside.map(([to, label]) => (
-                <li key={to}>
-                  <Link href={href(locale, to)} className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-gold">
-                    <span aria-hidden className="h-3.5 w-1.5 bg-gold" />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <Terminal words={w.terminal} copy={hero.terminal} example={copy.common.exampleLabel} note={copy.common.exampleNote} />
-            <p className="mt-3 bg-bg/85 px-4 py-2.5 text-base leading-snug">
-              {w.plain.map(([term, meaning]) => (
-                <span key={term}>
-                  <strong className="text-gold">{term}:</strong> {meaning}{" "}
-                </span>
-              ))}
-            </p>
-          </div>
-        </div>
-        <a href="#story" className="scroll-hint story-text mx-auto mt-7 flex min-h-11 flex-col items-center gap-2 font-bold">
-          {hero.scrollHint}
-          <span aria-hidden className="scroll-wick" />
-        </a>
-      </section>
-      <TickerBar copy={copy.scene3Ticker} locale={locale} />
+      <Hero topic={w.topic} words={w.top} locale={locale} />
+      <div className="tape">
+        <TickerBar copy={copy.scene3Ticker} locale={locale} />
+      </div>
       <Platform copy={copy.platform} words={w.board} board={board} patterns={shown} pro={{ rows: rows.map((r) => ({ name: r.name, pro: r.pro })), price: withPlan(pro.priceMonthly) }} locale={locale} />
       <Story copy={copy.scene4Story} lines={w.story.beats} note={w.story.note} />
       <LiveSignals copy={copy.scene5Signals} words={w.board2} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />

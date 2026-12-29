@@ -1,6 +1,6 @@
 import { BloomEffect, ChromaticAberrationEffect, EffectComposer, EffectPass, RenderPass, VignetteEffect } from "postprocessing";
 import { HalfFloatType, Vector2, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
-import { HITS, shotAt, smooth, storyAt, type StoryState } from "@/lib/ui/trade";
+import { HITS, shotAt, storyAt, type StoryState } from "@/lib/ui/trade";
 import { isWide } from "@/lib/ui/wide";
 import { Canyon } from "./canyon";
 import { stage } from "./stage-state";
@@ -14,12 +14,11 @@ interface Eye {
   y: number;
 }
 
-/** Aims the camera for the hero flight. */
-function flyHero(camera: PerspectiveCamera, eye: Eye, time: number, tall: boolean) {
-  const out = smooth(stage.hero);
+/** Aims the camera for the city under the sunrise. */
+function flyCity(camera: PerspectiveCamera, eye: Eye, time: number, tall: boolean) {
   camera.fov = tall ? 68 : HERO_FOV;
-  camera.position.set(Math.sin(time * 0.17) * 1.1 + eye.x * 2.2, 3.4 + Math.sin(time * 0.23) * 0.5 - eye.y * 1.1 + out * 7, 8);
-  camera.lookAt(eye.x * 5, (tall ? 3.2 : 4.2) - eye.y * 1.6 + out * 14, -40);
+  camera.position.set(Math.sin(time * 0.17) * 1.1 + eye.x * 2.2, 3.4 + Math.sin(time * 0.23) * 0.5 - eye.y * 1.1, 8);
+  camera.lookAt(eye.x * 5, (tall ? 3.2 : 4.2) - eye.y * 1.6, -40);
   camera.rotation.z += -eye.x * 0.03 + Math.sin(time * 0.13) * 0.012;
 }
 
@@ -104,7 +103,7 @@ export class Director {
       shake(camera, storyAt(stage.story), this.time);
     } else {
       camera.clearViewOffset();
-      flyHero(camera, eye, this.time, height > width);
+      flyCity(camera, eye, this.time, height > width);
     }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -112,10 +111,10 @@ export class Director {
     // How many pixels one world unit covers at a distance of one, so points keep their size on every screen.
     const pixels = (height * density) / (2 * Math.tan((camera.fov * Math.PI) / 360));
     if (stage.inStory) story.update(stage.story, this.time, pixels, camera, width, height);
-    else canyon.update(dt, this.time, stage.hero, pixels, width / height);
+    else canyon.update(dt, this.time, 0, pixels, width / height);
 
     if (!this.composer) return this.gl.render(this.scene, camera);
-    const tear = stage.inStory ? storyAt(stage.story).rewind * 0.012 : smooth(stage.hero) * 0.004;
+    const tear = stage.inStory ? storyAt(stage.story).rewind * 0.012 : 0;
     this.split.offset.set(tear, tear * 0.3);
     this.composer.render(dt);
   }

@@ -32,8 +32,11 @@ export function snapshot(site, result, seen, about) {
   return { ...about, pages, redirects: Object.fromEntries([...site.redirects].map(([p, r]) => [p, r.to])), problems: result.problems, typicalKb: result.typicalKb };
 }
 
-/** 3 = search or readers lose something, 2 = check it, 1 = good to know */
-export function compare(before, after) {
+/**
+ * 3 = search or readers lose something, 2 = check it, 1 = good to know
+ * `written` maps a path to the text of its lesson file, to tell a lost lesson sentence from a lost label of the design.
+ */
+export function compare(before, after, written = {}) {
   const found = [];
   const add = (weight, kind, path, detail) => found.push({ weight, kind, path, detail });
 
@@ -61,8 +64,12 @@ export function compare(before, after) {
     const all = bare(b.lines.join(" "));
     const sentences = a.lines.flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => wordsIn(s) >= LIMITS.sentenceWords);
     const lost = sentences.filter((s) => !all.includes(bare(s)));
-    if (content && lost.length) add(3, "lesson text missing", path, `${lost.length} of ${sentences.length} sentences are no longer in the page, first: "${short(lost[0])}"`);
-    else if (!content && b.words < a.words * (1 - LIMITS.wordsLost)) add(open ? 2 : 1, "less text", path, `${a.words} words before, ${b.words} now`);
+    const file = written[path] === undefined ? null : bare(written[path]);
+    const fromFile = (s) => file === null || file.includes(bare(s));
+    const lesson = lost.filter(fromFile);
+    if (content && lesson.length) add(3, "lesson text missing", path, `${lesson.length} of ${sentences.length} sentences are no longer in the page, first: "${short(lesson[0])}"`);
+    if (content && lost.length > lesson.length) add(1, "other words gone", path, `"${short(lost.find((s) => !fromFile(s)))}"`);
+    if (!content && b.words < a.words * (1 - LIMITS.wordsLost)) add(open ? 2 : 1, "less text", path, `${a.words} words before, ${b.words} now`);
     if (b.lateWords > a.lateWords + LIMITS.lateWords) add(open ? 3 : 1, "text needs JavaScript", path, `${b.lateWords - a.lateWords} more words are only put in place by a script`);
 
     // Headings
@@ -71,7 +78,7 @@ export function compare(before, after) {
     else if (a.headings.find((h) => h.level === 1)?.text !== h1[0].text) add(1, "main heading reworded", path, `"${a.headings.find((h) => h.level === 1)?.text}" is now "${h1[0].text}"`);
     const now = b.headings.map((h) => bare(h.text));
     const gone = a.headings.filter((h) => h.level > 1 && !now.some((n) => n.includes(bare(h.text))));
-    if (gone.length) add(content ? 3 : 1, "headings gone", path, `${gone.length}: ${gone.slice(0, 3).map((h) => `"${h.text}"`).join(", ")}`);
+    if (gone.length) add(content && gone.some((h) => fromFile(h.text)) ? 3 : 1, "headings gone", path, `${gone.length}: ${gone.slice(0, 3).map((h) => `"${h.text}"`).join(", ")}`);
     const ids = new Set(b.headings.map((h) => h.id));
     const anchors = a.headings.filter((h) => h.id && !ids.has(h.id) && !gone.includes(h));
     if (anchors.length) add(2, "heading ids changed", path, anchors.slice(0, 3).map((h) => `#${h.id}`).join(", "));

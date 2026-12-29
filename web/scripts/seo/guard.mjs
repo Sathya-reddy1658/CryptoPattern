@@ -1,13 +1,14 @@
 /**
  * npm run seo:guard -- --baseline [branch]   remember how every page is now (default branch: frontend-v2)
  * npm run seo:guard -- <branch>              build that branch, merged with the baseline's branch, and list what each page lost
+ *   --again          compare the saved result of that branch again, without building or reading anything
  *   --no-build       use the last guard build again        --no-browser   skip the look in Chrome
  *   --every-page     look at every page in Chrome, not one of each kind       --all   list every page, not four of each kind
  * The branch is checked out in a worktree of its own (.worktrees/seo-guard), never in the folder of another session.
  * Results are written to web/.seo-guard/, which Git ignores. Exits with 1 when something must be fixed.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -64,29 +65,43 @@ function kinds(pages) {
   });
 }
 
+/** The words of every lesson file by address, without its settings and link targets. */
+function writtenText() {
+  const at = { lessons: "/academy/", patterns: "/academy/patterns/", glossary: "/academy/glossary/", guides: "/academy/guides/", safety: "/academy/guides/", pages: "/" };
+  return Object.fromEntries(["en", "hinglish"].flatMap((l) => Object.entries(at).flatMap(([type, folder]) => {
+    const from = path.join(web, "content", l, type);
+    return readdirSync(from).filter((f) => f.endsWith(".mdx")).map((f) => [`${l === "en" ? "" : "/hinglish"}${folder}${f.slice(0, -4)}`, readFileSync(path.join(from, f), "utf8").replace(/^(?!title|description|summary|promise)[a-zA-Z]+: .*$/gm, "").replace(/\]\([^)]*\)/g, "]")]);
+  })));
+}
+
 mkdirSync(OUT, { recursive: true });
 const before = has("baseline") ? null : existsSync(BASELINE) ? JSON.parse(gunzipSync(readFileSync(BASELINE))) : stop("There is no baseline yet: npm run seo:guard -- --baseline");
-const commit = has("no-build") ? git(WEB, "rev-parse", branch) : prepare(before?.commit);
-const clock = performance.now();
-const seconds = () => Math.round((performance.now() - clock) / 1000);
-if (!has("no-build")) {
-  await build(web, false);
-  console.log(`Built ${branch} ${commit.slice(0, 7)} in ${seconds()} s`);
-}
-const { base, server } = await start(web, false);
-const site = await crawl(base, web, process.env.SEO_PRO_FOLDER);
-const good = [...site.pages].filter(([, p]) => p.status === 200).map(([p]) => p).sort();
-const seen = has("no-browser") ? null : await lookAt(base, has("every-page") ? good.filter((p) => !p.includes("seo-check")) : before && !has("every-page") ? Object.keys(before.pages).filter((p) => before.pages[p].seen && good.includes(p)) : kinds(good));
-server.kill();
-console.log(`Read ${good.length} pages${seen ? `, ${Object.keys(seen).length} of them in Chrome` : ""}, ${seconds()} s in all`);
-const now = snapshot(site, check(site), seen, { branch, commit, at: new Date().toISOString() });
+const name = branch.replace(/[^\w-]+/g, "-");
 
+async function look() {
+  const commit = has("no-build") ? git(WEB, "rev-parse", branch) : prepare(before?.commit);
+  const clock = performance.now();
+  const seconds = () => Math.round((performance.now() - clock) / 1000);
+  if (!has("no-build")) {
+    await build(web, false);
+    console.log(`Built ${branch} ${commit.slice(0, 7)} in ${seconds()} s`);
+  }
+  const { base, server } = await start(web, false);
+  const site = await crawl(base, web, process.env.SEO_PRO_FOLDER);
+  const good = [...site.pages].filter(([, p]) => p.status === 200).map(([p]) => p).sort();
+  const seen = has("no-browser") ? null : await lookAt(base, has("every-page") ? good.filter((p) => !p.includes("seo-check")) : before && !has("every-page") ? Object.keys(before.pages).filter((p) => before.pages[p].seen && good.includes(p)) : kinds(good));
+  server.kill();
+  console.log(`Read ${good.length} pages${seen ? `, ${Object.keys(seen).length} of them in Chrome` : ""}, ${seconds()} s in all`);
+  return snapshot(site, check(site), seen, { branch, commit, at: new Date().toISOString() });
+}
+
+const now = has("again") ? JSON.parse(gunzipSync(readFileSync(path.join(OUT, `${name}.json.gz`)))) : await look();
+const { commit } = now;
 if (has("baseline")) {
   writeFileSync(BASELINE, gzipSync(JSON.stringify(now)));
   console.log(`Baseline saved: ${Object.keys(now.pages).length} pages of ${branch} ${commit.slice(0, 7)}, ${now.problems.length} problems known`);
 } else {
-  const found = compare(before, now);
-  const name = branch.replace(/[^\w-]+/g, "-");
+  const found = compare(before, now, writtenText());
   const text = `# ${branch} ${commit.slice(0, 7)} compared with ${before.branch} ${before.commit.slice(0, 7)}\n\n`;
   writeFileSync(path.join(OUT, `${name}.md`), `${text}${summary(found, true)}\n`);
   writeFileSync(path.join(OUT, `${name}.json.gz`), gzipSync(JSON.stringify(now)));

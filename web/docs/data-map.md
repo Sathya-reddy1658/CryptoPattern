@@ -17,6 +17,7 @@ Learning and reading signals need no account. Without one, nothing is stored abo
 | PRO access: from, until, given by hand | `entitlements` | Opening locked signals | Account deleted |
 | Course levels finished | `level_completions` | Level cards | Account deleted |
 | Trade journal: market, prices, size in rupees, fees, setup, mistakes, notes, real or paper | `journal_trades` | The person's own trade diary and statistics | They delete the trade, or the account |
+| Paper trading, virtual money only: orders, prices, stops, results, which signal was practised, and the time of each | `paper_accounts`, `paper_trades`, `paper_fills` | The person's practice account | They reset it, or delete the account |
 | Signal emails on or off, language, when turned on | `alert_settings` | Sending the emails they asked for | Account deleted |
 | Which signal emails were sent, and when | `signal_emails` | Never sending the same one twice | 30 days |
 | Saved risk settings: account size, risk per trade, fees, leverage | `risk_settings` | Filling in the calculators | They remove them, or delete the account |
@@ -30,6 +31,8 @@ Learning and reading signals need no account. Without one, nothing is stored abo
 |---|---|---|---|
 | Email, which list (PRO or the app), language, consent version, date | `waitlist` | One email when PRO or the app is ready | They use the removal link, or delete an account with the same email |
 | Assistant, for a guest who accepted the notice: a random number in a cookie (`cp_guest`), and today's count under a scrambled form of it | `assistant_usage` | The daily limit, and remembering the notice and the 18+ answer | Cookie: 30 days. Count: the next day's clean-up |
+
+Paper trading without an account stays in that browser only (`cp.paper` and `cp.paper.*`). It reaches us only if the person signs in and taps "Bring them over". The browser's copy is then emptied.
 
 The owner can download the waiting list as a file. Copies on a computer are not removed when someone leaves, so delete old copies.
 
@@ -55,6 +58,7 @@ Also stored, but not readable as personal data:
 | Google (optional sign-in) | That a person signed in here | Set up for local testing |
 | Anthropic, USA (the assistant, only if someone uses it) | The question, the recent messages in that chat, matching lesson text, the signal on the page, and journal entries only after a yes each time. No name, email, account number or network address of the visitor: only our server contacts it | Built, not switched on for visitors |
 | Binance (price history) | Nothing about visitors: only our server contacts it | In use |
+| **Binance (live prices)**, and **Bybit** when Binance cannot be reached | **The visitor's network address and browser type, and which coins they look at.** The browser connects to the exchange directly on pages with live prices, also without an account. We send no name, email, account or trades. A browser may add cookies that exchange set earlier by itself | In use on this Mac. **The privacy policy must name both** |
 
 Choose the regions when these are set up, and list them in the privacy policy.
 

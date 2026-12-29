@@ -9,6 +9,7 @@ import { FEEDS } from "@/lib/live-prices/feeds";
 import type { PaperClient } from "@/lib/paper/client";
 import { openProfit } from "@/lib/paper/account";
 import { swing } from "@/lib/paper/indicators";
+import { draftFromLink, readPaperLink } from "@/lib/paper/link";
 import { draftFromSignal, orderOf, planOf, priceText, SHARES, suggest, type Draft, type Sizing } from "@/lib/paper/plan";
 import { MAKER_FEE, MAX_LEVERAGE, SLIPPAGE, START_BALANCE, TAKER_FEE } from "@/lib/paper/rules";
 import { act, bringGuest, declineGuest, dismissBrought, dismissProblem, retry, start, usePaper, type PaperState } from "@/lib/paper/session";
@@ -43,13 +44,14 @@ export function PaperScreen({ locale, coins }: { locale: Locale; coins: readonly
   useEffect(() => start(), []);
   const signal = useSignal(signalId);
   const full = signal?.kind === "open" ? signal.signal : null;
+  const given = useMemo(() => (signalId ? null : readPaperLink(query)), [signalId, query]);
   const symbol = full && coins.includes(full.symbol) ? full.symbol : coins.includes(asked) ? asked : coins[0];
   const pick = useCallback((next: string) => window.history.pushState(null, "", `?symbol=${next}`), []);
 
   return (
     <div data-room="signals" className="room-light paper-room">
       <div className="paper-shell">
-        <Workspace key={`${symbol}|${full?.id ?? ""}`} symbol={symbol} signal={full} coins={coins} state={state} onPick={pick} locale={locale} words={w}>
+        <Workspace key={`${symbol}|${full?.id ?? (given ? query : "")}`} symbol={symbol} signal={full} given={given} coins={coins} state={state} onPick={pick} locale={locale} words={w}>
           {signalId && (
             <p role="status" className="paper-note">
               {!signal
@@ -106,6 +108,8 @@ function useSavedRisk(guest: boolean): string {
 interface WorkProps {
   symbol: string;
   signal: FullSignal | null;
+  /** A trade the link brought along. */
+  given: ReturnType<typeof readPaperLink>;
   coins: readonly string[];
   state: PaperState;
   onPick: (symbol: string) => void;
@@ -116,7 +120,7 @@ interface WorkProps {
 
 const NO_TRADES: PaperTrade[] = [];
 
-function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, children }: WorkProps) {
+function Workspace({ symbol, signal, given, coins, state, onPick, locale, words: w, children }: WorkProps) {
   const view = prefs.use();
   const { data } = state;
   const live = useSteadyPrice(symbol);
@@ -128,11 +132,11 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
     const p = prefs.get();
     return { symbol, side: "long", type: "market", price: "", sizing: p.sizing, amount: p.amount, leverage: Math.min(MAX_LEVERAGE, p.leverage), stop: "", targets: [], trail: true, signalId: null, setup: null };
   });
-  // A signal needs the live price first, to know which kind of order it is.
+  // A signal or a link needs the live price first, to know which kind of order it is.
   const [filled, setFilled] = useState(false);
-  if (signal && market !== null && !filled) {
+  if ((signal || given) && market !== null && !filled) {
     setFilled(true);
-    setDraft(draftFromSignal(signal, market, draft));
+    setDraft(signal ? draftFromSignal(signal, market, draft) : draftFromLink(given!, market, draft));
   }
   // A signal opens on the candles it was made for. Choosing another size goes back to the person's own.
   const [asMade, setAsMade] = useState<LiveInterval | null>(() => TIMES.find((t) => t === signal?.timeframe) ?? null);
@@ -141,7 +145,8 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
     setAsMade(null);
     prefs.set({ ...prefs.get(), interval: next });
   };
-  const [sheet, setSheet] = useState<"none" | "ticket" | "coins">("none");
+  // On a phone, a trade that came with the link is shown at once.
+  const [sheet, setSheet] = useState<"none" | "ticket" | "coins">(signal || given ? "ticket" : "none");
   const [tab, setTab] = useState<DeskTab>("open");
   const [focus, setFocus] = useState<string | null>(null);
   /** Lines of a running trade, while they are dragged and until the change is saved. */

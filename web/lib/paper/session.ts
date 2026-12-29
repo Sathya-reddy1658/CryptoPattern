@@ -238,12 +238,15 @@ export function start(): () => void {
     const timer = setInterval(visible, 60_000);
     document.addEventListener("visibilitychange", visible);
     window.addEventListener("online", visible);
+    const left = () => void choose();
+    window.addEventListener("cp:signed-out", left);
     const offGuest = onGuestChange(() => client?.guest && void refresh());
     stopAll = () => {
       clearInterval(timer);
       clearTimeout(look);
       document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("online", visible);
+      window.removeEventListener("cp:signed-out", left);
       offGuest();
       following.forEach((stop) => stop());
       following = new Map();

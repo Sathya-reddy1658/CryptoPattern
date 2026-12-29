@@ -1,8 +1,9 @@
 import "server-only";
 import academyEn from "@/content/en/copy/academy.json";
 import academyHi from "@/content/hinglish/copy/academy.json";
-import type { ChartData } from "@/components/chart/live-chart";
+import type { ChartData, Tone } from "@/components/chart/live-chart";
 import type { Locale } from "@/lib/contracts";
+import course from "@/study/course-facts.json";
 import gaps from "@/study/gap-facts.json";
 import facts from "@/study/lesson-facts.json";
 import { realCase, shapeChart } from "./cases";
@@ -14,6 +15,12 @@ import { walkThrough } from "./walk";
 
 const btc = facts.BTCUSDT;
 const candle = (open: number, high: number, low: number, close: number): Ohlc => ({ open, high, low, close });
+
+/** The moving average of the closes, as a joined line. */
+const average = (candles: Ohlc[], n: number, tone: Tone): NonNullable<ChartData["lines"]> => {
+  const at = (i: number) => candles.slice(i - n + 1, i + 1).reduce((sum, c) => sum + c.close, 0) / n;
+  return candles.slice(n).map((_, k) => ({ from: [k + n - 1, at(k + n - 1)], to: [k + n, at(k + n)], tone }));
+};
 
 /**
  * The pictures for each lesson, in the order of `animations` in its frontmatter.
@@ -43,6 +50,270 @@ export function lessonScenes(slug: string, locale: Locale): (Scene | null)[] {
   const after = (risk: number) => 50_000 * (1 - risk) ** 11;
 
   const all: Record<string, () => (Scene | null)[]> = {
+    "what-is-crypto-trading": () => [
+      {
+        kind: "bars",
+        title: t("Two queues. No trade until they agree.", "Do line. Jab tak dono raazi nahi, trade nahi."),
+        rows: [
+          { label: t("Seller wants ₹102", "Seller ko ₹102 chahiye"), value: 8, show: t("8 coins", "8 coin"), tone: "down" },
+          { label: t("Seller wants ₹101", "Seller ko ₹101 chahiye"), value: 5, show: t("5 coins", "5 coin"), tone: "down" },
+          { label: t("Buyer offers ₹99", "Buyer ₹99 dega"), value: 6, show: t("6 coins", "6 coin"), tone: "up" },
+          { label: t("Buyer offers ₹98", "Buyer ₹98 dega"), value: 10, show: t("10 coins", "10 coin"), tone: "up" },
+        ],
+        note: example,
+      },
+      {
+        kind: "bars",
+        title: t("Your 16 coins, taken from three sellers", "Aapke 16 coin, teen seller se"),
+        rows: [
+          { label: "₹100", value: 10, show: t("10 of 10", "10 mein se 10"), tone: "gold" },
+          { label: "₹101", value: 5, show: t("5 of 5", "5 mein se 5"), tone: "gold" },
+          { label: "₹103", value: 1, show: t("1 of 20. New price.", "20 mein se 1. Naya price."), tone: "up" },
+        ],
+        note: example,
+      },
+      {
+        kind: "bars",
+        title: t("Bitcoin's 84% fall, low in December 2018", "Bitcoin ki 84% giraawat, low December 2018"),
+        rows: [
+          { label: t("At the top", "Top par"), value: 10_000, show: rupees(10_000), tone: "room" },
+          { label: t("At the bottom", "Bottom par"), value: 1594, show: rupees(1594), tone: "down" },
+        ],
+      },
+    ],
+    "coins-tokens-and-stablecoins": () => [
+      { kind: "lines", title: t("Which box is it?", "Kaunsa box hai?"), lines: [t("Has its own network: network coin", "Apna network hai: network coin"), t("Built on another network: token", "Doosre network par bana: token"), t("Tries to stay at one dollar: stablecoin", "Ek dollar par rehne ki koshish: stablecoin"), t("A joke with a price: meme coin", "Mazaak jiska price hai: meme coin")] },
+      {
+        kind: "bars",
+        title: t("Price × number of coins", "Price × coins ki ginti"),
+        rows: [
+          { label: t("₹0.50 coin, 100 billion of them", "₹0.50 wala coin, 100 billion coin"), value: 5000, show: "₹5,000 crore", tone: "gold" },
+          { label: t("₹50,000 coin, 1 lakh of them", "₹50,000 wala coin, 1 lakh coin"), value: 500, show: "₹500 crore", tone: "room" },
+        ],
+        note: example,
+      },
+      chart(t("A price that stays at one dollar for a long time, then falls away.", "Price kaafi der ek dollar par rehta hai, phir gir jaata hai."), {
+        candles: walkThrough([1, 1.004, 0.998, 1.002, 0.97, 0.9, 0.62], 5, 41),
+        levels: [{ price: 1, label: "$1", tone: "gold" }],
+        marks: [{ at: 24, text: t("₹20,000 is now ₹18,000", "₹20,000 ab ₹18,000"), below: true }],
+      }),
+    ],
+    "exchanges-wallets-and-keys": () => [
+      {
+        kind: "bars",
+        title: t("₹50,000 in two places", "₹50,000 do jagah"),
+        rows: [
+          { label: t("Exchange: a promise", "Exchange: ek vaada"), value: 15_000, show: rupees(15_000), tone: "gold" },
+          { label: t("Your wallet: the key", "Aapka wallet: chaabi"), value: 35_000, show: rupees(35_000), tone: "up" },
+        ],
+        note: example,
+      },
+      { kind: "lines", title: t("Four locks. Tick the ones you have.", "Chaar taale. Jo lage hain, un par tick."), lines: [t("A password used nowhere else", "Password jo kahin aur use nahi hota"), t("Two-step login from an app, not SMS", "Two-step login app se, SMS se nahi"), t("Withdrawal alerts and approved addresses", "Withdrawal alert aur approved address"), t("A bookmark for the real site", "Asli site ka bookmark")] },
+      { kind: "lines", title: t("Before every send", "Har baar bhejne se pehle"), lines: [t("First four and last four characters match", "Pehle chaar aur aakhri chaar akshar same"), t("Same network on both screens", "Dono screen par same network"), t("Small test sent, and it arrived", "Chhota test bheja, aur pahunch gaya"), t("Now the rest", "Ab baaki")] },
+    ],
+    "orders-and-costs": () => [
+      {
+        kind: "bars",
+        title: t("₹10,000 in and out, price unchanged", "₹10,000 andar aur bahar, price wahi"),
+        rows: [
+          { label: t("Gap between the two prices", "Do price ke beech ka gap"), value: 40, show: "₹40", tone: "down" },
+          { label: t("Fees, both ways", "Fees, dono taraf"), value: 20, show: "₹20", tone: "down" },
+          { label: t("Gone in one second", "Ek second mein gaya"), value: 60, show: "₹60", tone: "gold" },
+        ],
+        note: example,
+      },
+      chart(t("Market fills now at 100, a limit waits at 98, a stop sleeps at 95.", "Market abhi 100 par, limit 98 par wait karta hai, stop 95 par sota hai."), {
+        candles: walkThrough([103, 101, 102.5, 100, 97.6, 101, 105], 5, 42),
+        levels: [{ price: 100, label: t("Market: now, ₹100", "Market: abhi, ₹100"), tone: "plain", from: 19 }, { price: 98, label: t("Limit: waits at ₹98", "Limit: ₹98 par wait"), tone: "gold", from: 12 }, { price: 95, label: t("Stop: asleep at ₹95", "Stop: ₹95 par so raha"), tone: "down", from: 12 }],
+      }),
+      chart(t("Price jumps from 95.50 to 93, past both stop orders, then falls to 85.", "Price 95.50 se seedha 93, dono stop ke paar, phir 85."), {
+        candles: [...walkThrough([100, 101, 98, 95.5], 5, 43), ...walkThrough([93, 91, 92, 85], 5, 44)],
+        levels: [{ price: 95, label: "Trigger ₹95", tone: "gold" }],
+        marks: [{ at: 15, text: t("Stop-market: out near ₹93", "Stop-market: ₹93 ke paas bahar") }, { at: 28, text: t("Stop-limit: still holding", "Stop-limit: abhi bhi andar"), below: true }],
+      }),
+    ],
+    "money-rules-first": () => [
+      {
+        kind: "bars",
+        title: t("Where Sameer's ₹35,000 goes", "Sameer ke ₹35,000 kahan jaate hain"),
+        rows: [
+          { label: t("Rent, food, travel, family", "Rent, khaana, travel, parivaar"), value: 27_000, show: rupees(27_000), tone: "room" },
+          { label: t("Safety money", "Safety ka paisa"), value: 6000, show: rupees(6000), tone: "up" },
+          { label: t("Learning to trade", "Trading seekhna"), value: 2000, show: rupees(2000), tone: "gold" },
+        ],
+        note: example,
+      },
+      {
+        kind: "bars",
+        title: t("Three months later", "Teen mahine baad"),
+        rows: [
+          { label: t("Loan plus interest", "Loan aur byaaj"), value: 54_500, show: rupees(54_500), tone: "down" },
+          { label: t("Trading account", "Trading account"), value: 35_000, show: rupees(35_000), tone: "room" },
+          { label: t("Short by", "Itna kam"), value: 19_500, show: rupees(19_500), tone: "down" },
+        ],
+        note: example,
+      },
+      { kind: "lines", title: t("One tick is enough. Walk away.", "Ek tick kaafi hai. Hat jao."), lines: [t("They wrote to me first", "Pehle unhone message kiya"), t("They want me to install something", "Kuch install karwana chahte hain"), t("They want money before I can withdraw", "Withdraw se pehle paisa maangte hain"), t("They are in a hurry", "Unhe jaldi hai")] },
+    ],
+    "set-up-your-chart": () => {
+      const candles = walkThrough([100, 109, 103, 114, 106, 112, 121], 6, 45);
+      const steps = [10_000, 20_000, 50_000, 100_000];
+      const normal = walkThrough(steps, 5, 46);
+      const log = walkThrough(steps.map(Math.log2), 5, 46);
+      const marks = [{ at: 4, text: t("Doubled", "Double") }, { at: 14, text: t("Doubled again", "Phir double") }];
+      return [
+        {
+          kind: "pair",
+          charts: [
+            { name: t("Before", "Pehle"), chart: { candles, lines: [2, 3, 4, 6, 8, 10, 12, 15, 18].flatMap((n, i) => average(candles, n, (["gold", "down", "up", "room"] as const)[i % 4])), alt: t("Candles buried under nine lines.", "Nau lines ke neeche dabi candles."), tag: example } },
+            { name: t("After", "Baad mein"), chart: { candles, alt: t("The same candles with nothing on top.", "Wahi candles, upar kuch nahi."), tag: example } },
+          ],
+        },
+        { kind: "lines", title: t("Tick them as you go", "Karte jao, tick karte jao"), lines: ["BTC/USDT", t("Candles, not Heikin Ashi", "Candles, Heikin Ashi nahi"), t("1 day and 4 hours", "1 din aur 4 ghante"), t("Volume on", "Volume on"), t("One average, 20", "Ek average, 20"), t("India time, UTC+5:30", "India time, UTC+5:30"), t("Saved as a template", "Template save kiya")] },
+        {
+          kind: "pair",
+          charts: [
+            { name: t("Normal scale", "Normal scale"), chart: { candles: normal, marks, alt: t("The second doubling looks five times taller.", "Doosra double paanch guna lamba dikhta hai."), tag: example } },
+            { name: t("Log scale", "Log scale"), chart: { candles: log, marks, alt: t("Both doublings are the same height.", "Dono double barabar height ke."), tag: example } },
+          ],
+        },
+      ];
+    },
+    "moving-averages": () => {
+      const closes = [100, 102, 104, 103, 106, 110];
+      const turn = walkThrough([100, 112, 124, 118, 108, 98], 8, 47);
+      const { crossedBack, checked } = course.averages["BTC 4h, 20"];
+      return [
+        chart(t("Six closes. The average of the last five moves from 103 to 105.", "Chhe close. Aakhri paanch ka average 103 se 105."), {
+          candles: closes.map((c, i) => candle(i ? closes[i - 1] : 99, Math.max(c, closes[i - 1] ?? 99) + 0.6, Math.min(c, closes[i - 1] ?? 99) - 0.6, c)),
+          lines: [{ from: [4, 103], to: [5, 105], tone: "gold" }],
+          marks: [{ at: 4, text: t("Average 103", "Average 103"), below: true }, { at: 5, text: t("New close 110: average 105", "Naya close 110: average 105") }],
+        }),
+        chart(t("Price turns down while its average keeps climbing for a while.", "Price neeche mudta hai, average thodi der upar hi jaata hai."), {
+          candles: turn,
+          lines: average(turn, 10, "gold"),
+          marks: [{ at: 15, text: t("Price turns", "Price muda") }],
+        }),
+        {
+          kind: "bars",
+          title: t("Five candles after a cross, Bitcoin 4h", "Cross ke paanch candle baad, Bitcoin 4h"),
+          rows: [
+            { label: t("Back on the other side", "Wapas doosri taraf"), value: crossedBack, show: percent(crossedBack / checked), tone: "down" },
+            { label: t("Still holding", "Abhi bhi tika hua"), value: checked - crossedBack, show: percent(1 - crossedBack / checked), tone: "up" },
+          ],
+          note: t(`${checked.toLocaleString("en-IN")} crosses, August 2017 to September 2026.`, `${checked.toLocaleString("en-IN")} cross, August 2017 se September 2026.`),
+        },
+      ];
+    },
+    "follow-a-signal": () => [
+      {
+        kind: "bars",
+        title: t("Fifty points late, a different trade", "Pachaas point late, alag trade"),
+        rows: [
+          { label: t("At 3,000: to the stop", "3,000 par: stop tak"), value: 3, show: "3%", tone: "down" },
+          { label: t("At 3,000: to TP1", "3,000 par: TP1 tak"), value: 3, show: "3%", tone: "up" },
+          { label: t("At 3,050: to the stop", "3,050 par: stop tak"), value: 4.6, show: "4.6%", tone: "down" },
+          { label: t("At 3,050: to TP1", "3,050 par: TP1 tak"), value: 1.3, show: "1.3%", tone: "up" },
+        ],
+        note: example,
+      },
+      { kind: "size", risk: 400, costs: 0.002, words: { trade: t("Trade size", "Trade ka size"), loss: t("Loss if wrong", "Galat hue toh loss"), stop: t("Stop distance", "Stop ki doori") }, title: t("₹400 at risk. Set the stop to 3%.", "₹400 ka risk. Stop 3% par rakho.") },
+      {
+        kind: "bars",
+        title: t("Five endings, after fees", "Paanch ant, fees ke baad"),
+        rows: [
+          { label: t("Never came back to 3,000", "3,000 par lauta hi nahi"), value: 0, show: "₹0", tone: "plain" },
+          { label: t("Straight to the stop", "Seedha stop"), value: 400, show: "−₹400", tone: "down" },
+          { label: t("TP1, back to entry", "TP1, phir entry"), value: 162, show: "+₹162", tone: "up" },
+          { label: t("TP2, back to TP1", "TP2, phir TP1"), value: 444, show: "+₹444", tone: "up" },
+          { label: t("All three", "Teeno target"), value: 678, show: "+₹678", tone: "up" },
+        ],
+        note: example,
+      },
+    ],
+    "bitcoin-and-altcoins": () => {
+      const { coins, btcAverageOnBadDays, btcFell5, worstDay2026: day } = course.together;
+      const names = [["ETHUSDT", "Ether"], ["SOLUSDT", "Solana"], ["XRPUSDT", "XRP"], ["DOGEUSDT", "Dogecoin"], ["ADAUSDT", "Cardano"]] as const;
+      const fall = (label: string, v: number, tone: "gold" | "down") => ({ label, value: -v, show: `−${percent(-v, 1)}`, tone });
+      return [
+        {
+          kind: "bars",
+          title: t(`Average fall on Bitcoin's ${btcFell5} bad days`, `Bitcoin ke ${btcFell5} bure din, average giraawat`),
+          rows: [fall("Bitcoin", btcAverageOnBadDays, "gold"), ...names.map(([id, name]) => fall(name, coins[id].averageOnBadDays, "down"))],
+          note: t("January 2021 to September 2026.", "January 2021 se September 2026."),
+        },
+        {
+          kind: "bars",
+          title: "5 February 2026",
+          rows: [fall("Bitcoin", day.BTCUSDT, "gold"), ...names.map(([id, name]) => fall(name, day[id], "down"))],
+          note: t("Binance daily prices, open to close.", "Binance ke daily price, open se close."),
+        },
+        {
+          kind: "bars",
+          title: t("Five longs, ₹500 each", "Paanch long, har ek ₹500"),
+          rows: [
+            { label: t("What you think you risk", "Aapko lagta hai risk"), value: 500, show: rupees(500), tone: "gold" },
+            { label: t("What you risk if they fall together", "Saath gire toh asli risk"), value: 2500, show: rupees(2500), tone: "down" },
+          ],
+          note: example,
+        },
+      ];
+    },
+    "news-and-big-moves": () => [
+      chart(t("Small candles grow restless, then one huge candle.", "Chhoti candles bechain hoti hain, phir ek bahut badi candle."), {
+        candles: [...walkThrough([100, 100.8, 100.1, 100.6], 5, 48), candle(100.6, 102.4, 99.6, 101.8), candle(101.8, 102.6, 98.8, 99.4), candle(99.4, 102.2, 98.2, 101.4), candle(101.4, 102, 97.4, 98.2), candle(98.2, 101, 97, 100.2), candle(100.2, 101, 84, 88)],
+        marks: [{ at: 7, text: t("Quiet", "Shaant") }, { at: 17, text: t("The knock", "Dastak") }],
+      }),
+      chart(t("Price jumps past the stop at 97. The first buyer is at 95.", "Price 97 ke stop ke paar kood jaata hai. Pehla buyer 95 par."), {
+        candles: [...walkThrough([99, 101, 100, 98], 5, 49), ...walkThrough([95, 93.6, 94.6], 5, 50)],
+        levels: [{ price: 100, label: `${entry} ₹100`, tone: "gold" }, { price: 97, label: `${stop} ₹97`, tone: "down" }],
+        marks: [{ at: 15, text: t("Sold at ₹95", "₹95 par bika"), below: true }],
+      }),
+      { kind: "lines", title: t("On your wall, India time", "Deewar par, India time"), lines: [t("6:00 pm: US inflation and jobs (7:00 pm in their winter)", "Shaam 6:00: US inflation aur jobs (unki sardi mein 7:00)"), t("11:30 pm: US rate decision (12:30 am in their winter)", "Raat 11:30: US rate decision (unki sardi mein 12:30)"), t("Any time: a hack, a ban, a famous post", "Kabhi bhi: hack, ban, kisi mashhoor ka post")] },
+    ],
+    "keep-a-journal": () => {
+      const trades = [450, -300, -320, 540, 270, -300, -620, -300, 550, -300];
+      const money = (v: number) => `${v < 0 ? "−" : "+"}${rupees(Math.abs(v))}`;
+      return [
+        { kind: "lines", title: t("Three before, three after", "Teen pehle, teen baad"), lines: [t("Before: plan", "Pehle: plan"), t("Before: reason", "Pehle: wajah"), t("Before: risk in rupees", "Pehle: risk rupaye mein"), t("After: result in R", "Baad: result R mein"), t("After: followed the plan?", "Baad: plan follow kiya?"), t("After: how I felt", "Baad: kaisa laga")] },
+        {
+          kind: "bars",
+          title: t("Divya's ten trades. Two of them were angry.", "Divya ke das trade. Do gusse mein."),
+          rows: trades.map((v, i) => ({ label: i === 2 || i === 6 ? t(`${i + 1}. Angry, off the plan`, `${i + 1}. Gussa, plan ke bahar`) : `${i + 1}.`, value: Math.abs(v), show: money(v), tone: i === 2 || i === 6 ? ("gold" as const) : v < 0 ? ("down" as const) : ("up" as const) })),
+          note: example,
+        },
+        {
+          kind: "bars",
+          title: t("The same page, one habit removed", "Wahi page, ek aadat hataakar"),
+          rows: [
+            { label: t("All ten", "Saare das"), value: 330, show: "−₹330", tone: "down" },
+            { label: t("Without 3 and 7", "3 aur 7 ke bina"), value: 610, show: "+₹610", tone: "up" },
+          ],
+          note: example,
+        },
+      ];
+    },
+    "thirty-day-practice": () => [
+      {
+        kind: "bars",
+        title: t("Your thirty days", "Aapke tees din"),
+        rows: [
+          { label: t("Watch", "Dekho"), value: 5, show: t("5 days", "5 din"), tone: "room" },
+          { label: t("Paper trade", "Paper trade"), value: 20, show: t("20 days", "20 din"), tone: "gold" },
+          { label: t("Read and choose", "Padho aur chuno"), value: 5, show: t("5 days", "5 din"), tone: "up" },
+        ],
+      },
+      {
+        kind: "bars",
+        title: t("Trades that followed the plan", "Plan ke hisaab se trade"),
+        rows: [
+          { label: t("Kiran, +₹900", "Kiran, +₹900"), value: 4 / 11, show: percent(4 / 11), tone: "down" },
+          { label: t("Fatima, −₹350. Passed.", "Fatima, −₹350. Pass."), value: 10 / 11, show: percent(10 / 11), tone: "up" },
+        ],
+        note: example,
+      },
+      { kind: "lines", title: t("Going real, in small steps", "Asli paisa, chhote kadam"), lines: [t("Passed on paper, 90% or more", "Paper par pass, 90% ya zyada"), t("20 real trades, ₹50 to ₹100 at risk", "20 asli trade, ₹50 se ₹100 risk"), t("Still at 90%", "Abhi bhi 90%"), t("Then slowly towards 1%", "Phir dheere dheere 1% ki taraf")] },
+    ],
     "reading-candles": () => [
       {
         kind: "build",

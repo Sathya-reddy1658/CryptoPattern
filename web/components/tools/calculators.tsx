@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "@/lib/contracts";
 import { readAccount } from "@/lib/ui/api";
 import type { toolsCopy } from "@/lib/ui/copy";
@@ -10,7 +10,10 @@ import { href, percent, rupees } from "@/lib/ui/i18n";
 import { CESS_RATE, MAINTENANCE, readNumber, TAX_RATE, wipeOutPrice, type Side } from "@/lib/ui/money";
 import { priceText } from "@/lib/ui/signals";
 import { accountStore } from "@/lib/ui/store";
+import { BigTitle } from "@/components/home/lower/big-title";
 import { NumberField } from "./field";
+import { ProfitLine, neat, TaxSteps, StopChart, Tank } from "./instruments";
+import { Wall } from "./wall";
 
 type Items = (typeof toolsCopy)["en"]["items"];
 export interface Fall {
@@ -19,33 +22,103 @@ export interface Fall {
 }
 
 const own = {
-  en: { account: "Trading account (₹)", learn: "The lesson behind it", bad: "Write a number, like 50,000", same: "Entry and stop can't be the same price.", saved: "Filled in from your saved risk settings.", long: "Long", short: "Short", loss: "Loss if the stop hits", ofAccount: "{p} of your account", gross: "Price move", fees: "Fees", result: "Result", away: "{p} away from your entry", none: "With 1x there's no forced exit on a long.", rise: "Bitcoin's price rose or fell", taxed: "Taxed gains", ignored: "Losses the tax ignores", cess: "tax and cess", due: "Left to pay after TDS", back: "TDS is more than the tax by", futures: "Futures tax is disputed, so this covers spot only.", stop: "Stop", entry: "Entry", wall: "Forced exit" },
-  hinglish: { account: "Trading account (₹)", learn: "Iske peeche ka lesson", bad: "Number likho, jaise 50,000", same: "Entry aur stop ek hi price nahi ho sakte.", saved: "Aapki saved risk settings se bhara hai.", long: "Long", short: "Short", loss: "Stop laga to loss", ofAccount: "account ka {p}", gross: "Price ka farak", fees: "Fees", result: "Result", away: "entry se {p} door", none: "1x par long mein forced exit nahi hota.", rise: "Bitcoin ka price", taxed: "Jis kamai par tax", ignored: "Loss jise tax nahi dekhta", cess: "tax aur cess", due: "TDS ke baad baaki", back: "TDS tax se itna zyada", futures: "Futures ke tax par vivaad hai, isliye yahan sirf spot hai.", stop: "Stop", entry: "Entry", wall: "Forced exit" },
+  en: {
+    account: "Trading account (₹)",
+    learn: "The lesson behind it",
+    bad: "Write a number, like 50,000",
+    same: "Entry and stop can't be the same price.",
+    saved: "Filled in from your saved risk settings.",
+    long: "Long",
+    short: "Short",
+    loss: "Loss if the stop hits",
+    ofAccount: "{p} of your account",
+    before: "Before fees",
+    after: "After fees",
+    remains: "Left for you",
+    fees: "Fees",
+    none: "With 1x there's no forced exit on a long.",
+    taxed: "Taxed gains",
+    ignored: "Losses the tax ignores",
+    cess: "tax and cess",
+    due: "Left to pay after TDS",
+    back: "TDS is more than the tax by",
+    futures: "Futures tax is disputed, so this covers spot only.",
+    stop: "Stop",
+    entry: "Entry",
+    pull: "Pull the stop line. The loss stays the same, the size moves.",
+    example: "Example candles",
+    glass: "Your account",
+    even: "You only start making money at {p}.",
+    exit: "Drag the exit price",
+    tilt: "Drag the exit. The gold strip is what the fees keep.",
+    losses: "Drag your losses",
+    still: "Pull it all the way. The tax doesn't move.",
+    sign: "{p} down: {share} of days",
+    you: "You're standing on your entry. The red wall is where the exchange closes you out.",
+    borrow: "Leverage is borrowed money. At {x}x, ₹1,000 of yours moves like {big}.",
+    own: "At 1x you only use your own money. ₹1,000 moves like ₹1,000.",
+    gone: { long: "If the price falls {p}, your ₹1,000 is gone.", short: "If the price rises {p}, your ₹1,000 is gone." },
+    earns: { long: "Long: you earn when the price rises.", short: "Short: you earn when the price falls." },
+    keep: "Maintenance margin is the small part the exchange makes you keep. 0.5% is usual.",
+    stopIs: "Your stop is the price where you admit you were wrong and get out.",
+    sized: { long: "Buy {size} worth. If the price drops to {stop}, you're out and {loss} is gone.", short: "Short {size} worth. If the price climbs to {stop}, you're out and {loss} is gone." },
+    kept: "The price made you {gross}. Fees took {cost}. You keep {net}.",
+    ate: "The price made you {gross}. Fees took {cost}. You still lose {net}.",
+    hurt: "The price cost you {gross}. Fees took {cost} more. You lose {net}.",
+    taxedSay: "You won {gains} and lost {losses}. The tax only sees the wins: {due}.",
+    tds: "TDS is tax the exchange has already cut from your sales.",
+  },
+  hinglish: {
+    account: "Trading account (₹)",
+    learn: "Iske peeche ka lesson",
+    bad: "Number likho, jaise 50,000",
+    same: "Entry aur stop ek hi price nahi ho sakte.",
+    saved: "Tumhari saved risk settings se bhara hai.",
+    long: "Long",
+    short: "Short",
+    loss: "Stop laga to loss",
+    ofAccount: "account ka {p}",
+    before: "Fees se pehle",
+    after: "Fees ke baad",
+    remains: "Tumhare paas bacha",
+    fees: "Fees",
+    none: "1x par long mein forced exit nahi hota.",
+    taxed: "Jis kamai par tax",
+    ignored: "Loss jise tax nahi dekhta",
+    cess: "tax aur cess",
+    due: "TDS ke baad baaki",
+    back: "TDS tax se itna zyada",
+    futures: "Futures ke tax par vivaad hai, isliye yahan sirf spot hai.",
+    stop: "Stop",
+    entry: "Entry",
+    pull: "Stop ki line kheencho. Loss wahi rahega, size badlega.",
+    example: "Example candles",
+    glass: "Tumhara account",
+    even: "Kamai {p} ke baad hi shuru hoti hai.",
+    exit: "Exit price kheencho",
+    tilt: "Exit kheencho. Sunehri patti woh hai jo fees rakh leti hai.",
+    losses: "Apna loss kheencho",
+    still: "Poora kheench do. Tax hilta hi nahi.",
+    sign: "{p} neeche: {share} din",
+    you: "Tum apni entry par khade ho. Laal deewar par exchange trade zabardasti band karega.",
+    borrow: "Leverage matlab udhaar ka paisa. {x}x par tumhare ₹1,000, {big} ki tarah chalte hain.",
+    own: "1x par sirf tumhara apna paisa lagta hai. ₹1,000, ₹1,000 ki tarah chalte hain.",
+    gone: { long: "Price {p} gira, to tumhare ₹1,000 gaye.", short: "Price {p} chadha, to tumhare ₹1,000 gaye." },
+    earns: { long: "Long: price upar gaya to kamai.", short: "Short: price neeche gaya to kamai." },
+    keep: "Maintenance margin woh chhota hissa hai jo exchange rakhwata hai. Aam taur par 0.5%.",
+    stopIs: "Stop woh price hai jahan tum maan lete ho ki galat the, aur bahar aa jaate ho.",
+    sized: { long: "{size} ka kharido. Price {stop} tak gira, to tum bahar aur {loss} gaye.", short: "{size} ka short karo. Price {stop} tak chadha, to tum bahar aur {loss} gaye." },
+    kept: "Price se bana {gross}. Fees le gayi {cost}. Tumhare haath aaya {net}.",
+    ate: "Price se bana {gross}. Fees le gayi {cost}. Phir bhi {net} gaya.",
+    hurt: "Price se gaya {gross}. Fees upar se {cost}. Kul gaya {net}.",
+    taxedSay: "Jeete {gains}, haare {losses}. Tax sirf jeet dekhta hai: {due}.",
+    tds: "TDS woh tax hai jo exchange tumhari sale se pehle hi kaat chuka hai.",
+  },
 };
 type Own = (typeof own)["en"];
 
-/** Clamped so a wild number can never push a drawing out of its box. */
-const pin = (v: number, a = 3, b = 97) => Math.min(b, Math.max(a, v));
-
-function Frame({ id, name, line, learn, locale, form, picture, flip }: { id: string; name: string; line: string; learn: string; locale: Locale; form: ReactNode; picture: ReactNode; flip?: boolean }) {
-  return (
-    <section id={id} className="scroll-mt-24 border-t border-rule py-14 md:py-20">
-      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2 lg:items-center">
-        <div className={flip ? "lg:order-2" : ""}>
-          <h2>{name}</h2>
-          <p className="lead mt-3">{line}</p>
-          <div className="mt-7 grid gap-5 sm:grid-cols-2">{form}</div>
-          <Link href={href(locale, learn)} className="link mt-5 inline-flex min-h-11 items-center">
-            {own[locale].learn}
-          </Link>
-        </div>
-        <div className="min-w-0" aria-live="polite">
-          {picture}
-        </div>
-      </div>
-    </section>
-  );
-}
+/** Money typed by a slider looks like money typed by a person. */
+const typed = (v: number) => Math.round(v).toLocaleString("en-IN");
 
 function SidePick({ side, onPick, label, t }: { side: Side; onPick: (s: Side) => void; label: string; t: Own }) {
   return (
@@ -58,37 +131,42 @@ function SidePick({ side, onPick, label, t }: { side: Side; onPick: (s: Side) =>
           </button>
         ))}
       </div>
+      <p className="mt-2 text-base">{t.earns[side]}</p>
     </fieldset>
   );
 }
 
 function Big({ name, value, tone = "" }: { name: string; value: string; tone?: string }) {
   return (
-    <p>
+    <p aria-live="polite">
       <span className="text-lg text-muted">{name}</span>
-      <span className={`display num block text-5xl md:text-6xl ${tone}`}>{value}</span>
+      <span className={`display num block text-[clamp(2.7rem,1.8rem+3.6vw,5rem)] ${tone}`}>{value}</span>
     </p>
   );
 }
 
-/** Horizontal price lines in a box. Prices nearer the top are higher. */
-function Lines({ rows, band }: { rows: { price: number; label: string; tone: string }[]; band?: { a: number; b: number; tone: string } }) {
-  const prices = rows.map((r) => r.price);
-  const [low, high] = [Math.min(...prices), Math.max(...prices)];
-  const y = (p: number) => (high === low ? 50 : 84 - ((p - low) / (high - low)) * 68);
+const Learn = ({ to, locale }: { to: string; locale: Locale }) => (
+  <Link href={href(locale, to)} className="link inline-flex min-h-11 items-center">
+    {own[locale].learn}
+  </Link>
+);
+
+/** One instrument on its own floor: what it is, the thing you hold, and the exact numbers under it. */
+function Tool({ id, name, line, children }: { id: string; name: string; line: string; children: ReactNode }) {
   return (
-    <div className="num relative h-56 bg-white/[0.04] md:h-64">
-      {band && <span aria-hidden className={`absolute inset-x-0 transition-all duration-300 ${band.tone}`} style={{ top: `${Math.min(y(band.a), y(band.b))}%`, height: `${Math.abs(y(band.a) - y(band.b))}%` }} />}
-      {rows.map((r) => (
-        <p key={r.label} className={`absolute inset-x-0 border-t-2 px-3 font-semibold transition-all duration-300 ${r.tone}`} style={{ top: `${y(r.price)}%` }}>
-          {r.label} {priceText(Number(r.price.toPrecision(7)))}
-        </p>
-      ))}
-    </div>
+    <section id={id} aria-labelledby={`${id}-name`} className={`tool tool-${id}`}>
+      <div className="shell">
+        <div className="tool-head">
+          <BigTitle id={`${id}-name`} text={name} className="big-3" />
+          <p className="lead max-w-[36ch]">{line}</p>
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }
 
-export function Calculators({ items, locale, falls }: { items: Items; locale: Locale; falls: Fall[] }) {
+export function Calculators({ children, items, locale, falls }: { children: ReactNode; items: Items; locale: Locale; falls: Fall[] }) {
   const t = own[locale];
   const { pro } = accountStore.use();
   const [size, setSize] = useState({ loss: "500", entry: "60,000", stop: "58,800", fees: "0.2", account: "50,000" });
@@ -103,7 +181,10 @@ export function Calculators({ items, locale, falls }: { items: Items; locale: Lo
     const q = new URLSearchParams(window.location.search);
     const [entry, stop] = [q.get("entry"), q.get("stop")];
     if (!entry || !stop || !(readNumber(entry) > 0) || !(readNumber(stop) > 0)) return;
-    const go = setTimeout(() => setSize((s) => ({ ...s, entry: priceText(entry), stop: priceText(stop) })), 0);
+    const go = setTimeout(() => {
+      setSize((s) => ({ ...s, entry: priceText(entry), stop: priceText(stop) }));
+      if (!window.location.hash) document.getElementById("position-size")?.scrollIntoView({ behavior: "instant" });
+    }, 0);
     return () => clearTimeout(go);
   }, []);
 
@@ -150,7 +231,10 @@ export function Calculators({ items, locale, falls }: { items: Items; locale: Lo
   const gross = p.amount * (p.exit / p.entry - 1) * (profit.side === "long" ? 1 : -1);
   const cost = p.amount * p.fees;
   const net = gross - cost;
-  const scale = Math.max(Math.abs(gross), cost, Math.abs(net), 1);
+  const way = profit.side === "long" ? 1 : -1;
+  const even = p.entry * (1 + way * p.fees);
+  // The slider covers five percent either way, or further when the typed exit is further.
+  const span = Math.max(0.05, Math.abs(p.exit / p.entry - 1) || 0);
 
   const start = readNumber(liq.entry);
   const keep = readNumber(liq.maintenance) / 100;
@@ -164,181 +248,198 @@ export function Calculators({ items, locale, falls }: { items: Items; locale: Lo
   const losses = Math.max(0, readNumber(tax.losses) || 0);
   const due = gains * TAX_RATE * (1 + CESS_RATE);
   const left = due - (readNumber(tax.tds) || 0);
-  const biggest = Math.max(gains, losses, due, 1);
+
+  const signs = useMemo(() => (liq.side === "long" ? falls.filter((f) => f.move >= 0.05) : []), [falls, liq.side]);
+  const short = percent(readNumber(size.loss) / account, 1);
+  const noWall = wall === null || gap === null || wall <= 0;
 
   return (
     <>
-      <Frame
-        id="position-size"
-        locale={locale}
-        {...items.positionSize}
-        form={
-          <>
-            {field(items.positionSize.inputs.loss, size.loss, (loss) => setSize({ ...size, loss }))}
-            {field(t.account, size.account, (account) => setSize({ ...size, account }))}
-            {field(items.positionSize.inputs.entry, size.entry, (entry) => setSize({ ...size, entry }))}
-            {field(items.positionSize.inputs.stop, size.stop, (stop) => setSize({ ...size, stop }))}
-            {field(items.positionSize.inputs.fees, size.fees, (fees) => setSize({ ...size, fees }))}
-            {filled && <p className="self-end text-base text-muted">{t.saved}</p>}
-          </>
-        }
-        picture={
-          Number.isFinite(amount) ? (
-            <>
-              <Big name={items.positionSize.output} value={rupees(amount)} tone={tooBig ? "text-gold" : ""} />
-              <div className="mt-6">
-                <Lines
-                  band={{ a: entry, b: stop, tone: "bg-down/25" }}
-                  rows={[
-                    { price: entry, label: t.entry, tone: "border-gold text-gold" },
-                    { price: stop, label: t.stop, tone: "border-down text-[var(--down-text)]" },
-                  ]}
+      <section id="liquidation" aria-labelledby="liquidation-name" className="tool-liquidation">
+        <Wall gap={start > 0 && !noWall ? gap : null} falls={signs} sign={(f) => fill(t.sign, { p: percent(f.move, 0), share: percent(f.share, f.share < 0.01 ? 1 : 0) })}>
+          <div className="shell brink-top">{children}</div>
+          <div className="shell brink-hold">
+            <div>
+              <h2 id="liquidation-name" className="big-3">
+                {items.liquidation.name}
+              </h2>
+              <p className="mt-2 max-w-[44ch] text-lg font-semibold">{liq.leverage === 1 ? t.own : fill(t.borrow, { x: liq.leverage, big: rupees(liq.leverage * 1000) })}</p>
+              <label className="mt-4 block font-semibold">
+                <span className="flex items-baseline justify-between">
+                  {items.liquidation.inputs.leverage} <span className="display num text-5xl text-gold md:text-6xl">{liq.leverage}x</span>
+                </span>
+                <input
+                  type="range"
+                  min={1}
+                  max={100}
+                  value={liq.leverage}
+                  className="slider brink-slider w-full"
+                  onChange={(e) => {
+                    touched.current = true;
+                    setLiq({ ...liq, leverage: Number(e.target.value) });
+                  }}
                 />
-              </div>
-              <p className="num mt-4">
-                {t.loss}: <strong>{rupees(readNumber(size.loss))}</strong>
-                {account > 0 && <span className="text-muted">, {fill(t.ofAccount, { p: percent(readNumber(size.loss) / account, 1) })}</span>}
-              </p>
-              {tooBig && <p className="mt-2 font-semibold text-gold">{items.positionSize.warning}</p>}
-            </>
-          ) : (
-            <p className="lead">{distance === 0 ? t.same : t.bad}</p>
-          )
-        }
-      />
-      <Frame
-        id="profit-loss"
-        flip
-        locale={locale}
-        {...items.profitLoss}
-        form={
-          <>
-            <SidePick side={profit.side} onPick={(side) => setProfit({ ...profit, side })} label={items.profitLoss.inputs.side} t={t} />
-            {field(items.profitLoss.inputs.amount, profit.amount, (amount) => setProfit({ ...profit, amount }))}
-            {field(items.profitLoss.inputs.entry, profit.entry, (entry) => setProfit({ ...profit, entry }))}
-            {field(items.profitLoss.inputs.exit, profit.exit, (exit) => setProfit({ ...profit, exit }))}
-            {field(items.profitLoss.inputs.fees, profit.fees, (fees) => setProfit({ ...profit, fees }))}
-          </>
-        }
-        picture={
-          Number.isFinite(net) ? (
-            <>
-              <Big name={items.profitLoss.output} value={`${net > 0 ? "+" : ""}${rupees(net)}`} tone={net < 0 ? "text-[var(--down-text)]" : "text-up"} />
-              <div className="num mt-6 grid h-64 grid-cols-3 gap-3">
-                {(
-                  [
-                    [t.gross, gross],
-                    [t.fees, -cost],
-                    [t.result, net],
-                  ] as const
-                ).map(([name, v]) => (
-                  <div key={name} className="relative bg-white/[0.04]">
-                    <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-white/50" />
-                    <span aria-hidden className={`absolute inset-x-[18%] transition-[height] duration-300 ${v >= 0 ? "bottom-1/2 bg-up" : "top-1/2 bg-down"}`} style={{ height: `${pin((Math.abs(v) / scale) * 34, 0.5, 34)}%` }} />
-                    <span className={`absolute inset-x-1 text-center text-base font-semibold ${v >= 0 ? "bottom-2" : "top-2"}`}>
-                      {name}
-                      <span className="block">{rupees(v)}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-              {gross > 0 && net <= 0 && <p className="mt-4 font-semibold text-gold">{items.profitLoss.warning}</p>}
-            </>
-          ) : (
-            <p className="lead">{t.bad}</p>
-          )
-        }
-      />
-      <Frame
-        id="liquidation"
-        locale={locale}
-        {...items.liquidation}
-        form={
-          <>
-            <label className="font-semibold sm:col-span-2">
-              <span className="flex items-baseline justify-between">
-                {items.liquidation.inputs.leverage} <span className="display num text-4xl text-gold">{liq.leverage}x</span>
-              </span>
-              <input
-                type="range"
-                min={1}
-                max={100}
-                value={liq.leverage}
-                className="slider w-full"
-                onChange={(e) => {
-                  touched.current = true;
-                  setLiq({ ...liq, leverage: Number(e.target.value) });
-                }}
-              />
-            </label>
+              </label>
+            </div>
+            <div className="brink-out num" aria-live="polite">
+              {!(start > 0) ? (
+                <p className="lead">{t.bad}</p>
+              ) : noWall ? (
+                <p className="lead">{t.none}</p>
+              ) : (
+                <>
+                  <p>{items.liquidation.output}</p>
+                  <p className="display text-[clamp(2.6rem,1.8rem+3vw,4.8rem)]">{priceText(Math.round(wall))}</p>
+                  <p className="say">{fill(t.gone[liq.side], { p: percent(gap, 1) })}</p>
+                </>
+              )}
+            </div>
+          </div>
+        </Wall>
+        <div className="shell brink-under">
+          <div className="grid gap-5 sm:grid-cols-3">
             <SidePick side={liq.side} onPick={(side) => setLiq({ ...liq, side })} label={items.liquidation.inputs.side} t={t} />
             {field(items.liquidation.inputs.entry, liq.entry, (entry) => setLiq({ ...liq, entry }))}
             {field(items.liquidation.inputs.maintenance, liq.maintenance, (maintenance) => setLiq({ ...liq, maintenance }))}
-          </>
-        }
-        picture={
-          !(start > 0) ? (
-            <p className="lead">{t.bad}</p>
-          ) : wall === null || gap === null || wall <= 0 ? (
-            <p className="lead">{t.none}</p>
-          ) : (
-            <>
-              <Big name={items.liquidation.output} value={priceText(Math.round(wall))} tone="text-[var(--down-text)]" />
-              {/* The wall closes in on the entry as the leverage goes up. */}
-              <div className="num relative mt-6 h-64 overflow-hidden bg-white/[0.04]">
-                <p className={`absolute inset-x-0 border-t-2 border-gold px-3 font-semibold text-gold ${liq.side === "long" ? "top-[16%] -translate-y-full border-b-2 border-t-0" : "bottom-[16%] translate-y-full"}`}>
-                  {t.entry} {priceText(start)}
+          </div>
+          <div>
+            <p>{t.you}</p>
+            <p className="mt-3">{t.keep}</p>
+            {near && !noWall && liq.side === "long" && <p className="mt-3 font-semibold text-gold">{fill(items.liquidation.warning, { share: percent(near.share, near.share < 0.01 ? 1 : 0) })}</p>}
+            <Learn to={items.liquidation.learn} locale={locale} />
+          </div>
+        </div>
+      </section>
+
+      <Tool id="position-size" name={items.positionSize.name} line={items.positionSize.line}>
+        {Number.isFinite(amount) ? (
+          <div className="size-play">
+            <div className="min-w-0">
+              <p className="mb-3 text-lg font-semibold">
+                {t.stopIs} {t.pull}
+              </p>
+              <StopChart
+                entry={entry}
+                stop={stop}
+                names={t}
+                tag={t.example}
+                onEntry={(v) => {
+                  touched.current = true;
+                  setSize((s) => ({ ...s, entry: priceText(v) }));
+                }}
+                onStop={(v) => {
+                  touched.current = true;
+                  setSize((s) => ({ ...s, stop: priceText(v) }));
+                }}
+              />
+            </div>
+            <Tank amount={amount} account={account} loss={readNumber(size.loss)} words={{ account: t.glass, loss: t.loss }} />
+            <div className="size-out">
+              <Big name={items.positionSize.output} value={rupees(amount)} tone={tooBig ? "text-gold" : ""} />
+              <p className="say num mt-4" aria-live="polite">
+                {fill(t.sized[stop < entry ? "long" : "short"], { size: rupees(amount), stop: priceText(stop), loss: rupees(readNumber(size.loss)) })}
+              </p>
+              {account > 0 && (
+                <p className="num mt-3 border-l-4 border-down pl-4">
+                  {t.loss}: <strong>{fill(t.ofAccount, { p: short })}</strong>
                 </p>
-                <div className={`absolute inset-x-0 bg-down/35 transition-all duration-150 ${liq.side === "long" ? "bottom-0 border-t-4" : "top-0 border-b-4"} border-down`} style={{ height: `${pin(84 - Math.min(1, gap / 0.6) * 72, 10, 84)}%` }} />
-                <p className={`absolute inset-x-0 px-3 font-semibold ${liq.side === "long" ? "bottom-3" : "top-3"}`}>
-                  {t.wall}: {fill(t.away, { p: percent(gap, 1) })}
-                </p>
-              </div>
-              {near && liq.side === "long" && <p className="mt-4">{fill(items.liquidation.warning, { share: percent(near.share, near.share < 0.01 ? 1 : 0) })}</p>}
-            </>
-          )
-        }
-      />
-      <Frame
-        id="tax"
-        flip
-        locale={locale}
-        {...items.tax}
-        form={
-          <>
-            {field(items.tax.inputs.gains, tax.gains, (gains) => setTax({ ...tax, gains }))}
-            {field(items.tax.inputs.losses, tax.losses, (losses) => setTax({ ...tax, losses }))}
-            {field(items.tax.inputs.tds, tax.tds, (tds) => setTax({ ...tax, tds }))}
-          </>
-        }
-        picture={
-          <>
+              )}
+              <p className="mt-3 min-h-14 font-semibold text-gold">{tooBig && items.positionSize.warning}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="lead min-h-64">{distance === 0 ? t.same : t.bad}</p>
+        )}
+        <div className="tool-fields">
+          {field(items.positionSize.inputs.loss, size.loss, (loss) => setSize({ ...size, loss }))}
+          {field(t.account, size.account, (account) => setSize({ ...size, account }))}
+          {field(items.positionSize.inputs.entry, size.entry, (entry) => setSize({ ...size, entry }))}
+          {field(items.positionSize.inputs.stop, size.stop, (stop) => setSize({ ...size, stop }))}
+          {field(items.positionSize.inputs.fees, size.fees, (fees) => setSize({ ...size, fees }))}
+        </div>
+        {filled && <p className="mt-3 text-muted">{t.saved}</p>}
+        <Learn to={items.positionSize.learn} locale={locale} />
+      </Tool>
+
+      <Tool id="profit-loss" name={items.profitLoss.name} line={items.profitLoss.line}>
+        <div className="scale-play">
+          <div className="min-w-0">
+            {Number.isFinite(net) ? <ProfitLine entry={p.entry} exit={p.exit} span={span} fees={p.fees} amount={p.amount} long={profit.side === "long"} words={{ before: t.before, after: t.after, fees: t.fees, entry: items.profitLoss.inputs.entry }} /> : <p className="lead min-h-64">{t.bad}</p>}
+            {p.entry > 0 && p.exit > 0 && (
+              <label className="mt-4 block font-semibold">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  {t.exit} <span className="num text-2xl">{priceText(p.exit)}</span>
+                </span>
+                <input
+                  type="range"
+                  min={-200}
+                  max={200}
+                  value={Math.round(((p.exit / p.entry - 1) / span) * 200)}
+                  aria-valuetext={priceText(p.exit)}
+                  className="slider w-full"
+                  onChange={(e) => {
+                    touched.current = true;
+                    setProfit({ ...profit, exit: priceText(Number((p.entry * (1 + (Number(e.target.value) / 200) * span)).toPrecision(5))) });
+                  }}
+                />
+              </label>
+            )}
+          </div>
+          <div>
+            <p className="text-lg font-semibold">{t.tilt}</p>
+            <div className="mt-5">{Number.isFinite(net) && <Big name={items.profitLoss.output} value={`${net > 0 ? "+" : ""}${rupees(net)}`} tone={net < 0 ? "text-[var(--down-text)]" : "text-up"} />}</div>
+            {Number.isFinite(net) && <p className="say num mt-3">{fill(gross < 0 ? t.hurt : net < 0 ? t.ate : t.kept, { gross: rupees(Math.abs(gross)), cost: rupees(cost), net: rupees(Math.abs(net)) })}</p>}
+            {Number.isFinite(even) && even > 0 && <p className="num mt-4">{fill(t.even, { p: priceText(neat(even)) })}</p>}
+            <p className="mt-2 min-h-14 font-semibold text-gold">{gross > 0 && net <= 0 && items.profitLoss.warning}</p>
+          </div>
+        </div>
+        <div className="tool-fields">
+          <SidePick side={profit.side} onPick={(side) => setProfit({ ...profit, side })} label={items.profitLoss.inputs.side} t={t} />
+          {field(items.profitLoss.inputs.amount, profit.amount, (amount) => setProfit({ ...profit, amount }))}
+          {field(items.profitLoss.inputs.entry, profit.entry, (entry) => setProfit({ ...profit, entry }))}
+          {field(items.profitLoss.inputs.exit, profit.exit, (exit) => setProfit({ ...profit, exit }))}
+          {field(items.profitLoss.inputs.fees, profit.fees, (fees) => setProfit({ ...profit, fees }))}
+        </div>
+        <Learn to={items.profitLoss.learn} locale={locale} />
+      </Tool>
+
+      <Tool id="tax" name={items.tax.name} line={items.tax.line}>
+        <div className="tax-play">
+          <TaxSteps gains={gains} losses={losses} due={due} words={{ gains: t.taxed, losses: t.ignored, left: t.remains, tax: `31.2% ${t.cess}` }} />
+          <div>
             <Big name={items.tax.output} value={rupees(due)} />
-            <ul className="num mt-6 grid gap-4">
-              {(
-                [
-                  [t.taxed, gains, "bg-up"],
-                  [t.ignored, losses, "bg-[repeating-linear-gradient(135deg,var(--down)_0_6px,transparent_6px_12px)]"],
-                  [`31.2% ${t.cess}`, due, "bg-gold"],
-                ] as const
-              ).map(([name, v, look]) => (
-                <li key={name}>
-                  <span className="flex justify-between gap-4">
-                    {name} <strong>{rupees(v)}</strong>
-                  </span>
-                  <span aria-hidden className={`mt-1.5 block h-7 transition-[width] duration-300 ${look}`} style={{ width: `${pin((v / biggest) * 100, 0.5, 100)}%` }} />
-                </li>
-              ))}
-            </ul>
-            <p className="num mt-5 text-lg">
+            <p className="say num mt-3">{fill(t.taxedSay, { gains: rupees(gains), losses: rupees(losses), due: rupees(due) })}</p>
+            <p className="num mt-3 text-lg" aria-live="polite">
               {left >= 0 ? t.due : t.back}: <strong>{rupees(Math.abs(left))}</strong>
             </p>
-            <p className="mt-3 text-base text-muted">
-              {items.tax.warning} {t.futures}
-            </p>
-          </>
-        }
-      />
+            <label className="mt-6 block font-semibold">
+              {t.losses}
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round((losses / Math.max(gains * 2, losses, 1)) * 100)}
+                aria-valuetext={rupees(losses)}
+                className="slider w-full"
+                onChange={(e) => {
+                  touched.current = true;
+                  setTax({ ...tax, losses: typed((Number(e.target.value) / 100) * Math.max(gains * 2, 1000)) });
+                }}
+              />
+            </label>
+            <p>{t.still}</p>
+          </div>
+        </div>
+        <div className="tool-fields">
+          {field(items.tax.inputs.gains, tax.gains, (gains) => setTax({ ...tax, gains }))}
+          {field(items.tax.inputs.losses, tax.losses, (losses) => setTax({ ...tax, losses }))}
+          {field(items.tax.inputs.tds, tax.tds, (tds) => setTax({ ...tax, tds }))}
+        </div>
+        <p className="mt-5 max-w-[60ch]">
+          {t.tds} {items.tax.warning} {t.futures}
+        </p>
+        <Learn to={items.tax.learn} locale={locale} />
+      </Tool>
     </>
   );
 }

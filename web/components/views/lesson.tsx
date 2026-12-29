@@ -67,7 +67,7 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
     <article data-room="academy" className="academy lesson film-lesson" style={skyVars(lesson.level)}>
       {page && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd([articleData(page), breadcrumbData(page)]) }} />}
       <Track label={w.track} next={w.next} stops={[{ id: "top", name: story ? fill(academyCopy[locale].lesson.number, { n: lesson.order }) : w.start }, ...parts.map((s) => ({ id: s.id, name: s.heading })), { id: "keep", name: w.keep }, ...(task ? [{ id: task.id, name: task.heading }] : [])]} />
-      {story ? <FirstBuy w={story} title={titleBlock} intro={intro} parts={parts} /> : <BoardHook hook={board.hook} name={lesson.title[locale]} title={titleBlock} lead={intro} />}
+      {story ? <FirstBuy w={story} name={lesson.title[locale]} title={titleBlock} intro={intro} parts={parts} /> : <BoardHook hook={board.hook} name={lesson.title[locale]} title={titleBlock} lead={intro} />}
       {doc.meta.videoUrl && (
         <div className="shell max-w-4xl py-16">
           <LessonVideo url={doc.meta.videoUrl} title={lesson.title[locale]} locale={locale} />

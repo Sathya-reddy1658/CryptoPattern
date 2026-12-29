@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createLiveClient, type LiveState } from "./client";
-import { FEEDS } from "./feeds";
+import { binanceFirstPrices, FEEDS } from "./feeds";
 import { createSeries, type SeriesState } from "./series";
 import type { LiveInterval, Topic } from "./types";
 
@@ -67,6 +67,20 @@ export function followPrice(symbol: string, fn: () => void, every = false): () =
     group.delete(fn);
     stops.forEach((stop) => stop());
   };
+}
+
+/**
+ * Fills a list of coins at once, before their first trades arrive. A live price is never replaced by it. If it fails,
+ * the prices come one by one as before.
+ */
+export async function loadFirstPrices(symbols: readonly string[]): Promise<void> {
+  const missing = symbols.filter((s) => !prices.has(s));
+  if (missing.length === 0 || FEEDS[0]?.id !== "binance") return;
+  try {
+    for (const { symbol, price, change24h, at } of await binanceFirstPrices(missing)) if (!prices.has(symbol)) save(symbol, { price, change24h, at, feed: "binance" });
+  } catch {
+    // Then the live connection fills the list.
+  }
 }
 
 export const lastPrice = (symbol: string) => prices.get(symbol) ?? null;

@@ -41,8 +41,7 @@ Only `what-is-crypto-trading` uses it so far. Words: `lib/ui/stories/first-buy.t
 Explain every word, bar and number where it first appears. No right or wrong answers, no scores. Every part keeps its heading and its full text under "Read this part in words".
 
 ## The other pages
-- **Word pages**: meaning first, then the picture. The list (`components/academy/word-play.tsx`) has no questions and no scores.
-- **Guides**: the guide to the 45 tests draws its own table (`components/academy/study-table.tsx`).
+- **Word pages**: meaning first, then the picture. The list (`components/academy/word-list.tsx`) has no questions and no scores.
 - **Safety guides** stand apart from the others, with red titles.
 - **Pattern pages** belong to the Patterns work, not to this one.
 

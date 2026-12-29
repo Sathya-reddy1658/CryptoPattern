@@ -146,7 +146,9 @@ function Board({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene
   const all = (data?.signals ?? []).filter((s) => s.status !== "cancelled");
   // One that can be read in full comes first, so the first line explains the rest.
   const lead = all.find((s) => !s.locked && isOpen(s)) ?? all.find((s) => !s.locked);
-  const list = [...(lead ? [lead] : []), ...all.filter((s) => s !== lead)].slice(0, 5);
+  const rest = all.filter((s) => s !== lead);
+  // Three are enough to learn how to read them. The rest is one tap away.
+  const list = [...(lead ? [lead] : []), ...rest.filter((s) => !s.locked).slice(0, 1), ...rest.filter((s) => s.locked).slice(0, 1)];
   return (
     <div className="pb-24 pt-20 md:pb-36 md:pt-28">
       <div className="shell grid items-end gap-x-12 gap-y-4 lg:grid-cols-[1.5fr_1fr]">
@@ -195,10 +197,11 @@ function Track({ signal: s, price, copy, words: w, board, locale }: { signal: Si
     <div>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="track-coin">{s.coin}</span>
-        <span className={`tag ${s.direction === "long" ? "tag-up" : "tag-down"}`}>{s.direction === "long" ? "LONG" : "SHORT"}</span>
         {s.example && <span className="tag tag-example">{board.example}</span>}
       </p>
-      <p className="text-base text-muted">{s.direction === "long" ? w.long : w.short}</p>
+      <p className="mt-1 text-lg font-semibold">
+        {s.direction === "long" ? w.long : w.short} <span className="text-base font-normal text-muted">({s.direction})</span>
+      </p>
     </div>
   );
   if (s.locked)
@@ -207,7 +210,11 @@ function Track({ signal: s, price, copy, words: w, board, locale }: { signal: Si
         <Link href={href(locale, "/pro")} className="shell track-row">
           {head}
           {/* No numbers here: the server never sends them for a locked signal. */}
-          <span aria-hidden className="track-shutter" />
+          <span aria-hidden className="track-shutter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path d="M5 10H19V21H5zM8 10V7A4 4 0 0 1 16 7V10M12 14V17" />
+            </svg>
+          </span>
           <span>
             <strong className="block text-xl text-gold">{copy.locked.title}</strong>
             <span>{copy.locked.text}</span>

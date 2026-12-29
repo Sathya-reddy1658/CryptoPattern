@@ -1,6 +1,6 @@
 import { Drawing } from "@/components/academy/drawing";
 import { more } from "@/components/academy/library-words";
-import { WordPlay } from "@/components/academy/word-play";
+import { WordPlay } from "@/components/academy/word-list";
 import { JsonLd } from "@/components/content/trust-box";
 import type { Locale } from "@/lib/contracts";
 import { hubBreadcrumbData } from "@/lib/seo";

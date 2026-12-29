@@ -1,0 +1,316 @@
+/* The account pages: you are the chart. */
+
+.glow-scene {
+  position: relative;
+  overflow: hidden;
+}
+.glow-scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.glow-scene > [data-pin] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  text-align: center;
+  line-height: 1.2;
+  text-shadow:
+    0 0 14px var(--night),
+    0 0 5px var(--night),
+    0 0 2px var(--night);
+}
+/* Behind the words. The dark side is where people read. */
+.glow-back {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.glow-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 72%, var(--night));
+}
+
+/* ---------- Sign in ---------- */
+.gate {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.gate-in {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 5.25rem 3.5rem;
+}
+.gate .glow-back {
+  bottom: auto;
+  height: 23rem;
+}
+.gate-title {
+  max-width: 11ch;
+  font-size: clamp(2.2rem, 1.2rem + 4.2vw, 4.7rem);
+  line-height: 0.95;
+  text-shadow: 0 0 26px var(--night);
+}
+.gate-words {
+  min-height: 11.5rem;
+}
+.gate-panel {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  max-width: 31rem;
+  padding: 1.5rem 1.25rem 0.75rem;
+  background: linear-gradient(165deg, #181a24, #0c0e15 55%);
+  box-shadow:
+    inset 0 3px 0 var(--gold),
+    0 30px 80px #000;
+}
+@media (min-width: 640px) {
+  .gate .glow-back {
+    height: 46rem;
+  }
+  .gate-panel {
+    padding: 2rem 2.25rem 1.1rem;
+  }
+}
+@media (min-width: 1024px) {
+  .gate .glow-back {
+    height: 100%;
+  }
+  .gate-in {
+    grid-template-columns: minmax(0, 1fr) minmax(26rem, 29rem);
+    column-gap: 15rem;
+    min-height: min(100svh, 58rem);
+    align-items: center;
+    padding-block: 6.5rem 3.5rem;
+  }
+  .gate-words {
+    align-self: start;
+    min-height: 0;
+    padding-top: clamp(1rem, 5svh, 4rem);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .gate-in {
+    column-gap: 9rem;
+  }
+}
+
+/* One real box for the code, drawn as six places. Paste, autofill and screen readers see an ordinary field. */
+.code-box {
+  position: relative;
+  margin-top: 0.5rem;
+}
+.code-box input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 1.5rem;
+  letter-spacing: 1.2em;
+  outline: none;
+}
+.code-box input::selection {
+  background: transparent;
+  color: transparent;
+}
+.code-cells {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.45rem;
+}
+.code-cells > span {
+  position: relative;
+  display: grid;
+  height: 4.25rem;
+  place-items: center;
+  overflow: hidden;
+  background: var(--night-2);
+  box-shadow: inset 0 0 0 1px rgb(255 214 160 / 0.4);
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 750;
+}
+.code-cells > span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fire);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.code-cells > .full {
+  color: #1a0800;
+}
+.code-cells > .full::before {
+  transform: none;
+}
+.code-cells > span > b {
+  position: relative;
+  font-weight: inherit;
+}
+.code-box input:focus ~ .code-cells > .now {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.code-box input:focus-visible ~ .code-cells {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+@media (forced-colors: active) {
+  .code-cells > span {
+    border: 1px solid;
+  }
+}
+.or-line {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--muted);
+}
+.or-line::before,
+.or-line::after {
+  content: "";
+  height: 1px;
+  background: rgb(255 214 160 / 0.22);
+}
+.tick {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.35rem;
+  line-height: 1.4;
+}
+.arrive {
+  animation: arrive 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* ---------- Home base ---------- */
+.base {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.base-in {
+  display: grid;
+  align-content: start;
+  padding-block: 5.75rem 2.5rem;
+}
+.base .glow-back {
+  top: 9rem;
+  bottom: auto;
+  height: 25rem;
+}
+.base .glow-back::after {
+  background: linear-gradient(var(--night), transparent 18%, transparent 74%, var(--night));
+}
+.base-title {
+  max-width: 11ch;
+  font-size: clamp(2.7rem, 1.4rem + 5vw, 6rem);
+  line-height: 0.93;
+}
+.base-next {
+  font-size: clamp(1.55rem, 1.3rem + 1vw, 2.2rem);
+  line-height: 1.12;
+}
+.base-gap {
+  height: 18.5rem;
+}
+@media (min-width: 900px) {
+  .base-in {
+    min-height: min(92svh, 54rem);
+    align-content: center;
+    padding-block: 7rem 4rem;
+  }
+  .base .glow-back {
+    inset: 0;
+    height: 100%;
+  }
+  .base .glow-back::after {
+    background: linear-gradient(transparent 80%, var(--night)), linear-gradient(90deg, var(--night) 8%, transparent 48%);
+  }
+  .base-gap {
+    height: 0;
+  }
+  .base-words {
+    max-width: 33rem;
+  }
+}
+.desk-grid {
+  display: grid;
+  gap: 1rem;
+}
+.desk-tile {
+  position: relative;
+  min-width: 0;
+  padding: 1.4rem 1.25rem 1.1rem;
+  background: linear-gradient(165deg, color-mix(in oklab, var(--room) 15%, #0d0f16), #0b0d14 62%);
+  box-shadow: inset 0 3px 0 var(--room);
+}
+@media (min-width: 640px) {
+  .desk-tile {
+    padding: 1.9rem 2rem 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .desk-grid {
+    grid-template-columns: 1.25fr 1fr;
+  }
+}
+.own-chart {
+  display: block;
+  width: 100%;
+  height: 8.5rem;
+  overflow: visible;
+}
+.own-chart rect {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: own-grow 0.55s calc(var(--i) * 28ms) cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+@keyframes own-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+/* Settings: no light, no movement. */
+.calm {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.calm-row {
+  display: grid;
+  gap: 0.75rem 3rem;
+  padding-block: 1.6rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+@media (min-width: 768px) {
+  .calm-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}

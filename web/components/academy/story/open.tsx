@@ -11,7 +11,7 @@ const ease = (p: number) => 1 - (1 - p) ** 3;
 const money = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 /** The first five seconds: a moving price, ₹10,000 and one button. What you bought is not said here. */
-export function Open({ w, example }: { w: StoryWords["open"]; example: string }) {
+export function Open({ w, name, example }: { w: StoryWords["open"]; name: string; example: string }) {
   const tape = useRef<TapeHandle>(null);
   const box = useRef<HTMLElement>(null);
   const cash = useRef<HTMLElement>(null);
@@ -70,6 +70,7 @@ export function Open({ w, example }: { w: StoryWords["open"]; example: string })
     <section ref={box} className="open" id="top" data-stage={stage}>
       <Tape ref={tape} alt={w.alt} coin={w.coin} bought={w.paid} />
       <div className="open-words shell" aria-live="polite">
+        <p className="open-name">{name}</p>
         <p className="open-now">
           {w.time} <b>{w.you}</b>
         </p>

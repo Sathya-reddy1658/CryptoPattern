@@ -11,12 +11,14 @@ import { navItems } from "@/lib/ui/nav";
 import { AccountMenu } from "@/components/account/account-menu";
 import { AccountSync } from "@/components/account/account-sync";
 import { Assistant } from "@/components/assistant/assistant";
+import { BarMotion } from "./bar-motion";
 import { CursorTrail } from "./cursor-trail";
-import { LogoMark } from "./logo";
+import { LogoMark, ReadingMark } from "./logo";
 import { MotionSwitch } from "./motion-switch";
 import { DesktopNav, PhoneNav } from "./nav";
 import { LanguageSwitch } from "./page-state";
 import { RiskNote } from "./risk-note";
+import "./shell.css";
 
 /** The name on the assistant's button. */
 const ASK = { en: "Ask AI", hinglish: "AI se poocho" };
@@ -31,15 +33,13 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       <a href="#main" className="fixed left-3 top-3 z-[90] -translate-y-24 bg-gold px-4 py-3 font-bold text-black focus:translate-y-0">
         {skipToContent}
       </a>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#05060a]">
+      <header className="bar">
         <div className="shell flex min-h-17 items-center justify-between gap-3">
-          <Link href={href(locale, "/")} className="display flex min-h-11 items-center gap-2 whitespace-nowrap text-[1.4rem] max-[380px]:text-[1.1rem]">
-            <LogoMark className="h-8" />
+          <Link href={href(locale, "/")} className="display flex min-h-11 items-center gap-2.5 whitespace-nowrap text-[1.4rem] max-[380px]:text-[1.1rem]">
+            <ReadingMark />
             <span className="max-[345px]:sr-only">{brand.name}</span>
           </Link>
-          <Suspense fallback={null}>
-            <DesktopNav items={items.desktop} label={en ? "Main" : "Main menu"} locale={locale} />
-          </Suspense>
+          <DesktopNav rooms={items.rooms} label={en ? "Main" : "Main menu"} locale={locale} />
           <div className="flex items-center gap-2">
             <Suspense fallback={null}>
               <LanguageSwitch locale={locale} />
@@ -47,14 +47,22 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
             </Suspense>
           </div>
         </div>
+        <div aria-hidden className="bar-line">
+          <i />
+        </div>
+        <BarMotion />
       </header>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <RiskNote locale={locale} />
-      <Suspense fallback={null}>
-        <PhoneNav items={items.phone} more={items.more} locale={locale} words={{ signIn: nav.signIn, quick: en ? "Quick links" : "Seedhe links", more: nav.more, close: nav.close }} />
-      </Suspense>
+      <PhoneNav
+        items={items.phone}
+        tiles={items.tiles}
+        words={items.words}
+        locale={locale}
+        text={{ signIn: nav.signIn, quick: en ? "Quick links" : "Seedhe links", menu: nav.menu, close: nav.close, account: nav.account, language: nav.language }}
+      />
       <Suspense fallback={null}>
         <Assistant locale={locale} test={process.env.ASSISTANT_FAKE === "1"} words={{ label: ASK[locale], open: `${ASK[locale]}. ${assistantCopy[locale].button.aria}` }} />
       </Suspense>
@@ -72,7 +80,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
                 : "Sirf 18+ ke liye. Seekhne ke liye hai, financial advice nahi. Hum pehle message nahi karte, aur aapka paisa kabhi nahi lete."}
             </p>
           </div>
-          <nav aria-label={en ? "All pages" : "Saare pages"} className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3">
+          <nav id="all-pages" aria-label={en ? "All pages" : "Saare pages"} className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3">
             {items.footer.map((group, g) => (
               <ul key={g}>
                 {group.map((l) => (

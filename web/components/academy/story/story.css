@@ -180,6 +180,12 @@
   padding-top: calc(4.6rem + clamp(0.6rem, 4svh, 3rem));
   text-shadow: 0 0 24px #07080d, 0 0 6px #07080d;
 }
+.open-name {
+  margin-bottom: 0.9rem;
+  color: var(--soft);
+  font-size: 1rem;
+  font-weight: 600;
+}
 .open-now {
   max-width: 24ch;
   font-size: clamp(1.45rem, 1.15rem + 1.6vw, 2.7rem);

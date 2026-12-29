@@ -1,0 +1,155 @@
+/* The pictures and live previews inside the menus. Loaded when somebody opens one. */
+.m-art {
+  width: 100%;
+  height: 100%;
+  max-height: 7rem;
+  overflow: visible;
+}
+/* Drawn once from left to right when the menu opens. */
+.m-in {
+  animation: art-in 0.3s calc(var(--i, 0) * 18ms) ease-out backwards;
+}
+.m-trace {
+  stroke-dasharray: 1;
+  animation: art-draw 0.8s ease-out backwards;
+}
+:is(.m-door, .m-tile):is(:hover, :focus-visible) .m-trace {
+  animation-name: art-again;
+}
+:is(.m-door, .m-tile):is(:hover, :focus-visible) .m-in {
+  animation-name: art-in-again;
+}
+@keyframes art-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes art-in-again {
+  from {
+    opacity: 0.15;
+  }
+}
+@keyframes art-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes art-again {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.m-live-title {
+  font-weight: 650;
+  color: var(--room-2);
+}
+.m-live-big {
+  margin-top: 0.5rem;
+  font-size: clamp(3rem, 1rem + 3.6vw, 4.5rem);
+}
+.m-live-lesson {
+  margin-top: 0.5rem;
+  font-size: clamp(1.75rem, 1rem + 1.4vw, 2.4rem);
+  text-wrap: balance;
+}
+.m-live-doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+/* The trade as floors: targets above, the entry, the stop below. */
+.m-floors > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.75rem;
+  border-left: 5px solid var(--up);
+  background: linear-gradient(90deg, rgb(25 245 140 / 0.14), transparent 80%);
+  margin-bottom: 2px;
+}
+.m-floors dt {
+  font-weight: 650;
+}
+.m-floors dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.m-floors > div:nth-child(4) {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, rgb(255 197 61 / 0.22), transparent 80%);
+}
+.m-floors > div:nth-child(5) {
+  border-color: var(--down);
+  background: linear-gradient(90deg, rgb(255 74 104 / 0.2), transparent 80%);
+}
+
+/* Eight levels as one climbing line. What is finished is lit below it. */
+.m-climb-stairs {
+  display: flex;
+  align-items: flex-end;
+  height: 14.5rem;
+  padding-top: 1.5rem;
+  background: repeating-linear-gradient(transparent 0 calc(25% - 1px), rgb(255 255 255 / 0.06) calc(25% - 1px) 25%);
+}
+.m-climb-stairs i {
+  --tone: #ff8a3d;
+  position: relative;
+  flex: 1;
+  height: calc(16% + var(--i) * 11.5%);
+  font-style: normal;
+  border-top: 2px solid var(--tone);
+  background: linear-gradient(color-mix(in oklab, var(--tone) 16%, transparent), transparent 70%);
+  animation: art-in 0.3s calc(var(--i) * 45ms) ease-out backwards;
+}
+.m-climb-stairs i[data-pro] {
+  --tone: #ffc53d;
+}
+/* The rise from one level to the next. */
+.m-climb-stairs i + i::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 1px;
+  height: 1.75rem;
+  background: var(--tone);
+}
+.m-climb-stairs i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(color-mix(in oklab, var(--tone) 55%, transparent), transparent);
+  transform: scaleY(var(--share));
+  transform-origin: bottom;
+}
+.m-climb-stairs b {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding-top: 0.4rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 650;
+  color: #c9c5bc;
+}
+/* You are here: a lit point on the line. */
+.m-climb-stairs i[data-at] b {
+  color: #fff;
+}
+.m-climb-stairs i[data-at] b::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  translate: -50% calc(50% - 1px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(255 197 61 / 0.45), 0 0 18px 4px var(--gold);
+}

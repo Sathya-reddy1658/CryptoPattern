@@ -1,33 +1,21 @@
 "use client";
 
-import { type Dispatch, type SetStateAction } from "react";
 import type { PaperOrderType, SignalDirection } from "@/lib/contracts";
 import { MAX_LEVERAGE } from "@/lib/paper/rules";
-import { priceText, SHARES, suggest, type Draft, type Plan, type Sizing } from "@/lib/paper/plan";
+import { priceText, SHARES, suggest, type Draft, type Sizing } from "@/lib/paper/plan";
 import { coinOf, share, showPrice, signed, usdt } from "./format";
-import { problemText, put, type PaperWords } from "./words";
-
-interface Props {
-  draft: Draft;
-  setDraft: Dispatch<SetStateAction<Draft>>;
-  plan: Plan;
-  market: number | null;
-  swing: () => number;
-  riskPercent: string;
-  busy: boolean;
-  /** From the server or the engine, after a tap. */
-  refusal: string | null;
-  stale: boolean;
-  onPlace: () => void;
-  words: PaperWords;
-}
+import { Icon, Term } from "./parts";
+import { Row, type PanelProps } from "./simple";
+import { problemText, put } from "./words";
 
 const SIDES: SignalDirection[] = ["long", "short"];
 const TYPES: PaperOrderType[] = ["market", "limit", "stop"];
 const SIZINGS: Sizing[] = ["risk", "usdt", "percent"];
 const QUICK: Record<Sizing, string[]> = { usdt: ["100", "500", "1000"], percent: ["10", "25", "50", "100"], risk: ["0.5", "1", "2"] };
 
-export function Ticket({ draft: d, setDraft, plan, market, swing, riskPercent, busy, refusal, stale, onPlace, words: w }: Props) {
+/** Every control of an order, for people who know what they want. */
+export function Ticket({ order, market, swing, riskPercent, busy, opening, refusal, stale, onPlace, words: w }: PanelProps) {
+  const { draft: d, setDraft, plan } = order;
   const edit = (next: Partial<Draft>) => setDraft((old) => ({ ...old, ...next }));
   const add = (kind: "stop" | "target") => {
     if (market === null) return;
@@ -50,51 +38,51 @@ export function Ticket({ draft: d, setDraft, plan, market, swing, riskPercent, b
     const shift = (text: string) => (from && to && Number(text) > 0 && Number(text) + to - from > 0 ? priceText(Number(text) + to - from) : text);
     edit({ type, price, stop: shift(d.stop), targets: d.targets.map(shift) });
   };
-  const riskOnly = () => edit({ sizing: "risk", amount: riskPercent, stop: d.stop || (market === null ? "" : suggest(d, "stop", market, swing())) });
   const problem = plan.problem ?? (stale ? "no-price" : null);
   const move = 1 / d.leverage - 0.005;
+  // The only thing missing is a stop, so the button sets one instead of standing there grey.
+  const needsStop = plan.problem === "risk-needs-stop" && market !== null && !stale;
+  const quick = d.sizing === "risk" && !QUICK.risk.includes(riskPercent) ? [...QUICK.risk, riskPercent].sort((a, b) => Number(a) - Number(b)) : QUICK[d.sizing];
 
   return (
     <form
-      className="grid gap-4 px-4 pt-4"
+      className="paper-full"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!problem && !busy) onPlace();
+        if (needsStop) add("stop");
+        else if (!problem && !busy) onPlace();
       }}
     >
       <div className="grid grid-cols-2 gap-2" role="group" aria-label={`${w.long} / ${w.short}`}>
         {SIDES.map((s) => (
-          <button key={s} type="button" aria-pressed={d.side === s} data-side={s} onClick={() => turn(s)} className="paper-side">
-            <b className="text-xl leading-none">{s === "long" ? `▲ ${w.long}` : `▼ ${w.short}`}</b>
-            <span className="text-sm leading-tight">{s === "long" ? w.longHint : w.shortHint}</span>
+          <button key={s} type="button" aria-pressed={d.side === s} data-side={s} onClick={() => turn(s)} className="paper-side" data-slim title={s === "long" ? w.longHint : w.shortHint}>
+            <b>
+              <Icon name={s === "long" ? "up" : "down"} /> {s === "long" ? w.long : w.short}
+            </b>
           </button>
         ))}
+        <p className="paper-hint col-span-2 !mt-0">{d.side === "long" ? w.longHint : w.shortHint}.</p>
       </div>
 
-      <div>
-        <div role="group" aria-label={w.type} className="grid grid-cols-3">
+      <div className="grid gap-2">
+        <Head term="type" name={w.type} words={w} />
+        <div role="group" aria-label={w.type} className="paper-seg">
           {TYPES.map((t) => (
-            <button key={t} type="button" aria-pressed={d.type === t} disabled={market === null && t !== "market"} onClick={() => retype(t)} className="chip whitespace-nowrap px-1">
+            <button key={t} type="button" aria-pressed={d.type === t} disabled={market === null && t !== "market"} onClick={() => retype(t)}>
               {w.types[t]}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-muted">{w.typeHint[d.type]}</p>
-        {d.type !== "market" && <Box label={w.price} value={d.price} onChange={(price) => edit({ price })} unit="USDT" />}
+        {d.type === "market" ? <p className="paper-hint !mt-0">{w.typeHint.market}</p> : <Box label={w.price} value={d.price} onChange={(price) => edit({ price })} unit="USDT" hint={w.typeHint[d.type]} />}
       </div>
 
-      <div>
-        <div className="flex items-end justify-between gap-3">
-          <label htmlFor="paper-amount" className="font-bold">
-            {w.amount}
-          </label>
-          <button type="button" onClick={riskOnly} disabled={market === null} className="paper-risk">
-            {put(w.riskOnly, { n: riskPercent })}
-          </button>
-        </div>
-        <div className="mt-1.5 grid grid-cols-[1fr_auto]">
-          <input id="paper-amount" inputMode="decimal" autoComplete="off" value={d.amount} onChange={(e) => edit({ amount: e.target.value })} aria-describedby="paper-amount-hint" className="field min-w-0" />
-          <select aria-label={w.sizing} value={d.sizing} onChange={(e) => edit({ sizing: e.target.value as Sizing, amount: QUICK[e.target.value as Sizing][1] })} className="field w-auto">
+      <div className="grid gap-2">
+        <Head term="risk" name={w.amount} words={w}>
+          <span className="text-sm text-muted">{w.sizingHint[d.sizing]}</span>
+        </Head>
+        <div className="grid grid-cols-[1fr_auto]">
+          <input id="paper-amount" aria-label={w.amount} inputMode="decimal" autoComplete="off" value={d.amount} onChange={(e) => edit({ amount: e.target.value })} className="paper-input num" />
+          <select aria-label={w.sizing} value={d.sizing} onChange={(e) => edit({ sizing: e.target.value as Sizing, amount: e.target.value === "risk" ? riskPercent : QUICK[e.target.value as Sizing][1] })} className="paper-select">
             {SIZINGS.map((s) => (
               <option key={s} value={s}>
                 {w.sizings[s]}
@@ -102,31 +90,28 @@ export function Ticket({ draft: d, setDraft, plan, market, swing, riskPercent, b
             ))}
           </select>
         </div>
-        <div className="mt-2 flex gap-2">
-          {QUICK[d.sizing].map((n) => (
-            <button key={n} type="button" aria-pressed={d.amount === n} onClick={() => edit({ amount: n })} className="chip min-w-0 flex-1 px-1">
+        <div role="group" aria-label={w.amount} className="paper-seg">
+          {quick.map((n) => (
+            <button key={n} type="button" aria-pressed={d.amount === n} onClick={() => edit({ amount: n })} className="num">
               {n}
               {d.sizing !== "usdt" && "%"}
             </button>
           ))}
         </div>
-        <p id="paper-amount-hint" className="mt-1.5 text-muted">
-          {w.sizingHint[d.sizing]}
-        </p>
       </div>
 
       <div>
-        <label htmlFor="paper-leverage" className="flex justify-between font-bold">
-          {w.leverage} <span className="num text-gold">{d.leverage}x</span>
-        </label>
-        <input id="paper-leverage" type="range" min={1} max={MAX_LEVERAGE} value={d.leverage} onChange={(e) => edit({ leverage: Number(e.target.value) })} className="slider w-full" />
-        <p className="text-muted">{d.leverage === 1 && d.side === "long" ? w.leverageOne : put(w.leverageHint, { n: d.leverage, move: share(move, 1).slice(1) })}</p>
+        <Head term="leverage" name={w.leverage} words={w}>
+          <b className="num">{d.leverage}x</b>
+        </Head>
+        <input type="range" aria-label={w.leverage} aria-valuetext={`${d.leverage}x`} min={1} max={MAX_LEVERAGE} value={d.leverage} onChange={(e) => edit({ leverage: Number(e.target.value) })} className="slider w-full" />
+        <p className="paper-hint !mt-0">{d.leverage === 1 && d.side === "long" ? w.leverageOne : put(w.leverageHint, { n: d.leverage, move: share(move, 1).slice(1) })}</p>
       </div>
 
       <div className="grid gap-2">
         {d.stop === "" ? (
           <button type="button" onClick={() => add("stop")} disabled={market === null} className="paper-add" data-tone="down">
-            + {w.addStop}
+            <Icon name="plus" className="size-4" /> {w.addStop}
           </button>
         ) : (
           <Box label={w.stop} value={d.stop} onChange={(stop) => edit({ stop })} unit="USDT" tone="down" onRemove={() => edit({ stop: "" })} remove={put(w.remove, { what: w.stop })} />
@@ -146,41 +131,61 @@ export function Ticket({ draft: d, setDraft, plan, market, swing, riskPercent, b
         ))}
         {d.targets.length < 3 && (
           <button type="button" onClick={() => add("target")} disabled={market === null} className="paper-add" data-tone="up">
-            + {w.addTarget}
+            <Icon name="plus" className="size-4" /> {w.addTarget}
           </button>
         )}
-        {(d.stop !== "" || d.targets.length > 0) && <p className="text-muted">{w.dragHint}</p>}
         {d.stop !== "" && d.targets.length > 1 && (
-          <label className="flex min-h-11 items-center gap-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem] leading-snug">
             <input type="checkbox" checked={d.trail} onChange={(e) => edit({ trail: e.target.checked })} className="size-5 shrink-0 accent-[var(--gold)]" />
             {w.trail}
           </label>
         )}
+        {(d.stop !== "" || d.targets.length > 0) && <p className="paper-hint !mt-0">{w.dragHint}</p>}
       </div>
 
       <dl className="paper-sum num">
         <Row name={w.size} value={`${usdt(plan.value)} USDT`} />
-        <Row name={w.setAside} value={`${usdt(plan.margin)} USDT`} />
-        <Row name={w.liquidation} value={plan.liquidation === null ? w.none : showPrice(plan.liquidation)} />
+        <Row name={w.setAside} term="margin" value={`${usdt(plan.margin)} USDT`} words={w} />
+        <Row name={w.liquidation} term="liquidation" value={plan.liquidation === null ? w.none : showPrice(plan.liquidation)} words={w} />
         <Row name={w.fee} value={`${usdt(plan.entryFee)} USDT`} />
-        {plan.risk !== null && <Row name={w.risk} value={`${signed(-plan.risk)} (${share(-(plan.riskShare ?? 0), 2)})`} tone="text-down-soft" />}
-        {plan.reward !== null && <Row name={w.reward} value={signed(plan.reward)} tone={plan.reward > 0 ? "text-up" : "text-down-soft"} />}
-        {plan.ratio !== null && plan.ratio > 0 && <Row name={w.ratio} value={plan.ratio.toFixed(1)} />}
       </dl>
-      {plan.risk === null && plan.value > 0 && <p className="paper-note">{put(w.noStop, { n: usdt(plan.margin) })}</p>}
-      {plan.capped && <p className="paper-note">{w.capped}</p>}
+      {plan.risk === null && plan.value > 0 && <p className="paper-info">{put(w.noStop, { n: usdt(plan.margin) })}</p>}
+      {plan.capped && <p className="paper-info">{w.capped}</p>}
 
       <div className="paper-place">
+        <dl className="paper-result num">
+          <div>
+            <dt>{w.risk}</dt>
+            <dd className="text-down-soft">{plan.risk === null ? "–" : signed(-plan.risk)}</dd>
+          </div>
+          <div>
+            <dt>{w.reward}</dt>
+            <dd className={plan.reward !== null && plan.reward <= 0 ? "text-down-soft" : "text-up"}>{plan.reward === null ? "–" : signed(plan.reward)}</dd>
+          </div>
+          <div>
+            <dt>{w.ratioShort}</dt>
+            <dd>{plan.ratio !== null && plan.ratio > 0 ? `${plan.ratio.toFixed(1)}x` : "–"}</dd>
+          </div>
+        </dl>
         <p role="status" className="empty:hidden pb-2 font-semibold text-gold">
           {refusal ? problemText(w, refusal) : problem ? problemText(w, problem) : ""}
         </p>
-        <button type="submit" disabled={!!problem || busy} data-side={d.side} className="paper-go">
-          {busy ? w.sending : put(w.place[d.type], { side: d.side === "long" ? w.long : w.short, coin: coinOf(d.symbol) })}
+        <button type="submit" disabled={needsStop ? false : !!problem || busy} data-side={needsStop ? undefined : d.side} data-last className="paper-go">
+          {opening ? w.opening : busy ? w.sending : needsStop ? w.addStop : put(w.place[d.type], { side: d.side === "long" ? w.long : w.short, coin: coinOf(d.symbol) })}
         </button>
       </div>
     </form>
   );
 }
+
+const Head = ({ term, name, words: w, children }: { term: string; name: string; words: PanelProps["words"]; children?: React.ReactNode }) => (
+  <div className="flex items-center justify-between gap-3">
+    <Term id={term} words={w}>
+      <b className="whitespace-nowrap">{name}</b>
+    </Term>
+    {children}
+  </div>
+);
 
 /** A limit starts a little better than now, a stop order a little beyond. */
 function first(type: PaperOrderType, side: SignalDirection, market: number, swing: number) {
@@ -188,18 +193,9 @@ function first(type: PaperOrderType, side: SignalDirection, market: number, swin
   return priceText(market + away);
 }
 
-function Row({ name, value, tone = "" }: { name: string; value: string; tone?: string }) {
+function Box({ label, note, value, onChange, unit, tone, onRemove, remove, hint }: { label: string; note?: string; hint?: string; value: string; onChange: (v: string) => void; unit: string; tone?: "up" | "down"; onRemove?: () => void; remove?: string }) {
   return (
-    <div>
-      <dt>{name}</dt>
-      <dd className={tone}>{value}</dd>
-    </div>
-  );
-}
-
-function Box({ label, note, value, onChange, unit, tone, onRemove, remove }: { label: string; note?: string; value: string; onChange: (v: string) => void; unit: string; tone?: "up" | "down"; onRemove?: () => void; remove?: string }) {
-  return (
-    <div className="paper-box" data-tone={tone}>
+    <div className="paper-box" data-tone={tone} title={hint}>
       <label className="grid min-w-0 flex-1">
         <span className="flex justify-between gap-2 text-sm font-bold">
           {label} {note && <span className="font-semibold text-muted">{note}</span>}
@@ -210,8 +206,8 @@ function Box({ label, note, value, onChange, unit, tone, onRemove, remove }: { l
         </span>
       </label>
       {onRemove && (
-        <button type="button" aria-label={remove} onClick={onRemove} className="size-11 shrink-0 text-2xl leading-none">
-          ×
+        <button type="button" aria-label={remove} title={remove} onClick={onRemove} className="paper-tool">
+          <Icon name="close" className="size-4" />
         </button>
       )}
     </div>

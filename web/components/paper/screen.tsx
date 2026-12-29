@@ -2,37 +2,35 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { FullSignal, LiveInterval, Locale, PaperTrade, RiskSettingsResponse, SignalResponse } from "@/lib/contracts";
-import { LIVE_PRICES_ON, useLivePrice, useLiveState, useSteadyPrice } from "@/lib/live-prices";
+import { LIVE_PRICES_ON, loadFirstPrices, useLivePrice, useLiveState, useSteadyPrice } from "@/lib/live-prices";
 import { FEEDS } from "@/lib/live-prices/feeds";
-import { swing } from "@/lib/paper/indicators";
 import { draftFromLink, readPaperLink } from "@/lib/paper/link";
-import { draftFromSignal, orderOf, planOf, suggest, type Draft, type Sizing } from "@/lib/paper/plan";
-import { MAKER_FEE, MAX_LEVERAGE, SLIPPAGE, START_BALANCE, TAKER_FEE } from "@/lib/paper/rules";
-import { act, bringGuest, declineGuest, dismissBrought, dismissProblem, retry, start, usePaper, type PaperState } from "@/lib/paper/session";
+import { draftFromSignal, suggest } from "@/lib/paper/plan";
+import { START_BALANCE } from "@/lib/paper/rules";
+import { usualMove } from "@/lib/paper/simple";
+import { act, bringGuest, declineGuest, dismissBrought, dismissMoment, dismissProblem, retry, start, usePaper, type PaperState } from "@/lib/paper/session";
 import { href } from "@/lib/ui/i18n";
-import { createStore } from "@/lib/ui/store";
+import { OPEN_ASSISTANT } from "@/lib/ui/store";
 import { PaperChart, type ChartControls } from "./chart";
-import { CoinList, useMoves } from "./coins";
-import { Desk, OpenResult, type DeskTab } from "./desk";
+import { CoinList } from "./coins";
+import { Desk, JournalButton, OpenResult, type DeskTab } from "./desk";
+import { Dock } from "./dock";
 import type { Studies } from "./draw";
-import { coinOf, share, showPrice, toneOf, usdt } from "./format";
-import { linesOf, marksOf, type Moving } from "./lines";
-import { Away, MomentBox } from "./moments";
+import { coinOf, share, showPrice, usdt } from "./format";
+import { TradeFilm } from "./film";
+import { linesOf, marksOf, shapeOnChart, type Moving } from "./lines";
+import { useDeskKeys } from "./keys";
+import { Away, ends, MomentBox, MovedNote } from "./moments";
+import { useOrder } from "./order";
+import { ChartMenu, Figure, Icon, Pop, Purse, Rules, SheetTop, Splitter } from "./parts";
+import { hints, LAYOUT, layout, prefs, type Mode, type Panel } from "./prefs";
+import { Adjust, type PanelProps } from "./simple";
 import { Ticket } from "./ticket";
 import { paperWords, problemText, put, type PaperWords } from "./words";
 
 const TIMES: LiveInterval[] = ["1m", "5m", "15m", "1h", "4h", "1d", "1w"];
-
-/** What this device remembers about how someone likes to work. No trades. */
-export const prefs = createStore<{ interval: LiveInterval; studies: Studies; leverage: number; sizing: Sizing; amount: string }>("cp.paper.view", {
-  interval: "5m",
-  studies: { ema: false, bands: false, rsi: false, volume: true },
-  leverage: 5,
-  sizing: "risk",
-  amount: "1",
-});
 
 export function PaperScreen({ locale, coins }: { locale: Locale; coins: readonly string[] }) {
   const w = paperWords[locale];
@@ -41,6 +39,8 @@ export function PaperScreen({ locale, coins }: { locale: Locale; coins: readonly
   const signalId = query.get("signal");
   const state = usePaper();
   useEffect(() => start(), []);
+  // Every coin in the list has a price at once, not only after its first trade.
+  useEffect(() => void loadFirstPrices(coins), [coins]);
   const signal = useSignal(signalId);
   const full = signal?.kind === "open" ? signal.signal : null;
   const given = useMemo(() => (signalId ? null : readPaperLink(query)), [signalId, query]);
@@ -48,7 +48,7 @@ export function PaperScreen({ locale, coins }: { locale: Locale; coins: readonly
   const pick = useCallback((next: string) => window.history.pushState(null, "", `?symbol=${next}`), []);
 
   return (
-    <div data-room="signals" className="room-light paper-room">
+    <div className="paper-room">
       <div className="paper-shell">
         <Workspace key={`${symbol}|${full?.id ?? (given ? query : "")}`} symbol={symbol} signal={full} given={given} coins={coins} state={state} onPick={pick} locale={locale} words={w}>
           {signalId && (
@@ -118,24 +118,27 @@ interface WorkProps {
 }
 
 const NO_TRADES: PaperTrade[] = [];
+const START_MONEY = { balance: START_BALANCE, available: START_BALANCE };
+const Coins = memo(CoinList);
+export type Sheet = "none" | "ticket" | "coins";
 
 function Workspace({ symbol, signal, given, coins, state, onPick, locale, words: w, children }: WorkProps) {
   const view = prefs.use();
+  const { deskOpen, coinsOpen } = layout.use();
   const { data } = state;
   const live = useSteadyPrice(symbol);
   const { status, feed, backup } = useLiveState();
   const market = live?.price ?? null;
   const riskPercent = useSavedRisk(state.guest);
   const chart = useRef<ChartControls>(null);
-  const [draft, setDraft] = useState<Draft>(() => {
-    const p = prefs.get();
-    return { symbol, side: "long", type: "market", price: "", sizing: p.sizing, amount: p.amount, leverage: Math.min(MAX_LEVERAGE, p.leverage), stop: "", targets: [], trail: true, signalId: null, setup: null };
-  });
+  const swingNow = useCallback(() => usualMove(chart.current?.candles() ?? []), []);
+  const order = useOrder({ symbol, market, money: data?.account ?? START_MONEY, swing: swingNow, act });
+  const { draft, plan } = order;
   // A signal or a link needs the live price first, to know which kind of order it is.
   const [filled, setFilled] = useState(false);
   if ((signal || given) && market !== null && !filled) {
     setFilled(true);
-    setDraft(signal ? draftFromSignal(signal, market, draft) : draftFromLink(given!, market, draft));
+    order.fill((base) => (signal ? draftFromSignal(signal, market, base) : draftFromLink(given!, market, base)));
   }
   // A signal opens on the candles it was made for. Choosing another size goes back to the person's own.
   const [asMade, setAsMade] = useState<LiveInterval | null>(() => TIMES.find((t) => t === signal?.timeframe) ?? null);
@@ -144,36 +147,48 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
     setAsMade(null);
     prefs.set({ ...prefs.get(), interval: next });
   };
-  // On a phone, a trade that came with the link is shown at once.
-  const [sheet, setSheet] = useState<"none" | "ticket" | "coins">(signal || given ? "ticket" : "none");
+  // On a phone in full mode, a trade that came with the link is shown at once. In simple mode it stands on the chart.
+  const [sheet, setSheet] = useState<Sheet>((signal || given) && order.mode === "full" ? "ticket" : "none");
+  const [another, setAnother] = useState(false);
   const [tab, setTab] = useState<DeskTab>("open");
   const [focus, setFocus] = useState<string | null>(null);
   const [moving, setMoving] = useState<Moving>({});
-  /** One id for one planned trade: sending it again never opens a second. */
-  const [orderId, setOrderId] = useState(() => crypto.randomUUID());
+  const [moved, setMoved] = useState<{ what: "stop" | "target" | "order"; id: string } | null>(null);
+  const doneMoving = useCallback(() => setMoved(null), []);
 
   const active = data?.account.active ?? NO_TRADES;
   const here = useMemo(() => active.filter((t) => t.symbol === symbol), [active, symbol]);
   const shown = here.find((t) => t.id === focus) ?? here[0] ?? null;
-  const plan = useMemo(() => planOf(draft, market, data?.account ?? { balance: START_BALANCE, available: START_BALANCE }), [draft, market, data]);
+  const movedTrade = moved && active.find((t) => t.id === moved.id);
+
+  const simple = order.mode === "simple";
+  const startGuide = () => {
+    hints.set({ seen: [] });
+    if (!simple) order.setMode("simple");
+    order.clear();
+    setSheet("none");
+    setAnother(true);
+    top.current?.scrollIntoView({ block: "start" });
+  };
 
   const place = async () => {
-    const ok = await act("open", (c) => c.open(orderId, orderOf(draft, plan)));
-    if (!ok) return;
-    setOrderId(crypto.randomUUID());
-    prefs.set({ ...prefs.get(), leverage: draft.leverage, sizing: draft.sizing, amount: draft.amount });
-    setTab(draft.type === "market" ? "open" : "waiting");
-    setDraft({ ...draft, type: "market", price: "", stop: "", targets: [], signalId: null, setup: null });
+    const type = await order.place();
+    if (!type) return;
+    setTab(type === "market" ? "open" : "waiting");
+    // In simple mode the strip below the chart shows the trade. In full mode the table does.
+    if (!simple && !deskOpen) layout.set({ ...layout.get(), deskOpen: true });
     setFocus(null);
+    setAnother(false);
     setSheet("none");
   };
 
-  const handles = linesOf({ draft, setDraft, plan, shown, market, moving, setMoving, act, words: w });
+  const shape = shapeOnChart({ draft, plan, shown, moving, unit: Number(data?.account.balance ?? START_BALANCE) / 100, pull: order.pull, words: w });
+  const handles = linesOf({ draft, setDraft: order.setDraft, plan, shown, moving, setMoving, act, simple, onMoved: (what, id) => setMoved({ what, id }), words: w });
   const recent = data?.account.recent ?? NO_TRADES;
   const marks = useMemo(() => marksOf([...here, ...recent.filter((t) => t.symbol === symbol).slice(0, 10)]), [here, recent, symbol]);
 
   const top = useRef<HTMLDivElement>(null);
-  const openSheet = (next: "ticket" | "coins") => {
+  const openSheet = (next: Exclude<Sheet, "none">) => {
     setSheet(next);
     top.current?.scrollIntoView({ block: "start" });
   };
@@ -182,44 +197,106 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
     if (t.symbol !== symbol) onPick(t.symbol);
     top.current?.scrollIntoView({ block: "start" });
   };
-  // On a phone the order opens with a stop in place, so the first thing to decide is the risk.
-  const openTicket = (side: Draft["side"]) => {
-    const next: Draft = side === draft.side ? draft : { ...draft, side, stop: "", targets: [], signalId: null };
-    const stop = next.stop || (market === null || next.sizing !== "risk" ? "" : suggest(next, "stop", market, swing(chart.current?.candles() ?? [])));
-    setDraft({ ...next, stop });
-    openSheet("ticket");
+  const pickSide = (side: "long" | "short") => {
+    if (simple) order.choose(side);
+    else {
+      const next = side === draft.side ? draft : { ...draft, side, stop: "", targets: [], signalId: null };
+      order.setDraft({ ...next, stop: next.stop || (market === null || next.sizing !== "risk" ? "" : suggest(next, "stop", market, swingNow())) });
+      openSheet("ticket");
+    }
   };
+  const adjusting = simple && sheet === "ticket";
+  // Without a plan there is nothing to adjust.
+  if (adjusting && !order.chosen) setSheet("none");
+  const pickCoin = useCallback(
+    (s: string) => {
+      setSheet("none");
+      if (s !== symbol) onPick(s);
+    },
+    [symbol, onPick],
+  );
 
   const stale = status !== "live";
+
+  /* ---------- A finished trade, played again ---------- */
+
+  const [picked, setPicked] = useState<PaperTrade | null>(null);
+  // A new plan needs the chart, so an old trade makes way for good.
+  if (picked && (order.chosen || sheet !== "none")) setPicked(null);
+  const finished = state.moments.filter(ends);
+  // It starts by itself when one trade has ended and nobody is busy with another one.
+  const calm = sheet === "none" && !order.chosen && here.length === 0;
+  const film = picked ?? (calm && finished.length === 1 ? finished[0].trade : null);
+  const closeFilm = useCallback(() => {
+    setPicked(null);
+    // With them goes what was said about the same trade before.
+    const over = new Set(state.moments.filter(ends).map((m) => m.trade.id));
+    state.moments.filter((m) => over.has(m.trade.id)).forEach((m) => dismissMoment(m.key));
+  }, [state.moments]);
+  const watch = (t: PaperTrade) => {
+    setPicked(t);
+    top.current?.scrollIntoView({ block: "start" });
+  };
+
+  useDeskKeys({ order, ready: !stale && state.busy === null && state.status === "ready", onPlace: () => void place(), chart, times: TIMES, onInterval: chooseInterval, off: film !== null || sheet === "coins" });
   const toggle = (key: keyof Studies) => prefs.set({ ...view, studies: { ...view.studies, [key]: !view.studies[key] } });
-  const moment = state.moments[0];
+  const panel: PanelProps = {
+    order,
+    market,
+    balance: data?.account.balance ?? START_BALANCE,
+    swing: swingNow,
+    riskPercent,
+    busy: state.busy !== null || state.status !== "ready",
+    opening: state.status === "loading",
+    refusal: state.problem,
+    stale,
+    onPlace: () => void place(),
+    words: w,
+  };
+  const openTrades = active.filter((t) => t.status === "open");
+
+  const coinsShown = sheet === "coins" || (!simple && coinsOpen);
 
   return (
-    <div ref={top} data-sheet={sheet} className="paper-grid" onKeyDown={(e) => e.key === "Escape" && setSheet("none")}>
+    <Frame sheet={sheet} onSheet={setSheet} mode={order.mode} coins={coinsShown} desk={deskOpen} ref={top}>
       <header className="paper-head">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h1 className="!text-2xl !leading-none">{w.title}</h1>
-          <span className="tag tag-example" title={w.virtualLong}>
-            {w.virtual}
-          </span>
-          <Link href={href(locale, "/paper-trading/replay")} className="link inline-flex min-h-11 items-center">
-            {w.replayLink}
-          </Link>
+        <h1 className="sr-only">{w.title}</h1>
+        <button type="button" aria-label={`${coinOf(symbol)}: ${w.coins}`} aria-expanded={coinsShown} className="paper-pick" onClick={() => (!simple && matchMedia("(min-width: 1024px)").matches ? layout.set({ ...layout.get(), coinsOpen: !coinsOpen }) : setSheet(sheet === "coins" ? "none" : "coins"))}>
+          <b>{coinOf(symbol)}</b>
+          <Icon name="down" className="size-4" />
+        </button>
+        <BigPrice symbol={symbol} stale={stale} />
+        <LiveBadge words={w} />
+        <div className="paper-head-end">
+          {!simple && (
+            <dl className="paper-figures">
+              <Figure name={w.free} term="free" words={w}>{data ? usdt(data.account.available) : "…"}</Figure>
+              <Figure name={w.openResult} term="open" words={w}>{data ? <OpenResult trades={openTrades} /> : "…"}</Figure>
+            </dl>
+          )}
+          <Purse balance={data?.account.balance ?? null} words={w} />
+          <ChartMenu times={TIMES} chart={chart} interval={interval} studies={view.studies} onInterval={chooseInterval} onStudy={toggle} source={feed ? put(w.source, { name: feed.name }) : undefined} words={w} />
+          <Pop label={w.menu} className="paper-tool" button={<Icon name="menu" />}>
+            <div className="paper-menu">
+              <button type="button" onClick={startGuide}>{w.guideStart}</button>
+              <button type="button" onClick={() => order.setMode(simple ? "full" : "simple")}>{simple ? w.toFull : w.toSimple}</button>
+              <Link href={href(locale, "/paper-trading/replay")}>{w.replayLink}</Link>
+              <a href="#paper-rules" onClick={() => document.querySelector<HTMLDetailsElement>("#paper-rules")?.setAttribute("open", "")}>{w.how}</a>
+              <button type="button" className="paper-ask" onClick={() => window.dispatchEvent(new Event(OPEN_ASSISTANT))}>{w.ask}</button>
+              {!simple && <button type="button" className="paper-only-wide" onClick={() => layout.set(LAYOUT)}>{w.sameLayout}</button>}
+            </div>
+          </Pop>
         </div>
-        <dl className="num flex flex-wrap gap-x-6 gap-y-1">
-          <Money name={w.balance}>{data ? usdt(data.account.balance) : "…"}</Money>
-          <Money name={w.free}>{data ? usdt(data.account.available) : "…"}</Money>
-          <Money name={w.openResult}>{data ? <OpenResult trades={active.filter((t) => t.status === "open")} /> : "…"}</Money>
-        </dl>
       </header>
 
       <div className="paper-notes">
         {children}
+        {backup && feed && <p role="status" className="paper-note">{put(w.backup, { name: feed.name, main: FEEDS[0].name })}</p>}
         {state.away.length > 0 && <Away moments={state.away} words={w} />}
         {state.status === "failed" && (
           <p role="alert" className="paper-note flex flex-wrap items-center justify-between gap-3">
             {problemText(w, state.problem ?? "")}
-            <button type="button" className="chip" onClick={() => void retry()}>
+            <button type="button" className="paper-quiet" onClick={() => void retry()}>
               {w.retry}
             </button>
           </p>
@@ -234,10 +311,10 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
             <p className="flex-1 basis-72">
               <b>{put(w.offer, { n: state.offer })}</b> {w.offerText}
             </p>
-            <button type="button" className="btn btn-solid" disabled={state.busy !== null} onClick={() => void bringGuest()}>
+            <button type="button" className="paper-accent" disabled={state.busy !== null} onClick={() => void bringGuest()}>
               {state.busy === "import" ? w.sending : w.offerYes}
             </button>
-            <button type="button" className="btn btn-line" onClick={declineGuest}>
+            <button type="button" className="paper-quiet" onClick={declineGuest}>
               {w.offerNo}
             </button>
           </div>
@@ -247,15 +324,15 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
             <span>
               {put(w.broughtDone, { n: state.brought.imported })} {state.brought.skipped > 0 && put(w.broughtSkipped, { n: state.brought.skipped })}
             </span>
-            <button type="button" className="chip" onClick={dismissBrought}>
+            <button type="button" className="paper-quiet" onClick={dismissBrought}>
               {w.nice}
             </button>
           </p>
         )}
-        {state.problem && state.status === "ready" && sheet !== "ticket" && (
+        {state.problem && state.status === "ready" && !(simple ? order.chosen : sheet === "ticket") && (
           <p role="alert" className="paper-note flex flex-wrap items-center justify-between gap-3">
             {problemText(w, state.problem)}
-            <button type="button" className="chip" onClick={dismissProblem}>
+            <button type="button" className="paper-quiet" onClick={dismissProblem}>
               {w.nice}
             </button>
           </p>
@@ -263,187 +340,153 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
       </div>
 
       <aside data-keep-clear data-name="coins" aria-label={w.coins} className="paper-panel paper-coins">
-        <SheetTop title={w.coins} onClose={() => setSheet("none")} words={w} />
-        <CoinList
-          coins={coins}
-          current={symbol}
-          words={w}
-          onPick={(s) => {
-            setSheet("none");
-            if (s !== symbol) onPick(s);
-          }}
-        />
+        <SheetTop title={w.coins} onClose={() => (sheet === "coins" ? setSheet("none") : layout.set({ ...layout.get(), coinsOpen: false }))} words={w} />
+        <Split panel="coins" label={w.sizeCoins} />
+        <Coins coins={coins} current={symbol} words={w} onPick={pickCoin} />
       </aside>
 
-      <section className="paper-main" aria-label={coinOf(symbol)}>
-        <div className="paper-bar">
-          <button type="button" className="paper-pick" onClick={() => openSheet("coins")}>
-            <b className="text-3xl leading-none">{coinOf(symbol)}</b>
-            <span aria-hidden className="paper-only-phone text-gold">
-              ▼
-            </span>
-          </button>
-          <BigPrice symbol={symbol} stale={stale} words={w} />
-          <LiveBadge words={w} />
-        </div>
-        <Tools times={TIMES} chart={chart} interval={interval} studies={view.studies} onInterval={chooseInterval} onStudy={toggle} words={w} />
+      <section data-keep-clear className="paper-main" aria-label={coinOf(symbol)}>
         <div className="paper-stage">
           {LIVE_PRICES_ON ? (
-            <PaperChart ref={chart} symbol={symbol} coin={coinOf(symbol)} interval={interval} studies={view.studies} handles={handles} marks={marks} words={w} />
+            <PaperChart
+              ref={chart}
+              symbol={symbol}
+              coin={coinOf(symbol)}
+              interval={interval}
+              studies={view.studies}
+              handles={handles}
+              marks={marks}
+              shape={shape}
+              words={w}
+            />
           ) : (
             <p className="grid h-full place-content-center px-6 text-center font-semibold">{w.chartOff}</p>
           )}
-          {moment && sheet !== "ticket" && <MomentBox key={moment.key} moment={moment} words={w} />}
+          <div className="paper-corner">
+            {moved && movedTrade && <MovedNote key={`${moved.id}${moved.what}`} what={movedTrade.status === "pending" ? "order" : moved.what} trade={movedTrade} onDone={doneMoving} words={w} />}
+            {sheet !== "ticket" && !film && <MomentBox moments={state.moments} state={state} locale={locale} onWatch={watch} words={w} />}
+          </div>
+          {film && (
+            <TradeFilm key={film.id} trade={film} unit={Number(data?.account.balance ?? START_BALANCE) / 100} onClose={closeFilm} words={w}>
+              <JournalButton t={film} state={state} locale={locale} words={w} className="paper-quiet" />
+            </TradeFilm>
+          )}
         </div>
-        <p className="px-3 py-2 text-sm text-muted">
-          {feed && put(w.source, { name: feed.name })}
-          {backup && feed && <b className="ml-2 text-gold">{put(w.backup, { name: feed.name, main: FEEDS[0].name })}</b>}
-        </p>
       </section>
 
-      <aside data-keep-clear data-name="ticket" aria-label={w.type} className="paper-panel paper-ticket">
-        <SheetTop title={coinOf(symbol)} onClose={() => setSheet("none")} words={w} />
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <Ticket
-            draft={draft}
-            setDraft={setDraft}
-            plan={plan}
-            market={market}
-            swing={() => swing(chart.current?.candles() ?? [])}
-            riskPercent={riskPercent}
-            busy={state.busy !== null || state.status !== "ready"}
-            refusal={state.problem}
-            stale={stale}
-            onPlace={() => void place()}
-            words={w}
-          />
-        </div>
-      </aside>
+      {!film && (
+        <Dock panel={panel} trade={!simple && deskOpen ? null : shown} several={active.length > 1} state={state} adjusting={adjusting} onAdjust={() => setSheet(adjusting ? "none" : "ticket")} onPick={pickSide} another={another} onAnother={setAnother} />
+      )}
+
+      {(!simple || adjusting) && <OrderPanel panel={panel} coin={coinOf(symbol)} onClose={() => setSheet("none")} />}
 
       <div data-keep-clear className="paper-desk">
+        <Split panel="desk" label={w.sizeDesk} />
         {data ? (
-          <Desk state={state} account={data.account} tab={tab} onTab={setTab} onShow={showTrade} locale={locale} words={w} />
+          <Desk
+            state={state}
+            account={data.account}
+            tab={tab}
+            onTab={setTab}
+            onShow={showTrade}
+            onWatch={watch}
+            shown={shown?.id ?? null}
+            folded={!deskOpen}
+            onFold={() => layout.set({ ...layout.get(), deskOpen: !deskOpen })}
+            locale={locale}
+            words={w}
+          />
         ) : (
-          <p role="status" className="py-8 text-lg">
+          <p role="status" className="px-4 py-6">
             {state.status === "loading" ? w.loading : ""}
           </p>
         )}
-        {data && state.guest && (
-          <p className="mt-6">
-            {w.guest}{" "}
-            <Link href={href(locale, "/sign-in")} className="link">
-              {w.guestSignIn}
-            </Link>
-          </p>
+      </div>
+
+    </Frame>
+  );
+}
+
+/* ---------- The frame both screens share ---------- */
+
+/** Coin and balance, the chart, one strip below it, and the trades. Panels open beside the chart when they are asked for. */
+export function Frame({ sheet, onSheet, mode, coins = false, desk, ref, children }: { sheet: Sheet; onSheet: (sheet: Sheet) => void; mode: Mode; coins?: boolean; desk: boolean; ref: React.RefObject<HTMLDivElement | null>; children: React.ReactNode }) {
+  const size = layout.use();
+  return (
+    <div
+      ref={ref}
+      data-sheet={sheet}
+      data-mode={mode}
+      data-coins={coins ? undefined : "folded"}
+      data-desk={desk ? undefined : "folded"}
+      className="paper-grid"
+      style={{ "--coins": `${size.coins}px`, "--ticket": `${size.ticket}px`, "--desk": `${size.desk}px` } as CSSProperties}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || e.defaultPrevented || sheet === "none") return;
+        // Closes the panel. The plan on the chart stays.
+        e.preventDefault();
+        onSheet("none");
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** The edge of a panel. It finds the frame it sits in. */
+export function Split({ panel, label }: { panel: Panel; label: string }) {
+  const grid = useRef<HTMLElement>(null);
+  const mark = useCallback((el: HTMLElement | null) => {
+    grid.current = el?.closest<HTMLElement>(".paper-grid") ?? null;
+  }, []);
+  return (
+    <div ref={mark} className="contents">
+      <Splitter panel={panel} grid={grid} label={label} />
+    </div>
+  );
+}
+
+/** In full mode every control of an order. In simple mode only the exact numbers, when someone asks for them. On a phone it is a sheet over the lower half. */
+export function OrderPanel({ panel, coin, onClose }: { panel: PanelProps; coin: string; onClose: () => void }) {
+  const { order, words: w } = panel;
+  const simple = order.mode === "simple";
+  return (
+    <aside data-keep-clear data-name="ticket" data-mode={order.mode} aria-label={simple ? w.adjustTitle : w.order} className="paper-panel paper-ticket">
+      {!simple && <Split panel="ticket" label={w.sizeTicket} />}
+      <div className="paper-sheet-top" data-wide={simple || undefined}>
+        <h2>{simple ? w.adjustTitle : `${coin} ${order.draft.side === "long" ? w.long : w.short}`}</h2>
+        {!simple && (
+          <button type="button" className="paper-link" onClick={() => order.setMode("simple")}>
+            {w.toSimple}
+          </button>
         )}
-      </div>
-
-      <div data-keep-clear className="paper-thumb">
-        <button type="button" data-side="long" className="paper-go" onClick={() => openTicket("long")}>
-          ▲ {w.long}
-        </button>
-        <button type="button" data-side="short" className="paper-go" onClick={() => openTicket("short")}>
-          ▼ {w.short}
+        <button type="button" aria-label={w.close} className={`paper-tool ${simple ? "" : "paper-only-phone"}`} onClick={onClose}>
+          <Icon name="close" />
         </button>
       </div>
-    </div>
+      <div className="paper-scroll">{simple ? <Adjust {...panel} onDone={onClose} /> : <Ticket {...panel} />}</div>
+    </aside>
   );
 }
 
-export function SheetTop({ title, onClose, words: w }: { title: string; onClose: () => void; words: PaperWords }) {
-  return (
-    <div className="paper-sheet-top">
-      <b className="text-xl">{title}</b>
-      <button type="button" className="min-h-11 px-2 font-semibold" onClick={onClose}>
-        {w.close}
-      </button>
-    </div>
-  );
-}
-
-export function Money({ name, children }: { name: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-sm text-muted">{name}</dt>
-      <dd className="text-lg font-bold leading-tight">{children}</dd>
-    </div>
-  );
-}
-
-function BigPrice({ symbol, stale, words: w }: { symbol: string; stale: boolean; words: PaperWords }) {
+function BigPrice({ symbol, stale }: { symbol: string; stale: boolean }) {
   const live = useLivePrice(symbol, true);
-  const moved = useMoves(live);
   return (
-    <p className={`num flex items-baseline gap-3 ${stale ? "opacity-60" : ""}`}>
-      <span key={moved?.price} className={`px-1 text-2xl font-extrabold leading-none ${stale || moved?.up == null ? "" : moved.up ? "paper-tick-up" : "paper-tick-down"}`}>
-        {live ? showPrice(live.price) : "…"}
-      </span>
+    <p className={`paper-now num ${stale ? "opacity-60" : ""}`}>
+      <span className="paper-big">{live ? showPrice(live.price) : "…"}</span>
       {live?.change24h != null && (
-        <span className={`font-semibold ${toneOf(live.change24h)}`}>
-          {share(live.change24h, 2)} <span className="paper-day text-sm text-muted">{w.day}</span>
-        </span>
+        <span className="paper-change">{share(live.change24h, 2)}</span>
       )}
     </p>
   );
 }
 
+/** Only when something is wrong with the prices. */
 function LiveBadge({ words: w }: { words: PaperWords }) {
   const { status } = useLiveState();
   return (
     <p role="status" data-status={status} className="paper-live">
-      <i aria-hidden />
-      {w[status]}
+      {status !== "live" && w[status]}
     </p>
-  );
-}
-
-export function Tools<T extends LiveInterval>({ times, chart, interval, studies, onInterval, onStudy, words: w }: { times: readonly T[]; chart: RefObject<ChartControls | null>; interval: T; studies: Studies; onInterval: (i: T) => void; onStudy: (key: keyof Studies) => void; words: PaperWords }) {
-  return (
-    <div className="paper-tools">
-      <div role="group" aria-label={w.times} className="flex">
-        {times.map((t) => (
-          <button key={t} type="button" aria-pressed={t === interval} onClick={() => onInterval(t)} className="paper-tool">
-            {t}
-          </button>
-        ))}
-      </div>
-      <details className="paper-studies">
-        <summary className="paper-tool">{w.studies}</summary>
-        <div>
-          {(Object.keys(w.study) as (keyof Studies)[]).map((key) => (
-            <label key={key} className="flex min-h-11 items-center gap-3 px-3">
-              <input type="checkbox" checked={studies[key]} onChange={() => onStudy(key)} className="size-5 accent-[var(--gold)]" />
-              {w.study[key]}
-            </label>
-          ))}
-        </div>
-      </details>
-      <div className="flex">
-        <button type="button" aria-label={w.zoomOut} className="paper-tool" onClick={() => chart.current?.zoom(1.35)}>
-          −
-        </button>
-        <button type="button" aria-label={w.zoomIn} className="paper-tool" onClick={() => chart.current?.zoom(0.74)}>
-          +
-        </button>
-        <button type="button" aria-label={w.latest} className="paper-tool" onClick={() => chart.current?.latest()}>
-          ⇥
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export function Rules({ words: w }: { words: PaperWords }) {
-  const part = (v: string) => `${Number((Number(v) * 100).toFixed(3))}%`;
-  const values = { start: usdt(START_BALANCE), taker: part(TAKER_FEE), maker: part(MAKER_FEE), slip: part(SLIPPAGE) };
-  return (
-    <details className="paper-rules">
-      <summary className="display min-h-14 py-3 text-2xl">{w.how}</summary>
-      <ul className="grid max-w-[70ch] gap-3 pb-6">
-        {w.howList.map((line) => (
-          <li key={line}>{put(line, values)}</li>
-        ))}
-      </ul>
-    </details>
   );
 }

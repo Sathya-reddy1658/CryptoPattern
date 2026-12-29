@@ -971,12 +971,6 @@ a:is(:hover, :focus-visible) > .mini-chart g {
   padding: 0.75rem;
   transition: background 0.2s;
 }
-.pattern-card:hover .pattern-shape {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--room) 48%, var(--night-2)), var(--night-2));
-}
-.pattern-card a:is(:hover, :focus-visible, :active) .pattern-shape path {
-  animation: draw-in 1.1s cubic-bezier(0.3, 0.2, 0.2, 1);
-}
 @keyframes draw-in {
   from {
     clip-path: inset(-10px 100% -10px 0);
@@ -1040,7 +1034,7 @@ a:is(:hover, :focus-visible) > .mini-chart g {
   z-index: 55;
   pointer-events: none;
 }
-/* The desktop previews slide out from under the bar. */
+/* Small menus slide out from under their button. */
 .menu-desk {
   animation: menu-desk 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
@@ -1052,25 +1046,6 @@ a:is(:hover, :focus-visible) > .mini-chart g {
     clip-path: inset(0 0 -6rem 0);
   }
 }
-/* The phone menu opens like the drawers of a trading desk. */
-.desk {
-  animation: desk 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-.desk li {
-  animation: desk-item 0.45s calc(var(--i) * 40ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
-}
-@keyframes desk {
-  from {
-    transform: translateY(100%);
-  }
-}
-@keyframes desk-item {
-  from {
-    opacity: 0;
-    transform: perspective(600px) rotateX(-70deg) translateY(30px);
-  }
-}
-
 /* The membership card: turned by the pointer, with foil that follows it. */
 .member-card {
   --rx: 8;
@@ -1109,113 +1084,6 @@ a:is(:hover, :focus-visible) > .mini-chart g {
   .roll > span,
   .member-card {
     transition: none;
-  }
-}
-
-/* The assistant: a candle with its name under it, or a slim tab in the page margin where there is no room. */
-.ask-button {
-  position: fixed;
-  right: 12px;
-  bottom: calc(4.6rem + env(safe-area-inset-bottom));
-  z-index: 40;
-  display: flex;
-  width: 76px;
-  height: 84px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background: linear-gradient(160deg, #2c1f08, #120d06 70%);
-  box-shadow:
-    inset 0 0 0 1.5px rgb(255 197 61 / 0.75),
-    0 10px 34px #000;
-  color: #ffe9b8;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.05;
-  text-align: center;
-}
-.ask-face {
-  width: 2rem;
-  height: 2.75rem;
-}
-.ask-button.ask-tab {
-  right: 0;
-  width: 19px;
-  height: 92px;
-}
-.ask-tab .ask-face {
-  display: none;
-}
-.ask-tab > span {
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-  white-space: nowrap;
-  font-size: 0.8125rem;
-}
-.ask-tab::before {
-  /* A finger needs a little more than the tab. */
-  content: "";
-  position: absolute;
-  inset: -8px 0 -8px -5px;
-}
-.ask-none {
-  opacity: 0;
-  pointer-events: none;
-}
-@media (min-width: 1024px) {
-  .ask-button {
-    bottom: 20px;
-  }
-  .ask-button.ask-tab {
-    width: 38px;
-    height: 116px;
-  }
-  .ask-tab > span {
-    font-size: 1rem;
-  }
-}
-
-/* The assistant's candle. */
-.candle-open {
-  opacity: 0;
-  transform-origin: 22px 31px;
-}
-.candle-awake .candle-open {
-  opacity: 1;
-  animation: candle-blink 4.5s infinite;
-}
-.candle-awake .candle-shut {
-  opacity: 0;
-}
-.candle-awake .candle-wick {
-  filter: drop-shadow(0 0 5px #ffc53d);
-}
-.candle-thinking {
-  animation: candle-think 0.9s ease-in-out infinite alternate;
-}
-@keyframes candle-blink {
-  0%,
-  94%,
-  100% {
-    transform: none;
-  }
-  97% {
-    transform: scaleY(0.1);
-  }
-}
-@keyframes candle-think {
-  from {
-    transform: translateY(2px) scaleY(0.94);
-  }
-  to {
-    transform: translateY(-2px) scaleY(1.04);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .candle-awake .candle-open,
-  .candle-thinking {
-    animation: none;
   }
 }
 

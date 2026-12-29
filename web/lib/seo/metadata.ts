@@ -6,6 +6,7 @@ import { type ContentPage, allPages, getPage, isIndexable, translations } from "
 import { contactReady } from "./contact";
 import { DRAFT_SITE_PAGES, HOME, HUBS, PRIVATE_PAGES, type PrivatePage, SITE_PAGES, type SitePage } from "./hubs";
 import { shareImage } from "./share";
+import searchMap from "./search-map.json";
 import { absoluteUrl, contentPath, draftsAsReviewed, hubPath, isPublicSite, LANGUAGE_TAG, LOCALES, localePath, withTimeZone } from "./site";
 
 const OG_LOCALE: Record<Locale, string> = { en: "en_IN", hinglish: "hi_IN" };
@@ -13,6 +14,8 @@ const OG_LOCALE: Record<Locale, string> = { en: "en_IN", hinglish: "hi_IN" };
 interface MetaInput {
   locale: Locale;
   title: string;
+  /** For search results and the browser tab, when the page's own headline is a hook that nobody would search for. */
+  searchTitle?: string;
   description: string;
   /** Path on the site, for example /hinglish/lessons */
   path: string;
@@ -47,9 +50,10 @@ export function buildMetadata(input: MetaInput): Metadata {
   const index = input.index && isPublicSite();
   const languages = index ? languageAlternates(input.alternates) : undefined;
   const social = { title, description, images: [image] };
-  const full = `${title} | ${brand.name}`;
+  const found = input.searchTitle ?? title;
+  const full = `${found} | ${brand.name}`;
   return {
-    title: { absolute: full.length > TITLE_ROOM ? title : full },
+    title: { absolute: full.length > TITLE_ROOM ? found : full },
     description,
     alternates: { canonical: url, ...(languages && { languages }) },
     robots: index ? { index: true, follow: true, "max-image-preview": "large" } : { index: false, follow: true },
@@ -64,11 +68,17 @@ export function buildMetadata(input: MetaInput): Metadata {
   };
 }
 
+/** From search-map.json, which gives every page one main search phrase. The headline on the page and in link previews stays as it is. */
+function searchTitle(path: string, locale: Locale): string | undefined {
+  const entry = (searchMap as Record<string, Record<Locale, { title?: string }>>)[path.replace(/^\/(hinglish\/)?/, "")];
+  return entry?.[locale].title;
+}
+
 /** For a page from content/. */
 export function contentMetadata(page: ContentPage): Metadata {
   const { locale, title, description, updated } = page.frontmatter;
   return buildMetadata({
-    locale, title, description, updated, path: page.path, index: isIndexable(page),
+    locale, title, searchTitle: searchTitle(page.path, locale), description, updated, path: page.path, index: isIndexable(page),
     alternates: Object.fromEntries(translations(page).filter(isIndexable).map((p) => [p.frontmatter.locale, p.path])),
   });
 }

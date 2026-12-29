@@ -29,6 +29,16 @@ export async function binanceCandles(symbol: string, interval: string, options: 
   return (await ask<Kline[]>(`${BINANCE_REST}/api/v3/klines?${query}`)).map(candleOf);
 }
 
+/** One price and 24-hour change for each of these coins, in one request, so a list is never empty while it waits for trades. */
+export async function binanceFirstPrices(symbols: readonly string[]): Promise<Extract<FeedEvent, { kind: "ticker" }>[]> {
+  const list = await ask<{ symbol: string; lastPrice: string; openPrice: string; closeTime: number }[]>(
+    `${BINANCE_REST}/api/v3/ticker/24hr?type=MINI&symbols=${encodeURIComponent(JSON.stringify(symbols))}`,
+  );
+  return list
+    .map((t) => ({ kind: "ticker" as const, symbol: t.symbol, price: Number(t.lastPrice), change24h: Number(t.lastPrice) / Number(t.openPrice) - 1, at: Number(t.closeTime) }))
+    .filter((t) => t.price > 0 && t.at > 0 && Number.isFinite(t.change24h));
+}
+
 let requests = 0;
 export const binance: Feed = {
   id: "binance",

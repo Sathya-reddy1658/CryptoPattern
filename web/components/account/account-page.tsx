@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useDone } from "@/components/academy/climb";
 import { NumberField } from "@/components/tools/field";
-import type { AlertSettingsResponse, Locale, RiskSettings, RiskSettingsResponse, SessionResponse } from "@/lib/contracts";
-import { deleteAccount, getSession, readAccount, saveAlerts, saveRisk, signOut, signOutEverywhere } from "@/lib/ui/api";
-import type { LevelCardData } from "@/lib/ui/course";
+import type { AlertSettingsResponse, JournalResponse, Locale, PaperResponse, RiskSettings, RiskSettingsResponse, SessionResponse } from "@/lib/contracts";
+import { deleteAccount, getSession, getTickers, readAccount, saveAlerts, saveRisk, signOut, signOutEverywhere } from "@/lib/ui/api";
+import { openProfit } from "@/lib/paper/account";
+import type { LessonCard, LevelCardData } from "@/lib/ui/course";
 import { fill } from "@/lib/ui/fill";
 import { href } from "@/lib/ui/i18n";
 import { readNumber } from "@/lib/ui/money";
@@ -14,11 +15,53 @@ import { visibleStreak } from "@/lib/ui/progress";
 import { useRemote } from "@/lib/ui/remote";
 import { accountStore, progressStore, useIndiaToday } from "@/lib/ui/store";
 import { SyncNote } from "./account-menu";
+import "./account.css";
+import { GlowScene } from "./glow/glow-scene";
+import { OwnChart } from "./own-chart";
 import { ProLock } from "./pro-lock";
+
+const loadSpiral = () => import("./glow/spiral").then((m) => m.default);
 
 const copy = {
   en: {
     title: "Your account",
+    hello: "Your chart starts here.",
+    climbed: "{n} lit. {left} to go.",
+    all: "All 40 are burning.",
+    signedOutTitle: "Your own chart lives here.",
+    onPhone: "{n} lessons done on this device. Sign in and they move into your account.",
+    onPhoneOne: "1 lesson done on this device. Sign in and it moves into your account.",
+    nextUp: "Next",
+    here: "You are here",
+    minutes: "{n} min",
+    allDone: "Read any lesson again",
+    keeps: "What your account keeps",
+    keep: [
+      ["Your lessons", "Where you stopped, and what comes next."],
+      ["Your practice trades", "Virtual money, real prices, the same on every device."],
+      ["Your journal", "Every trade you write down, wins and losses."],
+      ["Your settings", "And a button to download or delete everything."],
+    ],
+    paper: "Practice trades",
+    paperOpen: "Open now",
+    paperNone: "No practice trade is open. It's virtual money, so a mistake costs nothing.",
+    paperGo: "Open paper trading",
+    paperMoney: "Virtual balance: {n} USDT",
+    waits: "Waiting",
+    entry: "Entry",
+    stop: "Stop",
+    noStop: "No stop",
+    atStop: "{n} USDT now",
+    more: "and {n} more",
+    journal: "Your journal",
+    journalNone: "Nothing written yet. Start with the last trade you remember.",
+    journalCount: "{n} trades",
+    journalCountOne: "1 trade",
+    journalGo: "Open your journal",
+    lastTrades: "Your latest closed trades, one candle each",
+    settings: "Settings",
+    settingsText: "Quiet part. Change what you need and go.",
+    privacy: "Privacy page",
     out: "You are signed out",
     outText: "Sign in to see your progress, plan and settings on any device. Lessons and tools work without an account.",
     signIn: "Sign in",
@@ -31,14 +74,11 @@ const copy = {
     pro: "PRO",
     proText: "Everything on the site is open for you.",
     seePro: "See what PRO includes",
-    progress: "Lessons",
-    done: "{n} of 40 lessons done",
     carry: "Go to lesson {n}",
     streak: "Streak",
     days: "{n} days",
     day: "1 day",
     streakText: "Best: {n}. Freeze days left: {f}.",
-    noStreak: "Finish a lesson today and your streak starts.",
     risk: "Risk settings",
     riskText: "Saved once, then filled in on the calculators.",
     size: "Trading account",
@@ -69,11 +109,48 @@ const copy = {
     remove: "Delete my account",
     removeAsk: "This deletes your account, lessons, streak, journal and waiting list entries. It cannot be undone. Backup copies are replaced within about two weeks. Our security log keeps scrambled entries, without your name or email, for up to one year.",
     yes: "Yes, delete my account",
-    keep: "Keep my account",
+    stay: "Keep my account",
     gone: "Your account is deleted.",
   },
   hinglish: {
     title: "Aapka account",
+    hello: "Aapka chart yahan se shuru.",
+    climbed: "{n} jal gayi. {left} baaki.",
+    all: "Poori 40 jal rahi hain.",
+    signedOutTitle: "Aapka apna chart yahan rehta hai.",
+    onPhone: "Is device par {n} lesson ho chuke hain. Sign in karo, account mein aa jaayenge.",
+    onPhoneOne: "Is device par 1 lesson ho chuka hai. Sign in karo, account mein aa jaayega.",
+    nextUp: "Ab yeh",
+    here: "Aap yahan ho",
+    minutes: "{n} min",
+    allDone: "Koi bhi lesson phir se padho",
+    keeps: "Account mein kya rehta hai",
+    keep: [
+      ["Aapke lessons", "Kahan ruke the, aur aage kya hai."],
+      ["Aapke practice trades", "Nakli paisa, asli price, har device par ek jaisa."],
+      ["Aapka journal", "Har trade jo aap likhte ho, jeet bhi, loss bhi."],
+      ["Aapki settings", "Aur sab kuch download ya delete karne ka button."],
+    ],
+    paper: "Practice trades",
+    paperOpen: "Abhi khule",
+    paperNone: "Koi practice trade khula nahi hai. Paisa nakli hai, isliye galti bhi free hai.",
+    paperGo: "Paper trading kholo",
+    paperMoney: "Nakli balance: {n} USDT",
+    waits: "Intezaar mein",
+    entry: "Entry",
+    stop: "Stop",
+    noStop: "Stop nahi hai",
+    atStop: "Abhi {n} USDT",
+    more: "aur {n}",
+    journal: "Aapka journal",
+    journalNone: "Abhi kuch nahi likha. Jo aakhri trade yaad hai, usi se shuru karo.",
+    journalCount: "{n} trades",
+    journalCountOne: "1 trade",
+    journalGo: "Apna journal kholo",
+    lastTrades: "Aapke aakhri band trades, har ek ki ek candle",
+    settings: "Settings",
+    settingsText: "Yahan shor nahi. Jo badalna hai badlo, bas.",
+    privacy: "Privacy page",
     out: "Aap sign in nahi ho",
     outText: "Sign in karo, phir progress, plan aur settings har device par dikhenge. Lessons aur tools bina account ke bhi chalte hain.",
     signIn: "Sign in karo",
@@ -86,14 +163,11 @@ const copy = {
     pro: "PRO",
     proText: "Site ki har cheez aapke liye khuli hai.",
     seePro: "Dekho PRO mein kya hai",
-    progress: "Lessons",
-    done: "40 mein se {n} lesson ho gaye",
     carry: "Lesson {n} par jao",
     streak: "Streak",
     days: "{n} din",
     day: "1 din",
     streakText: "Sabse lambi: {n}. Freeze days bache: {f}.",
-    noStreak: "Aaj ek lesson poora karo, streak shuru ho jaayegi.",
     risk: "Risk settings",
     riskText: "Ek baar save karo, calculators mein apne aap bhar jaayega.",
     size: "Trading account",
@@ -124,7 +198,7 @@ const copy = {
     remove: "Mera account delete karo",
     removeAsk: "Isse account, lessons, streak, journal aur waiting list entries sab delete ho jaayega. Wapas nahi aayega. Backup copy lagbhag do hafte mein badal jaati hai. Security log mein chhupi hui entry, bina naam ya email ke, ek saal tak reh sakti hai.",
     yes: "Haan, mera account delete karo",
-    keep: "Account rehne do",
+    stay: "Account rehne do",
     gone: "Aapka account delete ho gaya.",
   },
 };
@@ -160,10 +234,11 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
     };
   }, [attempt]);
 
-  if (!session)
+  // This device knows who was signed in and which lessons are done, so the top of the page does not wait. All the rest does.
+  if (!session && (!signedIn || failed))
     return (
-      <div className="min-h-[50svh]" role="status">
-        <h1 className="lesson-title">{t.title}</h1>
+      <div className="shell min-h-[92svh] pt-28 md:pt-40" role="status">
+        <h1 className="base-title">{t.title}</h1>
         <p className="lead mt-6 max-w-[48ch]">{failed ? t.offline : t.loading}</p>
         {failed && (
           <button type="button" className="btn btn-solid mt-6" onClick={() => setAttempt(attempt + 1)}>
@@ -172,71 +247,211 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
         )}
       </div>
     );
-  if (!session.signedIn || !signedIn)
+  const inside = signedIn && session?.signedIn !== false;
+  const all = levels.flatMap((l) => l.lessons);
+  const next = all.find((l) => l.href && (pro || !l.pro) && !done.has(l.slug));
+  const count = all.filter((l) => done.has(l.slug)).length;
+  const days = today ? visibleStreak(streak, today) : 0;
+  const scene = (
+    <Stairs lessons={all} done={done} next={next ? all.indexOf(next) : -1}>
+      {next && (
+        <span data-pin="next" className="display text-lg text-gold">
+          {t.here}
+        </span>
+      )}
+    </Stairs>
+  );
+
+  if (!inside)
     return (
-      <div className="min-h-[50svh]">
-        <h1 className="lesson-title">{gone ? t.gone : t.out}</h1>
-        {!gone && <p className="lead mt-6 max-w-[48ch]">{t.outText}</p>}
-        <Link href={`${href(locale, "/sign-in")}?next=${encodeURIComponent(href(locale, "/account"))}`} className="btn btn-solid mt-8">
-          {t.signIn}
-        </Link>
-      </div>
+      <>
+        <section className="base">
+          {scene}
+          <div className="shell base-in">
+            <div className="base-words arrive">
+              <p className="eyebrow">{gone ? t.title : t.out}</p>
+              <h1 className="base-title mt-3">{gone ? t.gone : t.signedOutTitle}</h1>
+              <div aria-hidden className="base-gap" />
+              {!gone && <p className="lead mt-6 max-w-[40ch]">{t.outText}</p>}
+              {!gone && count > 0 && <p className="num mt-4 max-w-[44ch] font-semibold text-gold">{count === 1 ? t.onPhoneOne : fill(t.onPhone, { n: count })}</p>}
+              <Link href={`${href(locale, "/sign-in")}?next=${encodeURIComponent(href(locale, "/account"))}`} className="btn btn-solid mt-7">
+                {t.signIn}
+              </Link>
+            </div>
+          </div>
+        </section>
+        <section className="shell pb-24 pt-10">
+          <h2 className="part-title">{t.keeps}</h2>
+          <ul className="mt-6 grid gap-x-14 md:grid-cols-2">
+            {t.keep.map(([name, text]) => (
+              <li key={name} className="border-t border-rule py-5">
+                <h3>{name}</h3>
+                <p className="mt-1.5 text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </>
     );
 
-  const next = levels.flatMap((l) => l.lessons).find((l) => l.href && (pro || !l.pro) && !done.has(l.slug));
-  const days = today ? visibleStreak(streak, today) : 0;
   return (
-    <div>
-      <h1 className="lesson-title">{t.title}</h1>
-      <p className="mt-4 break-all text-lg text-muted">{session.email}</p>
-      <SyncNote locale={locale} />
-
-      <div className="mt-12 grid gap-x-14 gap-y-12 lg:grid-cols-[1.5fr_1fr]">
-        <section>
-          <h2 className="part-title">{t.progress}</h2>
-          <div className="mt-6 flex h-40 items-end gap-2" role="img" aria-label={fill(t.done, { n: done.size })}>
-            {levels.map((l, i) => {
-              const share = l.lessons.filter((x) => done.has(x.slug)).length / l.lessons.length;
-              return (
-                <span key={l.level} className="relative flex-1 bg-white/10 shadow-[inset_0_2px_0_rgb(255_255_255/0.45)]" style={{ height: `${36 + i * 9}%` }}>
-                  <span className={`absolute inset-x-0 bottom-0 ${l.pro ? "bg-gold" : "bg-room"}`} style={{ height: `${share * 100}%` }} />
-                </span>
-              );
-            })}
-          </div>
-          <p className="num mt-4 text-lg">{fill(t.done, { n: done.size })}</p>
-          {next?.href && (
-            <Link href={next.href} className="btn btn-solid mt-4">
-              {fill(t.carry, { n: next.order })}
-            </Link>
-          )}
-        </section>
-        <div className="grid content-start gap-10">
-          <section className={session.pro ? "gold-edge p-6" : ""}>
-            <h2 className="text-xl text-muted">{t.plan}</h2>
-            <p className={`display mt-1 text-5xl ${session.pro ? "text-gold" : ""}`}>{session.pro ? t.pro : t.free}</p>
-            <p className="mt-2">{session.pro ? t.proText : t.freeText}</p>
-            {!session.pro && (
-              <Link href={href(locale, "/pro")} className="link mt-2 inline-flex min-h-11 items-center">
-                {t.seePro}
+    <>
+      <section className="base">
+        {scene}
+        <div className="shell base-in">
+          <div className="base-words arrive">
+            <p className="eyebrow">{t.title}</p>
+            <h1 className="base-title num mt-3">{count === 0 ? t.hello : count === all.length ? t.all : fill(t.climbed, { n: count, left: all.length - count })}</h1>
+            <p className="mt-4 break-all text-lg text-muted">{session?.email ?? t.loading}</p>
+            <SyncNote locale={locale} />
+            <div aria-hidden className="base-gap" />
+            {next?.href ? (
+              <div className="mt-7">
+                <h2 className="base-next">
+                  <span className="text-gold">{t.nextUp}:</span> {next.title}
+                </h2>
+                <p className="mt-2 max-w-[44ch] text-lg">{next.promise}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <Link href={next.href} className="btn btn-solid num">
+                    {fill(t.carry, { n: next.order })}
+                  </Link>
+                  <span className="num text-muted">{fill(t.minutes, { n: next.minutes })}</span>
+                </div>
+              </div>
+            ) : (
+              <Link href={href(locale, "/academy")} className="btn btn-solid mt-7">
+                {t.allDone}
               </Link>
             )}
-          </section>
-          <section>
-            <h2 className="text-xl text-muted">{t.streak}</h2>
-            <p className="display num mt-1 text-5xl">{days === 1 ? t.day : fill(t.days, { n: days })}</p>
-            <p className="num mt-2 text-muted">{days ? fill(t.streakText, { n: streak.longestDays, f: streak.freezeDaysLeft }) : t.noStreak}</p>
-          </section>
+            {days > 0 && (
+              <p className="num mt-6 text-muted">
+                {t.streak}: <strong className="text-fg">{days === 1 ? t.day : fill(t.days, { n: days })}</strong>. {fill(t.streakText, { n: streak.longestDays, f: streak.freezeDaysLeft })}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mt-16 grid gap-x-14 gap-y-12 lg:grid-cols-2">
-        <Risk locale={locale} t={t} />
-        <Alerts locale={locale} t={t} />
-      </div>
+      {session ? (
+        <div className="shell pb-24">
+          <div className="desk-grid">
+            <Practice locale={locale} t={t} />
+            <Diary locale={locale} t={t} />
+            <section className="desk-tile lg:col-span-2" data-room={session.pro ? "pro" : undefined}>
+              <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-muted">{t.plan}</h2>
+                  <p className={`display mt-1 text-5xl ${session.pro ? "fire-text" : ""}`}>{session.pro ? t.pro : t.free}</p>
+                </div>
+                <p className="max-w-[46ch] flex-1 basis-72 text-lg">{session.pro ? t.proText : t.freeText}</p>
+                {!session.pro && (
+                  <Link href={href(locale, "/pro")} className="link inline-flex min-h-11 items-center">
+                    {t.seePro}
+                  </Link>
+                )}
+              </div>
+            </section>
+          </div>
 
-      <Leave t={t} onGone={() => setGone(true)} />
-    </div>
+          <h2 className="part-title mt-24">{t.settings}</h2>
+          <p className="mt-2 text-muted">{t.settingsText}</p>
+          <div className="mt-8 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+            <Risk locale={locale} t={t} />
+            <Alerts locale={locale} t={t} />
+          </div>
+          <Leave locale={locale} t={t} onGone={() => setGone(true)} />
+        </div>
+      ) : (
+        <div className="min-h-svh" />
+      )}
+    </>
+  );
+}
+
+/** Forty candles, one for each lesson. */
+function Stairs({ lessons, done, next, children }: { lessons: LessonCard[]; done: Set<string>; next: number; children: ReactNode }) {
+  // A plain word that changes only when the picture has to.
+  const key = lessons.map((l) => (done.has(l.slug) ? 1 : 0)).join("");
+  const input = useMemo(() => ({ next, steps: lessons.map((l, i) => ({ done: key[i] === "1", pro: l.pro })) }), [key, next, lessons]);
+  return (
+    <GlowScene load={loadSpiral} input={input} max={140} className="glow-back">
+      {children}
+    </GlowScene>
+  );
+}
+
+const usdt = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+function Practice({ locale, t }: { locale: Locale; t: Words }) {
+  const { data, failed, reload } = useRemote<PaperResponse>(readAccount.paper);
+  const [prices, setPrices] = useState<Map<string, number>>(new Map());
+  const running = data?.account.active.length ?? 0;
+  useEffect(() => {
+    if (!running) return;
+    // From our own server. Old prices are not shown as today's.
+    getTickers().then(
+      (r) => !r.stale && setPrices(new Map(r.tickers.map((x) => [x.symbol, x.price]))),
+      () => {},
+    );
+  }, [running]);
+  if (!data) return <div className="desk-tile" data-room="signals"><Waiting title={t.paper} failed={failed} t={t} again={reload} /></div>;
+  const { active, balance } = data.account;
+  return (
+    <section className="desk-tile flex flex-col" data-room="signals">
+      <h2 className="part-title">{t.paper}</h2>
+      {active.length === 0 ? (
+        <p className="mt-3 max-w-[44ch] text-lg">{t.paperNone}</p>
+      ) : (
+        <ul className="num mt-4">
+          {active.slice(0, 4).map((x) => {
+            const price = prices.get(x.symbol);
+            const now = x.status === "open" && price ? openProfit(x, price) : null;
+            return (
+              <li key={x.id} className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-rule py-3">
+                <span className="text-lg font-semibold">
+                  {x.symbol.replace(/USDT$/, "")} <span className={x.side === "long" ? "text-up" : "text-[var(--down-text)]"}>{x.side === "long" ? "Long" : "Short"}</span> <span className="font-normal text-muted">{x.leverage}x</span>
+                </span>
+                <span className={`text-right font-semibold ${now === null ? "text-muted" : now > 0 ? "text-up" : now < 0 ? "text-[var(--down-text)]" : ""}`}>{x.status === "pending" ? t.waits : now === null ? t.paperOpen : fill(t.atStop, { n: usdt(now) })}</span>
+                <span className="col-span-2 text-base text-muted">
+                  {t.entry} {x.entry ?? x.price} · {x.stop ? `${t.stop} ${x.stop}` : t.noStop}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {active.length > 4 && <p className="num mt-2 text-muted">{fill(t.more, { n: active.length - 4 })}</p>}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 pt-4">
+        <Link href={href(locale, "/paper-trading")} className="link inline-flex min-h-11 items-center">
+          {t.paperGo}
+        </Link>
+        <p className="num text-muted">{fill(t.paperMoney, { n: Number(balance).toLocaleString("en-US", { maximumFractionDigits: 2 }) })}</p>
+      </div>
+    </section>
+  );
+}
+
+function Diary({ locale, t }: { locale: Locale; t: Words }) {
+  const { data, failed, reload } = useRemote<JournalResponse>(readAccount.journal);
+  if (!data) return <div className="desk-tile"><Waiting title={t.journal} failed={failed} t={t} again={reload} /></div>;
+  return (
+    <section className="desk-tile flex flex-col">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 className="part-title">{t.journal}</h2>
+        {data.total > 0 && <p className="num text-muted">{data.total === 1 ? t.journalCountOne : fill(t.journalCount, { n: data.total })}</p>}
+      </div>
+      {data.total === 0 ? (
+        <p className="mt-3 max-w-[40ch] text-lg">{t.journalNone}</p>
+      ) : (
+        <div className="mt-5">
+          <OwnChart trades={data.trades} label={t.lastTrades} />
+          <p className="mt-3 text-base text-muted">{t.lastTrades}</p>
+        </div>
+      )}
+      <Link href={href(locale, "/journal")} className="link mt-auto inline-flex min-h-11 items-center self-start pt-4">
+        {t.journalGo}
+      </Link>
+    </section>
   );
 }
 
@@ -385,7 +600,7 @@ function Waiting({ title, failed, t, again }: { title: string; failed: boolean; 
   );
 }
 
-function Leave({ t, onGone }: { t: Words; onGone: () => void }) {
+function Leave({ locale, t, onGone }: { locale: Locale; t: Words; onGone: () => void }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -401,52 +616,58 @@ function Leave({ t, onGone }: { t: Words; onGone: () => void }) {
     }
   };
   return (
-    <section className="mt-16 border-t border-rule pt-10">
-      <div className="grid gap-x-14 gap-y-10 md:grid-cols-3">
+    <div className="calm mt-14">
+      <section className="calm-row">
         <div>
           <h2 className="text-2xl">{t.data}</h2>
-          <p className="mt-2 text-muted">{t.dataText}</p>
-          <a href="/api/account/export" download="my-data.json" className="link mt-1 inline-flex min-h-11 items-center">
-            {t.download}
-          </a>
+          <p className="mt-1.5 max-w-[60ch] text-muted">{t.dataText}</p>
         </div>
+        <a href="/api/account/export" download="my-data.json" className="btn btn-line max-md:justify-self-start">
+          {t.download}
+        </a>
+      </section>
+      <section className="calm-row">
         <div>
           <h2 className="text-2xl">{t.leave}</h2>
-          <p className="mt-2 text-muted">{t.leaveText}</p>
-          <button type="button" disabled={busy} className="btn btn-line mt-4" onClick={() => void run(signOut)}>
-            {t.leave}
-          </button>
-          <button type="button" disabled={busy} className="link mt-2 block min-h-11" onClick={() => void run(signOutEverywhere)}>
+          <p className="mt-1.5 max-w-[60ch] text-muted">{t.leaveText}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <button type="button" disabled={busy} className="link min-h-11" onClick={() => void run(signOutEverywhere)}>
             {t.leaveAll}
           </button>
+          <button type="button" disabled={busy} className="btn btn-line max-md:order-first" onClick={() => void run(signOut)}>
+            {t.leave}
+          </button>
         </div>
+      </section>
+      <section className="calm-row">
         <div>
           <h2 className="text-2xl">{t.remove}</h2>
-          {asking ? (
-            <>
-              <p className="mt-2 font-semibold">{t.removeAsk}</p>
-              <div className="mt-4 grid gap-3">
-                <button type="button" disabled={busy} className="btn btn-down" onClick={() => void run(deleteAccount, onGone)}>
-                  {t.yes}
-                </button>
-                <button type="button" className="btn btn-line" onClick={() => setAsking(false)}>
-                  {t.keep}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="mt-2 text-muted">{t.removeText}</p>
-              <button type="button" className="link mt-1 min-h-11" onClick={() => setAsking(true)}>
-                {t.remove}
-              </button>
-            </>
-          )}
+          <p className={`mt-1.5 max-w-[60ch] ${asking ? "font-semibold" : "text-muted"}`} role={asking ? "alert" : undefined}>
+            {asking ? t.removeAsk : t.removeText}
+          </p>
+          <Link href={href(locale, "/privacy")} className="link inline-flex min-h-11 items-center">
+            {t.privacy}
+          </Link>
         </div>
-      </div>
+        {asking ? (
+          <div className="grid gap-3">
+            <button type="button" className="btn btn-line" onClick={() => setAsking(false)}>
+              {t.stay}
+            </button>
+            <button type="button" disabled={busy} className="btn btn-down" onClick={() => void run(deleteAccount, onGone)}>
+              {t.yes}
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="link min-h-11 justify-self-start" onClick={() => setAsking(true)}>
+            {t.remove}
+          </button>
+        )}
+      </section>
       <p role="alert" className="mt-4 font-semibold">
         {note}
       </p>
-    </section>
+    </div>
   );
 }

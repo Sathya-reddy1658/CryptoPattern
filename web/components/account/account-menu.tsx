@@ -7,11 +7,11 @@ import type { Locale } from "@/lib/contracts";
 import { signOut } from "@/lib/ui/api";
 import { href } from "@/lib/ui/i18n";
 import type { NavItem } from "@/lib/ui/nav";
-import { accountStore, syncState } from "@/lib/ui/store";
+import { accountStore, progressStore, syncState } from "@/lib/ui/store";
 
 const words = {
-  en: { open: "Your account", pro: "PRO member", out: "Sign out", saving: "Saving…", saved: "Saved to your account", failed: "Not saved yet. We try again when you are online.", outFailed: "Could not sign out. Check your internet." },
-  hinglish: { open: "Aapka account", pro: "PRO member", out: "Sign out karo", saving: "Save ho raha hai…", saved: "Account mein save hai", failed: "Abhi save nahi hua. Online aate hi phir try karenge.", outFailed: "Sign out nahi hua. Internet check karo." },
+  en: { open: "Your account", pro: "PRO member", free: "Free plan", lit: "{n} of 40 lessons done", out: "Sign out", saving: "Saving…", saved: "Saved to your account", failed: "Not saved yet. We try again when you are online.", outFailed: "Could not sign out. Check your internet." },
+  hinglish: { open: "Aapka account", pro: "PRO member", free: "Free plan", lit: "40 mein se {n} lesson ho gaye", out: "Sign out karo", saving: "Save ho raha hai…", saved: "Account mein save hai", failed: "Abhi save nahi hua. Online aate hi phir try karenge.", outFailed: "Sign out nahi hua. Internet check karo." },
 } as const;
 
 /** Where "Sign in" should bring people back to. */
@@ -37,6 +37,7 @@ export function SyncNote({ locale }: { locale: Locale }) {
 export function AccountMenu({ locale, label, items }: { locale: Locale; label: string; items: NavItem[] }) {
   const w = words[locale];
   const { signedIn, letter, pro } = accountStore.use();
+  const done = progressStore.use().lessons.filter((l) => l.status === "completed").length;
   const signIn = useSignInLink(locale);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -72,14 +73,27 @@ export function AccountMenu({ locale, label, items }: { locale: Locale; label: s
     <div ref={root} className="relative">
       <button ref={button} type="button" aria-label={w.open} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-2">
         {pro && <span className="tag tag-example max-sm:hidden">PRO</span>}
-        <span className={`display relative grid size-11 place-items-center rounded-full text-xl ${pro ? "bg-gradient-to-br from-[#fff0bd] to-[#b97a14] text-black" : "bg-[var(--night-3)] outline-2 outline-white/40"}`}>
-          {letter}
-          {pro && <span className="absolute -bottom-1 rounded-sm bg-black px-1 text-[0.6875rem] font-bold leading-4 text-gold sm:hidden">PRO</span>}
+        {/* The person's own candle: lit from the bottom as far as they are in the course. */}
+        <span className="relative grid h-11 w-9 place-items-center">
+          <span aria-hidden className={`absolute inset-y-0 w-0.5 ${pro ? "bg-gold" : "bg-white/60"}`} />
+          <span className={`relative grid h-8 w-9 place-items-center overflow-hidden outline-2 ${pro ? "bg-[#2b1f0a] outline-gold" : "bg-[var(--night-3)] outline-white/60"}`}>
+            <span aria-hidden className={`absolute inset-x-0 bottom-0 ${pro ? "bg-gradient-to-t from-[#8a5a10] to-[#c98f1e]" : "bg-gradient-to-t from-[#8c2f0a] to-[#c8501a]"}`} style={{ height: `${Math.min(100, (done / 40) * 100)}%` }} />
+            <span className="display relative text-lg [text-shadow:0_0_5px_#000,0_0_2px_#000]">{letter}</span>
+          </span>
+          {pro && <span className="absolute -bottom-1.5 bg-black px-1 text-[0.6875rem] font-bold leading-4 text-gold sm:hidden">PRO</span>}
         </span>
       </button>
-      <div id={id} hidden={!open} className="absolute right-0 top-[calc(100%+0.5rem)] w-64 bg-[#141722] p-2 shadow-[inset_0_2px_0_var(--gold),0_24px_70px_#000]">
-        {pro && <p className="px-3 pt-2 font-semibold text-gold">{w.pro}</p>}
-        <ul>
+      <div id={id} hidden={!open} className="menu-desk absolute right-0 top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto bg-[#141722] p-2 shadow-[inset_0_3px_0_var(--gold),0_24px_70px_#000]">
+        <div className="px-3 pb-3 pt-3">
+          <p className={`display text-xl ${pro ? "text-gold" : ""}`}>{pro ? w.pro : w.free}</p>
+          <span aria-hidden className="mt-3 flex h-6 items-end gap-0.5">
+            {Array.from({ length: 40 }, (_, i) => (
+              <span key={i} className={`flex-1 ${i < done ? (i > 31 ? "bg-gold" : "bg-ember") : "bg-white/20"}`} style={{ height: `${30 + i * 1.75}%` }} />
+            ))}
+          </span>
+          <p className="num mt-2 text-base text-muted">{w.lit.replace("{n}", String(done))}</p>
+        </div>
+        <ul className="border-t border-rule pt-1">
           {items.map((i) => (
             <li key={i.id}>
               <Link href={i.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center px-3 font-semibold hover:bg-white/10">

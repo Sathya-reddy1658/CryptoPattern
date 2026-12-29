@@ -44,11 +44,11 @@ function Scene({ part, w, set, className = "", children }: { part: Section; w: S
 }
 
 /** Lesson 1. A purchase in real time, then the search for what was bought, then the same moment again. */
-export function FirstBuy({ w, title, intro, parts }: { w: StoryWords; title: ReactNode; intro: string; parts: Section[] }) {
+export function FirstBuy({ w, name, title, intro, parts }: { w: StoryWords; name: string; title: ReactNode; intro: string; parts: Section[] }) {
   const [what, who, order, people, both, fall] = parts;
   return (
     <>
-      <Open w={w.open} example={w.example} />
+      <Open w={w.open} name={name} example={w.example} />
       <section className="scene receipt" id="what">
         <div className="shell">
           {title}

@@ -51,9 +51,17 @@ export async function drawShareCard(canvas: HTMLCanvasElement, info: TraderInfo,
   ctx.lineWidth = 3;
   ctx.lineCap = "round";
   ctx.setLineDash([0.1, 3.2]);
-  k.paths.forEach((p) => ctx.stroke(new Path2D(p)));
+  const powders = ["--floor-accent", "--floor-down", "--floor-up", "--floor-accent"].map(color);
+  k.paths.forEach((p, i) => {
+    const d = k.dots[i];
+    const ring = Math.round((Math.abs(d.x - k.size / 2) + Math.abs(d.y - k.size / 2)) / 40);
+    const path = new Path2D(p);
+    ctx.fillStyle = powders[ring % powders.length];
+    ctx.fill(path);
+    ctx.stroke(path);
+  });
   ctx.setLineDash([]);
-  ctx.fillStyle = color("--floor-accent");
+  ctx.fillStyle = rice;
   k.dots.forEach((d) => {
     ctx.beginPath();
     ctx.arc(d.x, d.y, 4, 0, 7);

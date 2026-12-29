@@ -112,6 +112,11 @@ export function BoardCard({ signal, price, copy, locale }: { signal: Signal; pri
         <Link href={href(locale, `/signals/${signal.id}`)} className="link inline-flex min-h-11 items-center">
           {copy.words.full}
         </Link>
+        {isOpen(signal) && (
+          <Link href={`${href(locale, "/paper-trading")}?signal=${signal.id}`} className="link inline-flex min-h-11 items-center">
+            {copy.words.paper}
+          </Link>
+        )}
       </div>
       <p className="num text-base text-muted">
         {copy.words.posted} {when(signal.createdAt)}

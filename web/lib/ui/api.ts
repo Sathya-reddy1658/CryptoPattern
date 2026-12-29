@@ -210,6 +210,8 @@ function forget() {
   accountStore.set(noAccount);
   progressStore.set(emptyProgress);
   syncState.set("idle");
+  // The assistant may not be loaded on this page, so its chat is cleared here too.
+  sessionStorage.removeItem("cp.chat");
   window.dispatchEvent(new Event("cp:signed-out"));
 }
 

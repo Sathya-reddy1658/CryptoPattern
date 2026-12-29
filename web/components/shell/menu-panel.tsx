@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MiniChart } from "@/components/academy/mini-chart";
 import course from "@/content/course.json";
-import type { Candle, FullSignal, Locale } from "@/lib/contracts";
+import type { FullSignal, Locale } from "@/lib/contracts";
 import { useLivePrice, useLiveState, useSeries } from "@/lib/live-prices";
 import { getSignals } from "@/lib/ui/api";
+import { drawCandles } from "@/lib/ui/draw-candles";
 import { fill } from "@/lib/ui/fill";
 import { href } from "@/lib/ui/i18n";
 import { isOpen } from "@/lib/ui/signals";
@@ -133,7 +134,7 @@ const SHOWN = 60;
 /** One hour of Bitcoin, still moving. It says "Live" only while prices really arrive. */
 function MovingChart({ w, locale, onLeave }: { w: (typeof words)["en"]["paper"]; locale: Locale; onLeave: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { empty } = useSeries("BTCUSDT", "1m", (s) => canvas.current && draw(canvas.current, s.candles.slice(-SHOWN)));
+  const { empty } = useSeries("BTCUSDT", "1m", (s) => canvas.current && drawCandles(canvas.current, s.candles, SHOWN));
   const tick = useLivePrice("BTCUSDT", true);
   const { status } = useLiveState();
   const live = status === "live" && tick !== null;
@@ -150,33 +151,4 @@ function MovingChart({ w, locale, onLeave }: { w: (typeof words)["en"]["paper"];
       <canvas ref={canvas} role="img" aria-label={w.chart} className={`h-48 w-full transition-opacity duration-500 ${empty ? "opacity-0" : ""}`} />
     </div>
   );
-}
-
-function draw(el: HTMLCanvasElement, candles: Candle[]) {
-  const c = el.getContext("2d");
-  if (!c || !candles.length) return;
-  const scale = Math.min(2, window.devicePixelRatio || 1);
-  const [w, h] = [el.clientWidth, el.clientHeight];
-  if (el.width !== w * scale || el.height !== h * scale) Object.assign(el, { width: w * scale, height: h * scale });
-  c.setTransform(scale, 0, 0, scale, 0, 0);
-  c.clearRect(0, 0, w, h);
-  const bars = candles.map((k) => ({ open: Number(k.open), high: Number(k.high), low: Number(k.low), close: Number(k.close) }));
-  const low = Math.min(...bars.map((b) => b.low));
-  const high = Math.max(...bars.map((b) => b.high));
-  const y = (p: number) => 8 + ((high - p) / (high - low || 1)) * (h - 16);
-  const slot = w / SHOWN;
-  bars.forEach((b, i) => {
-    const x = i * slot;
-    c.fillStyle = b.close >= b.open ? "#19f58c" : "#ff4a68";
-    c.fillRect(x + slot / 2 - 0.5, y(b.high), 1, Math.max(1, y(b.low) - y(b.high)));
-    c.fillRect(x + slot * 0.18, y(Math.max(b.open, b.close)), slot * 0.64, Math.max(1.5, Math.abs(y(b.open) - y(b.close))));
-  });
-  const last = bars[bars.length - 1].close;
-  c.strokeStyle = "#ffc53d";
-  c.setLineDash([4, 4]);
-  c.beginPath();
-  c.moveTo(0, y(last));
-  c.lineTo(w, y(last));
-  c.stroke();
-  c.setLineDash([]);
 }

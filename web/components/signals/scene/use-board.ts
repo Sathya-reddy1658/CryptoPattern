@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Signal, SignalResponse, SignalsQuery, SignalsResponse, SignalTab } from "@/lib/contracts";
 import { getSignals } from "@/lib/ui/api";
-import { inOrder, matches } from "@/lib/ui/lift";
+import { inOrder, matches } from "@/lib/ui/plan";
 import { accountStore, REFRESH } from "@/lib/ui/store";
 
 const TABS = ["active", "waiting", "closed"] as const;
@@ -32,7 +32,7 @@ async function read(filter: SignalsQuery): Promise<BoardData> {
 }
 
 /**
- * Everything on the board. The filter is applied here at once, so lifts and rows move without waiting. The server is
+ * Everything on the board. The filter is applied here at once, so rows move without waiting. The server is
  * asked in the background, for the counts and for matching signals that are not here yet.
  */
 export function useBoard(first: BoardData | null) {

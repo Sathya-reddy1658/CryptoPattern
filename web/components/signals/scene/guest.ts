@@ -38,8 +38,9 @@ const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** Null when it could not be read, "missing" when there is no such signal. */
 export async function guestSignal(id: string): Promise<SignalResponse | "missing" | null> {
-  if (!ID.test(id)) return "missing";
+  // Example signals have short names instead of ids. The browser loads them itself.
   if (!live()) return null;
+  if (!ID.test(id)) return "missing";
   return readOne(id.toLowerCase());
 }
 

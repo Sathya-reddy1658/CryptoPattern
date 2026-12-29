@@ -1,44 +1,28 @@
 import Link from "next/link";
 import { Results } from "@/components/results/results";
-import { ControlRoom } from "@/components/signals/tower/control-room";
-import { guestBoard, guestSignal } from "@/components/signals/tower/guest";
-import { SignalRide } from "@/components/signals/tower/ride";
+import { BoardRoom } from "@/components/signals/scene/board-room";
+import { guestBoard, guestSignal } from "@/components/signals/scene/guest";
+import { SignalStory } from "@/components/signals/scene/story";
 import type { Locale } from "@/lib/contracts";
 import { boardCopy } from "@/lib/ui/board-copy";
 import { resultsCopy, signalsCopy } from "@/lib/ui/copy";
 import { href } from "@/lib/ui/i18n";
-import { liftWords } from "@/lib/ui/lift-words";
 import { patternCards } from "@/lib/ui/pattern-cards";
+import { sceneWords } from "@/lib/ui/scene-words";
 
 /** No Suspense around the board: a large streamed part stays hidden until JavaScript runs, and the board is public. */
 export async function SignalsView({ locale }: { locale: Locale }) {
-  const { list } = signalsCopy[locale];
-  const lift = liftWords[locale];
   return (
-    <div data-room="signals" className="room-light">
-      <div className="shell pb-28 pt-22 md:pt-24">
-        <div className="grid gap-x-14 gap-y-3 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <h1 className="max-w-[18ch] !text-[clamp(2.1rem,1.4rem+2.3vw,3.5rem)]">{list.hero}</h1>
-          <div>
-            <p className="max-w-[58ch] max-md:hidden">{lift.how}</p>
-            <Link href={href(locale, list.first.href)} className="link inline-flex min-h-11 items-center">
-              {list.first.button}
-            </Link>
-          </div>
-        </div>
-        <ControlRoom copy={boardCopy(locale)} lift={lift} locale={locale} first={await guestBoard()} />
-      </div>
+    <div data-room="signals" className="overflow-x-clip">
+      <BoardRoom copy={boardCopy(locale)} scene={sceneWords[locale]} locale={locale} first={await guestBoard()} />
     </div>
   );
 }
 
 export async function SignalView({ locale, id }: { locale: Locale; id: string }) {
-  const copy = { board: boardCopy(locale), lift: liftWords[locale] };
   return (
-    <div data-room="signals" className="room-light">
-      <div className="shell min-h-[80svh] pb-28 pt-20 md:pt-24">
-        <SignalRide id={id} first={await guestSignal(id)} copy={copy} detail={signalsCopy[locale].detail} patterns={Object.fromEntries(patternCards(locale).map((p) => [p.slug, p.name]))} locale={locale} />
-      </div>
+    <div data-room="signals">
+      <SignalStory id={id} first={await guestSignal(id)} copy={{ board: boardCopy(locale), scene: sceneWords[locale] }} detail={signalsCopy[locale].detail} patterns={Object.fromEntries(patternCards(locale).map((p) => [p.slug, p.name]))} locale={locale} />
     </div>
   );
 }

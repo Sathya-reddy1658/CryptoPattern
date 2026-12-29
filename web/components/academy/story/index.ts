@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/contracts";
+import calm from "./calm";
 import candle from "./candle";
 import coins from "./coins";
 import crowd from "./crowd";
@@ -11,9 +12,11 @@ import leverage from "./leverage";
 import money from "./money";
 import orders from "./orders";
 import type { Story, StoryProps } from "./parts";
+import plan from "./plan";
 import ruler from "./ruler";
 import setup from "./setup";
 import shapes from "./shapes";
+import size from "./size";
 import trend from "./trend";
 
 /** Lessons told as a story. All others use the pictures in lib/ui/boards. */
@@ -32,6 +35,9 @@ const stories: Record<string, (locale: Locale, p: StoryProps) => Story> = {
   trends: trend,
   trendlines: ruler,
   "market-structure": dots,
+  "moving-averages": calm,
+  "entries-stops-targets": plan,
+  "risk-and-position-size": size,
   "leverage-and-liquidation": leverage,
 };
 

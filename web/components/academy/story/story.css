@@ -129,6 +129,57 @@
   line-height: 1.1;
 }
 
+/* Checks that answer yes or no. */
+.lamps {
+  display: grid;
+  gap: 0.4rem;
+}
+.lamps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.8rem;
+  border-left: 4px solid var(--down);
+  background: #12141e;
+  font-weight: 600;
+}
+.lamps li[data-on="true"] {
+  border-color: var(--up);
+}
+.lamps b {
+  color: var(--down-text);
+}
+.lamps li[data-on="true"] b {
+  color: var(--up);
+}
+
+/* Openings built from cold.tsx. */
+.cold::after {
+  display: none;
+}
+.cold .needs-hand {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  width: min(100%, 44rem);
+}
+.cold .pull {
+  width: 100%;
+  text-align: left;
+}
+@media (scripting: enabled) {
+  .cold[data-stage="wait"] .open-then {
+    display: none;
+  }
+}
+/* The next problem as a chart. */
+.cliff-plot {
+  padding-top: 5rem;
+}
+.cliff .cliff-plot + .shell {
+  padding-top: 1rem;
+}
+
 /* One large word that changes with the hand. */
 .verdict {
   min-height: 3.4rem;
@@ -137,6 +188,7 @@
   font-weight: 600;
   line-height: 1.35;
 }
+.lamps + .verdict,
 .picks + .verdict {
   margin-top: 1.2rem;
 }
@@ -217,6 +269,8 @@ b[data-ink="up"] {
   .side > svg,
   .side > .lined {
     grid-area: 1 / 2 / span 8;
+  }
+  .side > svg {
     max-height: 62svh;
   }
 }
@@ -231,8 +285,14 @@ b[data-ink="up"] {
 .open .plot {
   height: clamp(11rem, 33svh, 24rem);
 }
+/* The words sit at heights in percent, so this box must be exactly as tall as its chart. */
 .lined {
   position: relative;
+  align-self: start;
+  margin-block: 0.4rem 0.8rem;
+}
+.lined .plot {
+  margin: 0;
 }
 .lined span {
   position: absolute;

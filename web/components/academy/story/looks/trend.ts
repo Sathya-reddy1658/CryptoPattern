@@ -6,11 +6,6 @@ const css = `
 
 .rule svg, .twocharts svg, .cheat svg { display: block; width: 100%; height: clamp(11rem, 32svh, 26rem); margin-block: 0.8rem; }
 .still svg { display: block; width: 100%; height: clamp(9rem, 26svh, 20rem); }
-.lamps { display: grid; gap: 0.4rem; }
-.lamps li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.8rem; border-left: 4px solid var(--down); background: #12141e; font-weight: 600; }
-.lamps li[data-on="true"] { border-color: var(--up); }
-.lamps b { color: var(--down-text); }
-.lamps li[data-on="true"] b { color: var(--up); }
 
 .piles svg { display: block; width: 100%; }
 .pile-sums { display: flex; justify-content: space-between; gap: 0.6rem; margin-bottom: 1rem; font-weight: 650; }

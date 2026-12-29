@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { SETTINGS, follow, mean, wilson, binomialP, holm, trendAt } from "./lib/core.mjs";
-import { PATTERNS, context, mirrorContext, findAll } from "./lib/patterns.mjs";
+import { PATTERNS, SETUPS, context, mirrorContext, findAll } from "./lib/patterns.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const dataDir = process.argv[2] ?? join(here, "data");
@@ -61,7 +61,7 @@ for (const tf of ["4h", "1d"]) {
     }
     return { symbol, c, x, mx: mirrorContext(x), every };
   });
-  const rows = PATTERNS.map((p) => {
+  const rows = [...PATTERNS, ...SETUPS].map((p) => {
     const trades = [];
     let signals = 0, skippedOverlap = 0, cutOff = 0;
     const other = { 1: [], 3: [] };
@@ -86,14 +86,15 @@ for (const tf of ["4h", "1d"]) {
     const n = trades.length;
     const chance = n ? blend((k, d) => rate(k, d, false, win)) : null;
     const chanceMove = n ? blend((k, d) => rate(k, d, false, move)) : null;
-    const trendOnly = n && p.kind === "candlestick" ? blend((k, d) => rate(k, d, true, win)) : null;
+    const trendOnly = n && p.kind === "candlestick" && !p.anyTrend ? blend((k, d) => rate(k, d, true, win)) : null;
     const wins = trades.filter((t) => t.outcome === "worked").length;
     const nets = trades.map((t) => t.move - SETTINGS.costs), avg = n ? mean(nets) : null;
     const se = n > 1 ? Math.sqrt(nets.reduce((a, v) => a + (v - avg) ** 2, 0) / (n - 1) / n) : null;
     return { p, trades, signals, skippedOverlap, cutOff, other, chance, chanceMove, trendOnly, wins, avg, se,
       pValue: n ? binomialP(wins, n, chance) : 1 };
   });
-  const adj = holm(rows.map((q) => q.pValue));
+  // Two families: the 45 patterns, and the 6 course setups.
+  const ps = rows.map((q) => q.pValue), adj = [...holm(ps.slice(0, PATTERNS.length)), ...holm(ps.slice(PATTERNS.length))];
   rows.forEach((q, idx) => {
     const { p, trades } = q, n = trades.length, id = `${p.id}-${tf}`, base = describe(trades);
     const verdict = n < 30 ? "too-few" : adj[idx] >= 0.05 ? "no-clear-difference" : q.wins / n > q.chance ? "better-than-chance" : "worse-than-chance";

@@ -39,23 +39,30 @@ export function Hero({ topic, words: w, locale }: { topic: string; words: HomeWo
     let last = 0;
     let time = START;
     let surface: Surface | null = null;
-    // Slow pictures make the drawing coarser, step by step.
+    // Slow pictures make the drawing coarser, step by step. If that does not help, something else sets the pace, such as
+    // a battery saver that halves it: then the drawing goes back to full quality and stays there.
     let density = Math.min(device.light ? 1.5 : 1.75, window.devicePixelRatio);
-    const pace = { count: 0, slow: 0 };
+    const full = density;
+    const pace = { count: 0, sum: 0, before: 0, settled: false };
 
     const fit = () => surface?.resize(box.clientWidth, box.clientHeight, density);
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
       const step = Math.min(0.05, (now - last) / 1000 || 0);
-      if (now - last < 250) {
-        pace.count++;
-        if (now - last > 24) pace.slow++;
-        if (pace.count === 60) {
-          if (pace.slow > 30 && density > 0.8) {
-            density = Math.max(0.8, density * 0.8);
+      if (!pace.settled && now - last < 250) {
+        pace.sum += now - last;
+        if (++pace.count === 60) {
+          const mean = pace.sum / 60;
+          if (pace.before && mean > pace.before * 0.9) {
+            density = full;
+            pace.settled = true;
             fit();
-          }
-          pace.count = pace.slow = 0;
+          } else if (mean > 22 && density > 0.8) {
+            pace.before = mean;
+            density = Math.max(0.8, density * 0.75);
+            fit();
+          } else pace.settled = mean > 22;
+          pace.count = pace.sum = 0;
         }
       }
       last = now;
@@ -238,7 +245,7 @@ function Ticking({ note, run }: { note: string; run: boolean }) {
       window.clearInterval(rolling);
       let n = 0;
       rolling = window.setInterval(() => {
-        if (figure.current) figure.current.textContent = [...text].map((c, i) => (i < n || /\D/.test(c) ? c : Math.floor(Math.random() * 10))).join("");
+        if (figure.current) figure.current.textContent = [...text].map((c, i) => (i < n || i < text.length - 3 || /\D/.test(c) ? c : Math.floor(Math.random() * 10))).join("");
         if (++n > text.length) window.clearInterval(rolling);
       }, 45);
     };

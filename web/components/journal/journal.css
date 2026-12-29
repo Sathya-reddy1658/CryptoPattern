@@ -1,0 +1,178 @@
+/* The journal: every trade is a candle. */
+.journal-title {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 5.2rem);
+}
+.journal-head {
+  display: grid;
+  gap: 1.5rem 4rem;
+}
+@media (min-width: 1024px) {
+  .journal-head {
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+  }
+}
+.desk-row {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  scroll-margin-top: 5rem;
+}
+@media (min-width: 1024px) {
+  .desk-writing {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    align-items: start;
+  }
+  .desk-writing .picture {
+    position: sticky;
+    top: 5rem;
+  }
+}
+.picture {
+  position: relative;
+  margin-top: 1.5rem;
+  background: #06070c;
+  box-shadow: inset 0 3px 0 var(--room);
+}
+.desk-row .picture {
+  margin-top: 0;
+}
+.picture-words {
+  display: grid;
+  gap: 1rem 2rem;
+  padding: 1.4rem 1.25rem 0;
+}
+.picture-answer {
+  font-size: clamp(1.8rem, 1.3rem + 2.2vw, 3.3rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+.picture-asks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-content: start;
+}
+@media (min-width: 768px) {
+  .picture-words {
+    padding: 2rem 2.25rem 0;
+  }
+}
+@media (min-width: 1280px) {
+  .picture-words {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .desk-writing .picture-words {
+    grid-template-columns: none;
+  }
+}
+.picture-scene {
+  height: 21rem;
+  touch-action: pan-y;
+}
+@media (min-width: 640px) {
+  .picture-scene {
+    height: 25rem;
+  }
+}
+@media (min-width: 1024px) {
+  .picture-scene {
+    height: 31rem;
+  }
+  .desk-writing .picture-scene {
+    height: 24rem;
+  }
+}
+.picture-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 3rem;
+  pointer-events: none;
+  background: linear-gradient(#06070c, transparent);
+}
+.picture-pile {
+  max-width: 7.5rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.picture-note {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  padding: 0.5rem 0.9rem;
+  background: rgb(5 6 10 / 0.9);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  pointer-events: none;
+}
+.picture-list {
+  padding: 1rem 1.25rem 1.25rem;
+}
+@media (min-width: 768px) {
+  .picture-list {
+    padding: 1.1rem 2.25rem 1.6rem;
+  }
+}
+.ticket {
+  padding: 1.4rem 1.25rem;
+  background: linear-gradient(170deg, #181a24, #0d0f16 50%);
+  box-shadow: inset 0 3px 0 var(--gold);
+}
+.way {
+  min-height: 3.25rem;
+  font-size: 1.125rem;
+  font-weight: 750;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+.way-long[aria-pressed="true"] {
+  background: var(--up);
+  color: #00170b;
+  box-shadow: none;
+}
+.way-short[aria-pressed="true"] {
+  background: var(--down);
+  color: #21000a;
+  box-shadow: none;
+}
+.trade-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1.5rem;
+  padding: 1rem 0 1rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+.trade-row::before {
+  content: "";
+  position: absolute;
+  inset: 1.15rem auto 1.15rem 0;
+  width: 0.4rem;
+  background: var(--tone);
+}
+@media (min-width: 768px) {
+  .trade-row {
+    grid-template-columns: 14rem minmax(0, 1fr) 9rem auto;
+    align-items: center;
+  }
+}
+.week-door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 1.25rem;
+  padding: 1.5rem 1.25rem;
+  background: linear-gradient(100deg, rgb(255 197 61 / 0.2), rgb(255 197 61 / 0.03));
+  transition: background 0.2s;
+}
+.week-door:hover {
+  background: linear-gradient(100deg, rgb(255 197 61 / 0.3), rgb(255 197 61 / 0.08));
+}
+@media (min-width: 768px) {
+  .week-door {
+    padding: 1.6rem 2.25rem;
+  }
+}

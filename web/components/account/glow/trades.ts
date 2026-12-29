@@ -136,7 +136,7 @@ export default class Trades implements Scene<TradesInput> {
 
     const fov = 34;
     const half = Math.tan((fov * Math.PI) / 360);
-    const away = Math.max(7.4 / (2 * half), (this.width + 1.6) / (2 * half * aspect));
+    const away = Math.max((piles === null ? 8 : 7.4) / (2 * half), (this.width + 1.6) / (2 * half * aspect));
     const swing = (piles === null ? -0.2 : 0.16) + Math.sin(f.time * 0.24) * 0.07 + f.aim.x * 0.12;
     g.look([Math.sin(swing) * away, 3.7 - f.aim.y * 0.4, Math.cos(swing) * away], [0, 2.95, 0], fov);
     g.light = mix(FIRE, GOLD, 0.1);

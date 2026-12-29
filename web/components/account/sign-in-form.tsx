@@ -186,7 +186,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
     });
   };
 
-  const useCode = (digits: string) =>
+  const enterCode = (digits: string) =>
     void attempt(async () => {
       await signInWithCode(email.trim(), digits, consents);
       setLit(true);
@@ -198,13 +198,13 @@ export function SignInForm({ locale }: { locale: Locale }) {
     e.preventDefault();
     if (step === "email") return requestCode();
     if (!/^\d{6}$/.test(code)) return setNote({ text: t.badCode, error: true });
-    useCode(code);
+    enterCode(code);
   };
   const typeCode = (text: string) => {
     const digits = text.replace(/\D/g, "").slice(0, 6);
     setCode(digits);
     // The sixth digit is enough. Not without both ticks: a new account would lose its code.
-    if (digits.length === 6 && code.length < 6 && adult && privacy && !busy) useCode(digits);
+    if (digits.length === 6 && code.length < 6 && adult && privacy && !busy) enterCode(digits);
   };
 
   const google = () =>

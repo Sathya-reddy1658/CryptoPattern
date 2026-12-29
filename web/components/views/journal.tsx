@@ -7,11 +7,7 @@ export function JournalView({ locale }: { locale: Locale }) {
   return (
     <div data-room="academy" className="room-light">
       <div className="shell pb-28 pt-28 md:pt-36">
-        <h1 className="lesson-title">{j.title}</h1>
-        <p className="lead mt-6 max-w-[50ch]">{j.sub}</p>
-        <div className="mt-12">
-          <Journal locale={locale} />
-        </div>
+        <Journal locale={locale} title={j.title} sub={j.sub} />
       </div>
     </div>
   );

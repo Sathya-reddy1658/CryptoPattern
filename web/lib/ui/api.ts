@@ -200,7 +200,8 @@ export const readAccount = {
   paper: () => call<PaperResponse>("/api/paper"),
   /** Any day of the week wanted. Left out means the last finished week. */
   weeklyReview: (week?: string) => call<WeeklyReviewResponse>(`/api/journal/weekly-review${week ? `?week=${week}` : ""}`),
-  journalStats: () => call<JournalStatsResponse>("/api/journal/stats"),
+  /** Real trades, or only practice trades. Never both together. */
+  journalStats: (paper = false) => call<JournalStatsResponse>(`/api/journal/stats${paper ? "?paper=true" : ""}`),
 };
 export const saveRisk = (settings: RiskSettings | null) => call<RiskSettingsResponse>("/api/risk-settings", { settings });
 export const saveAlerts = (alerts: AlertSettings) => call<AlertSettingsResponse>("/api/alerts", alerts);

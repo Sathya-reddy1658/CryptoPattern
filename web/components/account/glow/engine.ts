@@ -236,7 +236,7 @@ export class Glow {
 
   end(time: number, gain = 1) {
     const { gl, programs: p } = this;
-    const use = (one: (typeof p)["box"], mirror: number) => {
+    const bind = (one: (typeof p)["box"], mirror: number) => {
       gl.useProgram(one.id);
       gl.uniformMatrix4fv(one.at("uView"), false, this.view);
       gl.uniform4f(one.at("uMix"), time, mirror, this.width / this.height, gain);
@@ -248,7 +248,7 @@ export class Glow {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE);
 
-    use(p.room, 1);
+    bind(p.room, 1);
     gl.uniformMatrix4fv(p.room.at("uBack"), false, this.back);
     gl.uniform3f(p.room.at("uEye"), this.eye[0], this.eye[1], this.eye[2]);
     gl.uniform3f(p.room.at("uSun"), this.sun[0], this.sun[1], this.sun[2]);
@@ -262,18 +262,18 @@ export class Glow {
     gl.bindVertexArray(this.cloth);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.store, 0, this.count * STRIDE);
-    use(p.box, -1);
+    bind(p.box, -1);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, this.count);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    use(p.box, 1);
+    bind(p.box, 1);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, this.count);
 
     gl.depthMask(false);
     gl.blendFunc(gl.ONE, gl.ONE);
-    use(p.halo, 1);
+    bind(p.halo, 1);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.count);
     if (this.sparks) {
-      use(p.spark, 1);
+      bind(p.spark, 1);
       gl.uniform1f(p.spark.at("uDots"), this.canvas.height * 0.05);
       gl.bindVertexArray(this.bare);
       gl.drawArrays(gl.POINTS, 0, this.sparks);

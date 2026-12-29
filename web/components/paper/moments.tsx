@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import type { Locale, PaperTrade } from "@/lib/contracts";
 import { dismissAway, type Moment, type PaperState } from "@/lib/paper/session";
 import { ifStopped, ifTargets } from "@/lib/paper/simple";
-import { JournalButton, verdictText } from "./desk";
+import { JournalButton, Verdict } from "./desk";
 import { coinOf, showPrice, signed } from "./format";
 import { usePaperHost } from "./host";
 import { Icon } from "./parts";
@@ -48,18 +48,24 @@ export function MomentBox({ moments, state, locale, onWatch, words: w }: { momen
   const several = ended.length > 1;
   const close = () => moments.forEach((x) => dismissMoment(x.key));
   const { fill, trade } = m;
+  // The strip below the chart already shows a trade that has just opened, so this is only for a screen reader.
+  if (fill.kind === "entry")
+    return (
+      <p role="status" className="sr-only">
+        {sentence(m, w)}
+      </p>
+    );
   return (
     <div role="status" key={m.key} data-tone={TONE(m)} className="paper-moment">
       <div className="flex items-start gap-3">
         <p className="display flex-1">
           {several ? put(w.several, { n: ended.length }) : `${coinOf(trade.symbol)}: ${put(w.moments[fill.kind], { n: fill.target ?? "" })}`}
-          {!several && ends(m) && <span className="num ml-2">{signed(trade.realised)}</span>}
         </p>
         <button type="button" aria-label={w.close} onClick={close} className="paper-tool -mr-3 -mt-3">
           <Icon name="close" className="size-4" />
         </button>
       </div>
-      <p>{several ? put(w.severalText, { result: signed(ended.reduce((sum, x) => sum + Number(x.trade.realised), 0)) }) : ends(m) ? verdictText(trade, w) : sentence(m, w)}</p>
+      {!several && ends(m) ? <Verdict t={trade} words={w} /> : <p>{several ? put(w.severalText, { result: signed(ended.reduce((sum, x) => sum + Number(x.trade.realised), 0)) }) : sentence(m, w)}</p>}
       {!several && ends(m) && (
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className="paper-quiet" onClick={() => onWatch(trade)}>
@@ -80,7 +86,8 @@ export function MovedNote({ what, trade: t, onDone, words: w }: { what: "stop" |
   }, [what, t.id, onDone]);
   const result = what === "stop" ? ifStopped(t) : what === "target" ? ifTargets(t) : null;
   return (
-    <p role="status" className="paper-moved">
+    // The new figure stands on the edge itself. Only a trade that can no longer lose is news.
+    <p role="status" className={what === "stop" && result !== null && result >= 0 ? "paper-moved" : "sr-only"}>
       {result === null ? w.moved.order : what === "target" ? put(w.moved.target, { n: signed(result) }) : result >= 0 ? w.moved.stopFree : put(w.moved.stop, { n: signed(result) })}
     </p>
   );

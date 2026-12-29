@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Locale, PaperTrade, ReplayResponse } from "@/lib/contracts";
-import { openProfit } from "@/lib/paper/account";
 import { PaperFailure } from "@/lib/paper/client";
 import { larger, REPLAY_STEPS, type ReplayInterval } from "@/lib/paper/day";
 import { askReplay, createRun, savedDay } from "@/lib/paper/day-run";
 import { suggest } from "@/lib/paper/plan";
 import { FILM_STEPS } from "@/lib/paper/shape";
 import { REPLAY_BEFORE } from "@/lib/paper/rules";
-import { usualMove } from "@/lib/paper/simple";
+import { ifClosed, usualMove } from "@/lib/paper/simple";
 import type { PaperState } from "@/lib/paper/session";
 import { getSession } from "@/lib/ui/api";
 import { href } from "@/lib/ui/i18n";
 import { ChartView, type ChartControls } from "./chart";
-import { Desk, TradeBar, type DeskTab } from "./desk";
+import { Desk, type DeskTab } from "./desk";
+import { Dock } from "./dock";
 import { coinOf, share, showPrice, signed, toneOf, usdt, when } from "./format";
 import { PaperHostProvider, type PaperHost } from "./host";
 import { TradeFilm } from "./film";
@@ -23,11 +23,11 @@ import { linesOf, marksOf, shapeOnChart, type Moving } from "./lines";
 import { MomentBox, MovedNote } from "./moments";
 import { useOrder } from "./order";
 import { useDeskKeys } from "./keys";
-import { Figure, Icon, NextStep, Rules, Thumb, Toolbar, Virtual } from "./parts";
+import { ChartMenu, Figure, Icon, Pop, Purse, Rules } from "./parts";
 import { layout, prefs } from "./prefs";
 import { replayPaperWords, replayWords } from "./replay-words";
 import { Frame, OrderPanel, Split, useSavedRisk, type Sheet } from "./screen";
-import type { PanelProps, SimpleStep } from "./simple";
+import type { PanelProps } from "./simple";
 import { problemText, put } from "./words";
 
 const DAY = 86_400_000;
@@ -229,7 +229,8 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
   const order = useOrder({ symbol, market, money: account, swing: swingNow, act: run.act });
   const { draft, plan } = order;
   const [sheet, setSheet] = useState<Sheet>("none");
-  const [step3, setStep] = useState<SimpleStep>(1);
+  const [another, setAnother] = useState(false);
+  const simple = order.mode === "simple";
   const [tab, setTab] = useState<DeskTab>("open");
   const [focus, setFocus] = useState<string | null>(null);
   const [moving, setMoving] = useState<Moving>({});
@@ -244,23 +245,24 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
     const type = await order.place();
     if (!type) return;
     setTab(type === "market" ? "open" : "waiting");
-    if (!deskOpen) layout.set({ ...layout.get(), deskOpen: true });
+    if (!simple && !deskOpen) layout.set({ ...layout.get(), deskOpen: true });
     setFocus(null);
     setSheet("none");
-    setStep(1);
+    setAnother(false);
   };
-  const openTicket = (side: "long" | "short") => {
-    if (order.mode === "simple") order.choose(side);
+  const pickSide = (side: "long" | "short") => {
+    // Time stands still while someone decides.
+    run.play(false);
+    if (simple) order.choose(side);
     else {
       const next = side === draft.side ? draft : { ...draft, side, stop: "", targets: [] };
       order.setDraft({ ...next, stop: next.stop || (next.sizing !== "risk" ? "" : suggest(next, "stop", market, swingNow())) });
+      setSheet("ticket");
+      top.current?.scrollIntoView({ block: "start" });
     }
-    // Time stands still while someone decides.
-    run.play(false);
-    setStep(1);
-    setSheet("ticket");
-    top.current?.scrollIntoView({ block: "start" });
   };
+  const adjusting = simple && sheet === "ticket";
+  if (adjusting && !order.chosen) setSheet("none");
 
   // Here it only plays when asked, because the day itself is being played.
   const [film, setFilm] = useState<PaperTrade | null>(null);
@@ -271,7 +273,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
     top.current?.scrollIntoView({ block: "start" });
   };
 
-  useDeskKeys({ order, ready: !over, onPlace: () => void place(), chart, times: STEPS, onInterval: setSize, off: film !== null || leaving || sheet !== "none" });
+  useDeskKeys({ order, ready: !over, onPlace: () => void place(), chart, times: STEPS, onInterval: setSize, off: film !== null || leaving });
 
   /* ---------- The chart ---------- */
 
@@ -279,11 +281,11 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
   useEffect(() => {
     chart.current?.show(candles);
   }, [candles]);
-  const handles = linesOf({ draft, setDraft: order.setDraft, plan, shown: over ? null : shown, market, moving, setMoving, act: run.act, simple: order.mode === "simple", onMoved: (what, id) => setMoved({ what, id }), words: w });
+  const handles = linesOf({ draft, setDraft: order.setDraft, plan, shown: over ? null : shown, moving, setMoving, act: run.act, simple, onMoved: (what, id) => setMoved({ what, id }), words: w });
   const marks = useMemo(() => marksOf([...active, ...account.recent]), [active, account.recent]);
 
   const state: PaperState = { status: "ready", guest: false, data: now.view, problem, busy: null, moments, away: [], checking: [], offer: 0, brought: null };
-  const open = active.filter((t) => t.status === "open").reduce((sum, t) => sum + openProfit(t, market), 0);
+  const open = active.filter((t) => t.status === "open").reduce((sum, t) => sum + (ifClosed(t, market) ?? 0), 0);
   const first = now.shown.find((c) => c.openTime >= from)?.open ?? market;
   const count = account.stats.closed;
   const leave = () => (over || (active.length === 0 && account.recent.length === 0) ? onLeave() : setLeaving(true));
@@ -303,29 +305,35 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
 
   return (
     <PaperHostProvider value={host}>
-      <Frame sheet={sheet} onSheet={setSheet} replay ref={top}>
+      <Frame sheet={sheet} onSheet={setSheet} mode={order.mode} desk={deskOpen} ref={top}>
         <header className="paper-head">
-          <div className="paper-title">
-            <h1>{r.title}</h1>
-            <Virtual words={w} />
-          </div>
+          <h1 className="sr-only">{r.title}</h1>
           <b className="paper-coin-name">{coin}</b>
           <p className="paper-now num">
             <span className="paper-big">{showPrice(market)}</span>
           </p>
-          <time dateTime={clock} aria-label={r.clock} className="num font-semibold text-gold">
+          <time dateTime={clock} aria-label={r.clock} className="num text-muted">
             {when(clock)} <span className="paper-only-wide">{day.slice(0, 4)}</span>
           </time>
-          <dl className="paper-figures">
-            <Figure name={w.balance} term="balance" words={w}>{usdt(account.balance)}</Figure>
-            <Figure name={w.free} term="free" words={w}>{usdt(account.available)}</Figure>
-            <Figure name={w.openResult} term="open" words={w}>
-              <span className={toneOf(open)}>{signed(open)}</span>
-            </Figure>
-          </dl>
-          <button type="button" onClick={leave} className="paper-quiet paper-leave">
-            {r.another}
-          </button>
+          <div className="paper-head-end">
+            {!simple && (
+              <dl className="paper-figures">
+                <Figure name={w.free} term="free" words={w}>{usdt(account.available)}</Figure>
+                <Figure name={w.openResult} term="open" words={w}>
+                  <span className={toneOf(open)}>{signed(open)}</span>
+                </Figure>
+              </dl>
+            )}
+            <Purse balance={account.balance} words={w} />
+            <ChartMenu times={STEPS} chart={chart} interval={interval} studies={view.studies} onInterval={setSize} onStudy={(key) => prefs.set({ ...view, studies: { ...view.studies, [key]: !view.studies[key] } })} words={w} />
+            <Pop label={w.menu} className="paper-tool" button={<Icon name="menu" />}>
+              <div className="paper-menu">
+                <button type="button" onClick={leave}>{r.another}</button>
+                <button type="button" onClick={() => order.setMode(simple ? "full" : "simple")}>{simple ? w.toFull : w.toSimple}</button>
+                <a href="#paper-rules" onClick={() => document.querySelector<HTMLDetailsElement>("#paper-rules")?.setAttribute("open", "")}>{w.how}</a>
+              </div>
+            </Pop>
+          </div>
         </header>
 
         <div className="paper-notes">
@@ -358,7 +366,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
               </div>
             </section>
           )}
-          {problem && sheet !== "ticket" && (
+          {problem && !(simple ? order.chosen : sheet === "ticket") && (
             <p role="alert" className="paper-note flex flex-wrap items-center justify-between gap-3">
               {problemText(w, problem)}
               <button type="button" className="paper-quiet" onClick={() => run.dismissProblem()}>
@@ -369,19 +377,6 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
         </div>
 
         <section data-keep-clear className="paper-main" aria-label={`${coin}, ${longDay(day)}`}>
-          <Toolbar
-            times={STEPS}
-            chart={chart}
-            interval={interval}
-            studies={view.studies}
-            onInterval={setSize}
-            onStudy={(key) => prefs.set({ ...view, studies: { ...view.studies, [key]: !view.studies[key] } })}
-            words={w}
-          >
-            <p className="paper-only-phone paper-phone-money num">
-              <Virtual words={w} /> {usdt(account.balance)}
-            </p>
-          </Toolbar>
           <div className="paper-stage">
             <ChartView ref={chart} symbol={symbol} coin={coin} interval={interval} studies={view.studies} handles={handles} marks={marks} shape={over ? null : shapeOnChart({ draft, plan, shown, moving, unit: Number(account.balance) / 100, pull: order.pull, words: w })} words={w} live={!over} empty={null} />
             <div className="paper-corner">
@@ -390,10 +385,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             </div>
             {film && <TradeFilm key={film.id} trade={film} unit={Number(account.balance) / 100} onClose={() => setFilm(null)} words={w} />}
           </div>
-          <div className="paper-under">
-            <NextStep>{over ? r.over : order.chosen || (order.mode === "full" && draft.stop !== "") ? w.nextStep.shape : shown ? (shown.status === "open" ? r.nextRun : r.nextWait) : order.mode === "full" ? w.nextStep.stop : r.nextPick}</NextStep>
-          </div>
-          {!over && (
+          {!over && !film && !(simple && order.chosen) && (
             <div role="group" aria-label={r.controls} className="paper-player">
               <button type="button" onClick={() => run.play(!playing)} className="paper-quiet">
                 <Icon name={playing ? "pause" : "play"} className="size-4" /> {playing ? r.pause : r.play}
@@ -404,22 +396,21 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
                   run.play(false);
                   void run.next(step);
                 }}
-                className={order.chosen ? "paper-quiet" : "paper-accent"}
+                className="paper-quiet"
               >
                 <Icon name="step" className="size-4" /> {r.next}
               </button>
-              <div role="group" aria-label={r.speed} className="paper-seg">
-                {SPEEDS.map((s) => (
-                  <button key={s} type="button" aria-pressed={s === speed} aria-label={`${r.speed} ${s}x`} onClick={() => setSpeed(s)} className="num">
-                    {s}x
-                  </button>
-                ))}
-              </div>
+              <button type="button" aria-label={`${r.speed}: ${speed}x`} title={r.speed} onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} className="paper-tool num">
+                {speed}x
+              </button>
             </div>
           )}
         </section>
 
-        <OrderPanel panel={panel} coin={coin} step={step3} onStep={setStep} onClose={() => setSheet("none")} />
+        {!over && !film && (
+          <Dock panel={panel} trade={!simple && deskOpen ? null : shown} several={active.length > 1} state={state} adjusting={adjusting} onAdjust={() => setSheet(adjusting ? "none" : "ticket")} onPick={pickSide} another={another} onAnother={setAnother} />
+        )}
+        {(!simple || adjusting) && <OrderPanel panel={panel} coin={coin} onClose={() => setSheet("none")} />}
 
         <div data-keep-clear className="paper-desk">
           <Split panel="desk" label={w.sizeDesk} />
@@ -440,12 +431,6 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             words={w}
           />
         </div>
-
-        {!over && (
-          <Thumb onPick={openTicket} words={w}>
-            <TradeBar trades={active} onOpen={() => document.getElementById("desk")?.scrollIntoView({ block: "start" })} words={w} />
-          </Thumb>
-        )}
       </Frame>
     </PaperHostProvider>
   );

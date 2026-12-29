@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Locale, PaperAccount, PaperTrade } from "@/lib/contracts";
-import { openProfit } from "@/lib/paper/account";
 import { START_BALANCE } from "@/lib/paper/rules";
-import { exitFor, ifStopped, ifTargets, plannedLoss, verdictOf } from "@/lib/paper/simple";
+import { costsOf, exitFor, ifClosed, ifStopped, ifTargets, plannedLoss, verdictOf } from "@/lib/paper/simple";
 import { pastTrades, toJournal, type PaperState } from "@/lib/paper/session";
 import { href } from "@/lib/ui/i18n";
 import { coinOf, share, showPrice, signed, toneOf, usdt, when } from "./format";
 import { useCoinPrice, useIsCurrent, usePaperHost } from "./host";
 import { Icon, Term } from "./parts";
+import { prefs } from "./prefs";
 import { put, type PaperWords } from "./words";
 
 export type DeskTab = "open" | "waiting" | "past" | "record";
@@ -30,12 +30,11 @@ interface Props {
 }
 const TABS: DeskTab[] = ["open", "waiting", "past", "record"];
 
+/** "Up" in simple mode, "Long 3x" in full mode. */
 function SideTag({ t, words: w }: { t: PaperTrade; words: PaperWords }) {
-  return (
-    <span className={`tag ${t.side === "long" ? "tag-up" : "tag-down"}`}>
-      {t.side === "long" ? w.long : w.short} {t.leverage}x
-    </span>
-  );
+  const { mode } = prefs.use();
+  const up = t.side === "long";
+  return <span className="text-sm font-semibold text-muted">{mode === "simple" ? (up ? w.up : w.down) : `${up ? w.long : w.short} ${t.leverage}x`}</span>;
 }
 
 /** Open result of every running trade together. */
@@ -47,7 +46,7 @@ export function OpenResult({ trades }: { trades: PaperTrade[] }) {
 function Total({ symbols, trades, sum = 0, known = true }: { symbols: string[]; trades: PaperTrade[]; sum?: number; known?: boolean }) {
   const [symbol, ...rest] = symbols;
   const price = useCoinPrice(symbol);
-  const next = sum + (price !== null ? trades.filter((t) => t.symbol === symbol).reduce((s, t) => s + openProfit(t, price), 0) : 0);
+  const next = sum + (price !== null ? trades.filter((t) => t.symbol === symbol).reduce((s, t) => s + (ifClosed(t, price) ?? 0), 0) : 0);
   const all = known && price !== null;
   if (rest.length > 0) return <Total symbols={rest} trades={trades} sum={next} known={all} />;
   return all ? <span className={toneOf(next)}>{signed(next)}</span> : <>…</>;
@@ -72,9 +71,10 @@ const Level = ({ price, result, tone = "" }: { price: string; result: number | n
 
 function OpenTrade({ t, state, shown, onShow, words: w }: { t: PaperTrade; state: PaperState; shown: boolean; onShow: (t: PaperTrade) => void; words: PaperWords }) {
   const price = useCoinPrice(t.symbol, true);
+  const { mode } = prefs.use();
   const current = useIsCurrent();
   const { act } = usePaperHost();
-  const profit = price === null ? null : openProfit(t, price);
+  const profit = price === null ? null : ifClosed(t, price);
   const sign = t.side === "long" ? 1 : -1;
   const entry = Number(t.entry);
   const coin = coinOf(t.symbol);
@@ -88,7 +88,7 @@ function OpenTrade({ t, state, shown, onShow, words: w }: { t: PaperTrade; state
   const add = (kind: "stop" | "target") =>
     price !== null && void act(`edit:${t.id}`, (c) => c.edit(t.id, kind === "stop" ? { stop: exitFor(t, kind, price) } : { targets: [{ price: exitFor(t, kind, price), share: 100 }] }));
   return (
-    <li className="paper-row" data-kind="open" data-shown={shown || undefined} data-guide="trade">
+    <li className="paper-row" data-kind="open" data-shown={shown || undefined}>
       <div className="paper-cell" data-area="name">
         <button type="button" className="paper-name" title={w.show} aria-label={`${coin}: ${w.show}`} onClick={() => onShow(t)}>
           {coin}
@@ -98,6 +98,7 @@ function OpenTrade({ t, state, shown, onShow, words: w }: { t: PaperTrade; state
       </div>
       <Cell area="size" name={w.size}>
         <b>{usdt(Number(t.remaining) * entry)}</b>
+        {mode === "full" && t.liquidation && <small>{put(w.wipedAt, { price: showPrice(Number(t.liquidation)) })}</small>}
       </Cell>
       <Cell area="entry" name={w.entry}>
         <b>{showPrice(entry)}</b>
@@ -126,7 +127,6 @@ function OpenTrade({ t, state, shown, onShow, words: w }: { t: PaperTrade; state
       <div className="paper-cell num" data-area="result">
         <span className="paper-cell-name">{w.result}</span>
         <b className={current ? toneOf(profit ?? 0) : "text-muted"}>{profit === null ? "…" : signed(profit)}</b>
-        <small>{profit === null ? "" : share(profit / Number(t.margin), 1)}</small>
       </div>
       <div className="paper-cell" data-area="acts">
         <div role="group" aria-label={`${w.closeCol} ${coin}`} className="paper-seg">
@@ -222,7 +222,24 @@ export function JournalButton({ t, state, locale, words: w, className }: { t: Pa
   );
 }
 
-/** The one honest sentence about a finished trade. */
+/** One honest sentence about a finished trade, its figure in colour, and where the money went. */
+export function Verdict({ t, words: w }: { t: PaperTrade; words: PaperWords }) {
+  const { fees, gap, move } = costsOf(t);
+  const result = Number(t.realised);
+  const figure = result < 0 ? usdt(Math.abs(result)) : signed(result);
+  const [before, ...after] = verdictText(t, w).split(figure);
+  const costs = put(w.costs[result > 0 ? "won" : move > 0.005 ? "against" : "lost"], { costs: usdt(Number(fees.toFixed(2)) + Number(gap.toFixed(2))), fees: usdt(fees), gap: usdt(gap) });
+  return (
+    <div className="paper-verdict">
+      <p>
+        {before}
+        <b className={`num ${toneOf(result)}`}>{figure}</b>
+        {after.join(figure)}
+      </p>
+      {fees > 0 && verdictOf(t) !== "wiped" && <p className="num text-muted">{costs}</p>}
+    </div>
+  );
+}
 export const verdictText = (t: PaperTrade, w: PaperWords) => put(w.verdict[verdictOf(t)], { result: Number(t.realised) < 0 ? usdt(Math.abs(Number(t.realised))) : signed(t.realised), plan: usdt(plannedLoss(t) ?? 0) });
 
 function Past({ t, state, locale, onWatch, words: w }: { t: PaperTrade; state: PaperState; locale: Locale; onWatch: (t: PaperTrade) => void; words: PaperWords }) {
@@ -242,7 +259,7 @@ function Past({ t, state, locale, onWatch, words: w }: { t: PaperTrade; state: P
         </summary>
         {t.fills.length > 0 && (
           <div className="px-4 pb-4">
-            {done && <p className="max-w-[70ch]">{verdictText(t, w)}</p>}
+            {done && <Verdict t={t} words={w} />}
             <div className="mt-2 overflow-x-auto">
               <table className="num w-full text-left text-[0.9375rem]">
                 <tbody>
@@ -451,12 +468,12 @@ export function Desk({ state, account, tab, onTab, onShow, onWatch, shown, folde
   return (
     <section aria-label={w.desk} id="desk" className="flex min-h-0 flex-1 flex-col">
       <div className="paper-tabs">
-        <div role="group" aria-label={w.desk} className="flex min-w-0 overflow-x-auto">
+        <div role="group" aria-label={w.desk} className="paper-tablist">
           {TABS.map((t) => (
             <button
               key={t}
               type="button"
-              aria-pressed={tab === t}
+              aria-pressed={!folded && tab === t}
               onClick={() => {
                 onTab(t);
                 if (folded) onFold();
@@ -469,17 +486,17 @@ export function Desk({ state, account, tab, onTab, onShow, onWatch, shown, folde
           ))}
         </div>
         <div className="ml-auto flex items-center">
-          {account.active.length > 1 && !sure && (
+          {account.active.length > 1 && !sure && !folded && (
             <button type="button" className="paper-tool text-sm" onClick={() => setSure(true)}>
               {w.closeAll}
             </button>
           )}
-          <button type="button" aria-label={folded ? w.showDesk : w.hideDesk} title={folded ? w.showDesk : w.hideDesk} aria-expanded={!folded} className="paper-tool paper-only-wide" onClick={onFold}>
+          <button type="button" aria-label={folded ? w.showDesk : w.hideDesk} title={folded ? w.showDesk : w.hideDesk} aria-expanded={!folded} className="paper-tool" onClick={onFold}>
             <Icon name={folded ? "up" : "down"} />
           </button>
         </div>
       </div>
-      <div className="paper-scroll" data-tab={tab}>
+      <div className="paper-scroll" hidden={folded} data-tab={tab}>
         {sure && (
           <div role="alertdialog" aria-label={w.closeAll} className="paper-note flex flex-wrap items-center gap-3">
             <p className="flex-1 basis-72">{put(w.closeAllSure, { open: open.length, waiting: waiting.length })}</p>
@@ -524,28 +541,5 @@ export function Desk({ state, account, tab, onTab, onShow, onWatch, shown, folde
         )}
       </div>
     </section>
-  );
-}
-
-/** On a phone: the running trades in one line above the buttons, whatever else is on the screen. */
-export function TradeBar({ trades, onOpen, words: w }: { trades: PaperTrade[]; onOpen: () => void; words: PaperWords }) {
-  const open = trades.filter((t) => t.status === "open");
-  if (trades.length === 0) return null;
-  const waiting = trades.length - open.length;
-  const one = open.length === 1 ? open[0] : null;
-  return (
-    <button type="button" className="paper-tradebar" onClick={onOpen}>
-      <span className="truncate font-semibold">
-        {one ? `${coinOf(one.symbol)} ${one.side === "long" ? w.long : w.short}` : open.length > 0 ? put(w.running, { n: open.length }) : put(w.waitingCount, { n: waiting })}
-      </span>
-      {open.length > 0 && (
-        <b className="num">
-          <OpenResult trades={open} />
-        </b>
-      )}
-      <span className="ml-auto flex items-center gap-1 font-semibold">
-        {w.manage} <Icon name="down" className="size-4" />
-      </span>
-    </button>
   );
 }

@@ -1,10 +1,12 @@
 import { showPrice } from "./draw";
 
 export { showPrice };
-const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cents = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const minus = (text: string) => text.replace("-", "−");
 /** 1,250.50 */
-export const usdt = (n: number | string) => minus(money.format(Number(n)));
+export const usdt = (n: number | string) => minus(cents.format(Number(n)));
+/** 100, or 18.77: no zeros that say nothing. */
+export const money = (n: number | string) => usdt(n).replace(/\.00$/, "");
 /** +12.30 or −4.10 */
 export const signed = (n: number | string) => (Number(n) > 0 ? "+" : "") + usdt(Math.abs(Number(n)) < 0.005 ? 0 : n);
 export const share = (n: number, digits = 1) => {

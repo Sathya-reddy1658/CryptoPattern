@@ -1,5 +1,6 @@
 /* The trading desk. Type and brand colours come from styles/globals.css; this file lays the desk out.
-   One accent (gold) for what is chosen or can be pressed. Green and red only for direction and result. */
+   Space and type size keep things apart, not frames. One accent (gold) for what is chosen or can be pressed.
+   Green and red only on the shape of a trade and on its result. */
 @layer components {
   .text-down-soft {
     color: var(--down-text);
@@ -28,62 +29,67 @@
     min-width: 0;
   }
 
-  /* ---------- Market bar ---------- */
+  /* ---------- Coin and balance ---------- */
   .paper-head {
     display: flex;
     min-height: 3.5rem;
     align-items: center;
-    gap: 0.25rem 1.25rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--s1);
+    gap: 0.25rem 1rem;
     padding: 0.25rem 0.5rem 0.25rem 1rem;
   }
-  .paper-title {
+  .paper-head-end {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-  }
-  .paper-title h1 {
-    font-size: 1.0625rem;
-    font-stretch: 100%;
-    letter-spacing: 0;
-    line-height: 1.2;
-    white-space: nowrap;
+    gap: 0.25rem;
+    margin-left: auto;
   }
   .paper-virtual {
-    border: 1px solid color-mix(in oklab, var(--gold) 60%, transparent);
-    color: var(--gold);
-    padding: 0.1rem 0.45rem;
     font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.35;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--muted);
     white-space: nowrap;
+  }
+  .paper-purse {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-right: 0.5rem;
+    white-space: nowrap;
+  }
+  .paper-purse b {
+    font-size: 1.0625rem;
+    font-weight: 700;
   }
   .paper-pick {
     display: flex;
     min-height: 2.75rem;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
     white-space: nowrap;
+  }
+  .paper-pick svg,
+  .paper-tool svg {
+    color: var(--muted);
   }
   .paper-pick b,
   .paper-coin-name {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
     line-height: 1;
   }
   .paper-now {
     display: flex;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: 0.6rem;
     white-space: nowrap;
   }
   .paper-big {
     font-size: 1.375rem;
-    font-weight: 750;
+    font-weight: 500;
     line-height: 1;
   }
-  .paper-day {
-    font-size: 0.8125rem;
+  .paper-change {
+    font-size: 0.875rem;
     font-weight: 500;
     color: var(--muted);
   }
@@ -105,29 +111,17 @@
     }
   }
   .paper-live {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--gold);
   }
-  .paper-live i {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .paper-live[data-status="live"] {
-    color: var(--muted);
-  }
-  .paper-live[data-status="live"] i {
-    background: var(--up);
+  .paper-live:empty {
+    display: none;
   }
   .paper-figures {
     display: flex;
     gap: 1.5rem;
-    margin-left: auto;
+    margin-right: 1.5rem;
   }
   .paper-figure dt {
     font-size: 0.8125rem;
@@ -193,24 +187,31 @@
     outline-offset: 2px;
   }
   .paper-quiet {
-    background: var(--s2);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    background: var(--s3);
   }
   .paper-quiet:hover:not(:disabled) {
-    background: var(--s3);
+    background: #2a2f3c;
   }
   .paper-quiet:disabled {
     color: var(--muted);
   }
   .paper-end {
     color: var(--down-text);
-    box-shadow: inset 0 0 0 1px rgb(255 74 104 / 0.55);
+  }
+  /* A word that can be pressed, inside or beside a sentence. */
+  .paper-link {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .paper-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   /* A row of choices, one of them taken. */
   .paper-seg {
     display: flex;
-    background: var(--s0);
-    box-shadow: inset 0 0 0 1px var(--line);
   }
   .paper-seg button {
     display: flex;
@@ -233,7 +234,6 @@
     background: rgb(255 255 255 / 0.06);
   }
   .paper-seg button[aria-pressed="true"] {
-    background: var(--s3);
     box-shadow: inset 0 -2px 0 var(--gold);
     color: var(--gold);
   }
@@ -241,8 +241,8 @@
   .paper-input {
     min-height: 2.75rem;
     min-width: 0;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: var(--s0);
+    border: 0;
+    background: var(--s2);
     padding: 0.25rem 0.75rem;
     font-weight: 600;
   }
@@ -326,23 +326,12 @@
   .paper-notes:empty {
     display: none;
   }
-  .paper-note,
-  .paper-offer {
-    border-bottom: 1px solid var(--line);
-    border-left: 3px solid var(--gold);
+  .paper-note {
     background: var(--s2);
     padding: 0.5rem 1rem;
   }
-  .paper-offer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.5rem;
-  }
   .paper-info {
-    border-left: 3px solid var(--gold);
-    background: var(--s2);
-    padding: 0.5rem 0.75rem;
+    color: var(--gold);
   }
 
   /* ---------- Panels ---------- */
@@ -356,8 +345,9 @@
     flex-direction: column;
     background: var(--s1);
   }
-  .paper-main {
-    background: var(--s0);
+  .paper-main,
+  .paper-desk {
+    background: transparent;
   }
   .paper-scroll {
     min-height: 0;
@@ -434,73 +424,20 @@
   }
 
   /* ---------- Chart ---------- */
-  .paper-tools {
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid var(--line);
-    background: var(--s1);
-  }
-  /* Beside wide panels the tools need less room: signs without words, then one list for the time frames. */
   .paper-main {
     container: chart / inline-size;
   }
-  @container chart (max-width: 800px) {
-    .paper-tool-name {
-      display: none;
-    }
-    .paper-tool {
-      padding-inline: 0.5rem;
-    }
-  }
-  @media (min-width: 1024px) {
-    @container chart (max-width: 590px) {
-      .paper-tools .paper-times {
-        display: none !important;
-      }
-      .paper-tools .paper-select {
-        display: block !important;
-        border-color: transparent;
-        background: transparent;
-      }
-    }
+  .paper-chartmenu {
+    display: grid;
+    width: 19.5rem;
+    max-width: 100%;
+    gap: 0.25rem;
+    padding: 0.5rem 0.5rem 0.75rem;
   }
   .paper-stage {
     position: relative;
     flex: 1;
     min-height: 0;
-  }
-  .paper-under {
-    display: flex;
-    min-height: 2.25rem;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    border-top: 1px solid var(--line);
-    background: var(--s1);
-    padding-inline: 0.875rem;
-  }
-  .paper-next {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-  .paper-next i {
-    width: 0;
-    height: 0;
-    flex-shrink: 0;
-    border-block: 0.3rem solid transparent;
-    border-left: 0.45rem solid var(--gold);
-  }
-  .paper-source {
-    font-size: 0.8125rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .paper-source:has(b) {
-    white-space: normal;
   }
   .paper-keys > div {
     display: flex;
@@ -533,43 +470,34 @@
   .paper-film-top {
     display: flex;
     align-items: center;
-    gap: 0.25rem 1rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--s2);
-    padding-left: 0.875rem;
+    padding-left: 1rem;
   }
   .paper-film-stage {
     min-height: 0;
     flex: 1;
   }
   .paper-film-end {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    min-height: 4rem;
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 6rem;
     align-items: center;
-    gap: 0.5rem 1.25rem;
-    border-top: 1px solid var(--line);
-    background: var(--s2);
-    padding: 0.5rem 0.875rem;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 0.5rem 1rem 0.75rem;
   }
-  .paper-film-end .display {
-    min-width: 6.5rem;
-    font-size: 1.75rem;
-    font-stretch: 75%;
+  .paper-film-end > :first-child {
+    flex: 1 1 24rem;
   }
-  .paper-film-end .display[data-tone="up"] {
-    color: var(--up);
+  .paper-verdict {
+    display: grid;
+    max-width: 78ch;
+    gap: 0.25rem;
   }
-  .paper-film-end .display[data-tone="down"] {
-    color: var(--down-text);
+  .paper-verdict > p:first-child {
+    font-size: 1.0625rem;
   }
-  @container chart (max-width: 900px) {
-    .paper-film-end {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-    .paper-film-end > div {
-      grid-column: 1 / -1;
-    }
+  .paper-verdict b {
+    font-size: 1.125rem;
   }
   .paper-chart {
     position: relative;
@@ -581,7 +509,7 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  /* The name on a line, at the shape. It is what a finger takes hold of. */
+  /* The name on an edge of the shape. It is what a finger takes hold of. */
   .paper-chip {
     --tone: var(--fg);
     position: absolute;
@@ -590,17 +518,17 @@
     right: 0;
     display: flex;
     align-items: center;
-    max-width: calc(100% - 6rem);
     visibility: hidden;
     font-size: 0.875rem;
     line-height: 1;
     white-space: nowrap;
+    text-shadow: 0 0 4px #05060a, 0 0 2px #05060a;
   }
   .paper-chip[data-tone="up"] {
-    --tone: var(--up);
+    --tone: color-mix(in oklab, var(--up) 55%, white);
   }
   .paper-chip[data-tone="down"] {
-    --tone: var(--down);
+    --tone: color-mix(in oklab, var(--down) 50%, white);
   }
   .paper-chip[data-tone="gold"] {
     --tone: var(--gold);
@@ -610,66 +538,51 @@
   }
   .paper-chip-grab {
     display: flex;
+    min-height: 1.5rem;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 1.75rem;
-    border: 1px solid color-mix(in oklab, var(--tone) 70%, transparent);
-    background: var(--s1);
-    padding: 0 0.55rem;
+    gap: 0.35rem;
     font-weight: 600;
+    color: var(--tone);
     touch-action: none;
   }
   .paper-chip-grab b {
-    color: color-mix(in oklab, var(--tone) 75%, white);
+    font-size: 1rem;
+    font-weight: 750;
   }
-  .paper-chip-hint {
-    font-size: 0.8125rem;
-    font-weight: 500;
+  .paper-chip-grab[role="slider"] {
+    cursor: ns-resize;
+  }
+  .paper-chip button {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1.125rem;
     color: var(--muted);
   }
-  /* The amount stands in the shape already. */
-  .paper-chip[data-said="true"] .paper-chip-money {
-    display: none;
+  /* Handles: on the edges that can be pulled. A mouse sees them when it comes near, a finger always. */
+  .paper-grip,
+  .paper-pull i {
+    border-radius: 9px;
+    background: var(--fg);
+    box-shadow: 0 0 0 2px #05060a;
+    opacity: 0;
+    transition: opacity 0.15s;
   }
-  .paper-chip[data-tone="gold"] .paper-chip-hint + .paper-chip-money {
-    display: none;
-  }
-  /* Money inside its own area. */
-  .paper-money {
+  .paper-grip {
     position: absolute;
-    top: 0;
-    z-index: 1;
-    display: grid;
-    gap: 0.2rem;
-    justify-items: end;
+    top: var(--grip-y, 0);
+    right: var(--grip-x, 0);
+    width: 1.75rem;
+    height: 0.3125rem;
+    margin-top: -0.15625rem;
     pointer-events: none;
-    text-align: right;
-    line-height: 1.15;
-    white-space: nowrap;
-    text-shadow: 0 1px 6px #05060a, 0 0 2px #05060a;
   }
-  .paper-money b {
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 800;
-    font-stretch: 75%;
-    line-height: 1;
-  }
-  .paper-money span {
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-  .paper-money[data-tone="up"] b {
-    color: color-mix(in oklab, var(--up) 60%, white);
-  }
-  .paper-money[data-tone="down"] b {
-    color: color-mix(in oklab, var(--down) 50%, white);
-  }
-  .paper-money[data-fit="short"] span,
-  .paper-money[data-fit="none"] {
+  .paper-chip[data-out="true"] .paper-grip {
     display: none;
   }
-  /* The left side of the shape: pull it for the size. */
+  /* A level far off the chart that cannot be moved has nothing to say here. */
+  .paper-chip[data-out="true"]:not([data-line="bare"]):not(:has([role="slider"])) {
+    display: none;
+  }
   .paper-pull {
     position: absolute;
     top: 0;
@@ -682,43 +595,23 @@
     touch-action: none;
   }
   .paper-pull i {
-    width: 0.875rem;
-    height: 2.25rem;
-    border: 1px solid rgb(255 255 255 / 0.55);
-    background: linear-gradient(90deg, transparent 4px, rgb(255 255 255 / 0.8) 4px 5px, transparent 5px 7px, rgb(255 255 255 / 0.8) 7px 8px, transparent 8px) var(--s1);
+    width: 0.3125rem;
+    height: 1.75rem;
+  }
+  .paper-chart:hover :is(.paper-grip, .paper-pull i),
+  .paper-chart:focus-within :is(.paper-grip, .paper-pull i) {
+    opacity: 1;
   }
   .paper-pull:is(:hover, :active, :focus-visible) i {
-    border-color: var(--gold);
-    background-color: var(--s3);
-  }
-  .paper-chip:not([data-fixed]) .paper-chip-grab {
-    cursor: ns-resize;
-  }
-  .paper-chip:not([data-fixed]) .paper-chip-grab:hover {
-    background: var(--s3);
-  }
-  .paper-chip[data-beyond="below"] .paper-chip-grab::after {
-    content: "↓" / "";
-  }
-  .paper-chip[data-beyond="above"] .paper-chip-grab::after {
-    content: "↑" / "";
-  }
-  .paper-grip {
-    width: 0.5rem;
-    height: 0.75rem;
-    background: repeating-linear-gradient(var(--tone) 0 2px, transparent 2px 5px);
-  }
-  .paper-chip button {
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 1px solid var(--tone);
-    border-left: 0;
-    background: var(--s1);
-    font-size: 1.125rem;
+    background: var(--gold);
   }
   @media (pointer: coarse) {
+    .paper-grip,
+    .paper-pull i {
+      opacity: 1;
+    }
     .paper-chip-grab {
-      min-height: 2.25rem;
+      min-height: 1.75rem;
     }
     .paper-pull {
       width: 2.75rem;
@@ -729,26 +622,88 @@
     }
   }
 
-  /* ---------- Order panel ---------- */
-  .paper-mode {
+  /* ---------- The strip below the chart ---------- */
+  .paper-dock {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+  .paper-dock:focus {
+    outline: none;
+  }
+  .paper-dock-row {
+    display: flex;
+    width: 100%;
+    max-width: 60rem;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .paper-dock-tools {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-bottom: 1px solid var(--line);
-    padding: 0.375rem 1rem;
+    gap: 0.25rem;
   }
-  .paper-mode h2 {
-    font-size: 1rem;
-    font-stretch: 100%;
-    letter-spacing: 0;
-    line-height: 1.2;
+  .paper-say {
+    text-align: center;
+    line-height: 1.35;
+    color: var(--muted);
   }
-  .paper-mode .paper-seg button {
-    min-height: 2.25rem;
-    padding-inline: 0.875rem;
+  .paper-say .paper-link {
+    min-height: 1.75rem;
   }
-  .paper-simple,
+  .paper-way {
+    display: flex;
+    min-height: 3.25rem;
+    flex: 0 1 14rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--s2);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .paper-way svg {
+    color: var(--gold);
+  }
+  .paper-way:hover:not(:disabled) {
+    background: var(--s3);
+  }
+  .paper-way:disabled {
+    color: var(--muted);
+  }
+  .paper-risk {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+  }
+  .paper-risk output {
+    min-width: 3.25rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .paper-tool:disabled {
+    opacity: 0.35;
+  }
+  .paper-dock .paper-go {
+    width: auto;
+    min-height: 3.25rem;
+    padding-inline: 2rem;
+  }
+  .paper-stand {
+    margin-right: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .paper-stand b {
+    font-size: 1.25rem;
+    font-weight: 750;
+  }
+
+  /* ---------- Order panel ---------- */
   .paper-full {
     display: flex;
     min-height: 100%;
@@ -759,112 +714,25 @@
     gap: 1rem;
     padding-top: 0.875rem;
   }
-  .paper-q {
-    padding-block: 0.75rem;
-  }
-  .paper-q + .paper-q,
-  .paper-sums {
-    border-top: 1px solid var(--line);
-  }
-  .paper-q legend {
-    display: flex;
-    float: left;
-    width: 100%;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-    font-size: 1rem;
-    font-weight: 650;
-  }
-  .paper-q legend + * {
-    clear: both;
-  }
-  .paper-q legend > i {
+  .paper-adjust {
     display: grid;
-    width: 1.375rem;
-    height: 1.375rem;
-    flex-shrink: 0;
-    place-items: center;
-    background: var(--s3);
-    font-size: 0.8125rem;
-    font-style: normal;
-    font-weight: 700;
+    gap: 1.25rem;
+    padding: 0.5rem 1rem 1.25rem;
   }
-  .paper-side {
+  .paper-field {
     display: grid;
-    align-content: center;
-    gap: 0.2rem;
-    min-height: 4rem;
-    background: var(--s2);
-    padding: 0.4rem 0.75rem;
-    text-align: left;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  }
-  .paper-side[data-slim] {
-    min-height: 2.75rem;
-    justify-content: center;
-  }
-  .paper-side b {
-    display: flex;
-    align-items: center;
     gap: 0.35rem;
-    font-size: 1.0625rem;
-    line-height: 1.2;
-  }
-  .paper-side small,
-  .paper-go small {
-    font-size: 0.8125rem;
     font-weight: 600;
-    opacity: 0.85;
   }
-  .paper-side span {
-    font-size: 0.8125rem;
-    line-height: 1.3;
-  }
-  .paper-side[data-side="long"] svg {
-    color: var(--up);
-  }
-  .paper-side[data-side="short"] svg {
-    color: var(--down);
-  }
-  .paper-side:hover:not(:disabled) {
-    background: var(--s3);
-  }
-  /* Direction is shown, not shouted: one filled button on the screen, and that is the one that places. */
-  .paper-side[data-side="long"],
-  .paper-thumb .paper-go[data-side="long"] {
-    --tone: var(--up);
-  }
-  .paper-side[data-side="short"],
-  .paper-thumb .paper-go[data-side="short"] {
-    --tone: var(--down);
-  }
-  .paper-side[aria-pressed="true"],
-  .paper-thumb .paper-go {
-    background: color-mix(in oklab, var(--tone) 20%, var(--s1));
-    color: var(--fg);
-    box-shadow: inset 0 0 0 1.5px var(--tone);
-  }
-  .paper-side[aria-pressed="true"] b,
-  .paper-thumb .paper-go {
-    color: color-mix(in oklab, var(--tone) 55%, white);
-  }
-  .paper-thumb .paper-go svg {
-    color: var(--tone);
-  }
-  .paper-price,
-  .paper-box {
-    --tone: rgb(255 255 255 / 0.3);
+  .paper-value {
     display: flex;
     min-height: 2.75rem;
     align-items: center;
     gap: 0.5rem;
-    border: 1px solid rgb(255 255 255 / 0.18);
-    border-left: 3px solid var(--tone);
-    background: var(--s0);
-    padding: 0.2rem 0.75rem;
+    background: var(--s2);
+    padding-inline: 0.75rem;
   }
-  .paper-price input {
+  .paper-value input {
     min-width: 0;
     flex: 1;
     background: transparent;
@@ -872,19 +740,64 @@
     font-weight: 650;
     outline: none;
   }
+  .paper-value small {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .paper-value:focus-within {
+    outline: 2px solid var(--gold);
+  }
+  .paper-picks {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .paper-picks button {
+    min-height: 2.75rem;
+    flex: 1;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .paper-picks button:hover:not(:disabled) {
+    color: var(--fg);
+  }
+  .paper-picks button[aria-pressed="true"] {
+    color: var(--gold);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .paper-side {
+    display: grid;
+    min-height: 2.75rem;
+    place-content: center;
+    background: var(--s2);
+  }
+  .paper-side b {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 1.0625rem;
+  }
+  .paper-side svg {
+    color: var(--muted);
+  }
+  .paper-side:hover:not(:disabled) {
+    background: var(--s3);
+  }
+  .paper-side[aria-pressed="true"] {
+    background: var(--s3);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .paper-side[aria-pressed="true"] svg {
+    color: var(--gold);
+  }
   .paper-box {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--s2);
     padding: 0.25rem 0 0.25rem 0.75rem;
   }
-  .paper-price[data-tone="down"],
-  .paper-box[data-tone="down"],
-  .paper-add[data-tone="down"] {
-    --tone: var(--down);
-  }
-  .paper-box[data-tone="up"],
-  .paper-add[data-tone="up"] {
-    --tone: var(--up);
-  }
-  .paper-price:focus-within,
   .paper-box:focus-within {
     outline: 2px solid var(--gold);
   }
@@ -894,51 +807,10 @@
     line-height: 1.4;
     color: var(--muted);
   }
-  .paper-sums {
-    display: grid;
-    gap: 0.5rem;
-    padding-block: 0.75rem;
-  }
-  .paper-ends {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .paper-brief {
-    display: none;
-  }
-  .paper-ends > p,
-  .paper-brief > p {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    font-weight: 600;
-  }
-  .paper-ends b,
-  .paper-brief b {
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 800;
-    font-stretch: 75%;
-    line-height: 1;
-  }
-  /* What can be lost beside what can be made, in their true proportion. */
-  .paper-odds {
-    display: grid;
-    gap: 2px;
-    height: 0.375rem;
-  }
-  .paper-odds i:first-child {
-    background: var(--down);
-  }
-  .paper-odds i:last-child {
-    background: var(--up);
-  }
   .paper-sum > div {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    border-top: 1px solid var(--line);
     padding-block: 0.3rem;
   }
   .paper-sum dt {
@@ -953,8 +825,8 @@
     min-height: 2.75rem;
     align-items: center;
     gap: 0.5rem;
-    border: 1px dashed color-mix(in oklab, var(--tone) 65%, transparent);
-    padding-inline: 0.75rem;
+    padding-inline: 0.25rem;
+    color: var(--gold);
     font-weight: 600;
   }
   .paper-add:hover:not(:disabled) {
@@ -965,7 +837,6 @@
     bottom: 0;
     z-index: 2;
     margin: auto -1rem 0;
-    border-top: 1px solid var(--line);
     background: var(--s1);
     padding: 0.75rem 1rem;
   }
@@ -1012,22 +883,20 @@
   .paper-go:disabled {
     background: var(--s2);
     color: var(--muted);
-    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   /* ---------- Trades ---------- */
-  .paper-desk {
-    border-top: 1px solid var(--line);
-    scroll-margin-top: var(--top);
-  }
-  #desk {
-    scroll-margin-top: var(--top);
-  }
   .paper-tabs {
     display: flex;
     flex-shrink: 0;
-    border-bottom: 1px solid var(--line);
     padding-inline: 0.25rem;
+  }
+  .paper-tablist {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .paper-tab {
     display: flex;
@@ -1036,7 +905,8 @@
     align-items: center;
     gap: 0.4rem;
     padding-inline: 0.75rem;
-    font-weight: 600;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--muted);
   }
   .paper-tab:hover {
@@ -1047,11 +917,7 @@
     color: var(--fg);
   }
   .paper-tab .num {
-    min-width: 1.25rem;
-    background: var(--s3);
-    padding-inline: 0.3rem;
-    font-size: 0.8125rem;
-    text-align: center;
+    font-weight: 700;
     color: var(--fg);
   }
   .paper-desk .paper-scroll {
@@ -1126,13 +992,13 @@
   .paper-mini {
     min-height: 2.25rem;
     padding-inline: 0.6rem;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    background: var(--s3);
     font-size: 0.875rem;
     font-weight: 600;
     white-space: nowrap;
   }
   .paper-mini:hover:not(:disabled) {
-    background: var(--s3);
+    background: #2a2f3c;
   }
   .paper-row-note {
     grid-column: 1 / -1;
@@ -1274,7 +1140,7 @@
   /* ---------- What just happened ---------- */
   .paper-corner {
     position: absolute;
-    top: 2rem;
+    top: 0.75rem;
     left: 0.75rem;
     z-index: 6;
     display: grid;
@@ -1284,19 +1150,10 @@
   }
   .paper-moment,
   .paper-moved {
-    --tone: var(--gold);
-    border: 1px solid rgb(255 255 255 / 0.16);
-    border-top: 3px solid var(--tone);
-    background: #14171f;
+    background: #1a1d27;
     padding: 0.75rem 1rem;
     pointer-events: auto;
     animation: paper-in 0.22s ease-out;
-  }
-  .paper-moment[data-tone="up"] {
-    --tone: var(--up);
-  }
-  .paper-moment[data-tone="down"] {
-    --tone: var(--down);
   }
   .paper-moment .display {
     padding-bottom: 0.4rem;
@@ -1308,27 +1165,6 @@
       opacity: 0;
       transform: translateY(-0.5rem);
     }
-  }
-
-  /* ---------- Guided first trade ---------- */
-  .paper-guide:not([data-there]) {
-    visibility: hidden;
-  }
-  .paper-guide-ring {
-    position: fixed;
-    z-index: 70;
-    border: 2px solid var(--gold);
-    pointer-events: none;
-    box-shadow: 0 0 0 4px rgb(255 197 61 / 0.25);
-  }
-  .paper-guide-box {
-    position: fixed;
-    z-index: 71;
-    width: min(20rem, calc(100vw - 1.5rem));
-    border: 1px solid var(--gold);
-    background: #1a1d27;
-    padding: 0.75rem 1rem 1rem;
-    box-shadow: 0 20px 50px rgb(0 0 0 / 0.6);
   }
 
   /* ---------- Market replay ---------- */
@@ -1346,16 +1182,32 @@
   }
   .paper-player {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    border-top: 1px solid var(--line);
-    background: var(--s1);
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 1rem 0;
   }
 
-  .paper-thumb,
+  /* ---------- Where everything stands ---------- */
   .paper-sheet-top {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.25rem 0.25rem 0 1rem;
+  }
+  .paper-sheet-top :is(h2, b) {
+    flex: 1;
+    font-size: 1.0625rem;
+    font-stretch: 100%;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+  /* The same on a phone and on a wide screen: the chart takes what the strip and the line of tabs leave. */
+  .paper-stage {
+    min-height: 9rem;
+  }
+  .paper-grid[data-desk="folded"] .paper-split[data-panel="desk"] {
     display: none;
   }
 
@@ -1364,26 +1216,17 @@
       display: none !important;
     }
     .paper-grid {
-      height: max(36rem, calc(100dvh - var(--top)));
-      grid-template-columns: min(var(--coins), 24vw) minmax(0, 1fr) min(var(--ticket), 40vw);
-      grid-template-rows: auto auto minmax(0, 1fr) min(var(--desk), 60%);
-      grid-template-areas: "head head head" "notes notes notes" "coins main ticket" "coins desk ticket";
+      height: max(34rem, calc(100dvh - var(--top)));
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "head head head" "notes notes notes" "coins main ticket" "coins dock ticket" "coins desk ticket";
     }
-    .paper-grid[data-coins="folded"] {
-      grid-template-columns: 0 minmax(0, 1fr) min(var(--ticket), 40vw);
+    .paper-coins {
+      grid-area: coins;
+      width: min(var(--coins), 24vw);
     }
     .paper-grid[data-coins="folded"] .paper-coins {
       display: none;
-    }
-    .paper-grid[data-desk="folded"] {
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
-    }
-    .paper-grid[data-desk="folded"] .paper-desk :is(.paper-scroll, .paper-split) {
-      display: none;
-    }
-    .paper-grid[data-replay] {
-      grid-template-columns: minmax(0, 1fr) min(var(--ticket), 40vw);
-      grid-template-areas: "head head" "notes notes" "main ticket" "desk ticket";
     }
     .paper-head {
       grid-area: head;
@@ -1391,229 +1234,113 @@
     .paper-notes {
       grid-area: notes;
     }
-    .paper-coins {
-      grid-area: coins;
-      border-right: 1px solid var(--line);
-    }
     .paper-main {
       grid-area: main;
     }
+    .paper-dock {
+      grid-area: dock;
+    }
     .paper-ticket {
       grid-area: ticket;
-      border-left: 1px solid var(--line);
+      width: min(var(--ticket), 40vw);
+    }
+    .paper-ticket[data-mode="simple"] {
+      width: min(20rem, 34vw);
     }
     .paper-desk {
       grid-area: desk;
+      height: min(var(--desk), 45dvh);
     }
-    .paper-title {
-      padding-right: 1.25rem;
-      border-right: 1px solid var(--line);
-    }
-  }
-  /* A low laptop screen: both results stand beside the button, and the panel uses less air. */
-  @media (min-width: 1024px) and (max-height: 860px) {
-    .paper-simple .paper-ends {
-      display: none;
-    }
-    .paper-brief {
-      display: grid;
-      gap: 0.1rem;
-      padding-bottom: 0.5rem;
-    }
-    .paper-brief b {
-      font-size: 1.375rem;
-    }
-    .paper-place {
-      padding-block: 0.5rem 0.75rem;
-    }
-    .paper-q {
-      padding-block: 0.5rem;
-    }
-    .paper-q legend {
-      margin-bottom: 0.3rem;
-    }
-    .paper-side:not([data-slim]) {
-      min-height: 2.75rem;
-    }
-    .paper-side span {
-      display: none;
+    .paper-grid[data-desk="folded"] .paper-desk {
+      height: auto;
     }
   }
   @media (min-width: 1024px) and (max-width: 1279px) {
-    .paper-head :is(.paper-day, .paper-pick span, .paper-figure:nth-child(2)) {
+    .paper-figure:nth-child(2) {
       display: none;
     }
-    .paper-figures {
-      gap: 1rem;
+    .paper-grid[data-mode="full"] :is(.paper-dock-row, .paper-stand) {
+      flex-wrap: wrap;
+      margin: 0;
     }
   }
 
-  /* A phone: chart on top, everything else slides up from the thumb. */
   @media (max-width: 1023px) {
     .paper-only-wide {
       display: none !important;
     }
     .paper-shell {
-      padding-bottom: 9rem;
+      padding-bottom: calc(3.8rem + env(safe-area-inset-bottom));
     }
-    .paper-head {
-      flex-wrap: nowrap;
-      gap: 0.75rem;
-      min-height: 3rem;
-      padding: 0 0 0 1rem;
+    .paper-grid {
+      overflow-x: clip;
+      --room: calc(100svh - var(--top) - 3.8rem - env(safe-area-inset-bottom));
+      display: flex;
+      height: max(20rem, var(--room));
+      flex-direction: column;
     }
-    .paper-title {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    .paper-main {
+      flex: 1;
     }
-    .paper-figures,
-    .paper-day,
-    .paper-live[data-status="live"] span {
+    .paper-desk:not(:has(.paper-scroll[hidden])) {
+      height: min(26rem, 55%);
+    }
+    .paper-figures {
       display: none;
     }
-    .paper-live {
-      margin-left: auto;
+    .paper-head {
+      min-height: 3rem;
+      gap: 0.6rem;
+      padding: 0 0 0 0.75rem;
     }
-    .paper-live span {
-      max-width: 7rem;
+    .paper-head-end {
+      gap: 0;
+    }
+    .paper-head-end > .paper-tool {
+      padding-inline: 0.35rem;
+    }
+    .paper-head-end > .paper-tool .num + svg {
+      display: none;
+    }
+    .paper-pick b,
+    .paper-coin-name,
+    .paper-big {
+      font-size: 1.1875rem;
+    }
+    .paper-purse {
+      display: grid;
+      justify-items: end;
+      gap: 0;
+      margin-right: 0.25rem;
+    }
+    .paper-purse b {
+      font-size: 0.9375rem;
+      line-height: 1.2;
+    }
+    .paper-live {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .paper-head > time,
-    .paper-leave {
-      margin-left: auto;
+    .paper-dock {
+      padding: 0.35rem 0.75rem 0.25rem;
     }
-    .paper-head > time + dl + .paper-leave {
-      margin: 0 0.5rem 0 0;
-      padding-inline: 0.6rem;
-    }
-    .paper-tools {
-      gap: 0.25rem;
-      padding-inline: 0.5rem;
-    }
-    .paper-tools .paper-select {
-      flex-shrink: 0;
-      border-color: transparent;
-      background: transparent;
-      padding-inline: 0.25rem;
-    }
-    .paper-phone-money {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-left: auto;
-      font-weight: 650;
-    }
-    .paper-phone-money .paper-virtual {
-      font-size: 0.8125rem;
-    }
-    .paper-stage {
-      height: max(15rem, calc(100svh - var(--top) - 17.4rem - env(safe-area-inset-bottom)));
-      flex: none;
-    }
-    .paper-grid:has(.paper-tradebar) .paper-stage {
-      height: max(15rem, calc(100svh - var(--top) - 20.4rem - env(safe-area-inset-bottom)));
-    }
-    .paper-source:not(:has(b)) {
-      display: none;
-    }
-    .paper-chip-hint {
-      display: none;
-    }
-    .paper-money b {
-      font-size: 1.375rem;
-    }
-    .paper-film {
-      position: fixed;
-      top: var(--top);
-      bottom: calc(3.8rem + env(safe-area-inset-bottom));
-      z-index: 45;
-    }
-    .paper-film-top > span {
-      display: none;
-    }
-    /* Fixed, so the message is seen wherever the page has been scrolled to. */
-    .paper-corner {
-      position: fixed;
-      top: auto;
-      right: 0.5rem;
-      bottom: calc(8.2rem + env(safe-area-inset-bottom));
-      left: 0.5rem;
-      z-index: 39;
-      width: auto;
-    }
-    .paper-grid:has(.paper-tradebar) .paper-corner {
-      bottom: calc(10.9rem + env(safe-area-inset-bottom));
-    }
-    .paper-grid[data-replay] .paper-corner {
-      bottom: calc(11.7rem + env(safe-area-inset-bottom));
-    }
-    .paper-grid[data-replay]:has(.paper-tradebar) .paper-corner {
-      bottom: calc(14.4rem + env(safe-area-inset-bottom));
-    }
-    .paper-desk .paper-scroll {
-      overflow: visible;
-    }
-    .paper-thumb {
-      position: fixed;
-      inset-inline: 0;
-      bottom: calc(3.8rem + env(safe-area-inset-bottom));
-      z-index: 40;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-      border-top: 1px solid var(--line);
-      background: var(--s1);
-      padding: 0.5rem 0.75rem;
-    }
-    .paper-thumb .paper-go {
-      min-height: 2.875rem;
-    }
-    .paper-tradebar {
-      display: flex;
-      min-width: 0;
-      min-height: 2.75rem;
-      grid-column: 1 / -1;
-      align-items: center;
-      gap: 0.75rem;
-      margin: -0.5rem -0.75rem 0;
-      border-bottom: 1px solid var(--line);
-      background: var(--s2);
-      padding: 0 0.875rem;
-      text-align: left;
-    }
-    /* The candle buttons stay under the thumb, right above up and down. */
-    .paper-player {
-      position: fixed;
-      inset-inline: 0;
-      bottom: calc(7.7rem + env(safe-area-inset-bottom));
-      z-index: 40;
-      flex-wrap: nowrap;
-      padding: 0.4rem 0.75rem;
-    }
-    .paper-grid:has(.paper-tradebar) .paper-player {
-      bottom: calc(10.45rem + env(safe-area-inset-bottom));
-    }
-    .paper-player > button {
+    .paper-way {
       flex: 1;
-      padding-inline: 0.5rem;
-      white-space: nowrap;
     }
-    .paper-player .paper-seg button {
-      padding-inline: 0.6rem;
+    /* While someone shapes a trade, the chart gets the room of the tabs too. */
+    .paper-grid:has(.paper-dock[data-state="plan"]) .paper-desk,
+    .paper-grid:has(.paper-film) .paper-desk {
+      display: none;
     }
-    .paper-grid[data-replay] {
-      padding-bottom: 4rem;
+    .paper-tab {
+      padding-inline: 0.65rem;
     }
-    .paper-grid[data-replay] .paper-stage {
-      height: max(13rem, calc(100svh - var(--top) - 21rem - env(safe-area-inset-bottom)));
+    .paper-player {
+      padding: 0.35rem 0.75rem 0;
     }
-    .paper-grid[data-replay]:has(.paper-tradebar) .paper-stage {
-      height: max(13rem, calc(100svh - var(--top) - 24rem - env(safe-area-inset-bottom)));
+    .paper-player .paper-quiet {
+      flex: 1;
     }
 
     /* Sheets. */
@@ -1621,25 +1348,23 @@
       display: none;
     }
     .paper-panel {
-      --sheet: 23.5rem;
       position: fixed;
       inset-inline: 0;
       bottom: 0;
       z-index: 55;
-      height: min(var(--sheet), 66dvh);
+      height: 82dvh;
       visibility: hidden;
       transform: translateY(100%);
       transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.24s;
-      border-top: 1px solid rgb(255 255 255 / 0.25);
       box-shadow: 0 -24px 60px rgb(0 0 0 / 0.6);
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .paper-ticket[data-mode="full"] {
+    .paper-ticket {
       --sheet: 62dvh;
-    }
-    .paper-coins {
-      --sheet: 82dvh;
       height: var(--sheet);
+    }
+    .paper-ticket[data-mode="simple"] {
+      --sheet: 50dvh;
     }
     .paper-grid[data-sheet="ticket"] .paper-ticket,
     .paper-grid[data-sheet="coins"] .paper-coins {
@@ -1647,70 +1372,54 @@
       transform: none;
       transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    .paper-sheet-top {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      border-bottom: 1px solid var(--line);
-      padding-left: 1rem;
-      font-size: 1.0625rem;
-    }
-    .paper-ticket {
-      display: grid;
-      grid-template: auto minmax(0, 1fr) / 1fr auto;
-    }
-    .paper-ticket .paper-sheet-top {
-      grid-area: 1 / 1 / 2 / 3;
-    }
-    .paper-mode {
-      grid-area: 1 / 1 / 2 / 3;
-      justify-self: end;
-      margin-right: 3rem;
-      border: 0;
-      padding: 0;
-    }
-    .paper-ticket > .paper-scroll {
-      grid-area: 2 / 1 / 3 / 3;
-    }
     .paper-ticket form {
       width: 100%;
       max-width: 36rem;
       margin-inline: auto;
     }
-    .paper-q + .paper-q,
-    .paper-sums {
-      border: 0;
+    /* The chart stays above the sheet, so the edges can be pulled while numbers are typed. */
+    .paper-grid[data-sheet="ticket"] {
+      height: max(14rem, calc(50dvh - var(--top)));
     }
-    .paper-q legend > i {
+    .paper-grid[data-sheet="ticket"][data-mode="full"] {
+      height: max(12rem, calc(38dvh - var(--top)));
+    }
+    .paper-grid[data-sheet="ticket"] :is(.paper-notes, .paper-dock, .paper-desk, .paper-player) {
       display: none;
     }
-    .paper-simple[data-step="1"] > [data-q]:not([data-q="1"]),
-    .paper-simple[data-step="2"] > [data-q]:not([data-q="2"]),
-    .paper-simple[data-step="3"] > [data-q]:not([data-q="3"]) {
+  }
+  /* A phone held upright: one thing below the other. Held sideways, or at 200% zoom, the strip stays one row. */
+  @media (max-width: 599px) {
+    .paper-dock:is([data-state="plan"], [data-state="run"], [data-state="wait"]) .paper-dock-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+    }
+    .paper-dock-tools {
+      justify-content: space-between;
+    }
+    .paper-dock[data-state="plan"] .paper-dock-tools > :nth-child(2) {
+      margin-left: auto;
+    }
+    .paper-stand {
+      margin: 0;
+      text-align: center;
+    }
+    .paper-dock .paper-go {
+      width: 100%;
+      min-height: 3rem;
+    }
+  }
+  /* Narrow phones: the coin list still shows the change of the day. */
+  @media (max-width: 480px) {
+    .paper-change {
       display: none;
     }
-    .paper-place .paper-quiet {
-      min-width: 6rem;
+    .paper-dock-tools {
+      gap: 0;
     }
-    /* The chart makes room, so the lines can be dragged while the order is open. */
-    .paper-grid[data-sheet="ticket"] :is(.paper-notes, .paper-tools, .paper-player, .paper-under) {
-      display: none;
-    }
-    .paper-grid[data-sheet="ticket"] .paper-stage.paper-stage {
-      height: calc(100dvh - var(--top) - 3rem - min(23.5rem, 66dvh));
-      min-height: 7rem;
-    }
-    @media (max-height: 720px) {
-      .paper-grid[data-sheet="ticket"] .paper-chip[data-tone="gold"] {
-        display: none;
-      }
-    }
-    /* Little room: liquidation stands in the panel. */
-    .paper-grid[data-sheet="ticket"] .paper-chip[data-tone="wipe"] {
-      display: none;
-    }
-    .paper-grid[data-sheet="ticket"]:has([data-mode="full"]) .paper-stage.paper-stage {
-      height: calc(38dvh - var(--top) - 3rem);
+    .paper-dock-tools .paper-tool {
+      padding-inline: 0.5rem;
     }
   }
 

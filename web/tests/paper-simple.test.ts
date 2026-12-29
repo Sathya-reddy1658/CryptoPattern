@@ -4,7 +4,7 @@ import { binanceFirstPrices } from "@/lib/live-prices/feeds";
 import { accountOf } from "@/lib/paper/account";
 import { applyCandle, closeTrade, editTrade, placeTrade } from "@/lib/paper/engine";
 import { orderOf, planOf, type Draft } from "@/lib/paper/plan";
-import { aimPrice, AIMS, atTargets, exitFor, ifStopped, ifTargets, leverageFor, plannedLoss, RISKS, riskShare, ROOM, simplify, stopFor, stopTooClose, usualMove, verdictOf, type Room } from "@/lib/paper/simple";
+import { aimPrice, AIMS, atTargets, costsOf, exitFor, ifClosed, ifStopped, ifTargets, leverageFor, nextRisk, plannedLoss, RISKS, riskShare, ROOM, simplify, stopFor, stopTooClose, usualMove, verdictOf, type Room } from "@/lib/paper/simple";
 
 const T0 = Date.UTC(2026, 0, 5, 10);
 const money = { balance: "10000", available: "10000" };
@@ -226,5 +226,58 @@ describe("first prices for the coin list", () => {
     expect(asked).toHaveLength(1);
     expect(decodeURIComponent(asked[0])).toContain('symbols=["BTCUSDT","ETHUSDT"]');
     expect(list).toEqual([{ kind: "ticker", symbol: "BTCUSDT", price: 48000.1, change24h: 48000.1 / 50000 - 1, at: 1_798_000_000_000 }]);
+  });
+});
+
+describe("running and finished trades in one sentence", () => {
+  for (const [market, swing] of COINS)
+    for (const side of ["long", "short"] as const) {
+      const base = draft({ side });
+      const d = simplify({ ...base, stop: stopFor(base, market, swing, "normal") }, 2, market, money);
+      const later = Number((market * (side === "long" ? 1.0007 : 0.9993)).toPrecision(8));
+      const moved = Math.abs(later - market);
+
+      it(`"if you close now" is what closing gives, ${side} at ${market}`, () => {
+        const { trade } = live(d, market);
+        for (const price of [market, later]) {
+          const closed = closeTrade(trade, 100, { market: String(price), at: T0 + 30_000 }, "a");
+          expect(Math.abs(Number(closed.realised) - ifClosed(trade, price)!)).toBeLessThan(0.011);
+        }
+        // Also with a part closed before.
+        const half = closeTrade(trade, 50, { market: String(market), at: T0 + 10_000 }, "h");
+        const rest = closeTrade(half, 100, { market: String(later), at: T0 + 30_000 }, "r");
+        expect(Math.abs(Number(rest.realised) - ifClosed(half, later)!)).toBeLessThan(0.021);
+      });
+
+      it(`fees, price difference and market add up, ${side} at ${market}`, () => {
+        const { trade } = live(d, market);
+        const same = costsOf(closeTrade(trade, 100, { market: String(market), at: T0 + 30_000 }, "a"));
+        // The price did not move, so all of the loss is costs. Rounding to the coin's price step is part of the gap.
+        const step = 2 * Number(trade.qty) * (market >= 100 ? 0.01 : market >= 1 ? 0.0001 : 0.000001);
+        expect(Math.abs(same.move)).toBeLessThan(step + 0.02);
+        const won = costsOf(closeTrade(trade, 100, { market: String(later), at: T0 + 30_000 }, "a"));
+        expect(Math.abs(won.move - moved * Number(trade.qty))).toBeLessThan(step + 0.02);
+        expect(won.fees).toBeGreaterThan(0);
+        expect(won.gap).toBeGreaterThan(0);
+      });
+
+      it(`a target fills at its own price, so only the entry has a price difference, ${side} at ${market}`, () => {
+        const { trade } = live(d, market);
+        const hit = applyCandle(trade, touch(Number(d.targets[0]), market), "1s");
+        expect(hit.status).toBe("closed");
+        const c = costsOf(hit);
+        expect(c.gap).toBeLessThan(Number(trade.qty) * market * 0.0002 * 1.2);
+        expect(c.move - c.fees - c.gap).toBeCloseTo(Number(hit.realised), 6);
+      });
+    }
+
+  it("less and more risk go in steps and stop at the ends", () => {
+    expect(nextRisk("1", 1)).toBe("1.5");
+    expect(nextRisk("1", -1)).toBe("0.5");
+    expect(nextRisk("1.2", -1)).toBe("1");
+    expect(nextRisk("1.2", 1)).toBe("1.5");
+    expect(nextRisk("10", 1)).toBe("10");
+    expect(nextRisk("0.25", -1)).toBe("0.25");
+    expect(nextRisk("", 1)).toBe("0.25");
   });
 });

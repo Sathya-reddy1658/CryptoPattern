@@ -50,7 +50,7 @@ function settle(button: HTMLElement, box: HTMLElement) {
 }
 
 /** A button with a small panel. The browser closes it on Escape, on a tap elsewhere, and keeps it above everything. */
-export function Pop({ label, className, button, children, keep = false, guide }: { label?: string; className: string; button: ReactNode; children: ReactNode; keep?: boolean; guide?: string }) {
+export function Pop({ label, className, button, children, keep = false }: { label?: string; className: string; button: ReactNode; children: ReactNode; keep?: boolean }) {
   const id = useId();
   const opener = useRef<HTMLButtonElement>(null);
   const toggled = (e: ToggleEvent<HTMLDivElement>) => {
@@ -59,7 +59,7 @@ export function Pop({ label, className, button, children, keep = false, guide }:
   };
   return (
     <>
-      <button ref={opener} type="button" popoverTarget={id} aria-label={label} title={label} className={className} data-guide={guide}>
+      <button ref={opener} type="button" popoverTarget={id} aria-label={label} title={label} className={className}>
         {button}
       </button>
       <div
@@ -109,13 +109,21 @@ export function Figure({ name, term, words: w, children }: { name: string; term?
   );
 }
 
+/** The one figure at rest. That it is not real money stands with it, always. */
+export const Purse = ({ balance, words: w }: { balance: string | null; words: PaperWords }) => (
+  <p className="paper-purse">
+    <Virtual words={w} />
+    <b className="num">{balance === null ? "…" : usdt(balance)}</b>
+  </p>
+);
+
 export const Virtual = ({ words: w }: { words: PaperWords }) => (
   <span className="paper-virtual" title={w.virtualLong}>
     {w.virtual}
   </span>
 );
 
-/* ---------- Chart toolbar ---------- */
+/* ---------- Chart tools ---------- */
 
 interface ToolProps<T extends LiveInterval> {
   times: readonly T[];
@@ -125,80 +133,55 @@ interface ToolProps<T extends LiveInterval> {
   onInterval: (i: T) => void;
   onStudy: (key: keyof Studies) => void;
   words: PaperWords;
-  /** On a phone, at the end of the row. */
-  children?: ReactNode;
+  /** Where the prices come from. */
+  source?: string;
 }
-export function Toolbar<T extends LiveInterval>({ times, chart, interval, studies, onInterval, onStudy, words: w, children }: ToolProps<T>) {
-  const on = (Object.keys(studies) as (keyof Studies)[]).filter((k) => studies[k] && k !== "volume").length;
+/** Everything about the chart behind one button that says the candle size. */
+export function ChartMenu<T extends LiveInterval>({ times, chart, interval, studies, onInterval, onStudy, source, words: w }: ToolProps<T>) {
+  const tools = [
+    ["minus", w.zoomOut, () => chart.current?.zoom(1.35)],
+    ["plus", w.zoomIn, () => chart.current?.zoom(0.74)],
+    ["latest", w.latest, () => chart.current?.latest()],
+  ] as const;
   return (
-    <div role="toolbar" aria-label={w.tools} className="paper-tools">
-      <div role="group" aria-label={w.times} className="paper-only-wide paper-times flex">
-        {times.map((t) => (
-          <button key={t} type="button" aria-pressed={t === interval} onClick={() => onInterval(t)} className="paper-tool num">
-            {t}
-          </button>
-        ))}
-      </div>
-      <select aria-label={w.times} value={interval} onChange={(e) => onInterval(e.target.value as T)} className="paper-only-phone paper-select num">
-        {times.map((t) => (
-          <option key={t}>{t}</option>
-        ))}
-      </select>
-      <Pop
-        keep
-        className="paper-tool gap-2"
-        button={
-          <>
-            <Icon name="studies" />
-            {w.studies}
-            {on > 0 && <span className="num text-gold">{on}</span>}
-          </>
-        }
-      >
-        <div className="py-1">
+    <Pop keep label={`${interval}: ${w.chartMenu}`} className="paper-tool" button={<><span className="num">{interval}</span><Icon name="down" className="ml-1 size-4" /></>}>
+      <div role="group" aria-label={w.tools} className="paper-chartmenu">
+        <div role="group" aria-label={w.times} className="flex flex-wrap">
+          {times.map((t) => (
+            <button key={t} type="button" aria-pressed={t === interval} onClick={(e) => (onInterval(t), e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover())} className="paper-tool num">
+              {t}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label={w.zoom} className="flex">
+          {tools.map(([icon, name, go]) => (
+            <button key={icon} type="button" aria-label={name} title={name} className="paper-tool" onClick={go}>
+              <Icon name={icon} />
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label={w.studies}>
           {(Object.keys(w.study) as (keyof Studies)[]).map((key) => (
-            <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3 px-4 hover:bg-white/5">
+            <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3 px-3 hover:bg-white/5">
               <input type="checkbox" checked={studies[key]} onChange={() => onStudy(key)} className="size-5 accent-[var(--gold)]" />
               {w.study[key]}
             </label>
           ))}
         </div>
-      </Pop>
-      <Pop keep label={w.keys.title} className="paper-tool paper-only-wide" button={<Icon name="keyboard" />}>
-        <KeyList words={w} />
-      </Pop>
-      <div role="group" aria-label={w.zoom} className="paper-only-wide ml-auto flex items-center">
-        <span aria-hidden className="paper-tool-name px-2 text-sm text-muted">
-          {w.zoom}
-        </span>
-        <button type="button" aria-label={w.zoomOut} title={w.zoomOut} className="paper-tool" onClick={() => chart.current?.zoom(1.35)}>
-          <Icon name="minus" />
-        </button>
-        <button type="button" aria-label={w.zoomIn} title={w.zoomIn} className="paper-tool" onClick={() => chart.current?.zoom(0.74)}>
-          <Icon name="plus" />
-        </button>
-        <button type="button" aria-label={w.latest} title={w.latest} className="paper-tool gap-2" onClick={() => chart.current?.latest()}>
-          <Icon name="latest" />
-          <span className="paper-tool-name">{w.newest}</span>
-        </button>
+        <details className="paper-only-wide px-3">
+          <summary className="flex min-h-11 items-center font-semibold">{w.keys.title}</summary>
+          <KeyList words={w} />
+        </details>
+        {source && <p className="px-3 pt-1 text-sm text-muted">{source}</p>}
       </div>
-      {children}
-    </div>
+    </Pop>
   );
 }
-
-/** One line under the chart that always says what to do now, and what the shape means. */
-export const NextStep = ({ children }: { children: ReactNode }) => (
-  <p className="paper-next">
-    <i aria-hidden />
-    <span>{children}</span>
-  </p>
-);
 
 export function KeyList({ words: w }: { words: PaperWords }) {
   const view = prefs.use();
   return (
-    <div className="grid gap-3 px-4 py-3">
+    <div className="grid gap-3 pb-2">
       <dl className="paper-keys">
         {w.keys.list.map(([key, what]) => (
           <div key={key}>
@@ -280,21 +263,6 @@ export function SheetTop({ title, note, onClose, words: w }: { title: ReactNode;
       {note && <span className="text-sm text-muted">{note}</span>}
       <button type="button" aria-label={w.close} className="paper-tool ml-auto" onClick={onClose}>
         <Icon name="close" />
-      </button>
-    </div>
-  );
-}
-
-/** Up and down for the thumb. */
-export function Thumb({ onPick, words: w, children }: { onPick: (side: "long" | "short") => void; words: PaperWords; children?: ReactNode }) {
-  return (
-    <div data-keep-clear className="paper-thumb">
-      {children}
-      <button type="button" data-side="long" data-guide="side" className="paper-go" onClick={() => onPick("long")}>
-        <Icon name="up" /> {w.up} <small>{w.long}</small>
-      </button>
-      <button type="button" data-side="short" className="paper-go" onClick={() => onPick("short")}>
-        <Icon name="down" /> {w.down} <small>{w.short}</small>
       </button>
     </div>
   );

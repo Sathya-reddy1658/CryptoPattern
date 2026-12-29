@@ -8,14 +8,12 @@ import { clampView, DEFAULT_VIEW, drawChart, type ChartLine, type ChartMark, typ
 import type { PaperWords } from "./words";
 
 export interface Handle extends ChartLine {
-  /** On the line itself: "Stop". */
+  /** For a screen reader: "Stop loss". */
   label: string;
-  /** What it means in money, beside the name. */
+  /** Beside the line: "Wrong: lose". Without it only the line and its price are seen. */
+  text?: string;
+  /** The amount after the text. */
   detail?: string;
-  /** The money stands here even when it also stands in the shape. */
-  always?: boolean;
-  /** What this line does, in a few plain words. */
-  hint?: string;
   /** Leave out for lines that cannot be moved. */
   onMove?: (price: number) => void;
   /** After the finger is lifted. */
@@ -56,8 +54,8 @@ interface ViewProps extends Props {
   span?: number;
 }
 
-/** Room for the line with open, high, low and close. */
-const TOP = 26;
+/** Names on lines stay this far from the upper edge. */
+const TOP = 6;
 
 /** The chart with live candles. */
 export function PaperChart({ ref, ...props }: Props) {
@@ -75,8 +73,6 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chips = useRef(new Map<string, HTMLElement>());
-  const lossBox = useRef<HTMLParagraphElement>(null);
-  const gainBox = useRef<HTMLParagraphElement>(null);
   const pullBox = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene>({
     candles: [],
@@ -84,6 +80,7 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
     marks: [],
     shape: null,
     room: 0,
+    names: 0,
     free: false,
     studies,
     view: DEFAULT_VIEW,
@@ -119,47 +116,40 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
       again.current();
     }
     const b = f.block;
-    // A name on a line near the upper edge is pushed down, so the free part of the area begins below its middle.
-    const half = ([...chips.current.values()][0]?.offsetHeight ?? 28) / 2;
-    const inside = (from: number | null, to: number | null) => (from === null || to === null ? null : [Math.max(TOP + half, Math.min(from, to)), Math.min(f.plot.height, Math.max(from, to))] as const);
-    // The money stands inside its own area. Where that is too low for it, the name on the line says it instead.
-    const put = (el: HTMLElement | null, span: readonly [number, number] | null) => {
-      const tall = span ? span[1] - span[0] : 0;
-      const size = tall >= 112 ? "full" : tall >= 66 ? "short" : "none";
-      if (el) {
-        el.dataset.fit = size;
-        if (span) el.style.transform = `translateY(${(span[0] + span[1]) / 2}px) translateY(-50%)`;
-        el.style.right = `${f.axis + 12}px`;
-      }
-      return el !== null && size !== "none";
-    };
-    const lossSaid = put(lossBox.current, inside(b?.entry ?? null, b?.floor ?? null));
-    const gainSaid = put(gainBox.current, inside(b?.entry ?? null, b?.top ?? null));
     if (pullBox.current && b) {
       const ends = [b.entry, b.floor ?? b.entry, b.top ?? b.entry].map((y) => Math.max(0, Math.min(f.plot.height, y)));
       const [top, bottom] = [Math.min(...ends), Math.max(...ends)];
       Object.assign(pullBox.current.style, { transform: `translate(${b.left}px, ${top}px) translateX(-50%)`, height: `${bottom - top}px`, visibility: "visible" });
     }
-    // The names on the lines are real buttons. They are moved here, and apart from each other when they would overlap.
+    // The names are real sliders. Each stands inside its own area, along the edge it moves. Where it does not fit, all of it
+    // stands outside, so a name never crosses the side of the shape.
     const shown = [...scene.current.lines].sort((a, b) => b.price - a.price);
-    let above = -Infinity;
-    const places: [HTMLElement, number][] = [];
+    const places: { el: HTMLElement; line: number; at: number; tall: number }[] = [];
+    let above = TOP;
     for (const l of shown) {
       const el = chips.current.get(l.id);
       if (!el) continue;
       const tall = el.offsetHeight;
-      el.style.right = `${f.axis + 8}px`;
-      if (el.dataset.always === undefined) el.dataset.said = String((l.tone === "down" && lossSaid) || (l.tone === "up" && gainSaid && el.dataset.only !== undefined));
-      el.dataset.beyond = l.price > f.range[1] ? "above" : l.price < f.range[0] ? "below" : "";
-      const at = Math.max(above, Math.min(f.plot.height - tall, Math.max(TOP, f.y(l.price) - tall / 2)));
-      above = at + tall * 0.82;
-      places.push([el, at]);
+      const line = f.y(l.price);
+      const ends = b ? [b.floor, b.top].filter((v) => v !== null) : [];
+      // Towards the middle of the shape. For the entry that is where most of it lies.
+      const room = !b ? 0 : Math.abs(b.entry - line) > 1 ? b.entry - line : ends.reduce((sum, v) => sum + v - line, 0);
+      const fits = b !== null && Math.abs(room) > tall + 4 && b.width >= el.offsetWidth + 18;
+      const under = fits ? room > 0 : room <= 0;
+      const at = Math.max(above, line + (under ? 3 : -tall - 3));
+      if (el.dataset.named !== undefined) above = at + tall;
+      places.push({ el, line, at, tall });
     }
     let below = f.plot.height;
-    for (const [el, at] of places.reverse()) {
-      const y = Math.min(at, below - el.offsetHeight);
-      below = y + el.offsetHeight * 0.18;
-      el.style.transform = `translateY(${Math.max(TOP, y)}px)`;
+    for (const { el, line, at, tall } of places.reverse()) {
+      const y = Math.max(TOP, Math.min(at, below - tall));
+      if (el.dataset.named !== undefined) below = y;
+      el.style.right = `${f.axis + 10}px`;
+      el.style.transform = `translateY(${y}px)`;
+      // The handle sits on the line itself, in the middle of the shape.
+      el.style.setProperty("--grip-y", `${line - y}px`);
+      el.style.setProperty("--grip-x", `${(b?.width ?? 0) / 2 - 10}px`);
+      el.dataset.out = String(line < 0 || line > f.plot.height);
       el.style.visibility = "visible";
     }
   }, []);
@@ -193,6 +183,8 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
       words: words.candle,
       live,
     });
+    // In steps, so a changing digit never moves the candles.
+    scene.current.names = Math.ceil(Math.max(0, ...[...chips.current.values()].map((el) => el.offsetWidth)) / 16) * 16;
     if (scale && !grab.current) scene.current.range = scale;
     if (span) scene.current.view = { ...scene.current.view, span };
     redraw();
@@ -408,18 +400,6 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
       onKeyDown={keys}
     >
       <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
-      {shape?.loss && (
-        <p ref={lossBox} className="paper-money" data-tone="down">
-          <b className="num">{shape.loss.text}</b>
-          <span>{shape.loss.note}</span>
-        </p>
-      )}
-      {shape?.gain && (
-        <p ref={gainBox} className="paper-money" data-tone="up">
-          <b className="num">{shape.gain.text}</b>
-          <span>{shape.gain.note}</span>
-        </p>
-      )}
       {shape?.pull && (
         <div
           ref={pullBox}
@@ -447,9 +427,7 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
           key={h.id}
           data-line={h.id}
           data-tone={h.tone}
-          data-fixed={h.onMove ? undefined : ""}
-          data-always={h.always ? "" : undefined}
-          data-only={h.tone === "up" && handles.filter((x) => x.tone === "up").length === 1 ? "" : undefined}
+          data-named={h.text ? "" : undefined}
           className="paper-chip"
           ref={(el) => {
             if (el) chips.current.set(h.id, el);
@@ -464,14 +442,13 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
               "aria-label": h.label,
               "aria-orientation": "vertical" as const,
               "aria-valuenow": h.price,
-              "aria-valuetext": `${h.price}${h.detail ? `, ${h.detail}` : ""}`,
+              "aria-valuetext": `${h.price}${h.detail ? `, ${h.text} ${h.detail}` : ""}`,
               onKeyDown: (e: KeyboardEvent) => nudge(h, e),
             })}
           >
             {h.onMove && <i aria-hidden className="paper-grip" />}
-            <b>{h.label}</b>
-            {h.hint && <span className="paper-chip-hint">{h.hint}</span>}
-            {h.detail && <span className="paper-chip-money num">{h.detail}</span>}
+            {h.text}
+            {h.detail && <b className="num">{h.detail}</b>}
           </span>
           {h.onRemove && (
             <button type="button" data-remove aria-label={words.remove.replace("{what}", h.label)} onClick={h.onRemove}>

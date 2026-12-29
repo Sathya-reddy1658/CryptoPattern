@@ -3,7 +3,7 @@ import { plain } from "./decimal";
 import { slipped } from "./engine";
 import { swing } from "./indicators";
 import { planOf, priceText, suggest, type Draft, type Plan } from "./plan";
-import { MAKER_FEE, MAX_LEVERAGE, TAKER_FEE } from "./rules";
+import { MAKER_FEE, MAX_LEVERAGE, SLIPPAGE, TAKER_FEE } from "./rules";
 
 /*
  * The simple order panel asks three things: up or down, where the idea is wrong, and what it may cost.
@@ -164,4 +164,38 @@ export function verdictOf(t: PaperTrade): Verdict {
   if (-result > plan * 0.9) return "planned";
   if (last === "manual") return "early";
   return t.stop !== t.firstStop ? "raised" : "less";
+}
+
+/** What the whole trade ends with if it is closed right now, every fee and the worse market price counted. */
+export const ifClosed = (t: PaperTrade, price: number): number | null => ifStopped(t, plain(price));
+
+export interface Costs {
+  fees: number;
+  /** Market orders fill a little worse than the last price. This is what that came to. */
+  gap: number;
+  /** What the market itself did, before both. Fees and gap taken off give the result. */
+  move: number;
+}
+/** Where a result came from, so a small loss after half a minute can be understood. */
+export function costsOf(t: PaperTrade): Costs {
+  const [slip, between] = [Number(SLIPPAGE), (Number(MAKER_FEE) + Number(TAKER_FEE)) / 2];
+  let [fees, gap] = [0, 0];
+  for (const f of t.fills) {
+    const [price, qty, fee] = [Number(f.price), Number(f.qty), Number(f.fee)];
+    fees += fee;
+    // Only fills at the market pay the higher fee, and only those are worse than the last price.
+    if (!(price * qty > 0) || fee / (price * qty) < between) continue;
+    const buying = (f.kind === "entry") === (t.side === "long");
+    gap += Math.abs(price - price / (buying ? 1 + slip : 1 - slip)) * qty;
+  }
+  return { fees, gap, move: Number(t.realised) + fees + gap };
+}
+
+/** What "less" and "more" risk step through, in percent of the balance. Typing allows anything between. */
+const RISK_STEPS = [0.25, 0.5, 1, 1.5, 2, 3, 5, 10] as const;
+/** The next step from here. The same amount at the end of the steps. */
+export function nextRisk(amount: string, way: 1 | -1): string {
+  const now = Number(amount) || 0;
+  const next = way > 0 ? RISK_STEPS.find((n) => n > now + 1e-6) : RISK_STEPS.findLast((n) => n < now - 1e-6);
+  return next === undefined ? amount : String(next);
 }

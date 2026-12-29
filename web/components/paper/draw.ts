@@ -29,8 +29,6 @@ export interface ChartShape extends Shape {
   over?: boolean;
   /** 1% of the balance takes the same area on every coin and at every zoom. */
   unit: number;
-  loss: { text: string; note: string } | null;
-  gain: { text: string; note: string } | null;
   /** Leave out when the size cannot change any more. */
   pull?: () => (factor: number, way?: 1 | -1) => void;
   /** Said for the handle that changes the size. */
@@ -53,6 +51,8 @@ export interface Scene {
   lines: ChartLine[];
   marks: ChartMark[];
   shape: ChartShape | null;
+  /** Pixels the widest name on an edge needs, so no name ever stands on a candle. */
+  names: number;
   /** Pixels kept free at the right for the shape. It grows softly to what the frame asks for. */
   room: number;
   /** The person has moved the chart, so the shape no longer pushes the candles. */
@@ -199,10 +199,11 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     // Lines of a trade pull the scale open, but never so far that the candles become flat.
     const tall = high - low;
     for (const l of lines) {
-      if (l.price < low && high - l.price < tall * 3) low = l.price;
-      if (l.price > high && l.price - low < tall * 3) high = l.price;
+      if (l.price < low && high - l.price < tall * 5) low = l.price;
+      if (l.price > high && l.price - low < tall * 5) high = l.price;
     }
-    const pad = (high - low) * 0.09;
+    // At least the height of a name, so it fits below the last line on a low chart too.
+    const pad = Math.max((high - low) * 0.09, shape ? ((high - low) * 44) / plot.height : 0);
     range = [low - pad * (studies.volume ? 2.2 : 1), high + pad * 1.5];
   }
   const [low, high] = range;
@@ -216,19 +217,18 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     const width = Math.round(Math.min(plot.width * 0.55, Math.max(28, widthOf(shape.qty, (high - low) / plot.height, area))));
     const far = shape.steps.at(-1);
     block = { left: plot.width - width, width, entry: y(shape.entry), floor: shape.floor === null ? null : y(shape.floor), top: far ? y(far.to) : null };
-    // The words need their room too, also beside a narrow shape.
-    wants = Math.max(width, small ? 118 : 176) + 14;
+    wants = Math.max(width, scene.names) + 14;
   }
   const frame: Frame = { plot, axis, range, y, price, index, gap, wants, block };
 
   // Scale and grid.
   ctx.textBaseline = "middle";
   ctx.lineWidth = 1;
-  const gridStep = niceStep(high - low, plot.height / 62);
+  const gridStep = niceStep(high - low, plot.height / 84);
   ctx.textAlign = "left";
   for (let p = Math.ceil(low / gridStep) * gridStep; p < high; p += gridStep) {
     const py = Math.round(y(p)) + 0.5;
-    ctx.strokeStyle = "rgb(255 255 255 / 0.055)";
+    ctx.strokeStyle = "rgb(255 255 255 / 0.04)";
     ctx.beginPath();
     ctx.moveTo(0, py);
     ctx.lineTo(plot.width, py);
@@ -239,12 +239,12 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     }
   }
   if (!last) return frame;
-  const every = Math.max(1, Math.ceil((small ? 78 : 100) / bar));
+  const every = Math.max(1, Math.ceil((small ? 96 : 150) / bar));
   ctx.textAlign = "center";
   for (let i = Math.ceil(from / every) * every; i <= to; i += every) {
     const px = x(i);
     if (px < 24 || px > plot.width - 24) continue;
-    ctx.strokeStyle = "rgb(255 255 255 / 0.035)";
+    ctx.strokeStyle = "rgb(255 255 255 / 0.02)";
     ctx.beginPath();
     ctx.moveTo(Math.round(px) + 0.5, 0);
     ctx.lineTo(Math.round(px) + 0.5, h - foot);
@@ -381,7 +381,8 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     ctx.font = font(13, 700);
     ctx.fillText(text, plot.width + 8, py + 0.5);
   };
-  for (const l of lines) if (l.price > low && l.price < high) label(l.price, COLOUR[l.tone], "#0a0508");
+  // Right after opening, the entry and the price now are nearly the same number. Then it is said once.
+  for (const l of lines) if (l.price > low && l.price < high && !(l.tone === "gold" && [last.close, ...lines.filter((o) => o !== l).map((o) => o.price)].some((p) => Math.abs(y(l.price) - y(p)) < 22))) label(l.price, COLOUR[l.tone], "#0a0508");
   // The last price. Grey as soon as it is not live.
   const rising = last.close >= last.open;
   const tone = !scene.live ? "#77756f" : rising ? COLOUR.up : COLOUR.down;
@@ -435,8 +436,8 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     [scene.words.close, showPrice(c.close, digits)],
     [scene.words.volume, Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(c.volume)],
   ];
-  // On a phone the numbers appear only while a finger is on the chart.
-  if (!small || cross)
+  // The numbers of a candle appear only while someone points at it.
+  if (cross)
     for (const [name, value] of parts) {
       const text = `${name} ${value}`;
       const wide = ctx.measureText(text).width;

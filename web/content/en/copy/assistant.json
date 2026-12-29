@@ -128,7 +128,7 @@
       }
     },
     "lockedSignal": {
-      "text": "This signal is still open and locked, so I can't see or share its numbers. It opens for everyone once it closes.",
+      "text": "Some open signals are locked, and I can't see or share their numbers. Each one opens for everyone once it closes.",
       "link": {
         "label": "See closed signals",
         "href": "/results"

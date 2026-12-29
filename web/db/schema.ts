@@ -460,6 +460,23 @@ export const auditLog = pgTable(
   (t) => [index("audit_log_created_idx").on(t.createdAt)],
 );
 
+/**
+ * What the owner needs to notice an attack: wrong codes, refused requests, blocked scripts. Removed after 365 days.
+ * Never an email, code, question or raw address: people and addresses are keyed hashes.
+ */
+export const securityEvents = pgTable(
+  "security_events",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    at: time("at").notNull().defaultNow(),
+    kind: text("kind").notNull(),
+    account: text("account"),
+    address: text("address"),
+    detail: jsonb("detail").$type<Record<string, string | number>>().notNull(),
+  },
+  (t) => [index("security_events_at_idx").on(t.at), index("security_events_kind_idx").on(t.kind, t.at)],
+);
+
 export const rateLimits = pgTable(
   "rate_limits",
   {

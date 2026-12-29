@@ -3,6 +3,8 @@ import { redirects } from "./lib/seo/redirects";
 import { BASE_HEADERS, OWN_SITE_ONLY, SITE_CSP } from "./server/security-headers";
 
 const nextConfig: NextConfig = {
+  // A second folder lets a test build run beside the one people are looking at.
+  distDir: process.env.NEXT_DIST || ".next",
   // The stylesheet is small. Sending it inside the page saves slow phones a whole round trip.
   experimental: { inlineCss: true },
   cacheComponents: true,

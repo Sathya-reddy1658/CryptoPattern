@@ -1,0 +1,104 @@
+# Paper trading handover
+
+29 December 2026, branch `paper-trading`, on this Mac only. **Not pushed, not merged into `main`, not online.** Virtual money only: nothing here can reach an exchange account.
+
+## Your decisions, most important first
+
+1. **Price licence. This blocks going live.** No free exchange feed we found allows its prices on a site that sells something. Binance says so plainly: commercial display needs a paid licence, also for free or not yet launched products. Options:
+   - **Ask Binance for a licence or written permission:** data.licensing@binance.com. Ask about live prices, charts, past candles, and practice trading, for a site with paid plans.
+   - Ask another exchange for written consent. Contacts are in [live-prices.md](live-prices.md).
+   - Go live with prices switched off: `NEXT_PUBLIC_PRICE_FEEDS=off`. The chart, and so most of paper trading, then has nothing to show.
+   
+   The same question covers the price history behind signals and results. I am not a lawyer: let one read the terms.
+2. **Privacy policy.** Visitors' browsers connect to Binance, and to Bybit as backup, so those companies see visitors' network addresses. The policy must name them.
+3. **Rules of the practice account.** I chose: 10,000 USDT to start, up to 20x, fees 0.05% (0.02% for limit orders and targets), and market orders fill 0.02% worse than the last price. All in `lib/paper/rules.ts`, and shown to people under "How this works".
+
+## What works
+
+| Item | Status |
+|---|---|
+| Live chart: 7 candle sizes, zoom, crosshair, volume, EMA, Bollinger, RSI | **Done** |
+| 24 coins with search and live prices | **Done** |
+| Market, limit and stop orders, long and short | **Done** |
+| "Risk only 1%": sets the stop and works out the size | **Done** |
+| Drag entry, stop and targets on the chart. Risk, reward and size follow | **Done** |
+| Close a part, close all, move the stop, cancel, history, balance curve, statistics, start again | **Done** |
+| Practise a signal. A locked one shows nothing: the server does not send its prices | **Done** |
+| One tap to the journal | **Done** |
+| Without an account: in the browser, same engine | **Done** |
+| Guest trades into an account, once | **Done.** The server works every price out again |
+| Data export and account deletion | **Done** |
+| English and Hinglish, computer and phone | **Done** |
+| Market replay for PRO | **Done**, see below |
+
+## How a trade is decided
+
+- **The server decides, not the browser.** For accounts, every price comes from the exchange's own past candles, down to the second. A changed price sent by a browser is ignored.
+- **Nothing has to keep running.** When someone comes back after days, the missed candles are read and the trade is moved forward in the right order.
+- **If one candle touches stop and target,** smaller candles are read. If even one second holds both, the stop counts, and the history says so.
+- **After a price jump,** a stop fills at the price after the jump, not at the stop.
+- **Vercel's free plan is enough** by design: short requests, no permanent connection. Not tried on Vercel.
+- **The later mobile app can use the same API:** `lib/contracts/paper.ts` describes it.
+
+## Measured
+
+- First price: **0.67 to 0.77 s** after opening a connection. About **12 BTC updates a second**. Usual delay about **55 ms**, slowest 5% about 0.2 s. From this Mac in India, over 15 minutes.
+- Connection cut: live again after about **2.3 s**. Binance blocked: on the backup after about **3 s**, and back by itself within 45 s.
+
+## Checked
+
+- **525 automated tests** pass, with type check, lint and the production build. They cover long and short, every order type, partial closes, liquidation, jumps, a candle that hits both levels, a site closed for days, double taps, two tabs, guest import and other people's trades, with worked examples.
+- **By hand on the production build**, as a guest and signed in, at 1280 and 390 wide, English and Hinglish: opened, dragged, partly closed, stopped out by the real market, closed all, reset, imported, journalled and practised a signal.
+- **Text:** on the English computer layout a check of every visible text found nothing under 13 px or under 4.5:1 contrast.
+
+One test of the journal limit (`tests/pro.test.ts`, not paper trading) failed once in 8 full runs, and I do not know why. Backend has been told.
+
+## Not checked
+
+- A real phone or a finger. The phone layout ran in a phone-sized window with a mouse.
+- Safari, Firefox and screen readers.
+- Turning off the network itself: I cut and blocked the connection inside the page.
+- Other Indian networks, slow mobile data, and many visitors at once.
+- By hand: a liquidation, a target hit on the live screen, and pinch zoom. The first two are covered by tests only.
+- Vercel.
+
+## Market replay (PRO)
+
+`/paper-trading/replay`. Pick one of the 24 coins and any finished day since shortly after it started trading. The two days before are on the chart. Then candles come one at a time, by hand or at 1, 2 or 4 a second.
+
+- **PRO is checked on the server.** `GET /api/paper/replay` sends the candles only to PRO. Without PRO it answers 403, to a visitor 401, both without any candles.
+- **Later candles are not in the browser.** It first gets only the two days before. Each next candle is asked for when the person steps or plays (`after` and `until` in the address). Somebody with PRO could still ask our server for a later moment by hand, or look the day up at an exchange: it is a past day. There is no ranking or prize to win.
+- **If a candle does not arrive**, playing stops, a message says so, and the same candle can be asked for again.
+- **Assistant button:** on this page and on live paper trading it steps aside for the order panel, the sheet, the Long and Short buttons and the replay controls.
+- **Same engine and same order panel** as live, so fees, stops and targets behave the same. One difference: the smallest candle is one minute, not one second. If one minute touches stop and target, the stop counts.
+- **Playing stops by itself** when something happens to a trade. At the end of the day everything still open closes, and the result stands beside what the coin did.
+- **Nothing is saved on the server.** The day lives in that browser tab (`cp.paper.replay`), survives a reload, and is removed on signing out. It does not touch the practice account or the journal.
+- **The price licence question above covers it too:** these are Binance's past candles.
+
+Checked by hand at 1280 in English and 390 in Hinglish: visitor, free member and PRO; a target hit whose minute and high match Binance's own answer; a short stopped out at 100.00 with 1% risk; dragging, closing half, reload, end of the day, play again, leaving, signing out. Not checked: a real phone, Safari, screen readers.
+
+## Beside TradingGain
+
+Their public page shows paper trading as one still card: a coin, a drawn line and a result. Their app itself was not opened. Compared at 1280 and 390 wide.
+
+| Part | What ours does that theirs does not |
+|---|---|
+| Paper trading itself | Works in the browser at once, with no download or account |
+| Chart | Real live candles that you can move, zoom and read |
+| Stop and targets | You drag them, and see at once what the trade can cost |
+| Size | One tap limits the risk to 1%. Theirs leads with "up to 125x"; ours stops at 20x |
+| Liquidation | Drawn on the chart before you open the trade, not only listed after |
+| Result | Marked from stop to target, so you see where the price stands |
+| Price status | Says when prices are old, and which exchange they come from |
+| Text | Main text 16 px and up, bright enough to read |
+
+Still missing beside them: a small working preview on our homepage. That is Frontend's part.
+
+## For the other sessions
+
+- **Open with a coin:** `/paper-trading?symbol=BTCUSDT`. **With a signal:** `/paper-trading?signal=<id>`.
+- **Filled in**, for the assistant, lessons and patterns: `paperLink(locale, draft)` in `lib/paper/link.ts` takes the assistant's `paperDraft` as it is. Nothing is placed until the person presses the button.
+- **Live prices anywhere:** `useLivePrice` and `useLiveState`, see [live-prices.md](live-prices.md).
+- **Market replay** is switched on in `lib/ui/ready.ts`, so the PRO page now mentions it.
+- Shared files I changed: `lib/ui/ready.ts`, `tests/doors.ts` (the new route), `db/schema.ts`, `lib/contracts/index.ts`, `lib/contracts/api.ts`, `server/account/export.ts`, `server/security-headers.ts`, `lib/ui/store.ts` (one `export`), `docs/data-map.md`.
+- New tables: `paper_accounts`, `paper_trades`, `paper_fills`. Run `npm run db:migrate` once.

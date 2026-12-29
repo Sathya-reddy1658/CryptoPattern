@@ -1,0 +1,15 @@
+import { showPrice } from "./draw";
+
+export { showPrice };
+const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const minus = (text: string) => text.replace("-", "−");
+/** 1,250.50 */
+export const usdt = (n: number | string) => minus(money.format(Number(n)));
+/** +12.30 or −4.10 */
+export const signed = (n: number | string) => (Number(n) > 0 ? "+" : "") + usdt(Math.abs(Number(n)) < 0.005 ? 0 : n);
+export const share = (n: number, digits = 1) => `${n > 0 ? "+" : ""}${minus((n * 100).toFixed(digits))}%`;
+export const toneOf = (n: number) => (n > 0 ? "text-up" : n < 0 ? "text-down-soft" : "");
+export const coinOf = (symbol: string) => symbol.replace(/USDT$/, "");
+/** In the visitor's own time: 4 Jan, 15:20. Only used after the page has loaded. */
+export const when = (at: string) =>
+  new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

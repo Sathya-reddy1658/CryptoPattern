@@ -1,10 +1,8 @@
-import { TrustView, trustPages } from "@/components/views/trust";
+import { WrittenPage } from "@/components/views/pages";
+import { docMetadata } from "@/lib/ui/lesson-meta";
 
-export const metadata = {
-  title: trustPages["about"].title.hinglish,
-  description: trustPages["about"].description.hinglish,
-};
+export const metadata = docMetadata("hinglish", ["pages"], "about");
 
 export default function Page() {
-  return <TrustView locale="hinglish" page="about" />;
+  return <WrittenPage locale="hinglish" slug="about" />;
 }

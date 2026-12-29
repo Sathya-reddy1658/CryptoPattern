@@ -1,0 +1,377 @@
+import type { Candle } from "@/lib/contracts";
+import { bollinger, ema, rsi } from "@/lib/paper/indicators";
+import { priceDigits } from "@/lib/paper/plan";
+
+/*
+ * Draws the live chart on a canvas. It knows nothing about React or trading: it gets candles, lines and a view.
+ * The price is never smoothed between two trades, because that would show prices nobody paid.
+ */
+
+export type Tone = "up" | "down" | "gold" | "plain" | "wipe";
+export interface ChartLine {
+  id: string;
+  price: number;
+  tone: Tone;
+  dashed?: boolean;
+}
+export interface ChartMark {
+  at: number;
+  price: number;
+  /** Bought (points up) or sold. */
+  buy: boolean;
+}
+export interface Studies {
+  ema: boolean;
+  bands: boolean;
+  rsi: boolean;
+  volume: boolean;
+}
+export interface View {
+  /** Candles that fit on the screen. */
+  span: number;
+  /** Empty space right of the newest candle, in candles. Negative when looking at the past. */
+  gap: number;
+}
+export interface Scene {
+  candles: Candle[];
+  lines: ChartLine[];
+  marks: ChartMark[];
+  studies: Studies;
+  view: View;
+  cross: { x: number; y: number } | null;
+  /** Set while a line is dragged, so the scale does not move under the finger. */
+  range: [number, number] | null;
+  step: number;
+  words: { open: string; high: string; low: string; close: string; volume: string };
+  live: boolean;
+}
+export interface Frame {
+  plot: { width: number; height: number };
+  axis: number;
+  range: [number, number];
+  y(price: number): number;
+  price(y: number): number;
+  index(x: number): number;
+}
+
+export const DEFAULT_VIEW: View = { span: 90, gap: 6 };
+export const clampView = (v: View, count: number): View => {
+  const span = Math.min(400, Math.max(12, v.span));
+  return { span, gap: Math.min(span * 0.7, Math.max(-Math.max(0, count - 8), v.gap)) };
+};
+
+const COLOUR: Record<Tone, string> = { up: "#19f58c", down: "#ff4a68", gold: "#ffc53d", plain: "#f6f1e8", wipe: "#c77dff" };
+const MUTED = "#a9a79f";
+
+const formats = new Map<string, Intl.NumberFormat>();
+/** `digits` keeps a column of prices even. Without it, zeros at the end that say nothing are left out. */
+export function showPrice(price: number, digits?: number): string {
+  const most = digits ?? priceDigits(price);
+  const least = digits ?? Math.min(most, price >= 1 ? 2 : 4);
+  const key = `${least}-${most}`;
+  let f = formats.get(key);
+  if (!f) formats.set(key, (f = new Intl.NumberFormat("en-US", { minimumFractionDigits: least, maximumFractionDigits: most })));
+  return f.format(price);
+}
+
+/** Round numbers for the scale: 1, 2 or 5 times a power of ten. */
+function niceStep(range: number, count: number) {
+  const raw = range / Math.max(1, count);
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const part = raw / power;
+  return (part <= 1 ? 1 : part <= 2 ? 2 : part <= 5 ? 5 : 10) * power;
+}
+
+/** As many decimals as this coin's prices really have, from its latest candles. */
+function usedDigits(candles: Candle[]) {
+  let most = 2;
+  for (const c of candles.slice(-30)) for (const p of [c.high, c.low]) most = Math.max(most, String(p).split(".")[1]?.length ?? 0);
+  return Math.min(8, most);
+}
+
+const two = (n: number) => String(n).padStart(2, "0");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** In the visitor's own time. */
+function timeText(at: number, step: number, long: boolean) {
+  const d = new Date(at);
+  const day = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const clock = `${two(d.getHours())}:${two(d.getMinutes())}`;
+  if (long) return step >= 86_400_000 ? `${day} ${d.getFullYear()}` : `${day} ${clock}`;
+  if (step >= 86_400_000) return d.getDate() <= 7 && d.getMonth() === 0 ? String(d.getFullYear()) : day;
+  return d.getHours() === 0 && d.getMinutes() < step / 60_000 ? day : clock;
+}
+
+export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null {
+  const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+  if (w === 0 || h === 0) return null;
+  const scale = Math.min(3, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+  }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const { candles, lines, marks, studies, view, cross, step } = scene;
+  const small = w < 560;
+  const family = getComputedStyle(canvas).fontFamily;
+  const font = (size: number, weight = 600) => `${weight} ${size}px ${family}`;
+  ctx.font = font(13);
+  const last = candles[candles.length - 1];
+  const digits = last ? usedDigits(candles) : 2;
+  const axis = last ? Math.ceil(ctx.measureText(showPrice(last.close * 1.02, digits)).width) + 16 : 64;
+  const foot = 26;
+  const lower = studies.rsi ? Math.round(Math.min(110, h * 0.2)) : 0;
+  const plot = { width: w - axis, height: h - foot - lower };
+  const bar = plot.width / view.span;
+  const right = candles.length - 1 + view.gap;
+  const x = (i: number) => plot.width - (right - i + 0.5) * bar;
+  const index = (px: number) => right + 0.5 - (plot.width - px) / bar;
+  const from = Math.max(0, Math.floor(index(0)));
+  const to = Math.min(candles.length - 1, Math.ceil(index(plot.width)));
+
+  const closes = candles.map((c) => c.close);
+  const bands = studies.bands ? bollinger(closes) : null;
+  let range = scene.range;
+  if (!range) {
+    let [low, high] = [Infinity, -Infinity];
+    for (let i = from; i <= to; i++) {
+      low = Math.min(low, candles[i].low);
+      high = Math.max(high, candles[i].high);
+    }
+    if (!(high >= low)) [low, high] = last ? [last.low, last.high] : [0, 1];
+    if (high === low) [low, high] = [low * 0.999, high * 1.001];
+    // Lines of a trade pull the scale open, but never so far that the candles become flat.
+    const tall = high - low;
+    for (const l of lines) {
+      if (l.price < low && high - l.price < tall * 3) low = l.price;
+      if (l.price > high && l.price - low < tall * 3) high = l.price;
+    }
+    const pad = (high - low) * 0.09;
+    range = [low - pad * (studies.volume ? 2.2 : 1), high + pad * 1.5];
+  }
+  const [low, high] = range;
+  const y = (p: number) => ((high - p) / (high - low)) * plot.height;
+  const price = (py: number) => high - (py / plot.height) * (high - low);
+  const frame: Frame = { plot, axis, range, y, price, index };
+
+  // Scale and grid.
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 1;
+  const gridStep = niceStep(high - low, plot.height / 62);
+  ctx.textAlign = "left";
+  for (let p = Math.ceil(low / gridStep) * gridStep; p < high; p += gridStep) {
+    const py = Math.round(y(p)) + 0.5;
+    ctx.strokeStyle = "rgb(255 214 160 / 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(0, py);
+    ctx.lineTo(plot.width, py);
+    ctx.stroke();
+    if (py > 10 && py < plot.height - 8) {
+      ctx.fillStyle = MUTED;
+      ctx.fillText(showPrice(p, digits), plot.width + 8, py);
+    }
+  }
+  if (!last) return frame;
+  const every = Math.max(1, Math.ceil((small ? 78 : 100) / bar));
+  ctx.textAlign = "center";
+  for (let i = Math.ceil(from / every) * every; i <= to; i += every) {
+    const px = x(i);
+    if (px < 24 || px > plot.width - 24) continue;
+    ctx.strokeStyle = "rgb(255 214 160 / 0.05)";
+    ctx.beginPath();
+    ctx.moveTo(Math.round(px) + 0.5, 0);
+    ctx.lineTo(Math.round(px) + 0.5, h - foot);
+    ctx.stroke();
+    ctx.fillStyle = MUTED;
+    ctx.fillText(timeText(candles[i].openTime, step, false), px, h - foot / 2);
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, plot.width, plot.height);
+  ctx.clip();
+  // Volume, behind everything.
+  if (studies.volume) {
+    let most = 0;
+    for (let i = from; i <= to; i++) most = Math.max(most, candles[i].volume);
+    for (let i = from; i <= to && most > 0; i++) {
+      const c = candles[i];
+      const tall = (c.volume / most) * plot.height * 0.16;
+      ctx.fillStyle = c.close >= c.open ? "rgb(25 245 140 / 0.2)" : "rgb(255 74 104 / 0.22)";
+      ctx.fillRect(x(i) - bar * 0.36, plot.height - tall, Math.max(1, bar * 0.72), tall);
+    }
+  }
+  const curve = (values: number[], colour: string, width = 1.6, scaleY = y) => {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    let on = false;
+    for (let i = Math.max(0, from - 1); i <= to; i++) {
+      if (Number.isNaN(values[i])) continue;
+      if (on) ctx.lineTo(x(i), scaleY(values[i]));
+      else ctx.moveTo(x(i), scaleY(values[i]));
+      on = true;
+    }
+    ctx.stroke();
+  };
+  if (bands) {
+    ctx.fillStyle = "rgb(127 227 255 / 0.05)";
+    ctx.beginPath();
+    const start = Math.max(from - 1, 19);
+    for (let i = start; i <= to; i++) ctx.lineTo(x(i), y(bands.upper[i]));
+    for (let i = to; i >= start; i--) ctx.lineTo(x(i), y(bands.lower[i]));
+    ctx.fill();
+    curve(bands.upper, "rgb(127 227 255 / 0.55)", 1);
+    curve(bands.lower, "rgb(127 227 255 / 0.55)", 1);
+  }
+  // Candles.
+  const body = Math.max(1, Math.min(22, bar * 0.72));
+  for (let i = from; i <= to; i++) {
+    const c = candles[i];
+    const up = c.close >= c.open;
+    ctx.fillStyle = up ? COLOUR.up : COLOUR.down;
+    const px = x(i);
+    ctx.fillRect(Math.round(px) - 0.5, y(c.high), 1, Math.max(1, y(c.low) - y(c.high)));
+    const top = y(Math.max(c.open, c.close));
+    ctx.fillRect(px - body / 2, top, body, Math.max(1, y(Math.min(c.open, c.close)) - top));
+  }
+  if (studies.ema) {
+    curve(ema(closes, 20), "#ffc53d");
+    curve(ema(closes, 50), "#7fa8ff");
+  }
+  // Fills of the person's own trades.
+  for (const m of marks) {
+    if (m.at < candles[0].openTime) continue;
+    const i = candles.findLastIndex((c) => c.openTime <= m.at);
+    if (i < from || i > to) continue;
+    const [px, py] = [x(i), y(m.price)];
+    const d = m.buy ? 1 : -1;
+    ctx.fillStyle = COLOUR.plain;
+    ctx.strokeStyle = "#05060a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, py + 2 * d);
+    ctx.lineTo(px - 7, py + 14 * d);
+    ctx.lineTo(px + 7, py + 14 * d);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+  }
+  // Trade lines.
+  for (const l of lines) {
+    const py = Math.round(y(l.price)) + 0.5;
+    ctx.strokeStyle = COLOUR[l.tone];
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash(l.dashed ? [6, 5] : []);
+    ctx.beginPath();
+    ctx.moveTo(0, py);
+    ctx.lineTo(plot.width, py);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  if (studies.rsi) {
+    const top = plot.height + 6;
+    const tall = lower - 10;
+    const ry = (v: number) => top + ((100 - v) / 100) * tall;
+    const values = rsi(closes);
+    ctx.fillStyle = "rgb(255 214 160 / 0.04)";
+    ctx.fillRect(0, ry(70), plot.width, ry(30) - ry(70));
+    ctx.textAlign = "left";
+    for (const v of [70, 30]) {
+      ctx.fillStyle = MUTED;
+      ctx.fillText(String(v), plot.width + 8, ry(v));
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, top, plot.width, tall);
+    ctx.clip();
+    curve(values, "#c3b3ff", 1.6, ry);
+    ctx.restore();
+    ctx.fillStyle = "#c3b3ff";
+    const now = values[values.length - 1];
+    ctx.fillText(`RSI 14${Number.isNaN(now) ? "" : `  ${now.toFixed(0)}`}`, 10, top + 10);
+  }
+
+  const label = (p: number, background: string, colour: string, text = showPrice(p, digits)) => {
+    const py = Math.min(plot.height - 11, Math.max(11, y(p)));
+    ctx.fillStyle = background;
+    ctx.fillRect(plot.width, py - 11, axis, 22);
+    ctx.fillStyle = colour;
+    ctx.textAlign = "left";
+    ctx.font = font(13, 700);
+    ctx.fillText(text, plot.width + 8, py + 0.5);
+  };
+  for (const l of lines) if (l.price > low && l.price < high) label(l.price, COLOUR[l.tone], "#0a0508");
+  // The last price. Grey as soon as it is not live.
+  const rising = last.close >= last.open;
+  const tone = !scene.live ? "#77756f" : rising ? COLOUR.up : COLOUR.down;
+  if (last.close > low && last.close < high) {
+    ctx.strokeStyle = tone;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(Math.max(0, x(candles.length - 1)), Math.round(y(last.close)) + 0.5);
+    ctx.lineTo(plot.width, Math.round(y(last.close)) + 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  label(last.close, tone, "#0a0508");
+
+  // Crosshair and the numbers of the candle under it.
+  const picked = cross ? Math.min(candles.length - 1, Math.max(0, Math.round(index(cross.x)))) : candles.length - 1;
+  if (cross && cross.x < plot.width) {
+    const px = Math.round(x(picked)) + 0.5;
+    ctx.strokeStyle = "rgb(246 241 232 / 0.5)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, h - foot);
+    if (cross.y < plot.height) {
+      ctx.moveTo(0, cross.y);
+      ctx.lineTo(plot.width, cross.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (cross.y < plot.height) label(price(cross.y), "#f6f1e8", "#0a0508");
+    ctx.font = font(13, 700);
+    const text = timeText(candles[picked].openTime, step, true);
+    const wide = ctx.measureText(text).width + 16;
+    const left = Math.min(plot.width - wide, Math.max(0, px - wide / 2));
+    ctx.fillStyle = "#f6f1e8";
+    ctx.fillRect(left, h - foot + 2, wide, foot - 4);
+    ctx.fillStyle = "#0a0508";
+    ctx.textAlign = "left";
+    ctx.fillText(text, left + 8, h - foot / 2);
+  }
+  const c = candles[picked];
+  ctx.font = font(13);
+  ctx.textAlign = "left";
+  let cx = 10;
+  let cy = 15;
+  const parts: [string, string][] = [
+    [scene.words.open, showPrice(c.open, digits)],
+    [scene.words.high, showPrice(c.high, digits)],
+    [scene.words.low, showPrice(c.low, digits)],
+    [scene.words.close, showPrice(c.close, digits)],
+    [scene.words.volume, Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(c.volume)],
+  ];
+  // On a phone the numbers appear only while a finger is on the chart.
+  if (!small || cross)
+    for (const [name, value] of parts) {
+      const text = `${name} ${value}`;
+      const wide = ctx.measureText(text).width;
+      if (cx + wide > plot.width - 8) [cx, cy] = [10, cy + 18];
+      ctx.fillStyle = "rgb(5 6 10 / 0.7)";
+      ctx.fillRect(cx - 4, cy - 9, wide + 8, 18);
+      ctx.fillStyle = MUTED;
+      ctx.fillText(name, cx, cy);
+      ctx.fillStyle = c.close >= c.open ? COLOUR.up : "#ff8095";
+      ctx.fillText(value, cx + ctx.measureText(`${name} `).width, cy);
+      cx += wide + 12;
+    }
+  return frame;
+}

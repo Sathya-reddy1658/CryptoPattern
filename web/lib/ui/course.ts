@@ -4,7 +4,8 @@ import type { CourseLesson, CourseLevel, CourseMap, Locale } from "@/lib/contrac
 import { getDoc } from "./content";
 import { href } from "./i18n";
 
-type Lesson = CourseLesson & { opening?: Record<Locale, string> };
+/** `opening` and `inside` exist for PRO lessons: they are the whole public preview. */
+type Lesson = CourseLesson & { opening?: Record<Locale, string>; inside?: Record<Locale, string[]> };
 export type Level = Omit<CourseLevel, "lessons"> & { lessons: Lesson[] };
 export const levels = (map as CourseMap).levels as Level[];
 export const lessons: (Lesson & { level: number })[] = levels.flatMap((l) => l.lessons.map((x) => ({ ...x, level: l.level })));

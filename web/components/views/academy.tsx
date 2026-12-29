@@ -266,7 +266,7 @@ function ProLesson({ slug, locale }: { slug: string; locale: Locale }) {
             {lesson.promise[locale]}
           </p>
           <p className="mt-10 max-w-[56ch] text-xl leading-relaxed md:text-2xl">{lesson.opening?.[locale]}</p>
-          <Suspense fallback={<ProGate locale={locale} />}>
+          <Suspense fallback={<ProGate slug={slug} locale={locale} />}>
             <ProBody slug={slug} locale={locale} />
           </Suspense>
         </div>
@@ -278,10 +278,23 @@ function ProLesson({ slug, locale }: { slug: string; locale: Locale }) {
   );
 }
 
-function ProGate({ locale }: { locale: Locale }) {
+function ProGate({ slug, locale }: { slug: string; locale: Locale }) {
   const x = extra[locale];
+  const inside = lessons.find((l) => l.slug === slug)?.inside?.[locale] ?? [];
   return (
     <div className="gold-edge mt-10 max-w-[60ch] p-7">
+      {inside.length > 0 && (
+        <>
+          <h2 className="part-title">{x.inside}</h2>
+          <ul className="mb-8 mt-4 grid gap-2.5 text-lg">
+            {inside.map((line) => (
+              <li key={line} className="border-l-2 border-gold pl-4">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h2 className="part-title">{x.rest}</h2>
       <p className="mt-3">{x.restText}</p>
       <Link href={href(locale, "/pro")} className="btn btn-solid mt-6">
@@ -292,11 +305,14 @@ function ProGate({ locale }: { locale: Locale }) {
 }
 
 async function ProBody({ slug, locale }: { slug: string; locale: Locale }) {
-  if (process.env.NEXT_PUBLIC_API_MODE !== "live") return <ProGate locale={locale} />;
+  if (process.env.NEXT_PUBLIC_API_MODE !== "live") return <ProGate slug={slug} locale={locale} />;
   const { readProLesson } = await import("@/server/lessons/pro");
   const answer = await readProLesson(await headers(), slug, locale);
   if (answer.access === "missing") return <p className="gold-edge mt-10 max-w-[60ch] p-7 text-lg">{extra[locale].missing}</p>;
-  if (answer.access !== "open") return <ProGate locale={locale} />;
+  if (answer.access !== "open") return <ProGate slug={slug} locale={locale} />;
   const { MemberText } = await import("@/components/content/member-text");
-  return <MemberText source={answer.lesson.body} />;
+  // The full text begins with the opening, which is on the page already.
+  const opening = lessons.find((l) => l.slug === slug)?.opening?.[locale] ?? "";
+  const body = answer.lesson.body.trimStart();
+  return <MemberText source={opening && body.startsWith(opening) ? body.slice(opening.length) : body} />;
 }

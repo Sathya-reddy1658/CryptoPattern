@@ -1,6 +1,23 @@
 "use client";
 
 import type {
+  WaitlistName,
+  CandlesQuery,
+  CandlesResponse,
+  ResultsRange,
+  ResultsResponse,
+  SignalResponse,
+  AlertSettings,
+  AlertSettingsResponse,
+  JournalDeleteResponse,
+  JournalResponse,
+  JournalStatsResponse,
+  WeeklyReviewResponse,
+  JournalTradeInput,
+  JournalTradeResponse,
+  PlanResponse,
+  RiskSettings,
+  RiskSettingsResponse,
   EmailSignInRequest,
   GoogleStartResponse,
   Locale,
@@ -12,7 +29,7 @@ import type {
   TickersResponse,
 } from "@/lib/contracts";
 import { emptyProgress, indiaDate, recordLearningDay } from "./progress";
-import { accountStore, progressStore } from "./store";
+import { accountStore, noAccount, progressStore, syncState } from "./store";
 
 /**
  * The only file that talks to the backend.
@@ -32,9 +49,9 @@ export class ApiFailure extends Error {
   }
 }
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+async function call<T>(path: string, body?: unknown, method = body === undefined ? "GET" : "POST"): Promise<T> {
   const res = await fetch(path, {
-    method: body === undefined ? "GET" : "POST",
+    method,
     headers: body === undefined ? undefined : { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(12_000),
@@ -61,35 +78,43 @@ export async function saveProgress(body: ProgressUpdateRequest): Promise<Progres
   progressStore.set(next);
   // Signed out, nothing about learning leaves the phone.
   if (live && accountStore.get().signedIn) {
+    syncState.set("saving");
     try {
       const saved = await call<ProgressResponse>("/api/progress", body);
       progressStore.set(saved);
+      syncState.set("saved");
       return saved;
     } catch {
-      // Offline or signed out since: the copy on this phone still counts, and syncProgress sends it later.
+      // The copy on this phone still counts. syncProgress sends it when the connection is back.
+      syncState.set("failed");
     }
   }
   return next;
 }
 
+let running: Promise<void> | null = null;
 /**
- * Joins this phone's progress with the account's. Lessons finished before signing in are
+ * Joins this phone's progress with the account's. Lessons finished here but not known there are
  * sent up first, because the account's copy then replaces the one on the phone.
  */
-export async function syncProgress(locale: Locale): Promise<void> {
-  if (!live) return;
+export function syncProgress(locale: Locale): Promise<void> {
+  if (!live || !accountStore.get().signedIn) return Promise.resolve();
+  // Two callers at once share one run.
+  return (running ??= join(locale).finally(() => (running = null)));
+}
+
+async function join(locale: Locale) {
   try {
-    if (!(await getSession()).signedIn) return;
     let saved = await call<ProgressResponse>("/api/progress");
     const known = new Set(saved.lessons.filter((l) => l.status === "completed").map((l) => l.lessonSlug));
-    for (const l of progressStore.get().lessons) {
-      if (l.status === "completed" && !known.has(l.lessonSlug)) {
-        saved = await call<ProgressResponse>("/api/progress", { lessonSlug: l.lessonSlug, locale, status: "completed" });
-      }
-    }
-    progressStore.set(saved);
+    const missing = progressStore.get().lessons.filter((l) => l.status === "completed" && !known.has(l.lessonSlug));
+    if (missing.length) syncState.set("saving");
+    for (const l of missing) saved = await call<ProgressResponse>("/api/progress", { lessonSlug: l.lessonSlug, locale, status: "completed" });
+    // A lesson finished while this ran must not be lost: the next run sends it.
+    if (progressStore.get().lessons.filter((l) => l.status === "completed").every((l) => saved.lessons.some((x) => x.lessonSlug === l.lessonSlug))) progressStore.set(saved);
+    syncState.set("saved");
   } catch {
-    // Offline: the phone keeps its own copy, and the next visit tries again.
+    syncState.set("failed");
   }
 }
 
@@ -105,15 +130,50 @@ export async function getSignals(query: SignalsQuery = {}): Promise<SignalsRespo
   }
 }
 
+export const joinWaitlist = (email: string, list: WaitlistName, locale: Locale) => call("/api/waitlist", { email, list, locale, consent: true });
+
+/** Null when the signal does not exist, or signals are switched off. */
+export async function getSignal(id: string): Promise<SignalResponse | null> {
+  try {
+    return await call(`/api/signals/${encodeURIComponent(id)}`);
+  } catch (problem) {
+    if (problem instanceof ApiFailure && (problem.status === 404 || problem.status === 400)) return null;
+    throw problem;
+  }
+}
+
+/** Null when signals are switched off. */
+export async function getResults(range: ResultsRange): Promise<ResultsResponse | null> {
+  try {
+    return await call(`/api/results?range=${range}`);
+  } catch (problem) {
+    if (problem instanceof ApiFailure && problem.status === 404) return null;
+    throw problem;
+  }
+}
+
+export const getCandles = (q: CandlesQuery) => call<CandlesResponse>(`/api/market/candles?symbol=${q.symbol}&interval=${q.interval}&from=${q.from}&to=${q.to}`);
+
 /** Real prices from our own server in both modes. The page never talks to an exchange itself. */
 export const getTickers = () => call<TickersResponse>("/api/market/tickers");
 
 // Accounts. An account is optional and only saves progress.
 
+const tagOf = (email: string) => [...email.toLowerCase()].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
+
 export async function getSession(): Promise<SessionResponse> {
   if (!live) return { signedIn: false, signInMethods: ["email"] };
   const session = await call<SessionResponse>("/api/auth/session");
-  accountStore.set({ signedIn: session.signedIn });
+  if (session.signedIn) {
+    const tag = tagOf(session.email);
+    const before = accountStore.get().tag;
+    // Somebody else used this phone and never signed out: their lessons are not this person's.
+    if (before && before !== tag) progressStore.set(emptyProgress);
+    accountStore.set({ signedIn: true, letter: session.email[0].toUpperCase(), pro: session.pro, tag });
+  } else {
+    // A session that ran out keeps the tag, so the right person can carry on.
+    accountStore.set({ ...noAccount, tag: accountStore.get().tag });
+  }
   return session;
 }
 
@@ -130,10 +190,27 @@ export async function googleUrl(returnTo: string, consents: Consents): Promise<s
   return (await call<GoogleStartResponse>("/api/auth/google/start", { returnTo, ...consents })).url;
 }
 
+/** What signed-in pages read from the account. Nothing here is kept on the phone. */
+export const readAccount = {
+  plan: () => call<PlanResponse>("/api/plan"),
+  risk: () => call<RiskSettingsResponse>("/api/risk-settings"),
+  alerts: () => call<AlertSettingsResponse>("/api/alerts"),
+  journal: (cursor?: string | null) => call<JournalResponse>(`/api/journal${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`),
+  /** Any day of the week wanted. Left out means the last finished week. */
+  weeklyReview: (week?: string) => call<WeeklyReviewResponse>(`/api/journal/weekly-review${week ? `?week=${week}` : ""}`),
+  journalStats: () => call<JournalStatsResponse>("/api/journal/stats"),
+};
+export const saveRisk = (settings: RiskSettings | null) => call<RiskSettingsResponse>("/api/risk-settings", { settings });
+export const saveAlerts = (alerts: AlertSettings) => call<AlertSettingsResponse>("/api/alerts", alerts);
+export const saveTrade = (id: string, trade: JournalTradeInput) => call<JournalTradeResponse>(`/api/journal/${id}`, trade, "PUT");
+export const deleteTrade = (id: string) => call<JournalDeleteResponse>(`/api/journal/${id}`, undefined, "DELETE");
+
 /** Phones are often shared, so leaving also clears this phone's copy. */
 function forget() {
-  accountStore.set({ signedIn: false });
+  accountStore.set(noAccount);
   progressStore.set(emptyProgress);
+  syncState.set("idle");
+  window.dispatchEvent(new Event("cp:signed-out"));
 }
 
 export async function signOut() {

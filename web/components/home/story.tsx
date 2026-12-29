@@ -6,7 +6,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { LABELS, PARTS, stage } from "@/components/stage/stage-state";
 import type { HomeCopy } from "@/lib/ui/home-copy";
 import { seeded } from "@/lib/ui/random";
-import { BEATS, clamp01, HITS, ramp, storyAt } from "@/lib/ui/trade";
+import { BEATS, clamp01, HITS, mix, ramp, smooth, storyAt } from "@/lib/ui/trade";
 import { isWide } from "@/lib/ui/wide";
 import { StoryStill } from "./story-still";
 import { useStage } from "./stage-host";
@@ -73,14 +73,19 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
       fade(badge.current, ramp(p, 0.3, 0.33) * (1 - s.collapse));
       if (rail.current) rail.current.style.transform = `scaleY(${p.toFixed(4)})`;
 
+      const small = wide ? 0.42 : 0.52;
+      const heights = lines.map((el) => (el?.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0);
       lines.forEach((el, i) => {
         if (!el) return;
-        const [from, to] = [BEATS[i], BEATS[i + 1] ?? 1.2];
-        const seen = Math.min(ramp(p, from, from + 0.012), 1 - ramp(p, to - 0.012, to));
+        const [from, to, gone] = [BEATS[i], BEATS[i + 1] ?? 1.2, BEATS[i + 2] ?? 1.3];
+        // In from below. When the next line comes, this one shrinks and stays above it, so there are always words on screen.
+        const old = smooth(ramp(p, to - 0.014, to + 0.002));
+        const seen = ramp(p, i ? from : from - 0.004, from + 0.012) * mix(1, 0.72, old) * (1 - ramp(p, gone - 0.006, gone + 0.006));
         el.style.opacity = seen.toFixed(3);
-        // In from below, out through the top, so scrolling back reads backwards too.
-        const slide = (1 - ramp(p, from, from + 0.02)) * 60 - ramp(p, to - 0.014, to) * 60;
-        el.style.transform = `translate3d(0, ${slide.toFixed(1)}px, 0) skewY(${(slide * 0.06).toFixed(2)}deg)`;
+        const slide = (1 - ramp(p, from, from + 0.02)) * 60;
+        el.style.transform = `translate3d(0, ${(slide - old * (heights[i] * small + 14)).toFixed(1)}px, 0) scale(${mix(1, small, old).toFixed(3)})`;
+        const note = el.children[1] as HTMLElement | undefined;
+        if (note) note.style.opacity = (1 - old).toFixed(3);
       });
 
       // Targets: a flash and a giant word rushing at the visitor. The stop: a red slam.
@@ -152,7 +157,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
               <div aria-hidden className="absolute bottom-32 left-0 top-24 w-1 bg-rule wide:bottom-16 wide:left-5">
                 <div ref={rail} className="h-full w-full origin-top bg-gradient-to-b from-gold to-ember shadow-[0_0_16px_var(--ember)]" />
               </div>
-              <a ref={skip} href="#signals" className="link absolute bottom-16 left-5 z-10 flex min-h-11 items-center text-sm wide:bottom-3 wide:left-12">
+              <a ref={skip} data-keep-clear href="#signals" className="link absolute bottom-16 left-5 z-10 flex min-h-11 items-center text-sm wide:bottom-3 wide:left-12">
                 {copy.skip}
               </a>
             </>
@@ -165,10 +170,9 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
           </div>
           {!live && <StoryStill labels={copy.lineLabels} alt={copy.altText} />}
           <ol className={live ? "" : "beats md:grid-cols-2"}>
-            {copy.beats.map((b, i) => (
-              <li key={b.id} ref={(el) => void (beats.current[i] = el)} className={live ? `beat inset-x-5 top-20 wide:inset-x-auto wide:left-12 ${b.id === "fail" ? "wide:top-[17%]" : "wide:top-[34%]"} wide:w-[27vw] wide:max-w-md` : ""}>
-                <h3 className={live ? "text-4xl font-black leading-[0.92] md:text-6xl xl:text-7xl" : ""}>{b.line}</h3>
-                <p className={`mt-2 max-w-[36ch] text-lg wide:mt-4 ${live ? "story-text" : "text-muted"}`}>{b.detail}</p>
+            {copy.beatsShort.map((b, i) => (
+              <li key={b.id} ref={(el) => void (beats.current[i] = el)} className={live ? "beat inset-x-5 top-[8.25rem] origin-top-left wide:inset-x-auto wide:left-12 wide:top-[32%] wide:w-[27vw] wide:max-w-md" : ""}>
+                <h3 className={live ? "story-text text-[1.75rem] font-black leading-[0.98] md:text-5xl xl:text-6xl" : ""}>{b.line}</h3>
                 {b.id === "fail" && <p className={`mt-2 max-w-[36ch] text-base text-fg/85 ${live ? "story-text" : ""}`}>{copy.costNote}</p>}
               </li>
             ))}

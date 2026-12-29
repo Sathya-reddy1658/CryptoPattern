@@ -97,6 +97,7 @@ export const DOORS: Record<string, Door> = {
   "POST /api/paper/close-all": json("signed-in"),
   "GET /api/paper/history": get("signed-in"),
   "POST /api/paper/import": json("signed-in"),
+  "GET /api/paper/replay": get("pro", { query: "symbol=BTCUSDT&day=2025-12-18" }),
   "POST /api/paper/reset": json("signed-in"),
   "PUT /api/paper/trades/[id]": json("owner"),
   "PATCH /api/paper/trades/[id]": json("owner"),

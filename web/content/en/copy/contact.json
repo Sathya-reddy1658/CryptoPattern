@@ -1,0 +1,14 @@
+{
+  "title": "Contact and complaints",
+  "description": "Who runs this site, where to write, and what happens to a complaint: a reply within 48 hours and an answer within one month.",
+  "intro": "A question, a mistake in a lesson, or something that went wrong? Write to us. A person reads it.",
+  "sections": [
+    { "id": "write", "title": "Write to us", "text": "For questions and for mistakes on the site: {contactEmail}. If it is about a page, please send its link." },
+    { "id": "complaint", "title": "Make a complaint", "text": "{complaintsName} handles complaints. Email {complaintsEmail} or call {complaintsPhone}. Say what happened, when, and what you would like us to do." },
+    { "id": "after", "title": "What happens next", "list": ["Within 48 hours we tell you that your complaint has arrived, and send you a copy of it as we wrote it down.", "Within one month we solve it, or tell you plainly why we can't.", "Nobody will ask you for a password, an OTP, wallet words or a payment to handle it."] },
+    { "id": "who", "title": "Who runs this site", "text": "{legalName}, {address}." },
+    { "id": "fake", "title": "Got a message in our name?", "text": "We never message you first, and we never hold your money. If someone does either in our name, it's a fake. Don't pay. Send us a screenshot." }
+  ],
+  "report": "Lost money to a fake? Read what to do in the first hour.",
+  "reportHref": "/academy/guides/what-to-do-if-cheated"
+}

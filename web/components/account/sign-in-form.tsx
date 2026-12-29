@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { usePathname } from "next/navigation";
-import { ApiFailure, deleteAccount, getSession, googleUrl, sendCode, signInIsOn, signInWithCode, signOut, syncProgress } from "@/lib/ui/api";
+import { useRouter } from "next/navigation";
+import { ApiFailure, getSession, googleUrl, sendCode, signInIsOn, signInWithCode, syncProgress } from "@/lib/ui/api";
+import { href } from "@/lib/ui/i18n";
 import type { Locale, SessionResponse } from "@/lib/contracts";
 
 const copy = {
@@ -32,16 +33,6 @@ const copy = {
     googleConsent: "A new account needs both boxes ticked. Tick them, then try Google again.",
     googleFailed: "Google sign-in did not work. Please try again.",
     working: "One moment",
-    inAs: "You are signed in as",
-    saved: "Your lessons and streak are saved in this account.",
-    out: "Sign out",
-    outNote: "Signing out clears your progress from this phone. It stays in your account.",
-    copyData: "Download my data",
-    remove: "Delete my account",
-    removeAsk: "This deletes your account, lessons, streak and waiting list entries. It cannot be undone.",
-    removeYes: "Yes, delete everything",
-    keep: "Keep my account",
-    removed: "Your account is deleted.",
   },
   hinglish: {
     email: "Email",
@@ -69,24 +60,23 @@ const copy = {
     googleConsent: "Naye account ke liye dono box tick karne honge. Tick karo, phir Google try karo.",
     googleFailed: "Google sign-in nahi hua. Phir se try karo.",
     working: "Ek second",
-    inAs: "Aap is email se sign in ho",
-    saved: "Aapke lessons aur streak is account mein save hain.",
-    out: "Sign out karo",
-    outNote: "Sign out karne par is phone se progress hat jaayegi. Account mein rahegi.",
-    copyData: "Mera data download karo",
-    remove: "Mera account delete karo",
-    removeAsk: "Isse account, lessons, streak aur waiting list entries sab delete ho jaayega. Wapas nahi aayega.",
-    removeYes: "Haan, sab delete karo",
-    keep: "Account rehne do",
-    removed: "Aapka account delete ho gaya.",
   },
 };
+
+/** Only a path on this site, so a link can never send someone elsewhere after signing in. */
+function nextPath(locale: Locale): string {
+  const fallback = href(locale, "/account");
+  const next = new URL(window.location.href).searchParams.get("next");
+  if (!next?.startsWith("/") || !URL.canParse(next, window.location.origin)) return fallback;
+  const url = new URL(next, window.location.origin);
+  return url.origin === window.location.origin && !url.pathname.startsWith("/api/") ? url.pathname + url.search + url.hash : fallback;
+}
 
 type Note = { text: string; error: boolean } | null;
 
 export function SignInForm({ locale }: { locale: Locale }) {
   const t = copy[locale];
-  const here = usePathname();
+  const router = useRouter();
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [step, setStep] = useState<"email" | "code">("email");
   const [adult, setAdult] = useState(false);
@@ -95,7 +85,6 @@ export function SignInForm({ locale }: { locale: Locale }) {
   const [code, setCode] = useState("");
   const [note, setNote] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
-  const [removing, setRemoving] = useState(false);
   const codeBox = useRef<HTMLInputElement>(null);
   const consents = { ageConfirmed: adult, privacyAccepted: privacy };
 
@@ -108,10 +97,14 @@ export function SignInForm({ locale }: { locale: Locale }) {
       (s) => {
         if (gone) return;
         setSession(s);
-        if (s.signedIn) void syncProgress(locale);
-        else if (error) {
+        if (s.signedIn) {
+          // Back from Google, or already signed in: go where they were heading.
+          void syncProgress(locale);
+          router.replace(nextPath(locale));
+        } else if (error) {
           setNote({ text: error === "access_denied" ? t.googleCancelled : error === "CONSENT_REQUIRED" ? t.googleConsent : t.googleFailed, error: true });
-          window.history.replaceState(null, "", url.pathname);
+          url.searchParams.delete("error");
+          window.history.replaceState(null, "", url.pathname + url.search);
         }
       },
       // The email form is still worth showing; sending will report the problem.
@@ -120,7 +113,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
     return () => {
       gone = true;
     };
-  }, [locale, t]);
+  }, [locale, t, router]);
 
   useEffect(() => {
     if (step === "code") codeBox.current?.focus();
@@ -165,80 +158,25 @@ export function SignInForm({ locale }: { locale: Locale }) {
     if (!/^\d{6}$/.test(code)) return setNote({ text: t.badCode, error: true });
     void attempt(async () => {
       await signInWithCode(email.trim(), code, consents);
+      await getSession();
       await syncProgress(locale);
-      setSession(await getSession());
-      setStep("email");
-      setCode("");
+      router.replace(nextPath(locale));
     });
   };
 
   const google = () =>
     void attempt(async () => {
+      const here = `${window.location.pathname}?next=${encodeURIComponent(nextPath(locale))}`;
       window.location.assign(await googleUrl(here, consents));
     });
 
   const status = (
-    <p role="status" className={`min-h-14 font-semibold ${note?.error ? "text-down" : ""}`}>
+    <p role="status" className={`min-h-14 font-semibold ${note?.error ? "text-[var(--down-text)]" : ""}`}>
       {busy ? t.working : note?.text}
     </p>
   );
 
-  if (session?.signedIn) {
-    return (
-      <div className="grid max-w-md gap-5">
-        <p className="text-lg">
-          {t.inAs} <strong className="break-all">{session.email}</strong>. {t.saved}
-        </p>
-        <div>
-          <button
-            type="button"
-            className="btn btn-solid"
-            disabled={busy}
-            onClick={() =>
-              void attempt(async () => {
-                await signOut();
-                setSession({ signedIn: false, signInMethods: session.signInMethods });
-              })
-            }
-          >
-            {t.out}
-          </button>
-          <p className="mt-2 text-base text-muted">{t.outNote}</p>
-        </div>
-        <a className="link inline-flex min-h-11 items-center justify-self-start" href="/api/account/export" download="my-data.json">
-          {t.copyData}
-        </a>
-        {removing ? (
-          <div className="grid gap-3 rounded-md border-2 border-current p-5">
-            <p className="font-semibold">{t.removeAsk}</p>
-            <button
-              type="button"
-              className="btn btn-down"
-              disabled={busy}
-              onClick={() =>
-                void attempt(async () => {
-                  await deleteAccount();
-                  setRemoving(false);
-                  setSession({ signedIn: false, signInMethods: session.signInMethods });
-                  setNote({ text: t.removed, error: false });
-                })
-              }
-            >
-              {t.removeYes}
-            </button>
-            <button type="button" className="btn btn-line" onClick={() => setRemoving(false)}>
-              {t.keep}
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="link min-h-11 justify-self-start" onClick={() => setRemoving(true)}>
-            {t.remove}
-          </button>
-        )}
-        {status}
-      </div>
-    );
-  }
+  if (session?.signedIn) return <p role="status">{t.working}</p>;
 
   return (
     <form onSubmit={submit} noValidate className="grid max-w-md gap-5">
@@ -247,7 +185,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
         [t.privacy, privacy, setPrivacy] as const,
       ].map(([label, value, set]) => (
         <label key={label} className="flex min-h-11 cursor-pointer items-start gap-3">
-          <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-[var(--p-accent)]" checked={value} onChange={(e) => set(e.target.checked)} />
+          <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-gold" checked={value} onChange={(e) => set(e.target.checked)} />
           <span>{label}</span>
         </label>
       ))}
@@ -266,7 +204,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
             </div>
           )}
           <div>
-            <label htmlFor="email" className="block font-bold">
+            <label htmlFor="email" className="block font-semibold">
               {t.email}
             </label>
             <input id="email" type="email" autoComplete="email" className="field mt-1.5" value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby="email-hint" />
@@ -281,7 +219,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
       ) : (
         <>
           <div>
-            <label htmlFor="code" className="block font-bold">
+            <label htmlFor="code" className="block font-semibold">
               {t.code}
             </label>
             <input

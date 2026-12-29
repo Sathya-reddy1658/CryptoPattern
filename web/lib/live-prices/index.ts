@@ -71,9 +71,46 @@ export function followPrice(symbol: string, fn: () => void, every = false): () =
 
 export const lastPrice = (symbol: string) => prices.get(symbol) ?? null;
 
-export function useLivePrice(symbol: string, every = false): LivePrice | null {
-  const subscribe = useMemo(() => (fn: () => void) => followPrice(symbol, fn, every), [symbol, every]);
-  return useSyncExternalStore(subscribe, () => lastPrice(symbol), () => null);
+const nothing = () => () => {};
+
+/** Null as the symbol follows nothing, for a row that is scrolled out of sight. */
+export function useLivePrice(symbol: string | null, every = false): LivePrice | null {
+  const subscribe = useMemo(() => (symbol === null ? nothing : (fn: () => void) => followPrice(symbol, fn, every)), [symbol, every]);
+  return useSyncExternalStore(subscribe, () => (symbol === null ? null : lastPrice(symbol)), () => null);
+}
+
+function steadyPrice(symbol: string) {
+  let value = lastPrice(symbol);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    get: () => value,
+    subscribe(fn: () => void) {
+      const next = () => {
+        timer = undefined;
+        value = lastPrice(symbol);
+        fn();
+      };
+      const stop = followPrice(
+        symbol,
+        () => {
+          if (value === null) next();
+          else timer ??= setTimeout(next, 500);
+        },
+        true,
+      );
+      return () => {
+        clearTimeout(timer);
+        timer = undefined;
+        stop();
+      };
+    },
+  };
+}
+
+/** The same price, at most twice a second. For parts that do a lot of work with it. */
+export function useSteadyPrice(symbol: string): LivePrice | null {
+  const store = useMemo(() => steadyPrice(symbol), [symbol]);
+  return useSyncExternalStore(store.subscribe, store.get, () => null);
 }
 
 /** Live candles of one coin. `onFrame` runs at most once per frame, outside React, for drawing. */

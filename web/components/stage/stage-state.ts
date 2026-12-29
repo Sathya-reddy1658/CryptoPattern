@@ -15,6 +15,8 @@ export const stage = {
   inStory: false,
   /** 0 when the story starts to come into view, 1 when it fills the screen. */
   enter: 0,
+  /** 0 until the last section comes into view, 1 when the sun is up behind it. */
+  dawn: 0,
   /** Cursor or phone tilt, from -1 to 1. */
   aim: { x: 0, y: 0 },
   /** 1 while a cursor or finger is over the page, easing to 0 after it leaves. */

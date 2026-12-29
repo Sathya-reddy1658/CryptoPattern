@@ -1,10 +1,10 @@
-/** Lines only the owner can write are marked [OWNER: ...]. They never reach a page: the line goes, and so does a lead-in left hanging. */
+/** Lines only the owner can write are marked [OWNER: ...]. They never reach a page: the line goes, and so does a lead-in or a question left hanging. */
 export function withoutOwnerNotes(md: string): string {
   return md
     .split("\n")
     .map((line) => {
       if (!line.includes("[OWNER")) return line;
-      const rest = line.replace(/\s*\[OWNER[^\]]*\]/g, "").replace(/(^|[.!?]\s+)[^.!?]*:\s*$/, "$1");
+      const rest = line.replace(/\s*\[OWNER[^\]]*\]/g, "").replace(/(^|[.!?]\s+)[^.!?]*[:?]\s*$/, "$1");
       return rest.replace(/^[-*>\s]+$/, "").trimEnd();
     })
     .join("\n")

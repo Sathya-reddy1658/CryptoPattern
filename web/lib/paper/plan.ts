@@ -159,6 +159,27 @@ export function suggest(d: Draft, kind: "stop" | "target", market: number, swing
   return priceText(Math.max(from + sign * risk, entry * 0.02));
 }
 
+/** Where a waiting order starts: a limit a little better than now, a stop order a little beyond. */
+export function firstPrice(type: PaperOrderType, side: SignalDirection, market: number, swing: number): string {
+  const away = Math.min(Math.max(swing, market * 0.003), market * 0.05) * ((type === "limit") === (side === "long") ? -1 : 1);
+  return priceText(market + away);
+}
+
+/** Another side or another kind of order. Stop and targets keep their distance to the entry. */
+export function reshaped(d: Draft, next: { side?: SignalDirection; type?: PaperOrderType }, market: number, swing: number): Draft {
+  const [side, type] = [next.side ?? d.side, next.type ?? d.type];
+  if (side === d.side && type === d.type) return d;
+  const price = type === "market" ? "" : firstPrice(type, side, market, swing);
+  const from = d.type === "market" || !(readNumber(d.price) > 0) ? market : readNumber(d.price);
+  const to = type === "market" ? market : Number(price);
+  const way = side === d.side ? 1 : -1;
+  const shift = (text: string) => {
+    const at = to + way * (readNumber(text) - from);
+    return at > 0 ? priceText(at) : "";
+  };
+  return { ...d, side, type, price, stop: d.stop && shift(d.stop), targets: d.targets.map(shift).filter(Boolean), ...(side !== d.side && { signalId: null, setup: null }) };
+}
+
 /** Which order waits for `entry`: a better price than now is a limit, a worse one a stop order. */
 export const orderType = (side: SignalDirection, entry: number, market: number): PaperOrderType =>
   Math.abs(entry / market - 1) < 0.0005 ? "market" : (side === "long") === entry < market ? "limit" : "stop";

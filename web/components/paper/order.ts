@@ -1,14 +1,14 @@
 import { useEffect, useEffectEvent, useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import type { PaperTrade } from "@/lib/contracts";
-import { orderOf, planOf, type Draft, type Plan } from "@/lib/paper/plan";
+import type { PaperOrderType, PaperTrade } from "@/lib/contracts";
+import { firstPrice, orderOf, planOf, reshaped, suggest, type Draft, type Plan } from "@/lib/paper/plan";
 import { MAX_LEVERAGE } from "@/lib/paper/rules";
-import { resized, simplify, stopFor, type Room } from "@/lib/paper/simple";
+import { targetFor } from "@/lib/paper/simple";
 import type { PaperHost } from "./host";
-import { prefs, savedAim, type Mode } from "./prefs";
+import { prefs } from "./prefs";
 
 /*
- * One planned trade, for live prices and for Market replay. The simple and the full panel show the same plan. The simple
- * one leaves leverage and the target to lib/paper/simple.ts.
+ * One planned trade, for live prices and for Market replay. The ticket and the lines on the chart both read and write
+ * this draft, so they can never say different things.
  */
 
 interface Input {
@@ -21,132 +21,104 @@ interface Input {
 }
 
 export interface Order {
-  mode: Mode;
-  setMode: (mode: Mode) => void;
   draft: Draft;
   setDraft: Dispatch<SetStateAction<Draft>>;
   plan: Plan;
-  /** Times the risk. Null when the person, a signal or a link has put the target somewhere. */
-  aim: number | null;
-  setAim: (aim: number) => void;
-  /** Null when the stop was dragged or typed. */
-  room: Room | null;
-  setRoom: (room: Room) => void;
-  /** The stop stands at the smallest distance until the candles are here. Then it moves to the right one. */
-  rough: boolean;
-  /** Starts pulling the size on the chart. The answer takes the new width as a multiple of the first one. */
-  pull: () => (factor: number, way?: 1 | -1) => void;
-  /** Up or down has been chosen, so there is something to plan. */
+  /** Buy or sell has been chosen, so there is something to plan. */
   chosen: boolean;
+  /** The first time it also fills in a stop loss and a take profit. Later it turns the trade round. */
   choose: (side: Draft["side"]) => void;
+  retype: (type: PaperOrderType) => void;
+  /** Puts a stop loss or a take profit at a sensible first place. */
+  suggest: (kind: "stop" | "target") => void;
   /** Takes a ready trade from a signal or a link. */
   fill: (make: (base: Draft) => Draft) => void;
   clear: () => void;
   place: () => Promise<PaperTrade["type"] | null>;
 }
 
+const NOTHING = { type: "market" as const, price: "", stop: "", targets: [], trail: true, signalId: null, setup: null };
 const empty = (symbol: string): Draft => {
   const p = prefs.get();
-  return { symbol, side: "long", type: "market", price: "", sizing: p.sizing, amount: p.amount, leverage: Math.min(MAX_LEVERAGE, p.leverage), stop: "", targets: [], trail: true, signalId: null, setup: null };
+  return { ...NOTHING, symbol, side: "long", sizing: p.sizing, amount: p.amount, leverage: Math.min(MAX_LEVERAGE, p.leverage) };
+};
+/** A stop where this coin usually does not get by chance, and a target worth twice what the stop costs. */
+const withExits = (d: Draft, market: number, move: number): Draft => {
+  const bare = { ...d, stop: "", targets: [] };
+  const next = { ...bare, stop: suggest(bare, "stop", market, move) };
+  const target = targetFor(next, market);
+  return { ...next, targets: target === null ? [] : [target] };
 };
 
 export function useOrder({ symbol, market, money, swing, act }: Input): Order {
-  const { mode } = prefs.use();
   const [draft, setRaw] = useState<Draft>(() => empty(symbol));
-  const [aim, setAimRaw] = useState<number | null>(savedAim);
-  const [room, setRoomRaw] = useState<Room | null>("normal");
   const [chosen, setChosen] = useState(false);
-  const [guessed, setGuessed] = useState(false);
+  /** Stop and target were placed before the candles were here, so nobody knew how far this coin moves. */
+  const [rough, setRough] = useState(false);
   /** One id for one planned trade: sending it again never opens a second. */
   const [orderId, setOrderId] = useState(() => crypto.randomUUID());
+  const plan = useMemo(() => planOf(draft, market, money), [draft, market, money]);
 
-  const simple = mode === "simple";
-  // The simple panel measures the size by the risk. Somebody who used amounts before starts at 1%.
-  const asked = useMemo(() => (simple && draft.sizing !== "risk" ? { ...draft, sizing: "risk" as const, amount: "1" } : draft), [simple, draft]);
-  const used = useMemo(() => (simple && chosen ? simplify(asked, aim, market, money) : asked), [simple, chosen, asked, aim, market, money]);
-  const plan = useMemo(() => planOf(used, market, money), [used, market, money]);
-
-  /** Changes what is on the screen. In the simple panel a moved stop or target is from then on the person's own. */
   const setDraft: Order["setDraft"] = (next) => {
-    const changed = typeof next === "function" ? next(used) : next;
-    if (simple) {
-      if (changed.stop !== used.stop) setRoomRaw(null);
-      if (changed.targets.join() !== used.targets.join()) setAimRaw(null);
-    }
+    const changed = typeof next === "function" ? next(draft) : next;
+    // From now on they are the person's own.
+    if (changed.stop !== draft.stop || changed.targets.join() !== draft.targets.join()) setRough(false);
     setRaw(changed);
   };
-  const setMode = (next: Mode) => {
-    if (next === mode) return;
-    // The plan goes along, so nothing on the chart jumps.
-    setRaw(used);
-    if (next === "simple") {
-      setChosen(used.stop !== "");
-      if (used.targets.length > 0) setAimRaw(null);
-      setRoomRaw(null);
-    }
-    prefs.set({ ...prefs.get(), mode: next });
-  };
-  const setRoom = (next: Room) => {
-    if (market === null) return;
-    const move = swing();
-    setRoomRaw(next);
-    setGuessed(move === 0);
-    setRaw({ ...used, stop: stopFor(used, market, move, next) });
-  };
-  // Chosen before the candles arrived: place the stop again as soon as they are here, unless it was moved by hand.
-  const rough = simple && chosen && guessed && room !== null;
   const settle = useEffectEvent(() => {
-    if (room !== null && swing() > 0) setRoom(room);
+    const move = swing();
+    if (market === null || move === 0) return;
+    setRough(false);
+    setRaw(withExits(draft, market, move));
   });
   useEffect(() => {
     if (!rough) return;
     const every = setInterval(() => settle(), 150);
     return () => clearInterval(every);
   }, [rough]);
-  const choose = (side: Draft["side"]) => {
-    if (market === null || (chosen && side === draft.side)) return;
-    const fresh: Draft = { ...asked, side, type: "market", price: "", stop: "", targets: [], signalId: null, setup: null };
-    const next = room ?? "normal";
+
+  const start = (d: Draft) => {
+    if (market === null) return;
     const move = swing();
-    setGuessed(move === 0);
-    setRoomRaw(next);
-    setAimRaw(aim ?? savedAim());
-    setRaw({ ...fresh, stop: stopFor(fresh, market, move, next) });
+    const price = d.type === "market" ? "" : d.price || firstPrice(d.type, d.side, market, move);
+    setRough(move === 0);
+    setRaw(withExits({ ...d, price }, market, move));
     setChosen(true);
   };
-  const pull: Order["pull"] = () => {
-    const first = used;
-    let last = first.amount;
-    return (factor, way) => {
-      const amount = resized(first, factor, money.balance, way);
-      // Most movements of a finger do not reach the next step, and then there is nothing to work out.
-      if (amount === last) return;
-      last = amount;
-      setDraft((old) => ({ ...old, amount }));
-    };
+  const choose = (side: Draft["side"]) => {
+    if (market === null) return;
+    if (chosen) setRaw(reshaped(draft, { side }, market, swing()));
+    else start({ ...draft, side });
+  };
+  const retype = (type: PaperOrderType) => {
+    if (chosen && market !== null) setRaw(reshaped(draft, { type }, market, swing()));
+    else setRaw({ ...draft, type, price: "" });
+  };
+  const add: Order["suggest"] = (kind) => {
+    if (market === null) return;
+    const price = kind === "target" && draft.targets.length === 0 ? targetFor(draft, market) : null;
+    const at = price ?? suggest(draft, kind, market, swing());
+    setDraft({ ...draft, ...(kind === "stop" ? { stop: at } : { targets: [...draft.targets, at] }) });
   };
   const clear = () => {
-    setRaw({ ...asked, type: "market", price: "", stop: "", targets: [], signalId: null, setup: null });
-    setRoomRaw("normal");
-    setAimRaw(savedAim());
+    setRaw({ ...draft, ...NOTHING });
+    setRough(false);
     setChosen(false);
   };
   const place = async () => {
-    if (!(await act("open", (c) => c.open(orderId, orderOf(used, plan))))) return null;
+    if (!(await act("open", (c) => c.open(orderId, orderOf(draft, plan))))) return null;
     setOrderId(crypto.randomUUID());
-    prefs.set({ ...prefs.get(), sizing: used.sizing, amount: used.amount, ...(simple ? aim !== null && { aim } : { leverage: used.leverage }) });
+    prefs.set({ ...prefs.get(), sizing: draft.sizing, amount: draft.amount, leverage: draft.leverage });
     clear();
-    return used.type;
+    return draft.type;
+  };
+  const fill: Order["fill"] = (make) => {
+    const next = make(draft);
+    if (next.stop === "" && next.targets.length === 0) return start(next);
+    setRaw(next);
+    setRough(false);
+    setChosen(true);
   };
 
-  return {
-    mode, setMode, draft: used, setDraft, plan, aim, setAim: setAimRaw, room, setRoom, rough, pull, chosen, choose, clear, place,
-    fill: (make) => {
-      const next = make(asked);
-      setRaw(next);
-      setChosen(next.stop !== "");
-      setRoomRaw(null);
-      setAimRaw(next.targets.length > 0 ? null : savedAim());
-    },
-  };
+  return { draft, setDraft, plan, chosen, choose, retype, suggest: add, fill, clear, place };
 }

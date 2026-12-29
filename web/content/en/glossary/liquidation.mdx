@@ -1,0 +1,45 @@
+---
+title: "Liquidation price: how to estimate it in INR"
+description: "Liquidation closes your futures trade by force. Estimate your liquidation price in rupees in three steps, and see why the real price comes a little sooner."
+slug: "liquidation"
+locale: "en"
+type: "glossary"
+level: "intermediate"
+order: 23
+updated: "2026-12-29"
+status: "draft"
+related: ["lessons/leverage-and-liquidation", "glossary/margin", "glossary/leverage", "glossary/funding-rate", "glossary/stop-loss"]
+group: "market"
+chart: "Entry at ₹200 with a red line at ₹177. A leverage dial turns up and the red line jumps closer to the price."
+---
+
+You do not decide when this trade ends. A computer does, at 3 am, without asking.
+
+**Liquidation is when the exchange closes your leveraged trade by force, because your margin is nearly used up.** You lose the margin. In spot trading without borrowing there is no liquidation.
+
+## Estimate it in three steps
+
+A coin is at ₹200. You buy with 8x leverage.
+
+1. **100 ÷ 8 = 12.5%.** This is the move that eats your whole margin.
+2. **Subtract the buffer.** Exchanges keep a "maintenance margin". It varies. Say 1%. Now it is 11.5%.
+3. **₹200 minus 11.5% = ₹177.**
+
+So near ₹177 the trade is gone. If you had bet on a fall, it would be near ₹223.
+
+This is a rough estimate. Your exchange's own number, after fees and funding, is the one that counts.
+
+## Things that move it closer
+
+- [Funding payments](/academy/glossary/funding-rate) taken from your margin.
+- Fees.
+- Opening more trades on cross margin.
+- Large positions, which often need a bigger buffer.
+
+## Adding margin: help or trap?
+
+Adding money moves the liquidation price away. It also means more money in a trade that is going wrong. If adding margin was not in your [plan](/academy/trading-plan) before you entered, it is hope, not a plan.
+
+## Stop first, liquidation never
+
+In this example, a sensible stop sits far before ₹177. If you need a stop below ₹177, your leverage is too high for your idea. The sum is telling you something.

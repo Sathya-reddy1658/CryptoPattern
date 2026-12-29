@@ -1,0 +1,286 @@
+{
+  "note": "Shares and moves are fractions. Period 17 Aug 2017 to 30 Sep 2026 unless a year is named.",
+  "BTCUSDT": {
+    "days": 3332,
+    "greenDays": 0.5117,
+    "green4h": 0.5137,
+    "medianRange": {
+      "4h": 0.0146,
+      "1d": 0.0401,
+      "1d_since2024": 0.0327
+    },
+    "dayFellFromOpenBy": {
+      "1pct": {
+        "days": 2213,
+        "share": 0.6642
+      },
+      "2pct": {
+        "days": 1399,
+        "share": 0.4199
+      },
+      "4pct": {
+        "days": 607,
+        "share": 0.1822
+      },
+      "5pct": {
+        "days": 416,
+        "share": 0.1248
+      },
+      "10pct": {
+        "days": 93,
+        "share": 0.0279
+      },
+      "20pct": {
+        "days": 10,
+        "share": 0.003
+      }
+    },
+    "dayRoseFromOpenBy": {
+      "1pct": {
+        "days": 2147,
+        "share": 0.6444
+      },
+      "2pct": {
+        "days": 1356,
+        "share": 0.407
+      },
+      "4pct": {
+        "days": 580,
+        "share": 0.1741
+      },
+      "5pct": {
+        "days": 413,
+        "share": 0.1239
+      },
+      "10pct": {
+        "days": 83,
+        "share": 0.0249
+      },
+      "20pct": {
+        "days": 5,
+        "share": 0.0015
+      }
+    },
+    "since2024": {
+      "days": 1004,
+      "fell": {
+        "1pct": {
+          "days": 583,
+          "share": 0.5807
+        },
+        "2pct": {
+          "days": 336,
+          "share": 0.3347
+        },
+        "4pct": {
+          "days": 116,
+          "share": 0.1155
+        },
+        "5pct": {
+          "days": 61,
+          "share": 0.0608
+        },
+        "10pct": {
+          "days": 6,
+          "share": 0.006
+        },
+        "20pct": {
+          "days": 0,
+          "share": 0
+        }
+      },
+      "rose": {
+        "1pct": {
+          "days": 586,
+          "share": 0.5837
+        },
+        "2pct": {
+          "days": 319,
+          "share": 0.3177
+        },
+        "4pct": {
+          "days": 101,
+          "share": 0.1006
+        },
+        "5pct": {
+          "days": 65,
+          "share": 0.0647
+        },
+        "10pct": {
+          "days": 6,
+          "share": 0.006
+        },
+        "20pct": {
+          "days": 0,
+          "share": 0
+        }
+      }
+    },
+    "trend4h": {
+      "rising": 0.4512,
+      "falling": 0.4033,
+      "neither": 0.1456
+    },
+    "followingTrendWorked": 0.4719,
+    "followingTrendFailed": 0.44,
+    "tradedValueShareByUtcSlot": {
+      "0": 0.1482,
+      "4": 0.1351,
+      "8": 0.1547,
+      "12": 0.2312,
+      "16": 0.19,
+      "20": 0.1408
+    },
+    "deepestFallFromPeak": {
+      "share": 0.8406,
+      "low": "2018-12-15"
+    },
+    "oneDayWorst": {
+      "date": "2020-03-12",
+      "fromOpen": -0.4442
+    }
+  },
+  "ETHUSDT": {
+    "days": 3332,
+    "greenDays": 0.5108,
+    "green4h": 0.5076,
+    "medianRange": {
+      "4h": 0.0197,
+      "1d": 0.0532,
+      "1d_since2024": 0.0454
+    },
+    "dayFellFromOpenBy": {
+      "1pct": {
+        "days": 2443,
+        "share": 0.7332
+      },
+      "2pct": {
+        "days": 1775,
+        "share": 0.5327
+      },
+      "4pct": {
+        "days": 918,
+        "share": 0.2755
+      },
+      "5pct": {
+        "days": 667,
+        "share": 0.2002
+      },
+      "10pct": {
+        "days": 182,
+        "share": 0.0546
+      },
+      "20pct": {
+        "days": 23,
+        "share": 0.0069
+      }
+    },
+    "dayRoseFromOpenBy": {
+      "1pct": {
+        "days": 2396,
+        "share": 0.7191
+      },
+      "2pct": {
+        "days": 1745,
+        "share": 0.5237
+      },
+      "4pct": {
+        "days": 874,
+        "share": 0.2623
+      },
+      "5pct": {
+        "days": 620,
+        "share": 0.1861
+      },
+      "10pct": {
+        "days": 141,
+        "share": 0.0423
+      },
+      "20pct": {
+        "days": 15,
+        "share": 0.0045
+      }
+    },
+    "since2024": {
+      "days": 1004,
+      "fell": {
+        "1pct": {
+          "days": 686,
+          "share": 0.6833
+        },
+        "2pct": {
+          "days": 467,
+          "share": 0.4651
+        },
+        "4pct": {
+          "days": 221,
+          "share": 0.2201
+        },
+        "5pct": {
+          "days": 146,
+          "share": 0.1454
+        },
+        "10pct": {
+          "days": 24,
+          "share": 0.0239
+        },
+        "20pct": {
+          "days": 3,
+          "share": 0.003
+        }
+      },
+      "rose": {
+        "1pct": {
+          "days": 699,
+          "share": 0.6962
+        },
+        "2pct": {
+          "days": 478,
+          "share": 0.4761
+        },
+        "4pct": {
+          "days": 187,
+          "share": 0.1863
+        },
+        "5pct": {
+          "days": 117,
+          "share": 0.1165
+        },
+        "10pct": {
+          "days": 19,
+          "share": 0.0189
+        },
+        "20pct": {
+          "days": 3,
+          "share": 0.003
+        }
+      }
+    },
+    "trend4h": {
+      "rising": 0.444,
+      "falling": 0.4068,
+      "neither": 0.1491
+    },
+    "followingTrendWorked": 0.4737,
+    "followingTrendFailed": 0.441,
+    "tradedValueShareByUtcSlot": {
+      "0": 0.1524,
+      "4": 0.1364,
+      "8": 0.1552,
+      "12": 0.228,
+      "16": 0.1878,
+      "20": 0.1402
+    },
+    "deepestFallFromPeak": {
+      "share": 0.9432,
+      "low": "2018-12-15"
+    },
+    "oneDayWorst": {
+      "date": "2017-08-22",
+      "fromOpen": -0.5508
+    }
+  },
+  "settings": {
+    "costs": 0.003
+  }
+}

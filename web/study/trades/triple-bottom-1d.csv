@@ -1,0 +1,2 @@
+coin,signal_candle_utc,expected,entry,target,stop,exit,exit_candle_utc,outcome,move_before_costs
+ETHUSDT,2024-05-20T00:00Z,up,3661.79,3967.08,3356.5,3967.08,2024-05-27T00:00Z,worked,0.08337

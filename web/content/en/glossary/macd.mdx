@@ -1,0 +1,38 @@
+---
+title: "MACD: two averages racing on one little panel"
+description: "MACD looks like mission control but it is only a subtraction. Build it with three numbers, learn what the crossover says, and why it always arrives late."
+slug: "macd"
+locale: "en"
+type: "glossary"
+level: "intermediate"
+order: 28
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/moving-average", "glossary/divergence", "glossary/rsi", "lessons/indicators", "glossary/confluence"]
+group: "indicators"
+chart: "Below the price, a fast line and a slow line weave around zero. Bars between them shrink, flip colour and grow as the lines cross."
+---
+
+Two lines, some coloured bars, and a name that sounds like a burger. Under the hood it is one subtraction.
+
+**MACD** takes a fast [moving average](/academy/glossary/moving-average) of price and subtracts a slow one. The usual setting uses 12 and 26 candles.
+
+- **MACD line:** fast average minus slow average
+- **Signal line:** a 9-candle average of the MACD line
+- **Bars (histogram):** the gap between those two lines
+
+## With numbers
+
+Fast average ₹104, slow average ₹101. MACD = **3**. If the signal line is at 2.2, the bar is 0.8 tall. Positive and growing means the recent push is getting stronger.
+
+## How traders use it
+
+- MACD line crosses above the signal line: momentum is turning up.
+- Both lines above zero: the fast average is above the slow one, so the recent trend is up.
+- Bars shrinking: the push is fading, though price may still rise.
+
+## Why it is late
+
+It is an average of averages. By the time it crosses, part of the move has already happened. In a [sideways market](/academy/glossary/sideways-market) it crosses again and again and each cross means nothing.
+
+We have not tested MACD, so we will not tell you it "works". Use it to describe a move you can already see, not to discover one.

@@ -1,0 +1,60 @@
+{
+  "title": "PRO",
+  "hero": "Har open signal. Kuch dhundhla nahi.",
+  "sub": "Signal wahi, stop wahi, loss bhi wahi. PRO mein bas sab kuch live rehte hue dikhta hai.",
+  "needsOwner": "Owner to confirm: prices, how many open signals are free, and any extra PRO feature. Nothing is listed here that the backend does not already support.",
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price": "₹0",
+      "line": "Sab seekho. Hamara record dekho.",
+      "features": [
+        "Poora Zero to Pro course",
+        "45 pattern 3D mein, test result ke saath",
+        "Glossary, guides aur calculators",
+        "Chune hue open signals poore",
+        "Har band signal, jeeta ya haara"
+      ],
+      "button": {
+        "label": "Free shuru karo",
+        "href": "/hinglish/academy"
+      }
+    },
+    {
+      "id": "pro",
+      "name": "PRO",
+      "priceMonthly": "[OWNER: monthly price]",
+      "priceYearly": "[OWNER: yearly price]",
+      "line": "Unke liye jinhe stop lagana aata hai.",
+      "features": [
+        "Free wala sab kuch",
+        "Har open signal poora: entry, stop, target, wajah",
+        "Trade chalte waqt stop kahan gaya, saamne"
+      ],
+      "button": {
+        "label": "Waitlist mein aao",
+        "href": "#waitlist"
+      }
+    }
+  ],
+  "waitlist": {
+    "title": "Abhi bik nahi raha",
+    "text": "Email chhod do. PRO khulega to ek message. Abhi koi payment nahi, koi seat khatam nahi ho rahi.",
+    "email": "Tumhara email",
+    "consent": "Iske baare mein email karo. Main 18 ya usse upar hoon.",
+    "button": "Waitlist mein aao",
+    "done": "Ho gaya. Ek baar likhenge.",
+    "error": "Gaya nahi. Phir try karo.",
+    "badEmail": "Email address check karo"
+  },
+  "honest": {
+    "title": "PRO ke paise kab nahi dene chahiye",
+    "items": [
+      "Risk wala episode nahi dekha. Free hai. Pehle woh dekho.",
+      "Fees tumhare trading ke paise ka bada hissa kha jaye.",
+      "Purana loss wapas laane ke liye chahiye.",
+      "Lagta hai apna kharcha khud nikaal lega. Zaroori nahi."
+    ]
+  }
+}

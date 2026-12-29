@@ -1,0 +1,41 @@
+---
+title: "Open interest: how many bets are still alive?"
+description: "Volume counts trades. Open interest counts futures bets nobody has closed yet. See the difference with two traders and what rising numbers can mean."
+slug: "open-interest"
+locale: "en"
+type: "glossary"
+level: "advanced"
+order: 33
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/volume", "glossary/perpetual-futures", "glossary/funding-rate", "glossary/long-and-short", "glossary/liquidation"]
+group: "volume"
+chart: "Pairs of long and short tokens link up and a counter rises. When both sides leave, the pair dissolves and the counter drops."
+---
+
+A restaurant can serve 300 people in a day and have only 12 at the tables right now. Volume is the 300. Open interest is the 12.
+
+**Open interest** (OI) is the number of futures positions that are open and not yet closed. Every one has two sides, a long and a short.
+
+## Watch it move
+
+1. Asha opens a long of 1 coin. Vikram takes the short. **OI = 1.**
+2. Asha sells her position to Neel, who is new. The bet changed hands. **OI = 1.**
+3. Neel and Vikram both close with each other. **OI = 0.**
+
+Three trades happened, so volume was 3. (All three people are invented.)
+
+## How traders read it
+
+| Price | OI | A common reading |
+|---|---|---|
+| Up | Up | New money is joining |
+| Up | Down | Shorts are closing, not many new buyers |
+| Down | Up | New shorts are arriving |
+| Down | Down | Longs are leaving |
+
+It is a story that fits, not a proof. We have not tested it.
+
+## The mistake
+
+"OI is high, so price will rise." OI never says which side is right, because both sides are always equal. What a high number does tell you: many people are exposed, so a sharp move can trigger a lot of [liquidations](/academy/glossary/liquidation).

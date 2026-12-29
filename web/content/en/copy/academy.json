@@ -1,0 +1,79 @@
+{
+  "hub": {
+    "title": "Zero to Pro",
+    "hero": "You're 20 episodes from reading any chart.",
+    "sub": "Free. No sign-up to watch. Start with one candle and finish with a plan you wrote yourself.",
+    "start": "Start episode 1",
+    "continue": "Continue episode {n}",
+    "done": "{n} of 20 done",
+    "signInNote": "Sign in to keep your progress on every device",
+    "side": {
+      "patterns": {
+        "title": "45 patterns in 3D",
+        "href": "/academy/patterns"
+      },
+      "glossary": {
+        "title": "65 words, no jargon",
+        "href": "/academy/glossary"
+      },
+      "guides": {
+        "title": "Guides and scam checks",
+        "href": "/academy/guides"
+      }
+    }
+  },
+  "lesson": {
+    "episode": "Episode {n}",
+    "videoSoon": "Video coming. The notes below are complete.",
+    "markDone": "Mark as done",
+    "done": "Done",
+    "next": "Next episode",
+    "previous": "Previous",
+    "notes": "Notes",
+    "replay": "Play the chart again"
+  },
+  "patterns": {
+    "hero": "45 shapes the market keeps drawing",
+    "sub": "Spin it, build it, then see how often it really worked.",
+    "search": "Search a pattern",
+    "page": {
+      "build": "Build it",
+      "flat": "Flat chart",
+      "model": "Clean model, not real prices",
+      "record": "Our nine-year test",
+      "cases": "Cases",
+      "worked": "Worked",
+      "failed": "Failed",
+      "unclear": "Neither",
+      "chance": "By chance",
+      "average": "Average after costs",
+      "tooFew": "Too few cases to judge",
+      "period": "Bitcoin and Ethereum, 4-hour candles, Aug 2017 to Sep 2026. The past, not a promise.",
+      "realFail": "Watch it fail for real",
+      "realWork": "Watch it work",
+      "entry": "Entry",
+      "stop": "Stop",
+      "target": "Target"
+    }
+  },
+  "glossary": {
+    "hero": "Sound like you've been here a while",
+    "sub": "65 trading words, each with a chart and a small sum.",
+    "search": "Search a word",
+    "groups": {
+      "candles": "Candles",
+      "levels": "Levels",
+      "trend": "Trend",
+      "volume": "Volume",
+      "smart-money": "Smart money",
+      "trade": "Running a trade",
+      "indicators": "Indicators",
+      "market": "The market itself"
+    }
+  },
+  "guides": {
+    "hero": "The stuff nobody tells you on day one",
+    "sub": "Money, tax, time, mistakes and the scams that find beginners first.",
+    "safetyTitle": "Before you trust anyone"
+  }
+}

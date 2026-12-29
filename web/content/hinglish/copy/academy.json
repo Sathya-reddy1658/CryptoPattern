@@ -1,0 +1,79 @@
+{
+  "hub": {
+    "title": "Zero to Pro",
+    "hero": "Bas 20 episode, phir har chart kuch bolega.",
+    "sub": "Free. Dekhne ke liye sign-up nahi. Ek candle se shuru, apne likhe plan par khatam.",
+    "start": "Episode 1 shuru karo",
+    "continue": "Episode {n} jaari rakho",
+    "done": "20 mein se {n} ho gaye",
+    "signInNote": "Sign in karo, progress har phone par milegi",
+    "side": {
+      "patterns": {
+        "title": "45 pattern, 3D mein",
+        "href": "/hinglish/academy/patterns"
+      },
+      "glossary": {
+        "title": "65 shabd, seedhi bhasha",
+        "href": "/hinglish/academy/glossary"
+      },
+      "guides": {
+        "title": "Guides aur scam check",
+        "href": "/hinglish/academy/guides"
+      }
+    }
+  },
+  "lesson": {
+    "episode": "Episode {n}",
+    "videoSoon": "Video aa raha hai. Neeche notes poore hain.",
+    "markDone": "Ho gaya",
+    "done": "Ho gaya",
+    "next": "Agla episode",
+    "previous": "Pichhla",
+    "notes": "Notes",
+    "replay": "Chart phir se chalao"
+  },
+  "patterns": {
+    "hero": "45 shape jo market baar baar banata hai",
+    "sub": "Ghumao, banao, phir dekho asli mein kitni baar chala.",
+    "search": "Pattern dhoondho",
+    "page": {
+      "build": "Banao",
+      "flat": "Seedha chart",
+      "model": "Saaf model, asli price nahi",
+      "record": "Hamara nau saal ka test",
+      "cases": "Case",
+      "worked": "Chala",
+      "failed": "Fail",
+      "unclear": "Na idhar na udhar",
+      "chance": "Tukke se",
+      "average": "Kharche ke baad average",
+      "tooFew": "Faisle ke liye case bahut kam",
+      "period": "Bitcoin aur Ethereum, 4-hour candle, Aug 2017 se Sep 2026. Beeta hua kal, vaada nahi.",
+      "realFail": "Asli mein fail hote dekho",
+      "realWork": "Chalte hue dekho",
+      "entry": "Entry",
+      "stop": "Stop",
+      "target": "Target"
+    }
+  },
+  "glossary": {
+    "hero": "Aise baat karo jaise saalon se yahan ho",
+    "sub": "65 trading shabd, har ek ke saath chart aur chhota hisaab.",
+    "search": "Shabd dhoondho",
+    "groups": {
+      "candles": "Candles",
+      "levels": "Levels",
+      "trend": "Trend",
+      "volume": "Volume",
+      "smart-money": "Smart money",
+      "trade": "Trade chalana",
+      "indicators": "Indicators",
+      "market": "Market khud"
+    }
+  },
+  "guides": {
+    "hero": "Jo pehle din koi nahi batata",
+    "sub": "Paisa, tax, time, galtiyan, aur woh scam jo naye logon ko sabse pehle dhoondhte hain.",
+    "safetyTitle": "Kisi par bharosa karne se pehle"
+  }
+}

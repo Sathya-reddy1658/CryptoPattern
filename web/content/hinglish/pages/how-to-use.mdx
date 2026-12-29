@@ -1,0 +1,91 @@
+---
+title: "Crypto signal kaise use karein, step by step"
+description: "Ek example signal aur uske chaar ending, rupaye mein. Size kaise nikaalein, order kaise lagayein, stop kab hilayein, aur kab haath jeb mein rakhein."
+slug: "how-to-use"
+locale: "hinglish"
+type: "pages"
+level: "beginner"
+order: 1
+updated: "2026-12-29"
+status: "draft"
+related: ["guides/managing-an-open-trade", "glossary/position-size", "lessons/entries-stops-targets", "safety/fake-signal-groups"]
+---
+
+Phone baja. Signal aaya. Das second tak lagta hai "aaj to set hai". Phir asli sawaal: *bhai, dabana kya hai?*
+
+Yeh. Isi order mein.
+
+## Pehle signal ko khol ke dekho
+
+Example hai, prices banaye hue hain.
+
+> **BTC/USDT, LONG, 4h.** Entry 60,000. Stop 58,800. TP1 61,200. TP2 62,400. TP3 64,200.
+> **Kyun:** bull flag, flag ke upar pehla close.
+
+| Line | Matlab |
+|---|---|
+| LONG | Price upar jaane ki ummeed. SHORT iska ulta, aur uske liye futures lagta hai |
+| Entry | Trade yahan se shuru. "Aas paas" nahi, yahin |
+| Stop | Yahan aaya to idea galat tha. Bahar, bina behes |
+| TP1, TP2, TP3 | Teen jagah jahan thoda thoda paisa nikaalna hai |
+| Kyun | Setup kya hai. Chart par khud na dikhe to trade chhod do |
+
+## Step 1: Signal zinda hai ya nikal gaya?
+
+Abhi ka price dekho. Entry se aage bhaag gaya? To tumhare liye khatam. Ab stop door hai, target paas, aur poora hisaab ulta. Jaane do. Metro chhooti hai, zindagi nahi.
+
+**Waiting** matlab entry abhi aayi nahi. **Active** matlab aa gayi.
+
+## Step 2: Size nikaalo
+
+"Kitna kamaunga" baad mein. Pehle yeh: **is trade mein kitna gaya to raat ko neend aa jayegi?** Maan lo ₹500.
+
+- Entry se stop: 2%. Fees: lagbhag 0.2%. Total 2.2%.
+- ₹500 ÷ 2.2% = lagbhag **₹22,700**. Yahi trade ka size.
+
+Account isse chhota hai? Kam lagao, ya chhod do. Size poora karne ke liye leverage mat uthao. Hisaab [calculator](/hinglish/tools) kar dega.
+
+## Step 3: Sab kuch ek saath lagao
+
+1. Entry par limit order.
+2. Turant stop. "Ek minute mein lagata hoon" wala minute sabse mehnga hota hai.
+3. Teen target: aadhe coin TP1 par, chauthai TP2 par, chauthai TP3 par.
+
+Har platform par yeh sab ek saath nahi lagta. Trade se pehle pata kar lo, trade ke beech mein nahi.
+
+## Step 4: Stop hilao, phir haath hatao
+
+- TP1 laga? Stop entry par.
+- TP2 laga? Stop TP1 par.
+- Aur kuch hua? Kuch mat karo. Sach mein, kuch nahi.
+
+## Chaar ending
+
+Wahi example, ₹22,700 ka trade, fees kaat ke.
+
+| Kya hua | Result |
+|---|---|
+| Seedha stop par | **-₹499** |
+| TP1, phir wapas entry par | **+₹182** |
+| TP1, TP2, phir TP1 par wapas | **+₹522** |
+| Teeno target | **+₹806** |
+
+Pehli line dobara padho. Woh number dekh ke pet mein kuch hua? To size bada hai. Aur market kood jaye to asli exit line se kharab bhi ho sakta hai.
+
+## Acche signal ka kabaada karne ke paanch tareeke
+
+1. "Abhi bhi upar ja raha hai" bol ke late ghusna.
+2. Price stop ke paas aaya to stop ko peeche khiskana.
+3. Loss ke baad size double.
+4. Pehli hari candle par sab bech dena, aur har loser ko stop tak pakad ke rakhna.
+5. Ek saath 11 signal. Bitcoin gira to aksar gyarah ke gyarah girte hain.
+
+## Hum yeh kabhi nahi karte
+
+Pehle message nahi karte. Paisa, coin, password, OTP ya exchange ki key nahi maangte. Tumhari taraf se trade nahi karte. "Hum" aisa kuch karein to [woh scammer hai](/hinglish/academy/guides/fake-signal-groups).
+
+## Aaj tak trade nahi kiya?
+
+To yahan se shuru mat karo. [Ek candle](/hinglish/academy/reading-candles) se karo. Phir kuch signal kaagaz par follow karo, ₹0 laga ke, aur likho kaise khatam hue. [Results page](/hinglish/results) se mila lena.
+
+Yeh seekhne ke liye hai, financial advice nahi. Button tum dabaoge, to trade bhi tumhara.

@@ -82,9 +82,11 @@ export function ShapeStory({ words: w, flag, example, locale }: { words: HomeWor
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, W, H);
       const k = Math.min(1, Math.floor(c.at));
-      const [from, end, low, high] = VIEWS[k].map((v, i) => mix(v, VIEWS[k + 1][i], c.at - k));
+      const [from, end, low, ceiling] = VIEWS[k].map((v, i) => mix(v, VIEWS[k + 1][i], c.at - k));
       // On a phone the names of the prices need more room beside the shape.
-      const to = end + (W < 700 ? 13 * (1 - Math.abs(c.at - 1)) : 0);
+      const to = end + (W < 700 ? 19 * (1 - Math.abs(c.at - 1)) : 0);
+      // And in the first step the line that explains a bar stands above the shape.
+      const high = ceiling + (W < 700 ? 7.5 * Math.max(0, 1 - c.at) : 0);
       const x = (i: number) => ((i + 0.5 - from) / (to - from)) * W;
       const y = (v: number) => (1 - (v - low) / (high - low)) * H;
       const wide = (W / (to - from)) * 0.66;
@@ -212,7 +214,7 @@ export function ShapeStory({ words: w, flag, example, locale }: { words: HomeWor
               <div key={s.name} hidden={i !== step} className="shape-now">
                 <div>
                   <h3 className="big-3">{s.big}</h3>
-                  <p className="mt-2 max-w-[46ch] text-lg leading-snug md:text-xl">{i === 2 && trade?.over ? fill(w[trade.way], { loss: `₹${Math.abs(Math.round(results.lose))}` }) : s.text}</p>
+                  <p className="mt-2 max-w-[46ch] text-lg leading-snug md:text-xl">{i === 2 && trade?.over ? fill(w[trade.way], { loss: `₹${Math.abs(Math.round(results.lose))}` }) : fill(s.text, { n: Math.round((flag.worked ?? 0) * flag.cases), all: flag.cases })}</p>
                 </div>
                 {i === 2 && (
                   <div className="shape-trade num">

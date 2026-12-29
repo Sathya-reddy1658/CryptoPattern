@@ -16,13 +16,17 @@ const NEAR = [58_350, 60_750];
 const FAR = [57_900, 65_000];
 const [SIZE, FEES] = [22_700, 0.002];
 /** Where the price is while the page scrolls: up to the entry, down close to the stop, then to the targets, then over to the visitor. */
-const ROAD: [number, number][] = [[0, 59_250], [0.08, 59_500], [0.17, 60_000], [0.26, 60_350], [0.4, 58_950], [0.47, 59_100], [0.58, 61_200], [0.64, 61_000], [0.72, 62_400], [0.77, 62_200], [0.86, 64_200], [0.94, 60_700], [1, 60_700]];
+const ROAD: [number, number][] = [[0, 59_250], [0.08, 59_500], [0.17, 60_000], [0.26, 60_350], [0.4, STOP], [0.499, STOP], [0.5, 60_050], [0.58, 61_200], [0.64, 61_000], [0.72, 62_400], [0.77, 62_200], [0.86, 64_200], [0.94, 60_700], [1, 60_700]];
 const roadAt = (t: number) => {
   const i = Math.max(1, ROAD.findIndex(([at]) => at >= t));
   const [[a, from], [b, to]] = [ROAD[i - 1], ROAD[i]];
   return from + (to - from) * smooth(ramp(t, a, b));
 };
-const beatAt = (t: number) => (t < 0.24 ? 0 : t < 0.5 ? 1 : t < 0.89 ? 2 : 3);
+const TURN = 0.5;
+const HAND = 0.89;
+/** The plan sells half at the first target and a quarter at each of the next two. */
+const PARTS = [0.5, 0.25, 0.25];
+const beatAt = (t: number) => (t < 0.24 ? 0 : t < TURN ? 1 : t < HAND ? 2 : 3);
 const POINTS = 90;
 const rand = seeded(77);
 /** Small moves of a real market, so the line never looks like stairs. */
@@ -34,6 +38,7 @@ export function PriceRide({ words: w, example }: { words: HomeWords["signal"]; e
   const [beat, setBeat] = useState(3);
   const [price, setPrice] = useState(60_700);
   const [zoom, setZoom] = useState(1);
+  const [sold, setSold] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const chart = useRef<HTMLDivElement>(null);
   const trace = useRef<SVGPathElement>(null);
@@ -53,7 +58,13 @@ export function PriceRide({ words: w, example }: { words: HomeWords["signal"]; e
     const l = live.current;
     if (l.held || (l.own && Math.abs(pin - l.at) < 0.04)) return;
     l.own = false;
+    // The stop ended the first trade. What follows is another day, so the line starts afresh.
+    // The visitor's own turn starts afresh too.
+    if (l.at < TURN !== pin < TURN || (l.at < HAND) !== (pin < HAND)) l.past = start;
     l.at = pin;
+    // Counted from the price as it is shown, so the words and the number always agree.
+    const best = Math.max(roadAt(pin), ...ROAD.filter(([at]) => at >= TURN && at <= pin).map(([, v]) => v));
+    setSold(pin < TURN ? 0 : TARGETS.filter((t) => Math.round(best / 10) * 10 >= t).length);
     l.zoom = smooth(ramp(pin, 0.46, 0.56));
     setZoom(l.zoom);
     show(roadAt(pin));
@@ -105,10 +116,12 @@ export function PriceRide({ words: w, example }: { words: HomeWords["signal"]; e
   const bought = beat > 0 || price >= ENTRY - 20;
   const out = bought && price <= STOP;
   const done = price >= LAST;
-  const result = bought ? Math.round(SIZE * (Math.min(LAST, Math.max(STOP, price)) / ENTRY - 1 - FEES)) : 0;
+  const at = Math.min(LAST, Math.max(STOP, price));
+  const planned = beat === 2 ? TARGETS.reduce((sum, t, i) => sum + PARTS[i] * (i < sold ? t : at), 0) : at;
+  const result = bought ? Math.round(SIZE * (planned / ENTRY - 1 - FEES)) : 0;
   const lean = bought ? (price - ENTRY) / (price > ENTRY ? LAST - ENTRY : ENTRY - STOP) : 0;
   const lines = [
-    ...TARGETS.map((v, i) => ({ v, tone: "var(--up)", name: i ? "" : w.profit, term: `TP${i + 1}`, from: 2 })),
+    ...TARGETS.map((v, i) => ({ v, tone: "var(--up)", name: w.sell[i], term: `TP${i + 1}`, from: 2 })),
     { v: ENTRY, tone: "var(--gold)", name: w.in, term: w.inTerm, from: 0 },
     { v: STOP, tone: "var(--down-text)", name: w.out, term: w.outTerm, from: 1 },
   ];
@@ -136,7 +149,7 @@ export function PriceRide({ words: w, example }: { words: HomeWords["signal"]; e
               {result > 0 ? "+" : result < 0 ? "−" : ""}₹{Math.abs(result).toLocaleString("en-IN")}
             </p>
             <p className="min-h-[3em] max-w-[30ch] text-base font-semibold" aria-live={beat === 3 ? "polite" : "off"}>
-              {!bought ? w.waiting : beat === 0 ? w.bought : out ? w.stopped : done ? w.done : w.now}
+              {!bought ? w.waiting : beat === 0 ? w.bought : beat === 2 ? w.parts[sold] : out ? w.stopped : done ? w.done : w.now}
             </p>
           </div>
         </div>
@@ -150,7 +163,7 @@ export function PriceRide({ words: w, example }: { words: HomeWords["signal"]; e
           {lines.map((l) => (
             <p key={l.v} className="price-level" data-on={beat >= l.from} style={{ top: `${top(l.v)}%`, "--tone": l.tone } as CSSProperties}>
               <span>
-                <strong>{l.name}</strong> <em>{l.term}</em> {l.v.toLocaleString("en-US")}
+                <strong>{l.name}</strong> <em>{l.term}</em> ${l.v.toLocaleString("en-US")}
               </span>
             </p>
           ))}
@@ -170,7 +183,7 @@ export function PriceRide({ words: w, example }: { words: HomeWords["signal"]; e
             <span>↕</span>
             <b>
               <small>{w.price}</small>
-              {price.toLocaleString("en-US")}
+              ${price.toLocaleString("en-US")}
             </b>
           </button>
         </div>

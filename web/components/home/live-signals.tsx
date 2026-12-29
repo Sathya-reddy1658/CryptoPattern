@@ -90,7 +90,7 @@ export function LiveSignals({ copy, words: w, board, boardWords, locale, first }
         <div ref={slot} className="relative w-full max-w-md max-lg:mx-auto">
           <dl className="ticket num">
             <div className="ticket-head">
-              <dt className="display text-4xl">BTC</dt>
+              <dt className="display text-4xl">Bitcoin</dt>
               <dd className="tag tag-example">{board.example}</dd>
             </div>
             <div style={{ "--tone": "var(--up)" } as CSSProperties}>
@@ -98,20 +98,20 @@ export function LiveSignals({ copy, words: w, board, boardWords, locale, first }
                 {w.profit} <small>{w.profitTerm}</small>
               </dt>
               <dd className="ticket-three">
-                <span>61,200</span> <span>62,400</span> <span>64,200</span>
+                <span>$61,200</span> <span>$62,400</span> <span>$64,200</span>
               </dd>
             </div>
             <div style={{ "--tone": "var(--gold)" } as CSSProperties}>
               <dt>
                 {w.in} <small>{w.inTerm}</small>
               </dt>
-              <dd>60,000</dd>
+              <dd>$60,000</dd>
             </div>
             <div style={{ "--tone": "var(--down-text)" } as CSSProperties}>
               <dt>
                 {w.out} <small>{w.outTerm}</small>
               </dt>
-              <dd>58,800</dd>
+              <dd>$58,800</dd>
             </div>
           </dl>
           <span ref={shock} aria-hidden className="shock" />
@@ -147,15 +147,20 @@ function Board({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene
   // One that can be read in full comes first, so the first line explains the rest.
   const lead = all.find((s) => !s.locked && isOpen(s)) ?? all.find((s) => !s.locked);
   const rest = all.filter((s) => s !== lead);
+  // The finished one shows a loss if there is one: a win as the only result would look like a promise.
+  const ended = rest.filter((s) => !s.locked && !isOpen(s) && s.status !== "waiting");
+  const lost = ended.filter((s) => !s.locked && (s.resultAfterFees ?? 0) < 0);
+  // One that ended at its stop explains itself: the loss is the distance drawn on the bar.
+  const over = lost.find((s) => s.status === "stopped") ?? lost[0] ?? ended[0];
   // Three are enough to learn how to read them. The rest is one tap away.
-  const list = [...(lead ? [lead] : []), ...rest.filter((s) => !s.locked).slice(0, 1), ...rest.filter((s) => s.locked).slice(0, 1)];
+  const list = [...(lead ? [lead] : []), ...(over ? [over] : []), ...rest.filter((s) => s.locked).slice(0, 1)];
+  const real = list.some((s) => !s.example);
   return (
     <div className="pb-24 pt-20 md:pb-36 md:pt-28">
       <div className="shell grid items-end gap-x-12 gap-y-4 lg:grid-cols-[1.5fr_1fr]">
-        <h3 className="big">{w.title}</h3>
+        <h3 className="big">{real ? w.title : w.example}</h3>
         <p className="lead max-w-[40ch] lg:pb-3">
-          {list.length > 0 && list.every((s) => s.example) && <span className="tag tag-example mr-2 align-middle">{board.example}</span>}
-          {w.sub}
+          {w.sub} {!real && <strong className="text-gold">{w.exampleSub}</strong>}
         </p>
       </div>
       {failed ? (
@@ -192,7 +197,9 @@ function Track({ signal: s, price, copy, words: w, board, locale }: { signal: Si
   const reached = s.status === "tp1" ? 1 : s.status === "tp2" ? 2 : s.status === "tp3" ? 3 : 0;
   const open = isOpen(s);
   const state = s.status === "waiting" ? w.waiting : open ? (reached ? fill(w.tp, { n: reached }) : w.active) : result === null || result === 0 ? w.even : result > 0 ? w.won : w.lost;
-  const tone = s.status === "waiting" ? "var(--gold)" : open ? "var(--up)" : result !== null && result < 0 ? "var(--down)" : result ? "var(--up)" : "var(--muted)";
+  // Where the trade stands at this moment, so a losing one never looks cheerful.
+  const moved = !s.locked && open && s.status !== "waiting" && price !== null ? (price / Number(s.entry) - 1) * (s.direction === "long" ? 1 : -1) : null;
+  const tone = s.status === "waiting" ? "var(--gold)" : open ? (moved !== null && moved < 0 ? "var(--down)" : "var(--up)") : result !== null && result < 0 ? "var(--down)" : result ? "var(--up)" : "var(--muted)";
   const head = (
     <div>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -233,25 +240,27 @@ function Track({ signal: s, price, copy, words: w, board, locale }: { signal: Si
           <span className="track-bar" />
           <span className="track-end">
             {w.stop}
-            <b>{stop.toLocaleString("en-US")}</b>
+            <b>${stop.toLocaleString("en-US")}</b>
           </span>
           <span className="track-entry">
             {w.entry}
-            <b>{entry.toLocaleString("en-US")}</b>
+            <b>${entry.toLocaleString("en-US")}</b>
           </span>
           {s.targets.map((t, i) => (
             <i key={i} className={`track-target ${i < reached ? "track-hit" : ""}`} style={{ left: `${at(Number(t)) * 100}%` }} />
           ))}
           <span className="track-end track-end-right">
             {w.last}
-            <b>{last.toLocaleString("en-US")}</b>
+            <b>${last.toLocaleString("en-US")}</b>
           </span>
           {here !== null && <span className="track-dot" />}
         </span>
         <span>
           <strong className="block text-xl" style={{ color: tone === "var(--down)" ? "var(--down-text)" : tone }}>
-            {state}
+            {moved === null ? state : fill(moved < 0 ? w.down : w.up, { x: `${Math.abs(moved * 100).toFixed(1)}%` })}
           </strong>
+          {moved !== null && <span className="block">{state}</span>}
+          {s.status === "closed" && <span className="block">{w.early}</span>}
           {result !== null && (
             <span className="display num text-4xl">
               {signedPercent(result)} <span className="font-sans text-base font-normal tracking-normal text-muted">{board.words.result}</span>

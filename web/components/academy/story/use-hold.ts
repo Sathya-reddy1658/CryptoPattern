@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { motionAllowed } from "@/lib/ui/motion";
 
+/** For the control that takes the place of the held button: the key that is still down must not press it too. */
+export const stillHeld = (e: KeyboardEvent) => {
+  if (e.repeat) e.preventDefault();
+};
+
+/** Keyboard readers stay where they were when the held button is replaced. */
+export const takeFocus = (el: HTMLElement | null) => el?.focus({ preventScroll: true });
+
 /** A button that works while it is held. Letting go runs it back. Keys work too, and a plain click from assistive technology finishes it. */
 export function useHold({ ms, onFrame, onDone, onLet }: { ms: number; onFrame: (part: number) => void; onDone: () => void; onLet?: () => void }) {
   const run = useRef({ part: 0, dir: 0, last: 0, frame: 0, done: false });

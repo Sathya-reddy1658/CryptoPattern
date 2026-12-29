@@ -900,16 +900,25 @@
 
 /* The same moment again. */
 .again {
-  min-height: max(calc(100svh - 7.4rem), 44rem, 29vw);
+  min-height: max(calc(100svh - 7.4rem), 52rem, 29vw);
   border-top: 1px solid rgb(255 255 255 / 0.09);
 }
+.again .open-now {
+  max-width: 21rem;
+}
 .again .tape {
-  top: 7rem;
-  bottom: 54%;
+  top: 11rem;
+  bottom: 27rem;
   border: 0;
   background: none;
 }
 @media (min-width: 900px) {
+  .again {
+    min-height: max(calc(100svh - 7.4rem), 44rem, 29vw);
+  }
+  .again .open-now {
+    max-width: none;
+  }
   .again .tape {
     top: 0;
     bottom: 38%;
@@ -1190,5 +1199,16 @@
   .order * {
     transition: none !important;
     animation: none !important;
+  }
+}
+.both-sum li > :last-child {
+  white-space: nowrap;
+}
+.receipt .part-words summary.shell {
+  gap: 0.8rem;
+}
+@media (scripting: none) {
+  .list-hand {
+    display: none;
   }
 }

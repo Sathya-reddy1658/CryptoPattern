@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import type { StoryWords } from "@/lib/ui/stories/first-buy";
-import { useHold } from "./use-hold";
+import { stillHeld, takeFocus, useHold } from "./use-hold";
 
 /** The three sellers of the lesson, dearest first, as on every order screen. */
 const SALE = [
@@ -75,7 +75,7 @@ export function Order({ w }: { w: StoryWords["order"] }) {
       </div>
       <div className="order-hand">
         {done ? (
-          <button type="button" autoFocus className="hold hold-again" onClick={reset}>
+          <button type="button" ref={takeFocus} onKeyDown={stillHeld} className="hold hold-again" onClick={reset}>
             {w.again}
           </button>
         ) : (

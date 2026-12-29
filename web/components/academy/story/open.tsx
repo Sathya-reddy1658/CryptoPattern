@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motionAllowed } from "@/lib/ui/motion";
 import type { StoryWords } from "@/lib/ui/stories/first-buy";
 import { START, Tape, type TapeHandle } from "./tape";
-import { useHold } from "./use-hold";
+import { stillHeld, takeFocus, useHold } from "./use-hold";
 
 const AFTER = 79.2;
 const ease = (p: number) => 1 - (1 - p) ** 3;
@@ -86,7 +86,7 @@ export function Open({ w, example }: { w: StoryWords["open"]; example: string })
           {over ? w.after : w.account} <b ref={cash} className="num">₹10,000</b>
         </p>
         {over ? (
-          <a href="#what" autoFocus className="hold hold-done">
+          <a href="#what" ref={takeFocus} onKeyDown={stillHeld} className="hold hold-done">
             {w.down} <span aria-hidden>↓</span>
           </a>
         ) : (

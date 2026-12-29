@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, ViewTransition, type CSSProperties } from "react";
-import { BigTitle, Wipe } from "@/components/home/lower/big-title";
+import { BigTitle } from "@/components/home/lower/big-title";
 import type { BoardWords } from "@/components/signals/board";
 import type { Candle, FullSignal, Locale, Signal, SignalTab } from "@/lib/contracts";
 import { fill } from "@/lib/ui/fill";
@@ -164,7 +164,6 @@ export function BoardRoom({ copy: board, scene, locale, first }: { copy: BoardWo
         </section>
         {over.length > 0 && (
           <>
-            <Wipe to="#efe6d6" />
             <section aria-labelledby="over-title" className="sg-over">
               <div className="shell">
                 <BigTitle id="over-title" text={scene.finished} />
@@ -201,7 +200,7 @@ function Hero({ signal: s, choice, onPick, copy, locale }: { signal: Signal; cho
   const guess = !s.locked && tryAt !== null ? whatIf(s, tryAt, price, w) : null;
   return (
     <Awake value={awake}>
-      <section ref={box} data-asleep={awake ? undefined : true} className="sg-hero">
+      <section ref={box} className="sg-hero">
         <ViewTransition name={`signal-${s.id}`} share="step-in" default="none">
           <div className="sg-hero-scene">{s.locked ? <Gold /> : <Scene signal={s} tryAt={tryAt} onTry={setTryAt} copy={copy} />}</div>
         </ViewTransition>

@@ -62,7 +62,7 @@ export function Road({ signal: s, copy }: { signal: FullSignal; copy: SceneCopy 
 
 export const resultText = (s: FullSignal, w: SceneWords) => (s.resultAfterFees === null ? w.noTrade : signedPercent(s.resultAfterFees));
 
-/** The same gold cover for every locked signal. There is nothing in it that depends on the signal. */
+/** The same cover for every locked signal. There is nothing in it that depends on the signal. */
 export function Gold({ open = false }: { open?: boolean }) {
   return (
     <span aria-hidden data-open={open || undefined} className="sg-gold">

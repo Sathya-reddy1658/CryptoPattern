@@ -1,5 +1,4 @@
-/* The house style that several pages share: poster headlines, and the row of rising candles between two sections.
-   The same rules stand in home.css. */
+/* The house style that several pages share: poster headlines. The same rules stand in home.css. */
 /* Poster headlines: narrow, heavy and very large. */
 .big {
   font-size: clamp(3.5rem, 1.6rem + 8.4vw, 9.5rem);
@@ -40,36 +39,6 @@
     .big-line { animation: big-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
     .big-slot:nth-child(2) .big-line { animation-range: entry 0% cover 30%; }
     .big-slot:nth-child(3) .big-line { animation-range: entry 0% cover 34%; }
-    .wipe span { animation: wipe-rise linear both; animation-timeline: view(); animation-range: entry var(--lag) cover 45%; }
   }
 }
 @keyframes big-rise { from { transform: translateY(78%) rotate(3deg); transform-origin: 0 100%; } }
-@keyframes wipe-rise { from { transform: scaleY(0); } }
-.wipe {
-  position: relative;
-  z-index: 11;
-  display: grid;
-  grid-template-columns: repeat(24, 1fr);
-  align-items: end;
-  height: 11rem;
-  margin-top: -11rem;
-  overflow-x: clip;
-  pointer-events: none;
-}
-.wipe span {
-  height: var(--tall);
-  margin-inline: -0.5px;
-  background: currentColor;
-  transform-origin: bottom;
-}
-@media (max-width: 767px) {
-  .wipe {
-    grid-template-columns: repeat(12, 1fr);
-    height: 6rem;
-    margin-top: -6rem;
-  }
-  .wipe span:nth-child(n + 13) {
-    display: none;
-  }
-}
-

@@ -102,7 +102,7 @@ function Head({ signal: s, copy, locale }: { signal: FullSignal | LockedSignal; 
         <span className="sr-only"> {s.direction}</span>
       </h1>
       <Side signal={s} copy={copy} />
-      <p className="mt-3 max-w-[24ch] text-2xl font-bold leading-tight md:text-3xl">
+      <p className="mt-3 max-w-[21ch] text-2xl font-bold leading-tight md:text-3xl">
         <Where signal={s} copy={copy} />
       </p>
     </>

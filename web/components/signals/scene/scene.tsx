@@ -25,9 +25,9 @@ const GAP = 11.5;
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
 /**
- * One signal as a place: the real price scale from bottom to top, a red sea behind the stop, green light behind the
- * targets, and the price as a solid candle between them. Higher is always a higher price, so for a short trade the sea
- * hangs above. Only opacity and transforms change while it moves. `made` is a drawn example: its own candles, no live price.
+ * One signal as a place: the real price scale from bottom to top, red light behind the stop, green light behind the
+ * targets, and the price as one glowing candle between them. Higher is always a higher price, so for a short trade the red
+ * is above. Only opacity and transforms change while it moves. `made` is a drawn example: its own candles, no live price.
  */
 export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline = false, made, copy }: { signal: FullSignal; moment?: Moment; tryAt?: number | null; onTry?: (price: number | null) => void; timeline?: boolean; made?: Candle[]; copy: SceneCopy }) {
   const w = copy.scene;
@@ -181,8 +181,6 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
       <span aria-hidden className="sg-candle">
         <i />
         <i />
-        <i />
-        <i />
       </span>
       <span className="sg-tag num">
         <small>{trying ? "" : past ? w.then : open ? w.now : s.filledAt ? w.endedAt : w.then}</small>
@@ -197,13 +195,7 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
   return (
     <div ref={root} className="sg-scene" data-side={long ? "long" : "short"} data-kind={open ? "open" : s.filledAt ? "over" : "never"} data-in={s.filledAt ? "yes" : "no"} data-behind={!lost && isBehind(s, still)} data-lost={(lost && !trying) || undefined} data-try={guess?.side} style={style}>
       <span aria-hidden className="sg-sky" />
-      <span aria-hidden className="sg-ghost">
-        {s.coin}
-      </span>
-      <span aria-hidden className="sg-sea">
-        <i />
-        <i />
-      </span>
+      <span aria-hidden className="sg-sea" />
       <span aria-hidden className="sg-flood" />
       {levels.map((l) => (
         <span key={l.key} aria-hidden className={`sg-line tone-${l.tone}`} style={{ "--y": y(Number(l.value)) } as CSSProperties} />

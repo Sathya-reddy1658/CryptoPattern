@@ -13,7 +13,7 @@ import { sceneWords } from "@/lib/ui/scene-words";
 /** No Suspense around the board: a large streamed part stays hidden until JavaScript runs, and the board is public. */
 export async function SignalsView({ locale }: { locale: Locale }) {
   return (
-    <div data-room="signals" className="overflow-x-clip">
+    <div data-room="signals" className="sg-page overflow-x-clip">
       <BoardRoom copy={boardCopy(locale)} scene={sceneWords[locale]} locale={locale} first={await guestBoard()} />
     </div>
   );
@@ -21,7 +21,7 @@ export async function SignalsView({ locale }: { locale: Locale }) {
 
 export async function SignalView({ locale, id }: { locale: Locale; id: string }) {
   return (
-    <div data-room="signals">
+    <div data-room="signals" className="sg-page">
       <SignalStory id={id} first={await guestSignal(id)} copy={{ board: boardCopy(locale), scene: sceneWords[locale] }} detail={signalsCopy[locale].detail} patterns={Object.fromEntries(patternCards(locale).map((p) => [p.slug, p.name]))} locale={locale} />
     </div>
   );

@@ -13,7 +13,8 @@ const copy = {
     error: "The log did not load. Refresh the page to try again.",
     empty: "The log is empty.",
     open: "Open",
-    closed: "Closed",
+    unchecked: "price not verified",
+    far: "over 1% from market",
     head: ["No.", "Coin", "Side", "Entry", "Stop", "Targets", "Exit", "After fees", "Logged", "Reason", "Fingerprint"],
     count: (all: number, open: number) => `${all} entries, ${open} still open. Every entry is here, newest first.`,
   },
@@ -23,7 +24,8 @@ const copy = {
     error: "Log load nahi hua. Page refresh karke dekho.",
     empty: "Log khaali hai.",
     open: "Open",
-    closed: "Closed",
+    unchecked: "price verify nahi hua",
+    far: "market se 1% se zyada door",
     head: ["No.", "Coin", "Side", "Entry", "Stop", "Targets", "Exit", "Fees ke baad", "Kab likha", "Reason", "Fingerprint"],
     count: (all: number, open: number) => `${all} entries, ${open} abhi open. Har entry yahan hai, nayi sabse upar.`,
   },
@@ -44,6 +46,10 @@ export function SignalLog({ locale }: { locale: Locale }) {
       gone = true;
     };
   }, []);
+
+  /** The backend compares each typed price with the live one. Say so when it did not match. */
+  const check = (result: string) =>
+    result !== "near-market" && <span className="block text-sm text-muted">{result === "far-from-market" ? t.far : t.unchecked}</span>;
 
   if (failed) return <p role="alert">{t.error}</p>;
   if (!signals) return <p>{t.loading}</p>;
@@ -69,13 +75,22 @@ export function SignalLog({ locale }: { locale: Locale }) {
                 <td className="py-3 pr-4">{s.sequence}</td>
                 <td className="py-3 pr-4 font-bold">{s.symbol}</td>
                 <td className="py-3 pr-4">{s.direction}</td>
-                <td className="py-3 pr-4">{s.entry}</td>
+                <td className="py-3 pr-4">
+                  {s.entry}
+                  {check(s.priceCheck)}
+                </td>
                 <td className="py-3 pr-4">{s.stop}</td>
                 <td className="py-3 pr-4">{s.targets.join(", ")}</td>
-                <td className="py-3 pr-4">{s.status === "closed" ? s.exit : t.open}</td>
+                <td className="py-3 pr-4">
+                  {s.status === "closed" ? s.exit : t.open}
+                  {s.status === "closed" && check(s.exitPriceCheck)}
+                </td>
                 <td className="py-3 pr-4 font-bold">{s.status === "closed" ? `${s.resultAfterFees > 0 ? "+" : "−"}${Math.abs(s.resultAfterFees * 100).toFixed(1)}%` : "–"}</td>
                 <td className="whitespace-nowrap py-3 pr-4">{shortDate(s.createdAt)}</td>
-                <td className="min-w-56 py-3 pr-4">{s.reason}{s.status === "closed" && s.closeNote && <span className="mt-1 block text-muted">{s.closeNote}</span>}</td>
+                <td className="min-w-56 py-3 pr-4">
+                  {s.reason}
+                  {s.status === "closed" && s.closeNote && <span className="mt-1 block text-muted">{s.closeNote}</span>}
+                </td>
                 <td className="py-3 font-mono text-sm">{s.hash.slice(0, 14)}</td>
               </tr>
             ))}

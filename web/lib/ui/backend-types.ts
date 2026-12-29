@@ -8,7 +8,13 @@ import type { ClosedSignal, GameAnswerResponse, GameRoundResponse, GameTotals, O
 export type Totals = GameTotals & { expectedByChance: number };
 export type Round = GameRoundResponse & { hiddenCount: number };
 export type Answer = Omit<GameAnswerResponse, "totals"> & { scale: { price: number; volume: number }; totals: Totals | null };
-export type LoggedSignal = OpenSignal | (ClosedSignal & { closeNote: string });
+
+type ShownFields = "id" | "sequence" | "symbol" | "direction" | "entry" | "stop" | "targets" | "reason" | "createdAt" | "hash" | "status";
+/** Only the fields the signal log page prints. */
+export type LoggedSignal = { priceCheck: string } & (
+  | Pick<OpenSignal, ShownFields>
+  | (Pick<ClosedSignal, ShownFields | "exit" | "resultAfterFees"> & { closeNote: string; exitPriceCheck: string })
+);
 
 export type SignInMethod = "email" | "google";
 export type SessionResponse =

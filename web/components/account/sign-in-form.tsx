@@ -11,7 +11,7 @@ const copy = {
     email: "Email",
     hint: "We send a 6-digit code. There is no password to remember.",
     adult: "I am 18 or older.",
-    privacy: "I accept the privacy policy.",
+    privacy: "I accept the privacy policy, and my email and progress being stored.",
     send: "Email me a code",
     or: "or",
     google: "Sign in with Google",
@@ -29,7 +29,9 @@ const copy = {
     RATE_LIMITED: (m: number) => `Too many tries. Wait about ${m} ${m === 1 ? "minute" : "minutes"}, then try again.`,
     EMAIL_UNAVAILABLE: "We could not send the email right now. Try again in a few minutes.",
     failed: "That did not work. Check your internet and try again.",
-    googleFailed: "Google sign-in did not finish. For a new account, tick both boxes first, then try again.",
+    googleCancelled: "You cancelled Google sign-in. Nothing was saved.",
+    googleConsent: "A new account needs both boxes ticked. Tick them, then try Google again.",
+    googleFailed: "Google sign-in did not work. Please try again.",
     working: "One moment",
     inAs: "You are signed in as",
     saved: "Your lessons and streak are saved in this account.",
@@ -46,7 +48,7 @@ const copy = {
     email: "Email",
     hint: "Hum 6 digit ka code bhejenge. Koi password yaad nahi rakhna.",
     adult: "Meri umar 18 ya usse zyada hai.",
-    privacy: "Mujhe privacy policy manzoor hai.",
+    privacy: "Mujhe privacy policy manzoor hai, aur mera email aur progress save karna theek hai.",
     send: "Email par code bhejo",
     or: "ya",
     google: "Sign in with Google",
@@ -64,7 +66,9 @@ const copy = {
     RATE_LIMITED: (m: number) => `Bahut baar try ho gaya. Lagbhag ${m} minute ruko, phir try karo.`,
     EMAIL_UNAVAILABLE: "Abhi email nahi bhej paaye. Kuch minute baad try karo.",
     failed: "Nahi hua. Internet check karo aur phir se try karo.",
-    googleFailed: "Google sign-in poora nahi hua. Naya account hai toh pehle dono box tick karo, phir try karo.",
+    googleCancelled: "Aapne Google sign-in cancel kar diya. Kuch save nahi hua.",
+    googleConsent: "Naye account ke liye dono box tick karne honge. Tick karo, phir Google try karo.",
+    googleFailed: "Google sign-in nahi hua. Phir se try karo.",
     working: "Ek second",
     inAs: "Aap is email se sign in ho",
     saved: "Aapke lessons aur streak is account mein save hain.",
@@ -100,14 +104,16 @@ export function SignInForm({ locale }: { locale: Locale }) {
     let gone = false;
     // Google sends people back here with ?error=... when it did not work.
     const url = new URL(window.location.href);
-    const returnedWithError = url.searchParams.has("error");
-    if (returnedWithError) window.history.replaceState(null, "", url.pathname);
+    const error = url.searchParams.get("error");
     getSession().then(
       (s) => {
         if (gone) return;
         setSession(s);
         if (s.signedIn) void syncProgress(locale);
-        else if (returnedWithError) setNote({ text: t.googleFailed, error: true });
+        else if (error) {
+          setNote({ text: error === "access_denied" ? t.googleCancelled : error === "CONSENT_REQUIRED" ? t.googleConsent : t.googleFailed, error: true });
+          window.history.replaceState(null, "", url.pathname);
+        }
       },
       // The email form is still worth showing; sending will report the problem.
       () => !gone && setSession({ signedIn: false, signInMethods: ["email"] }),

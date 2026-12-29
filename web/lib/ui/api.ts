@@ -88,13 +88,14 @@ export async function saveProgress(body: ProgressUpdateRequest): Promise<Progres
     streak: body.status === "completed" ? recordLearningDay(now.streak, indiaDate(Date.now())) : now.streak,
   };
   progressStore.set(next);
-  if (live) {
+  // Signed out, nothing about learning leaves the phone.
+  if (live && accountStore.get().signedIn) {
     try {
       const saved = await call<ProgressResponse>("/api/progress", body);
       progressStore.set(saved);
       return saved;
     } catch {
-      // Signed out or offline: the copy on this phone still counts.
+      // Offline or signed out since: the copy on this phone still counts, and syncProgress sends it later.
     }
   }
   return next;
@@ -107,6 +108,7 @@ export async function saveProgress(body: ProgressUpdateRequest): Promise<Progres
 export async function syncProgress(locale: Locale): Promise<void> {
   if (!live) return;
   try {
+    if (!(await getSession()).signedIn) return;
     let saved = await call<ProgressResponse>("/api/progress");
     const known = new Set(saved.lessons.filter((l) => l.status === "completed").map((l) => l.lessonSlug));
     for (const l of progressStore.get().lessons) {
@@ -116,12 +118,12 @@ export async function syncProgress(locale: Locale): Promise<void> {
     }
     progressStore.set(saved);
   } catch {
-    // Signed out or offline: the phone keeps its own copy, and the next visit tries again.
+    // Offline: the phone keeps its own copy, and the next visit tries again.
   }
 }
 
 export async function saveQuiz(body: QuizResultRequest): Promise<QuizResultResponse> {
-  if (!live) return { saved: false };
+  if (!live || !accountStore.get().signedIn) return { saved: false };
   try {
     return await call("/api/quiz/result", body);
   } catch {

@@ -60,7 +60,7 @@ function kinds(pages) {
   return pages.filter((p) => {
     if (p.includes("seo-check")) return false;
     const kind = p.replace(/^(\/hinglish)?(\/academy(?:\/(?:patterns|guides|glossary))?)\/[^/]+$/, "$1$2/*");
-    if (kind === p || isListPage(p)) return true;
+    if (kind === p || isListPage(p) || p.endsWith("/what-is-crypto-trading")) return true;
     count.set(kind, (count.get(kind) ?? 0) + 1);
     return [1, 9].includes(count.get(kind));
   });

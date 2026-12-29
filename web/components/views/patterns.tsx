@@ -11,7 +11,7 @@ import { fill } from "@/lib/ui/fill";
 import { href } from "@/lib/ui/i18n";
 import { patternCopy } from "@/lib/ui/pattern-copy";
 import { patternStars } from "@/lib/ui/pattern-space";
-import { more } from "./library";
+import { more } from "@/components/academy/library-words";
 
 export function PatternsView({ locale }: { locale: Locale }) {
   const p = academyCopy[locale].patterns;

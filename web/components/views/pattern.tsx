@@ -23,7 +23,8 @@ import { splitBody } from "@/lib/ui/sections";
 import { patternWhat } from "@/lib/ui/pattern-what";
 import { partNote } from "@/lib/ui/part-notes";
 import type { StageData } from "@/lib/ui/stage-data";
-import { Crumb, more, Next } from "./library";
+import { more } from "@/components/academy/library-words";
+import { Crumb, Next } from "@/components/patterns/page-parts";
 
 /** "Bull flag: how the number gets made" under a "Bull flag" headline only needs the second half. */
 const subtitle = (title: string) => {

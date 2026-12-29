@@ -1,0 +1,345 @@
+/* The words: one on the big screen, all of them below, group by group in one quiet list. */
+.deck {
+  position: relative;
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  background: radial-gradient(58rem 40rem at 74% 46%, color-mix(in oklab, var(--room) 17%, transparent), transparent 74%), #07080d;
+}
+.deck-in {
+  display: grid;
+  gap: 1.8rem;
+  padding-block: 6.6rem 3.5rem;
+}
+.deck-title h1 {
+  max-width: 13ch;
+}
+.deck-search {
+  max-width: 30rem;
+}
+.deck-card {
+  position: relative;
+  min-height: 21rem;
+}
+.deck-art {
+  /* A sheet of chart paper behind the drawing. */
+  background: linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 100% 25%, linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 12.5% 100%;
+  width: 100%;
+  height: 11rem;
+}
+.deck-words {
+  margin-top: 1.2rem;
+}
+.deck-words .display {
+  font-size: clamp(2.3rem, 1.3rem + 4vw, 5.2rem);
+  line-height: 0.96;
+  text-wrap: balance;
+  color: var(--room-2);
+}
+.deck-words p:last-child:not(.display) {
+  max-width: 44ch;
+  margin-top: 0.7rem;
+  font-size: 1.15rem;
+}
+.deck-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 2rem;
+}
+@media (min-width: 1024px) {
+  .deck-in {
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-content: center;
+    column-gap: 5rem;
+    padding-block: 6.5rem 3rem;
+  }
+  .deck-title {
+    align-self: end;
+  }
+  .deck-card {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    min-height: 36rem;
+  }
+  .deck-art {
+    height: 20rem;
+  }
+  .deck-tools {
+    align-self: start;
+  }
+}
+.word-floor {
+  padding-block: clamp(3.5rem, 10svh, 6.5rem);
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  background: #07080d;
+}
+.word-floor h2 {
+  font-size: clamp(2.6rem, 1.6rem + 4.4vw, 5.6rem);
+  line-height: 0.95;
+}
+.word-floor ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1.8rem;
+}
+.word-tile {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.95rem;
+  border: 1px solid rgb(255 255 255 / 0.11);
+  background: #0b0d14;
+  transition: border-color 0.2s, background 0.2s;
+}
+.word-tile .drawing {
+  width: 100%;
+  height: 4.6rem;
+  margin-bottom: 0.5rem;
+}
+.word-tile .display {
+  font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.5rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.word-tile > span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #d6d3cc;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.word-tile:is(:hover, :focus-visible) {
+  border-color: var(--room-2);
+  background: color-mix(in oklab, var(--room) 10%, #0b0d14);
+}
+/* A last tile never stands alone: the first one grows. */
+@media (max-width: 767px) {
+  .word-floor li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 768px) {
+  .word-floor li:first-child:nth-last-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+  .word-floor li:first-child:nth-last-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 639px) {
+  .word-tile > span:last-child {
+    -webkit-line-clamp: 2;
+  }
+}
+@media (min-width: 768px) {
+  .word-floor ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .word-tile {
+    padding: 1.25rem;
+  }
+  .word-tile .drawing {
+    height: 6rem;
+  }
+}
+@media (min-width: 1100px) {
+  .word-floor > .shell {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    gap: 3rem;
+  }
+  .word-floor h2 {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+    font-size: 3.6rem;
+  }
+  .word-floor ul {
+    margin-top: 0;
+  }
+}
+
+/* One word, one guide: a longer title than a lesson has. */
+:is(.hook-word, .hook-guide).hook .lesson-title {
+  font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5.2rem);
+  line-height: 0.93;
+}
+.hook-word .lesson-title span {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.42em;
+  font-weight: 800;
+  font-stretch: 76%;
+  line-height: 1.12;
+  letter-spacing: 0;
+  color: var(--room-2);
+}
+@media (min-width: 1024px) {
+  :is(.hook-word, .hook-shelf).hook .panel-pin {
+    padding-top: 7rem;
+  }
+}
+.hook-lead > p + p {
+  margin-top: 0.9rem;
+}
+.word-body {
+  padding-block: clamp(4.5rem, 3rem + 6vw, 8rem);
+}
+.lesson-body {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: clamp(4.5rem, 3rem + 6vw, 7.5rem) 1.25rem 6rem;
+}
+.first-part {
+  max-width: 62rem;
+}
+.first-part > p {
+  max-width: 40rem;
+}
+/* Guides: warnings first, then a shelf where no two rows are alike. */
+.notices {
+  padding-block: clamp(4.5rem, 3rem + 6vw, 7.5rem);
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  background: radial-gradient(58rem 34rem at 70% 108%, rgb(192 31 69 / 0.17), transparent 74%), #07080d;
+}
+.notices ul {
+  margin-top: 2.2rem;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+.notices a {
+  display: grid;
+  gap: 0.7rem;
+  padding-block: 1.8rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  transition: background 0.2s;
+}
+.notices a:is(:hover, :focus-visible) {
+  background: rgb(227 76 102 / 0.09);
+}
+.notices .display {
+  font-size: clamp(1.9rem, 1.3rem + 1.9vw, 3.2rem);
+  line-height: 1;
+  color: var(--down-text);
+}
+@media (min-width: 900px) {
+  .notices a {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: 2.2rem 1rem;
+  }
+}
+.shelf {
+  display: grid;
+}
+.shelf a {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 100%;
+  min-height: 21rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  overflow: hidden;
+  padding: 11rem 1.4rem 1.8rem;
+  border: solid rgb(255 255 255 / 0.1);
+  border-width: 0 1px 1px 0;
+  background: radial-gradient(90% 60% at 60% 0%, color-mix(in oklab, var(--room) 13%, transparent), transparent 78%), #07080d;
+}
+.shelf .drawing {
+  position: absolute;
+  z-index: -1;
+  inset: 1.8rem 1.4rem auto;
+  width: calc(100% - 2.8rem);
+  height: 8rem;
+}
+.shelf .display {
+  max-width: 17ch;
+  font-size: clamp(1.9rem, 1.4rem + 1.7vw, 3rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+.shelf .display + span {
+  max-width: 50ch;
+}
+.shelf a:is(:hover, :focus-visible) {
+  background: radial-gradient(100% 80% at 60% 0%, color-mix(in oklab, var(--room) 24%, transparent), transparent 80%), #0a0c13;
+}
+@media (min-width: 768px) {
+  .shelf {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .shelf li {
+    grid-column: span 3;
+  }
+  .shelf a {
+    min-height: 28rem;
+    padding: 14rem 2.2rem 2.4rem;
+  }
+  .shelf .drawing {
+    inset: 2.2rem 2.2rem auto;
+    width: calc(100% - 4.4rem);
+    height: 10.5rem;
+  }
+}
+@media (min-width: 1100px) {
+  /* A row of two unequal, a row of three, a row of two the other way round. */
+  .shelf li:nth-child(7n + 1),
+  .shelf li:nth-child(7n + 7) {
+    grid-column: span 4;
+  }
+  .shelf li:nth-child(7n + 2),
+  .shelf li:nth-child(7n + 3),
+  .shelf li:nth-child(7n + 4),
+  .shelf li:nth-child(7n + 5),
+  .shelf li:nth-child(7n + 6) {
+    grid-column: span 2;
+  }
+  .shelf li:last-child:nth-child(7n + 1) {
+    grid-column: 1 / -1;
+  }
+  .shelf li:is(:nth-child(7n + 1), :nth-child(7n + 7)) .display {
+    font-size: clamp(3rem, 1rem + 3.6vw, 4.8rem);
+  }
+}
+
+.guide-parts > .part {
+  max-width: 78rem;
+}
+@media (min-width: 1200px) {
+  .guide-parts > .part {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    gap: 4rem;
+  }
+  .guide-parts > .part > .part-title {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+  }
+}
+@media (max-width: 1199px) {
+  .guide-parts > .part > div {
+    margin-top: 1.5rem;
+  }
+}
+.first-part + .guide-parts {
+  margin-top: clamp(4.5rem, 12svh, 8rem);
+}
+
+@supports (animation-timeline: view()) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .shelf .drawing {
+      animation: redraw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+  }
+}

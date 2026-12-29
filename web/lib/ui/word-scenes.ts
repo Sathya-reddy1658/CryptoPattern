@@ -11,7 +11,6 @@ import { walkThrough } from "./walk";
 /** Words that share a picture with a lesson: [lesson, which picture]. */
 const FROM_LESSON: Record<string, [string, number]> = {
   backtesting: ["backtest-and-practice", 0],
-  "break-of-structure": ["market-structure", 3],
   "breakeven-stop": ["entries-stops-targets", 1],
   breakout: ["breakouts-and-retests", 0],
   "candle-body-and-wick": ["reading-candles", 0],
@@ -74,6 +73,7 @@ export function wordScene(slug: string, locale: Locale): Scene | null {
         ],
       }),
     "bull-and-bear-market": () => chart(t("A long climb, then a long slide.", "Lambi chadhai, phir lambi giraawat."), { candles: walkThrough([40, 62, 55, 100, 82, 88, 50, 58, 32], 4, 43), marks: [{ at: 8, text: "Bull" }, { at: 27, text: "Bear" }] }),
+    "break-of-structure": () => chart(t("In a rising market a candle closes above the last swing high at ₹120. That close is a break of structure.", "Chadhte market mein ek candle ₹120 ke aakhri swing high ke upar band hoti hai. Yahi break of structure hai."), { candles: walkThrough([100, 120, 110, 122], 6, 43), levels: [{ price: 120, label: t("Last high ₹120", "Aakhri high ₹120"), tone: "gold", from: 5 }], marks: [{ at: 17, text: "BOS" }] }),
     "change-of-character": () => chart(t("The first lower low after a rising market.", "Chadhte market ke baad pehla lower low."), { candles: walkThrough([100, 108, 104, 114, 109, 112, 105], 5, 44), levels: [{ price: 109, label: t("Last low", "Aakhri low"), tone: "gold", from: 19 }], marks: [{ at: 29, text: "CHoCH", below: true }] }),
     confluence: () => chart(t("A zone and a trendline meet at the same place.", "Zone aur trendline ek hi jagah milte hain."), { candles: walkThrough([100, 108, 103, 112, 106.5, 114], 5, 45), zones: [{ low: 105, high: 107.5, from: 4, tone: "gold" }], lines: [{ from: [0, 99], to: [24, 107], tone: "room" }], marks: [{ at: 19, text: t("Both agree", "Dono sahmat"), below: true }] }),
     divergence: () => chart(t("Price makes a higher high while momentum gets weaker.", "Price naya high banata hai, taakat kam hoti hai."), { candles: walkThrough([100, 112, 105, 115, 108], 6, 46), marks: [{ at: 5, text: "RSI 74" }, { at: 17, text: "RSI 61" }], lines: [{ from: [5, 113], to: [17, 116], tone: "gold" }] }),

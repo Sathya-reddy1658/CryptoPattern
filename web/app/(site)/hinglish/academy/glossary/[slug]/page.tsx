@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WordView } from "@/components/views/library";
+import { WordView } from "@/components/views/word";
 import { docMetadata, docParams } from "@/lib/ui/lesson-meta";
 
 type Props = { params: Promise<{ slug: string }> };

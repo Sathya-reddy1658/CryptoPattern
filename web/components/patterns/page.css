@@ -72,7 +72,6 @@
   inset: auto 0 0.5rem;
   z-index: 3;
   display: flex;
-  justify-content: flex-end;
 }
 
 .stage[data-live] {
@@ -171,7 +170,7 @@
 .tug {
   position: absolute;
   left: 43%;
-  right: 4%;
+  right: 8rem;
   bottom: 2.2rem;
   display: flex;
   align-items: center;
@@ -194,7 +193,8 @@
 }
 .stage-note {
   position: absolute;
-  right: 4%;
+  /* The assistant has the corner. */
+  right: 8rem;
   bottom: 0.35rem;
   color: var(--muted);
   font-size: 0.9375rem;

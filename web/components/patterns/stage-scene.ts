@@ -231,8 +231,8 @@ export class StageScene {
     ];
     data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, labels: 1, tide: 1, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: area(i + 2) }));
     const next = poses.length;
-    const from = Math.max(0, n - Math.max(14, n * 0.6));
-    poses.push({ ...base, head: n, labels: 1, levels: 1, yaw: -0.3, pitch: 0.1, view: [wide ? -0.6 : from, n + 9, lowest, highest], area: area(next, 0.9, 0.03) });
+    const from = Math.max(0, n - Math.max(14, n * (wide ? 0.6 : 0.4)));
+    poses.push({ ...base, head: n, labels: wide ? 1 : 0, levels: 1, yaw: -0.3, pitch: 0.1, view: [wide ? -0.6 : from, n + 9, lowest, highest], area: area(next, 0.9, 0.03) });
     poses.push({ ...base, head: n, levels: 1, fork: 1, yaw: -0.74, pitch: 0.24, view: [Math.max(from, n - 13), n + 13, lowest, highest], area: area(next + 1, wide ? 0.86 : 0.82) });
     const { width, height, x, y } = this.tower;
     poses.push({ ...base, head: n, burst: 1, gold: 1, yaw: -0.42, pitch: 0.08, view: [x - width / 2 - 1, x + width / 2 + 1, y - height / 2, y + height / 2], area: wide ? [this.text + 175 / this.width, 0.86, 0.12, 0.88] : [0.2, 0.74, 0.13, Math.max(0.3, (this.edges[next + 2] ?? 0.46) - 0.04)] });

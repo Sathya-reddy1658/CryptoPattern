@@ -1046,3 +1046,87 @@ a:is(:hover, :focus-visible) > .mini-chart g {
     transform: perspective(600px) rotateX(-70deg) translateY(30px);
   }
 }
+
+/* The membership card: turned by the pointer, with foil that follows it. */
+.member-card {
+  --rx: 8;
+  --ry: -14;
+  position: relative;
+  aspect-ratio: 1.586;
+  width: min(100%, 30rem);
+  border-radius: 1.1rem;
+  transform-style: preserve-3d;
+  transform: perspective(1100px) rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg));
+  transition: transform 0.35s ease-out;
+  background:
+    linear-gradient(calc(115deg + var(--ry) * 3deg), transparent 30%, rgb(255 236 180 / 0.34) 46%, rgb(255 255 255 / 0.5) 50%, rgb(255 210 110 / 0.28) 54%, transparent 70%),
+    radial-gradient(120% 140% at 0% 0%, #4a3408, #15100a 48%, #060504);
+  box-shadow:
+    inset 0 0 0 1.5px #e9c063,
+    inset 0 0 40px rgb(255 197 61 / 0.18),
+    calc(var(--ry) * 1.6px) calc(30px + var(--rx) * 1px) 70px rgb(0 0 0 / 0.8),
+    0 0 110px rgb(255 190 60 / 0.2);
+}
+.member-card > * {
+  transform: translateZ(38px);
+}
+.roll {
+  display: inline-flex;
+  overflow: hidden;
+  height: 1em;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+.roll > span {
+  display: grid;
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll > span,
+  .member-card {
+    transition: none;
+  }
+}
+
+/* The assistant's candle. */
+.candle-open {
+  opacity: 0;
+  transform-origin: 22px 31px;
+}
+.candle-awake .candle-open {
+  opacity: 1;
+  animation: candle-blink 4.5s infinite;
+}
+.candle-awake .candle-shut {
+  opacity: 0;
+}
+.candle-awake .candle-wick {
+  filter: drop-shadow(0 0 5px #ffc53d);
+}
+.candle-thinking {
+  animation: candle-think 0.9s ease-in-out infinite alternate;
+}
+@keyframes candle-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes candle-think {
+  from {
+    transform: translateY(2px) scaleY(0.94);
+  }
+  to {
+    transform: translateY(-2px) scaleY(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .candle-awake .candle-open,
+  .candle-thinking {
+    animation: none;
+  }
+}

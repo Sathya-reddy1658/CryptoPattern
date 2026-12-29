@@ -19,11 +19,11 @@ export function NumberField({ label, value, onChange, hint, prefix, suffix, inva
   const bad = value.trim() !== "" && Number.isNaN(readNumber(value));
   return (
     <div>
-      <label htmlFor={id} className="block font-bold">
+      <label htmlFor={id} className="block font-semibold">
         {label}
       </label>
       <div className="relative mt-1.5">
-        {prefix && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-xl font-semibold text-[var(--ink)]">{prefix}</span>}
+        {prefix && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-xl font-semibold">{prefix}</span>}
         <input
           id={id}
           inputMode="decimal"
@@ -34,10 +34,10 @@ export function NumberField({ label, value, onChange, hint, prefix, suffix, inva
           aria-describedby={hint || bad ? `${id}-hint` : undefined}
           className={`field ${prefix ? "pl-9" : ""} ${suffix ? "pr-10" : ""}`}
         />
-        {suffix && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xl font-semibold text-[var(--ink)]">{suffix}</span>}
+        {suffix && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xl font-semibold">{suffix}</span>}
       </div>
       {(hint || bad) && (
-        <p id={`${id}-hint`} className={`mt-1.5 text-base ${bad ? "font-semibold text-down" : "text-muted"}`}>
+        <p id={`${id}-hint`} className={`mt-1.5 text-base ${bad ? "font-semibold text-[var(--down-text)]" : "text-muted"}`}>
           {bad ? invalid : hint}
         </p>
       )}

@@ -1,6 +1,7 @@
 import { lt, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { adminSessions, deletionTokens, rateLimits, sessions, signalEmails, verifications } from "@/db/schema";
+import { adminSessions, assistantUsage, deletionTokens, rateLimits, sessions, signalEmails, verifications } from "@/db/schema";
+import { indiaDate } from "./streak";
 
 /** Daily job: removes data that is no longer needed. */
 export async function cleanUp() {
@@ -11,6 +12,7 @@ export async function cleanUp() {
     db.delete(adminSessions).where(lt(adminSessions.expiresAt, now)),
     db.delete(verifications).where(lt(verifications.expiresAt, now)),
     db.delete(deletionTokens).where(lt(deletionTokens.expiresAt, now)),
+    db.delete(assistantUsage).where(lt(assistantUsage.day, indiaDate(new Date()))),
     db.delete(rateLimits).where(lt(rateLimits.expiresAt, now)),
     db.delete(signalEmails).where(lt(signalEmails.claimedAt, sql`now() - interval '30 days'`)),
   ]);

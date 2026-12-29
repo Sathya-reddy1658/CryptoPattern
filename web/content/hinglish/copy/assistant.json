@@ -1,5 +1,5 @@
 {
-  "note": "Words for the assistant. The model never writes the refusals, limits, errors or the distress reply: the server picks these texts. {left}, {limit}, {plan} and {time} are filled in by code. Suggested questions are grouped by page.",
+  "note": "Words for the assistant. The model never writes the refusals, limits, errors or the distress reply: the server picks these texts. {left}, {limit}, {max} and {time} are filled in by code. Suggested questions are grouped by page. Show 'first' and 'always.ai' before the first question, and journalConsent before any journal text is sent, with both buttons the same size.",
   "button": {
     "label": "Poocho",
     "aria": "Assistant kholo",
@@ -232,13 +232,26 @@
     "partial": "Jawaab beech mein kat gaya. Bolo to aage batata hoon."
   },
   "privacy": {
-    "line": "Chat isi browser mein rehti hai. Hum bas itna rakhte hain ki aaj kitne sawaal pooche.",
+    "line": "Jawaab Claude likhta hai, Anthropic ka banaya AI. Hum bas itna rakhte hain ki aaj kitne sawaal pooche.",
     "clear": "Chat mita do",
-    "cleared": "Mit gayi. Hamare paas kuch save nahi tha."
+    "cleared": "Is browser se mit gayi."
   },
   "journalConsent": {
-    "text": "Iske liye mujhe tumhara journal padhna padega. Sirf is jawaab ke liye.",
-    "yes": "Padh lo",
-    "no": "Abhi nahi"
+    "title": "Journal ke trade AI ko bhejein?",
+    "text": "Iska jawaab dene ke liye zaroori trade, unke price, size aur tumhare notes Anthropic ko jaayenge, jo Claude AI banati hai. Naam aur email nahi jaata. Nahi bologe to bhi baaki sab chalega.",
+    "yes": "Haan, bhejo",
+    "no": "Nahi, mat bhejo",
+    "remember": "Agli baar phir poochenge.",
+    "declined": "Theek hai. Kuch nahi bheja. Yahi number tumhare journal page par bina AI ke dikhte hain."
+  },
+  "first": {
+    "text": "Poochne se pehle: tumhara sawaal, yeh chat aur usse milta lesson ka text Anthropic ko jaata hai, jo Claude AI banati hai. Jawaab wahi likhta hai. Naam, password ya bank ki detail mat likhna.",
+    "link": {
+      "label": "Kya bhejte hain",
+      "href": "/hinglish/privacy"
+    },
+    "ok": "Main 18 ya usse upar hoon, aur samajh gaya",
+    "under18": "Assistant 18 saal ya usse upar walon ke liye hai. Lesson iske bina bhi khule hain.",
+    "no": "Main 18 se kam hoon"
   }
 }

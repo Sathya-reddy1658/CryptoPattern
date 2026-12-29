@@ -3,6 +3,7 @@ import { and, eq, gt, or } from "drizzle-orm";
 import { brand } from "@/config/brand";
 import { getDb, type Db } from "@/db/client";
 import { deletionTokens, users, verifications, waitlist } from "@/db/schema";
+import { forgetUsage } from "../assistant/usage";
 import { sendEmail } from "../email";
 import { env } from "../env";
 import { HttpError } from "../http";
@@ -19,6 +20,7 @@ async function deleteUser(db: Db, userId: string) {
     .delete(verifications)
     .where(or(eq(verifications.identifier, `sign-in-otp-${gone.email}`), eq(verifications.value, userId)));
   await db.delete(waitlist).where(eq(waitlist.email, gone.email));
+  await forgetUsage(db, userId);
 }
 
 export async function deleteAccount(userId: string) {

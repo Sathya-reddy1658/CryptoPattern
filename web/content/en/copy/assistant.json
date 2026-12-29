@@ -1,5 +1,5 @@
 {
-  "note": "Words for the assistant. The model never writes the refusals, limits, errors or the distress reply: the server picks these texts. {left}, {limit}, {plan} and {time} are filled in by code. Suggested questions are grouped by page.",
+  "note": "Words for the assistant. The model never writes the refusals, limits, errors or the distress reply: the server picks these texts. {left}, {limit}, {max} and {time} are filled in by code. Suggested questions are grouped by page. Show 'first' and 'always.ai' before the first question, and journalConsent before any journal text is sent, with both buttons the same size.",
   "button": {
     "label": "Ask",
     "aria": "Open the assistant",
@@ -232,13 +232,26 @@
     "partial": "The answer was cut off. Ask me to go on."
   },
   "privacy": {
-    "line": "Your chat stays in this browser. We keep only how many questions you asked today.",
+    "line": "Answers are written by Claude, an AI made by Anthropic. We keep only how many questions you asked today.",
     "clear": "Clear this chat",
-    "cleared": "Gone. Nothing was saved with us."
+    "cleared": "Cleared from this browser."
   },
   "journalConsent": {
-    "text": "To answer this, I need to read your journal entries. They're used for this answer only.",
-    "yes": "Go ahead",
-    "no": "Not now"
+    "title": "Send journal entries to the AI?",
+    "text": "To answer this, the trades it needs, with prices, sizes and your notes, would be sent to Anthropic, the company behind Claude AI. Your name and email are not sent. If you say no, everything else still works.",
+    "yes": "Yes, send them",
+    "no": "No, don't send",
+    "remember": "We'll ask again next time.",
+    "declined": "Fine. Nothing was sent. Your journal page shows the same numbers without AI."
+  },
+  "first": {
+    "text": "Before you ask: your question, this chat and the matching lesson text go to Anthropic, the company behind Claude AI, to write the answer. Don't type names, passwords or bank details.",
+    "link": {
+      "label": "What we send",
+      "href": "/privacy"
+    },
+    "ok": "I'm 18 or older, and I understand",
+    "under18": "This assistant is for people who are 18 or older. The lessons are open to read without it.",
+    "no": "I'm under 18"
   }
 }

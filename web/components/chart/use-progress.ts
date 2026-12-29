@@ -7,9 +7,10 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
  * Runs `paint(0..1)` as the element moves up the screen, so scrolling back plays it in reverse.
+ * With `once` it plays by itself the first time it is seen, for charts that people come to read, not to scroll through.
  * `replay` plays it once by the clock. With animation off it paints the finished picture and stops.
  */
-export function useProgress(el: RefObject<Element | null>, paint: (t: number) => void, { from = 0.88, to = 0.32, ms = 2600 } = {}) {
+export function useProgress(el: RefObject<Element | null>, paint: (t: number) => void, { from = 0.88, to = 0.32, ms = 2600, once = false } = {}) {
   const moving = useMotionAllowed();
   const latest = useRef(paint);
   const started = useRef<number | null>(null);
@@ -28,6 +29,11 @@ export function useProgress(el: RefObject<Element | null>, paint: (t: number) =>
       if (started.current !== null) {
         t = clamp((now - started.current) / ms);
         if (t === 1) started.current = null;
+      } else if (once) {
+        if (last === 1) return;
+        if (node.getBoundingClientRect().top > window.innerHeight * 0.9) return;
+        started.current = now;
+        t = 0;
       } else {
         const box = node.getBoundingClientRect();
         const h = window.innerHeight;
@@ -49,6 +55,6 @@ export function useProgress(el: RefObject<Element | null>, paint: (t: number) =>
       near.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [el, moving, from, to, ms]);
+  }, [el, moving, from, to, ms, once]);
   return useCallback(() => void (started.current = performance.now()), []);
 }

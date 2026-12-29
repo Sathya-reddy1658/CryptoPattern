@@ -6,7 +6,9 @@ import { join } from "node:path";
 
 const root = fileURLToPath(new URL(".", import.meta.url)), app = join(root, ".."), filter = process.argv[2] ?? "";
 const LOCALES = ["en", "hinglish"], TYPES = ["lessons", "patterns", "guides", "glossary", "safety", "pages"];
-const EXPECTED = { lessons: 40, patterns: 45, guides: 16, glossary: 65, safety: 3, pages: 5 };
+/** Full PRO lessons. They live only on the local branch content-pro, so this folder is missing everywhere else. */
+const PRO = join(app, "content-pro"), hasPro = existsSync(PRO);
+const EXPECTED = { lessons: hasPro ? 40 : 32, patterns: 45, guides: 16, glossary: 65, safety: 3, pages: 5 };
 const SECTION = { lessons: "academy", patterns: "academy/patterns", glossary: "academy/glossary", guides: "academy/guides", safety: "academy/guides", pages: "" };
 const MIN_WORDS = { lessons: 350, patterns: 260, guides: 300, glossary: 110, safety: 300, pages: 200 };
 /** Pages that exist on the site but have no file here. */
@@ -20,15 +22,17 @@ const pc = (v) => `${(v * 100).toFixed(1)}%`, words = (t) => t.split(/\s+/).filt
 
 const pages = new Map(), byUrl = new Map();
 for (const loc of LOCALES) for (const type of TYPES) {
-  const dir = join(root, loc, type), files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".mdx")) : [];
+  const mdx = (dir, pro) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".mdx")).map((f) => ({ f, dir, pro })) : []);
+  const files = [...mdx(join(root, loc, type), false), ...(type === "lessons" && hasPro ? mdx(join(PRO, loc), true) : [])];
   if (files.length !== EXPECTED[type]) err(`${loc}/${type}`, `expected ${EXPECTED[type]} pages, found ${files.length}`);
-  for (const f of files) {
-    const id = `${loc}/${type}/${f}`, m = readFileSync(join(dir, f), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  for (const { f, dir, pro } of files) {
+    const id = `${pro ? "content-pro/" : ""}${loc}/${pro ? "" : `${type}/`}${f}`, m = readFileSync(join(dir, f), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
     if (!m) { err(id, "no frontmatter"); continue; }
     const fm = {};
     for (const line of m[1].split("\n")) { const i = line.indexOf(": "); try { fm[line.slice(0, i)] = JSON.parse(line.slice(i + 2)); } catch { err(id, `cannot read: ${line}`); } }
     const key = `${loc}/${type}/${fm.slug}`, url = `/${[loc === "en" ? "" : loc, SECTION[type], fm.slug].filter(Boolean).join("/")}`;
     pages.set(key, { id, key, loc, type, fm, body: m[2], url });
+    if (type === "lessons" && (fm.access === "pro") !== pro) err(id, pro ? "only PRO lessons belong in content-pro" : "PRO lesson text must never be in content/: it belongs on the local branch content-pro");
     if (byUrl.has(url)) err(id, `same address as ${byUrl.get(url)}`);
     byUrl.set(url, key);
     if (`${fm.slug}.mdx` !== f || fm.locale !== loc || fm.type !== type) err(id, "slug, locale or type does not match the file path");
@@ -59,13 +63,14 @@ for (const [key, p] of pages) {
   if (/guarantee/i.test(body.replace(/"[^"]*guaranteed[^"]*"/gi, "")) && !/not a guarantee|guarantee nahi|cannot|nahi|no guarantee|not a promise|does not guarantee/i.test(body)) err(id, "guarantee wording");
   if (/^# /m.test(body)) err(id, "has an H1 in the body; the page title is the H1");
   if (!pages.has(`${loc === "en" ? "hinglish" : "en"}/${type}/${fm.slug}`)) err(id, "no page in the other language");
-  if (words(body) < (fm.access === "pro" ? 80 : MIN_WORDS[type])) err(id, `only ${words(body)} words, want ${MIN_WORDS[type]}`);
+  if (words(body) < MIN_WORDS[type]) err(id, `only ${words(body)} words, want ${MIN_WORDS[type]}`);
   const prefix = loc === "en" ? "" : "/hinglish", targets = new Set();
   for (const [, l] of body.matchAll(/\]\((\/[^)#\s]*)(?:#[^)\s]*)?\)/g)) {
     if (SHARED.includes(l)) continue;
     if (loc === "en" ? /^\/hinglish(\/|$)/.test(l) : !/^\/hinglish(\/|$)/.test(l)) { err(id, `link leaves its language: ${l}`); continue; }
     targets.add(l);
     if (byUrl.has(l)) { if (byUrl.get(l) !== key) inbound.set(byUrl.get(l), (inbound.get(byUrl.get(l)) ?? 0) + 1); }
+    else if (COURSE.get(l.slice(prefix.length + 9))?.access === "pro" && !hasPro) continue;
     else if (!OTHER.includes(l.slice(prefix.length + 1))) err(id, `broken link ${l}`);
   }
   for (const r of fm.related) { const t = pages.get(`${loc}/${r}`); if (!t) err(id, `broken related ${r}`); else targets.add(t.url); if (r === `${type}/${fm.slug}`) err(id, "related to itself"); if (r.startsWith("pages/")) err(id, "related may not use pages/"); }
@@ -94,14 +99,14 @@ for (const [key, p] of pages) {
     const c = COURSE.get(fm.slug);
     if (!c) err(id, "not in content/course.json");
     else for (const [k, v] of [["title", c.title[loc]], ["promise", c.promise[loc]], ["order", c.order], ["module", c.level], ["access", c.access]]) if (fm[k] !== v) err(id, `${k} differs from content/course.json`);
-    if (c?.access === "free" && !new RegExp(`^## ${loc === "en" ? "Do this now" : "Abhi karo"}$`, "m").test(body)) err(id, "no task at the end");
-    if (c?.order < 40) { const next = [...COURSE.values()].find((x) => x.order === c.order + 1); if (c.access === "free" && !body.trim().split("\n").at(-1).includes(`/academy/${next.slug})`)) err(id, `last line should lead to ${next.slug}`); }
+    if (!new RegExp(`^## ${loc === "en" ? "Do this now" : "Abhi karo"}$`, "m").test(body)) err(id, "no task at the end");
+    if (c?.order < 40) { const next = [...COURSE.values()].find((x) => x.order === c.order + 1); if (!body.trim().split("\n").at(-1).includes(`/academy/${next.slug})`)) err(id, `last line should lead to ${next.slug}`); }
     if (/\bepisode/i.test(body)) err(id, "say lesson, not episode");
-    if (c?.access === "pro" && words(body) > 330) err(id, `PRO preview has ${words(body)} words: the full text belongs on the content-pro branch`);
+    if (c?.opening && !body.trim().startsWith(c.opening[loc])) err(id, "should start with the opening in content/course.json");
     const heads = [...body.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
     if (!(fm.animations?.length >= 3)) err(id, "needs at least 3 animations");
     for (const a of fm.animations ?? []) if (!heads.includes(a.after)) err(id, `animation points to a missing heading: ${a.after}`);
-    if (!existsSync(join(root, loc, "scripts", `${fm.slug}.md`))) err(id, "no video script");
+    if (!existsSync(join(...(c?.access === "pro" ? [PRO, "scripts", loc] : [root, loc, "scripts"]), `${fm.slug}.md`))) err(id, "no video script");
   }
   if (type === "glossary" && !(fm.chart && fm.group)) err(id, "needs a chart idea and a group");
   if (fm.slug === "we-tested-45-patterns") for (const s of json("study/summary.json").results.filter((r) => r.timeframe === "4h" && r.kind !== "setup")) {
@@ -115,7 +120,7 @@ for (const [key, p] of pages) {
 }
 
 // Openings: every page starts with its own hook, and no trick is used again and again.
-const DULL = /^(in this (lesson|guide|article|page)|this (lesson|guide|page) (will|covers|explains)|is lesson mein|is guide mein|let'?s (learn|look at|dive)|welcome|have you ever|imagine|aaj hum|.{3,40} (is|refers to) an? .{0,40}(pattern|term|candle|indicator|tool)\b)/i;
+const DULL = /^(in this (lesson|guide|article|page)|this (lesson|guide|page) (will|covers|explains)|is lesson mein|is guide mein|let'?s (learn|look at|dive)|welcome|have you ever|imagine|aaj hum|[^.]{3,40} (is|refers to) an? [^.]{0,40}(pattern|term|candle|indicator|tool)\b)/i;
 const openings = new Map();
 for (const p of pages.values()) {
   const first = p.body.split("\n").map((l) => l.trim()).find((l) => l && !l.startsWith("[OWNER") && !l.startsWith("#")) ?? "", plain = first.replace(/\*\*|\[([^\]]*)\]\([^)]*\)/g, "$1").toLowerCase();
@@ -150,13 +155,14 @@ for (const f of new Set(LOCALES.flatMap((l) => names(l, "copy")))) {
   for (const [l, o] of [["en", a], ["hinglish", b]]) for (const [, h] of JSON.stringify(o).matchAll(/"href":"([^"#]*)/g))
     if (h.startsWith("/") && !byUrl.has(h) && !OTHER.includes(h.replace(l === "en" ? /^\// : /^\/hinglish\/?/, ""))) err(`${l}/copy/${f}`, `broken link ${h}`);
 }
-for (const l of LOCALES) for (const f of names(l, "scripts")) {
-  const t = readFileSync(join(root, l, "scripts", f), "utf8");
+for (const l of LOCALES) for (const dir of [join(root, l, "scripts"), join(PRO, "scripts", l)]) for (const f of existsSync(dir) ? readdirSync(dir).sort() : []) {
+  const t = readFileSync(join(dir, f), "utf8");
   banned(`${l}/scripts/${f}`, t);
   if (words(t) < 130) err(`${l}/scripts/${f}`, `only ${words(t)} words`);
   if (!pages.has(`${l}/lessons/${f.replace(".md", "")}`)) err(`${l}/scripts/${f}`, "no lesson with this name");
 }
 
+if (!hasPro) notes.push("the 8 PRO lessons are not on this branch, so they are not checked here");
 const shown = errors.filter((e) => e.includes(filter)), placeholders = list.reduce((n, p) => n + (p.body.match(/\[OWNER/g) ?? []).length, 0);
 for (const n of notes) console.log("note   ", n);
 for (const e of shown) console.log("ERROR  ", e);

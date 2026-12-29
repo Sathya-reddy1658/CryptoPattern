@@ -1,6 +1,6 @@
 import type { JournalGroup, JournalStatsResponse, SignalDirection } from "@/lib/contracts";
 
-const round = (n: number, digits: number) => {
+export const round = (n: number, digits: number) => {
   const factor = 10 ** digits;
   // "+ 0" turns -0 into 0.
   return Math.round(n * factor) / factor + 0;
@@ -39,10 +39,10 @@ export interface ClosedTrade {
   resultR: number | null;
 }
 
-const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+export const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 const known = (list: (number | null)[]) => list.filter((n) => n !== null);
 
-function group(key: string | null, trades: ClosedTrade[]): JournalGroup {
+export function group(key: string | null, trades: ClosedTrade[]): JournalGroup {
   const amounts = known(trades.map((t) => t.resultAmount));
   const rs = known(trades.map((t) => t.resultR));
   return {
@@ -61,7 +61,7 @@ const weekday = (t: ClosedTrade) => String((indiaTime(t.openedAt).getUTCDay() + 
 const hourBlock = (t: ClosedTrade) => String(Math.floor(indiaTime(t.openedAt).getUTCHours() / 4) * 4);
 
 /** Groups keep the order they first appear in. "Bull flag" and "bull flag" are the same setup. */
-function groupBy(trades: ClosedTrade[], keys: (t: ClosedTrade) => (string | null)[]): JournalGroup[] {
+export function groupBy(trades: ClosedTrade[], keys: (t: ClosedTrade) => (string | null)[]): JournalGroup[] {
   const groups = new Map<string | null, { name: string | null; trades: ClosedTrade[] }>();
   for (const trade of trades)
     for (const name of keys(trade)) {

@@ -105,6 +105,13 @@ export function useWall(root: RefObject<HTMLElement | null>, count: number) {
   }, [root, moving]);
 
   const wall = {
+    /** Brings the wall fully onto the screen, so what was pulled out can be seen. */
+    show() {
+      const el = root.current?.querySelector("[data-wall]");
+      if (!el) return;
+      const { top, bottom } = el.getBoundingClientRect();
+      if (top < -60 || bottom > window.innerHeight + 60) el.scrollIntoView({ block: "center", behavior: moving ? "smooth" : "auto" });
+    },
     face(i: number) {
       const [s, h] = [state.current, hand.current];
       const want = -column(i) * slice(count);

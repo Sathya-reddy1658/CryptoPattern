@@ -82,6 +82,7 @@ export function Sky({ stars, words: w, head, skyHead }: { stars: Star[]; words: 
     setOut(p);
     if (!p) return;
     wall.face(stars.indexOf(p));
+    wall.show();
     rebuild(p.slug);
   };
   const along = (by: number) => {
@@ -500,7 +501,7 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
           if (room && top + tall * 0.45 < room.bottom) {
             const held = b.hold.get(s.slug);
             if (held) return void Object.assign(t, held, { z: 60, seen: 1, turn: 0.35, big: false });
-            return void inWall(t, i, room, state.current, mine.view(top, b.tall), wanted45(s) ? (out ? 0.012 : 1) : 0.02);
+            return void inWall(t, i, room, state.current, mine.view(top, b.tall), wanted45(s) ? (out ? 0 : 1) : 0.02);
           }
           const spot = b.first.get(s.slug);
           if (spot && top + tall * 0.4 < b.firstEnd) return void Object.assign(t, first === s ? b.stage! : spot, { z: 0, seen: first === s ? 1 : 0.7, turn: 0.35, big: false });

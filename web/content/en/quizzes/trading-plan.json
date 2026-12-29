@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-trading-plan",
+  "lessonSlug": "trading-plan",
+  "locale": "en",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Which of these is a real rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buy when the market feels strong"
+        },
+        {
+          "id": "b",
+          "text": "Buy after a 4-hour close above my zone"
+        },
+        {
+          "id": "c",
+          "text": "Buy when experts agree"
+        }
+      ],
+      "answer": "b",
+      "explain": "A friend could check the second one with yes or no. The others depend on mood or opinion."
+    },
+    {
+      "id": "q2",
+      "text": "Your trade has done nothing for a week. What should decide what happens next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The time limit you wrote before entering"
+        },
+        {
+          "id": "b",
+          "text": "A new video about the coin"
+        },
+        {
+          "id": "c",
+          "text": "How bored you are"
+        }
+      ],
+      "answer": "a",
+      "explain": "Plan for \"nothing happened\" in advance, or a short trade turns into a long one by accident."
+    },
+    {
+      "id": "q3",
+      "text": "When is the best time to change your plan?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Right after a loss"
+        },
+        {
+          "id": "b",
+          "text": "While a trade is open"
+        },
+        {
+          "id": "c",
+          "text": "On a calm day with no open trade, one line at a time"
+        }
+      ],
+      "answer": "c",
+      "explain": "One change at a time lets you see what it did."
+    }
+  ]
+}

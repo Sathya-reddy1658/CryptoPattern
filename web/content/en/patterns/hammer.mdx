@@ -1,0 +1,73 @@
+---
+title: "Hammer candlestick: does it work on Bitcoin?"
+description: "The hammer looks like buyers fighting back. We tested 222 of them on Bitcoin and Ethereum from 2017 to 2026. See the rules, the failure rate and a failed example."
+slug: "hammer"
+locale: "en"
+type: "patterns"
+level: "beginner"
+order: 1
+updated: "2026-12-29"
+status: "draft"
+related: ["patterns/hanging-man", "patterns/morning-star", "lessons/reading-candles", "lessons/trends", "glossary/stop-loss"]
+direction: "bullish"
+kind: "candlestick"
+studyId: "hammer-4h"
+---
+
+A hammer has a small body at the top and a long wick hanging below it. Price fell hard during the candle, then climbed almost all the way back before the close.
+
+The usual story is "sellers tried, buyers won". It is a good story. We checked whether it helps.
+
+## Our result: 46.0% failed
+
+We found and followed 222 hammers on 4-hour Bitcoin and Ethereum charts, from August 2017 to September 2026.
+
+| What happened | Share |
+|---|---|
+| Failed: stop hit first | 46.0% |
+| Worked: target hit first | 44.1% |
+| Unclear after 30 candles | 9.9% |
+
+Entering on every single candle, with no pattern at all, worked 46.0% of the time. So the hammer did no better than chance. After costs, the average test trade lost 0.57%.
+
+Here is the part most hammer articles skip. A hammer only counts after a fall. So we also tested entering after any similar fall, with no hammer. That worked 44.4% of the time. The hammer shape itself added nothing we could measure.
+
+## The exact rules we used
+
+1. **Price was falling.** The close before the hammer is below its 20-candle average, and below the close 10 candles earlier.
+2. **The candle is big enough.** Its full range is at least one ATR, the [average size of recent candles](/glossary/atr).
+3. **Long lower wick.** At least 2 times the body.
+4. **Almost no upper wick.** At most 10% of the range.
+5. **A real body.** More than 5% of the range. Smaller than that is a [doji](/patterns/doji).
+
+The colour does not matter. We act only after the candle closes.
+
+## One that failed
+
+**Bitcoin, 4 June 2026, 00:00 UTC candle.** Bitcoin opened at $64,143, dropped to $61,384 and closed at $64,363. A lovely hammer after a fall.
+
+We entered at $64,363, with a stop at $61,260. It was hit about a day later. The buyers who "won" on 4 June were gone by 5 June.
+
+We did not pick this one by eye. It is simply the most recent failed Bitcoin hammer in the test.
+
+## What it costs in rupees
+
+A stop below a hammer is far away, because the wick is long. In this example the stop was 4.8% below the entry.
+
+- ₹10,000 trade: loss of about **₹512**, including 0.3% costs.
+- ₹50,000 trade: loss of about **₹2,560**.
+
+If ₹500 is the most you want to lose, the biggest trade here is about ₹9,760. The long wick decides your trade size, not your confidence. The [position size lesson](/lessons/risk-and-position-size) shows the sum.
+
+## Mistakes we see often
+
+- **Calling it before the close.** A candle can look like a hammer for three hours and end as a big red candle.
+- **Ignoring what came before.** The same candle after a rise is a [hanging man](/patterns/hanging-man), which is supposed to mean the opposite.
+- **Putting the stop inside the wick.** Price has just shown you it can travel that far.
+- **Trusting it more because the wick is longer.** A longer wick means a wider stop and a smaller sensible trade.
+
+## What to take away
+
+Use a hammer as a reason to look closer, not as a reason to enter. Compare it with the [other 14 patterns we tested](/guides/we-tested-15-patterns). Past results do not tell you what the next hammer will do.
+
+[OWNER: add your own marked-up hammer chart, one you traded or skipped, with the date]

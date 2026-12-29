@@ -1,0 +1,78 @@
+---
+title: "Leverage and liquidation, explained in rupees"
+description: "At 20x, a move of about 5% can wipe you out. We counted how often Bitcoin and Ethereum moved that much in one day since 2017. See the table before you borrow."
+slug: "leverage-and-liquidation"
+locale: "en"
+type: "lessons"
+level: "intermediate"
+order: 8
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/leverage", "glossary/liquidation", "glossary/perpetual-futures", "glossary/funding-rate", "lessons/risk-and-position-size"]
+---
+
+[OWNER VIDEO: 7 minutes. Use the liquidation simulator. Start at 2x and go up slowly. Do not show any profit screenshots]
+
+Leverage means trading with more money than you have. The exchange lets you control a bigger position. Your own money is the safety deposit, called **margin**.
+
+Say you have ₹5,000 and choose 20x. You now control ₹1,00,000 of Bitcoin.
+
+- Bitcoin rises 1%: about +₹1,000, a fifth of your money.
+- Bitcoin falls 1%: about -₹1,000, a fifth of your money.
+
+People remember the first line. Let us talk about the second.
+
+## Liquidation
+
+The exchange will not lose its own money for you. When your loss gets close to your ₹5,000, it closes the trade and keeps the margin. That is **liquidation**. You do not get to wait for a recovery.
+
+A quick rule: **100 ÷ leverage = the percent move that wipes you out.** In reality it happens a little earlier, because the exchange keeps a small buffer.
+
+| Leverage | A move this big ends the trade |
+|---|---|
+| 5x | about 20% |
+| 10x | about 10% |
+| 20x | about 5% |
+| 25x | about 4% |
+| 50x | about 2% |
+
+## How often does that happen?
+
+We checked every day from 17 August 2017 to 30 September 2026. That is 3,332 days. On how many did the price fall at least that far below its opening price?
+
+| Leverage | Bitcoin days | Ethereum days |
+|---|---|---|
+| 5x | 10 (0.3%) | 23 (0.7%) |
+| 10x | 93 (2.8%) | 182 (5.5%) |
+| 20x | 416 (12.5%) | 667 (20.0%) |
+| 25x | 607 (18.2%) | 918 (27.6%) |
+| 50x | 1,399 (42.0%) | 1,775 (53.3%) |
+
+Read the 20x line again. Someone who opened a 20x "price will rise" trade at the start of a day would have been wiped out that same day about **one time in eight** on Bitcoin and **one time in five** on Ethereum.
+
+"But Bitcoin is calmer now." It is. Since January 2024, the 20x line for Bitcoin was 61 days out of 1,004, about one in sixteen. The 50x line was still one day in three.
+
+And betting on a fall is no escape. Bitcoin *rose* 5% or more above its open on 413 days.
+
+## You can be right and still lose everything
+
+This is the cruel part. Price falls 5%, you are liquidated, then it rises 10%. Your idea was correct. Your money left before it happened.
+
+Without leverage, a 5% fall on ₹5,000 is ₹250. You are annoyed, and you still own the coin.
+
+## The bigger position also pays bigger costs
+
+Fees are charged on the full ₹1,00,000, not on your ₹5,000. At 0.30% both ways that is ₹300, or **6% of your money**, gone before the market moves. There may also be a [funding charge](/glossary/funding-rate) every few hours.
+
+## If you still want to understand futures
+
+- Learn on a simulator first. Ours is free and has no prizes.
+- Use the [position size sum](/lessons/risk-and-position-size) first. It tells you the position. Leverage only changes how much deposit you put down.
+- Set your stop well before the liquidation price. If liquidation is your stop, you do not have a plan.
+- Know that the tax treatment of crypto futures in India is [not settled](/guides/crypto-tax-india).
+
+For a beginner, no leverage at all is a perfectly good choice.
+
+[OWNER: have you ever been liquidated? Tell it plainly: coin, leverage, rupees lost, what you changed]
+
+Next: [your trading plan](/lessons/trading-plan).

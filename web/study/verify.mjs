@@ -12,7 +12,8 @@ let bad = 0, n = 0;
 try {
   execFileSync("node", [join(here, "fetch.mjs"), join(tmp, "data")], { stdio: "inherit" });
   execFileSync("node", [join(here, "run.mjs"), join(tmp, "data"), join(tmp, "out")]);
-  const files = ["summary.json", ...["results", "examples", "trades"].flatMap((d) => readdirSync(join(here, d)).map((f) => `${d}/${f}`))];
+  execFileSync("node", [join(here, "lesson-facts.mjs"), join(tmp, "data"), join(tmp, "out")]);
+  const files = ["summary.json", "lesson-facts.json", ...["results", "examples", "trades"].flatMap((d) => readdirSync(join(here, d)).map((f) => `${d}/${f}`))];
   for (const f of files) {
     n++;
     if (!readFileSync(join(here, f)).equals(readFileSync(join(tmp, "out", f)))) { bad++; console.log("DIFFERENT", f); }

@@ -1,0 +1,49 @@
+---
+title: "Funding rate: the fee for holding perpetuals"
+description: "Funding is a payment between traders in perpetual futures, often every 8 hours. Learn who pays whom, how to work it out in rupees and what it eats in a month."
+slug: "funding-rate"
+locale: "en"
+type: "glossary"
+level: "advanced"
+order: 6
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/perpetual-futures", "glossary/leverage", "glossary/liquidation", "lessons/leverage-and-liquidation"]
+---
+
+**Funding is a small payment that traders in perpetual futures make to each other to keep the futures price near the real price.** On many platforms it happens every 8 hours. Some use other timings, so check yours.
+
+## Who pays whom?
+
+- Rate **positive:** people betting on a rise pay people betting on a fall.
+- Rate **negative:** the other way round.
+
+The exchange usually just passes the money along.
+
+## The sum
+
+> Funding = position size x funding rate
+
+Note: *position* size, not your own money.
+
+You hold a ₹80,000 position with ₹8,000 of your own (10x). The rate is 0.01% every 8 hours.
+
+- One payment: ₹8
+- One day: ₹24
+- Thirty days: **₹720, which is 9% of your ₹8,000**
+
+If the rate rises to 0.05%, thirty days would cost ₹3,600. That is 45% of your money, even if price has not moved at all.
+
+## Why it matters more than it looks
+
+Funding comes out of your margin. So each payment also pulls your [liquidation price](/glossary/liquidation) a little closer. A trade can be slowly killed by waiting.
+
+## Is it a signal?
+
+Some traders say that a very high positive rate means "too many people are betting on a rise". It is an interesting idea. We have not tested it, so we will not tell you it works.
+
+## Before you hold overnight
+
+1. Find the current rate and the next payment time in your app.
+2. Multiply by your position and by the number of payments until you plan to exit.
+3. Add it to your costs. If the trade no longer makes sense, that is your answer.

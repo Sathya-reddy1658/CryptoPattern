@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-timeframes",
+  "lessonSlug": "timeframes",
+  "locale": "hinglish",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Chhoti candles par trading mushkil kyun hai?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Candle galat hoti hai"
+        },
+        {
+          "id": "b",
+          "text": "Move chhota hota hai, par har trade ka kharcha utna hi rehta hai"
+        },
+        {
+          "id": "c",
+          "text": "Exchange chhote trade rok deta hai"
+        }
+      ],
+      "answer": "b",
+      "explain": "Kharcha fix hai. Move jitna chhota, kharcha utna bada hissa khata hai."
+    },
+    {
+      "id": "q2",
+      "text": "₹30,000 ka trade din mein teen baar, 0.30% kharcha. Roz kitna gaya?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹90"
+        },
+        {
+          "id": "b",
+          "text": "₹30"
+        },
+        {
+          "id": "c",
+          "text": "₹270"
+        }
+      ],
+      "answer": "c",
+      "explain": "₹30,000 ka 0.30% matlab ₹90 per trade. Teen trade, ₹270."
+    },
+    {
+      "id": "q3",
+      "text": "4-hour chart se kuch saaf nahi ho raha. Ab kya?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aur candles ka wait"
+        },
+        {
+          "id": "b",
+          "text": "5-minute chart par entry dhoondho"
+        },
+        {
+          "id": "c",
+          "text": "Saat timeframe khol ke vote gino"
+        }
+      ],
+      "answer": "a",
+      "explain": "Chhote chart par hamesha kuch na kuch mil jaayega. \"Saaf nahi hai\" bhi ek jawaab hai."
+    }
+  ]
+}

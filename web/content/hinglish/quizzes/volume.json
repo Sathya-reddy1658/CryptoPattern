@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-volume",
+  "lessonSlug": "volume",
+  "locale": "hinglish",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Ek candle ki volume bar bahut lambi hai. Pakka kya pata chala?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buyers tagde the"
+        },
+        {
+          "id": "b",
+          "text": "Us time mein bahut trade hua"
+        },
+        {
+          "id": "c",
+          "text": "Price aise hi chalta rahega"
+        }
+      ],
+      "answer": "b",
+      "explain": "Har trade mein buyer bhi hai, seller bhi. Volume sauda ginta hai, jeetne wala nahi."
+    },
+    {
+      "id": "q2",
+      "text": "Do app ek hi ghante ka alag volume dikha rahi hain. Kyun?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dono apne apne exchange ka data dikhati hain"
+        },
+        {
+          "id": "b",
+          "text": "Ek to pakka scam hai"
+        },
+        {
+          "id": "c",
+          "text": "Volume random hota hai"
+        }
+      ],
+      "answer": "a",
+      "explain": "Crypto bahut jagah ek saath trade hota hai. Sabka ek official total nahi hota."
+    },
+    {
+      "id": "q3",
+      "text": "Coin mein aaj ₹4,00,000 ka trade hua. Tum ₹40,000 lagana chahte ho. Asli khatra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tax zyada lagega"
+        },
+        {
+          "id": "b",
+          "text": "Chart band ho jaayega"
+        },
+        {
+          "id": "c",
+          "text": "Tumhara apna order price ko tumhare khilaaf hila dega"
+        }
+      ],
+      "answer": "c",
+      "explain": "Tum akele din ka daswa hissa ho. Ghusna mehnga, nikalna usse bhi mehnga ho sakta hai."
+    }
+  ]
+}

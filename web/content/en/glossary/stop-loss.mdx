@@ -1,0 +1,42 @@
+---
+title: "Stop loss in crypto: meaning and rupee example"
+description: "What a stop loss does, how to place one on a crypto exchange, and why it can fill at a worse price. Includes a worked rupee example and three bad stops."
+slug: "stop-loss"
+locale: "en"
+type: "glossary"
+level: "beginner"
+order: 1
+updated: "2026-12-29"
+status: "draft"
+related: ["lessons/risk-and-position-size", "glossary/slippage", "glossary/market-order-vs-limit-order", "patterns/hammer", "lessons/trading-psychology"]
+---
+
+**A stop loss is an order, placed in advance, that closes your trade if price goes far enough against you.** It answers one question: where was I wrong?
+
+## Example in rupees
+
+You buy ₹12,000 of a coin at ₹80. You decide that below ₹76 your reason is gone.
+
+- Distance: ₹4 on ₹80, which is 5%.
+- Loss if hit: ₹600, plus about ₹36 in costs.
+
+Is ₹636 acceptable? If not, buy less. Do not move the stop closer just to make the number nicer.
+
+## Two prices, not one
+
+Many crypto apps ask for two numbers in a "stop-limit" order:
+
+- **Trigger price:** when to wake up the order. Say ₹76.
+- **Limit price:** the worst price you accept. Say ₹75.50.
+
+If price jumps from ₹76.20 to ₹75 in a second, your order wakes up but may not fill, and you are still in the trade. A stop that uses a [market order](/glossary/market-order-vs-limit-order) will usually get you out, but at whatever price is available. Know which one your app uses.
+
+## Three bad stops
+
+1. **At a round number everyone uses,** such as ₹75.00 exactly.
+2. **Closer than one normal candle.** Ordinary noise will hit it. Check the [ATR](/glossary/atr).
+3. **In your head.** "I will sell if it falls" often becomes "I will wait a bit".
+
+## Good to know
+
+In our pattern tests the stop was 3.5% to 5.4% away on average, depending on the pattern. That was on 4-hour candles for Bitcoin and Ethereum. Smaller coins often need more room, and so a smaller trade.

@@ -1,0 +1,67 @@
+---
+title: "Ascending triangle: it won often and still lost"
+description: "How can a pattern work 51.9% of the time and still lose money? The ascending triangle on Bitcoin and Ethereum, 77 cases, 2017 to 2026, explained in rupees."
+slug: "ascending-triangle"
+locale: "en"
+type: "patterns"
+level: "intermediate"
+order: 14
+updated: "2026-12-29"
+status: "draft"
+related: ["patterns/symmetrical-triangle", "patterns/double-bottom", "glossary/win-rate", "glossary/risk-reward-ratio", "glossary/breakout"]
+direction: "bullish"
+kind: "chart"
+studyId: "ascending-triangle-4h"
+---
+
+The top is flat: price keeps stopping at the same ceiling. The bottom rises: each dip is higher than the last. Buyers seem to be pushing harder each time, so people expect the ceiling to break.
+
+## A puzzle in our results
+
+| | Ascending triangle |
+|---|---|
+| Cases | 77 |
+| Worked | 51.9% |
+| **Failed** | **46.8%** |
+| Unclear | 1.3% |
+| Chance score | 46.0% |
+| Average after costs | **-0.32%** |
+
+It worked more than it failed. Yet the average trade lost money. How?
+
+Two reasons:
+
+1. **Size of moves.** Our target and stop are 2 ATR away, and ATR changes. The losers happened at times when candles were bigger, so each loss was larger in percent.
+2. **Costs.** Every trade pays 0.30%, right or wrong. Before costs, the average was -0.01%, basically zero.
+
+Try it in rupees. Say you make ten trades of ₹20,000. Five win ₹600 each and five lose ₹600 each. You feel even. But you paid ₹60 on each trade, so you are down ₹600. "I win half my trades" can still mean a shrinking account.
+
+## Bitcoin and Ethereum disagreed
+
+- Ethereum: worked 63.0% of 27 cases.
+- Bitcoin: worked 46.0% of 50 cases.
+
+If you had tested only Ethereum, you would be excited. If you had tested only Bitcoin, you would shrug. The same shape should not care which coin it is on, so luck is the simplest explanation. Overall: no clear difference from chance.
+
+## Rules we fixed first
+
+- The last two swing highs are within half an [ATR](/glossary/atr) of each other: the flat top.
+- The last two swing lows rise by at least half an ATR.
+- All four points fit in 15 to 60 candles.
+- Entry after the first close above both highs, within 30 candles of the last point.
+
+## A ceiling that broke and then didn't
+
+**Bitcoin, 18 to 22 December 2025.** Highs at $89,478 and $89,400: a flat top. Lows at $84,450 and $87,600: clearly rising. On 22 December a candle closed at $89,945, above the ceiling.
+
+Entry $89,945, stop $88,585. **Eight hours later the trade was over**, stopped out.
+
+A ₹20,000 trade lost about **₹362** with costs.
+
+## Avoid
+
+- **Entering when price only touches the ceiling.** A touch is what made the triangle. You need a close beyond it.
+- **Assuming "ascending" means it must go up.** Triangles also break down. Our test only followed the upward breaks.
+- **Celebrating win rate.** Always ask about average result after costs. Our [win rate page](/glossary/win-rate) has the sum.
+
+[OWNER: do you track average result after fees? Show one month honestly, wins and losses]

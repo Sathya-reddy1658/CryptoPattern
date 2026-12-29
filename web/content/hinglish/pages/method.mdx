@@ -1,0 +1,65 @@
+---
+title: "Hamara tareeka: pattern test kaise karte hain"
+description: "Pattern test ke poore rules: data, entry, exit, kharcha aur kismat ka check. Pages kaise likhe aur theek kiye jaate hain, woh bhi. Kuch chhupa hua nahi."
+slug: "method"
+locale: "hinglish"
+type: "pages"
+level: "intermediate"
+order: 2
+updated: "2026-12-29"
+status: "draft"
+related: ["guides/we-tested-15-patterns", "glossary/backtesting", "glossary/atr", "glossary/win-rate"]
+---
+
+Jis number ko tum check nahi kar sakte, uspar bharosa mat karo. Hamare number check kar sako, isi liye yeh page hai.
+
+## Pattern test kaise hota hai
+
+**1. Pehle rules.** Pattern kise bolenge, yeh result dekhne se pehle likhte hain. Rules aur code pehle run se pehle save kiye gaye the.
+
+**2. Data.** Binance ka public spot price, Bitcoin aur Ethereum, 17 August 2017 se 30 September 2026. Main timeframe 4-hour candle. Doosra run 1-day candle par. Yeh sirf price ka source hai, kisi platform ki sifarish nahi.
+
+**3. Entry.** Pattern poora hone ke baad agli candle ke open par. Aage ki jaankari kabhi use nahi hoti.
+
+**4. Exit.** Target aur stop dono 2 [ATR](/hinglish/glossary/atr) door. 30 candle mein koi nahi laga to band, aur naam "unclear".
+
+**5. Khud par sakhti.** Ek hi candle target aur stop dono chhoo le to hum use fail ginte hain.
+
+**6. Do baar ginti nahi.** Ek test trade khula hai to usi coin par usi pattern ke naye signal chhod dete hain.
+
+**7. Kharcha.** Aana jaana 0.30%. Har taraf 0.10% fees aur 0.05% slippage. Tumhare platform par zyada ho sakta hai. Tax, TDS aur funding isme nahi.
+
+**8. Tukka score.** Har candle par entry lete, wahi coin, wahi direction, wahi exit, to kitna chalta. Yeh 50% se kam hai kyunki kuch case unclear reh jaate hain.
+
+**9. Kismat ka check.** Tukka score ke saamne exact statistical test, aur 15 pattern ek saath test karne ka hisaab bhi theek kiya. 30 se kam case hon to koi faisla nahi.
+
+## Number kaise padhein
+
+| Shabd | Matlab |
+|---|---|
+| Chala | Pehle target laga |
+| Fail | Pehle stop laga |
+| Kharche ke baad average | Ek test trade ka average result, 0.30% kaat ke |
+| Saaf fark nahi | Hum dikha nahi paaye ki yeh tukke se alag hai |
+
+## Example kaise chunte hain
+
+Rule se, sundarta se nahi. Har pattern page ka fail example test ka sabse naya fail hua Bitcoin case hai.
+
+## Jo hum nahi bol rahe
+
+Yeh purane results hain. Aage ka kuch nahi batate. Do coin aur ek price source se poori duniya nahi dikhti. Asli trade mein deri, kharab price aur ghabrahat bhi hoti hai.
+
+## Khud ko kaise check kiya
+
+- Inhi rules se alag code likha, teen pattern par same result aaya.
+- Poori study zero se dobara download karke chalayi, number wahi nikle.
+- Automatic check dekhte hain ki koi pattern aage ki candle use nahi kar raha.
+
+## Pages kaise likhe jaate hain
+
+[OWNER: publish se pehle dekho ki yeh hissa sach hai]
+
+Draft banane mein AI tools ki madad li jaati hai. Page tabhi chhapta hai jab owner khud padh le, check kar le aur apna tajurba jod de. Hinglish pages alag se likhe jaate hain, machine translation nahi. Tax wale page CA dekhega.
+
+Har page par aakhri update ki date hoti hai. Galti hui to [Corrections page](/hinglish/corrections) par likhi milegi.

@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-reading-candles",
+  "lessonSlug": "reading-candles",
+  "locale": "en",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "A candle opens at $100, falls to $90, rises to $104 and closes at $102. What is the lower wick?",
+      "options": [
+        {
+          "id": "a",
+          "text": "From $102 to $104"
+        },
+        {
+          "id": "b",
+          "text": "From $90 to $100"
+        },
+        {
+          "id": "c",
+          "text": "From $90 to $104"
+        }
+      ],
+      "answer": "b",
+      "explain": "The body runs from the open ($100) to the close ($102). The lower wick is everything below the body, down to the low of $90."
+    },
+    {
+      "id": "q2",
+      "text": "The candle is green right now, with 20 minutes left. What do you know?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It will close green"
+        },
+        {
+          "id": "b",
+          "text": "Buyers have won this candle"
+        },
+        {
+          "id": "c",
+          "text": "Only that price is above the open at this moment"
+        }
+      ],
+      "answer": "c",
+      "explain": "The colour can change until the last second. The story ends at the close."
+    },
+    {
+      "id": "q3",
+      "text": "Which question can a single candle answer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "How low did price go in that time?"
+        },
+        {
+          "id": "b",
+          "text": "Why did price fall?"
+        },
+        {
+          "id": "c",
+          "text": "Who was selling?"
+        }
+      ],
+      "answer": "a",
+      "explain": "A candle holds four prices and nothing else. Reasons and people are guesses."
+    }
+  ]
+}

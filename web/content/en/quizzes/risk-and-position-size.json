@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-risk-and-position-size",
+  "lessonSlug": "risk-and-position-size",
+  "locale": "en",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "You can lose ₹300. Your stop is 5.7% away and costs are 0.3%. What is the largest trade?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹300"
+        },
+        {
+          "id": "b",
+          "text": "₹5,000"
+        },
+        {
+          "id": "c",
+          "text": "₹17,100"
+        }
+      ],
+      "answer": "b",
+      "explain": "₹300 ÷ 6% = ₹5,000. Stop distance and costs are added first."
+    },
+    {
+      "id": "q2",
+      "text": "Your stop needs to be further away than usual. What should you do with the trade size?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make it smaller"
+        },
+        {
+          "id": "b",
+          "text": "Keep it the same"
+        },
+        {
+          "id": "c",
+          "text": "Make it bigger, because the trade has more room"
+        }
+      ],
+      "answer": "a",
+      "explain": "A wider stop with a smaller trade keeps the rupee loss the same."
+    },
+    {
+      "id": "q3",
+      "text": "You lose 50% of your account. What gain gets you back to where you started?",
+      "options": [
+        {
+          "id": "a",
+          "text": "50%"
+        },
+        {
+          "id": "b",
+          "text": "75%"
+        },
+        {
+          "id": "c",
+          "text": "100%"
+        }
+      ],
+      "answer": "c",
+      "explain": "₹50,000 becomes ₹25,000. To return to ₹50,000 you must double what is left."
+    }
+  ]
+}

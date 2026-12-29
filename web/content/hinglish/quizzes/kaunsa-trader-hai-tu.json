@@ -1,0 +1,186 @@
+{
+  "quizId": "kaunsa-trader-hai-tu",
+  "locale": "hinglish",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "title": "Kaunsa trader hai tu?",
+  "intro": "Paanch sawaal, tees second. Na sign up, na paise ke baare mein koi sawaal.",
+  "scoring": "Each option adds one point to its result. Highest wins. On a tie, use the first tied key in tieBreak.",
+  "tieBreak": [
+    "naya",
+    "reels",
+    "jugaadu",
+    "thanda"
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Kisi ne candle chart dikhaya. Pehla khayal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yeh laal hari sausage kya hai?",
+          "result": "naya"
+        },
+        {
+          "id": "b",
+          "text": "Arre iski to reel dekhi thi!",
+          "result": "reels"
+        },
+        {
+          "id": "c",
+          "text": "Upar jaayega. Pakka. Feeling aa rahi hai.",
+          "result": "jugaadu"
+        },
+        {
+          "id": "d",
+          "text": "Timeframe kaunsa hai?",
+          "result": "thanda"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Dost ka message: \"Yeh coin kal 10x.\" Tu...",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop kahan hai poochega, phir chai banayega",
+          "result": "thanda"
+        },
+        {
+          "id": "b",
+          "text": "Poochega 10x matlab kya",
+          "result": "naya"
+        },
+        {
+          "id": "c",
+          "text": "Dekhega favourite influencer ne bhi bola kya",
+          "result": "reels"
+        },
+        {
+          "id": "d",
+          "text": "App already khol chuka hai",
+          "result": "jugaadu"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Raat 2 baje phone par price gira hua dikha. Tu...",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trade le lega. Neend baad mein",
+          "result": "jugaadu"
+        },
+        {
+          "id": "b",
+          "text": "Plan sone se pehle bana tha, wapas so jaayega",
+          "result": "thanda"
+        },
+        {
+          "id": "c",
+          "text": "So raha tha. Kaunsa price?",
+          "result": "naya"
+        },
+        {
+          "id": "d",
+          "text": "Samjhane wala video dhoondhega",
+          "result": "reels"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "text": "Stop loss kya hota hai?",
+      "options": [
+        {
+          "id": "a",
+          "text": "100 baar suna, 0 baar lagaya",
+          "result": "reels"
+        },
+        {
+          "id": "b",
+          "text": "Jise main price paas aate hi khiska deta hoon",
+          "result": "jugaadu"
+        },
+        {
+          "id": "c",
+          "text": "Entry se pehle lagne wala order",
+          "result": "thanda"
+        },
+        {
+          "id": "d",
+          "text": "Brake se kuch lena dena hai kya?",
+          "result": "naya"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "text": "Teri trading copy mein kya hai?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kaunsi copy?",
+          "result": "naya"
+        },
+        {
+          "id": "b",
+          "text": "Doosron ke screenshot",
+          "result": "reels"
+        },
+        {
+          "id": "c",
+          "text": "Teen entry, teeno January ki",
+          "result": "jugaadu"
+        },
+        {
+          "id": "d",
+          "text": "Har trade, sharam wale bhi",
+          "result": "thanda"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "key": "naya",
+      "name": "Naya Khiladi",
+      "tagline": "Maidaan mein naya hai, aur yeh acchi baat hai.",
+      "description": "Koi buri aadat chhudani nahi padegi. Ek candle se shuru kar, aaraam se. Jo log yeh step chhod gaye, tu unse aage hai.",
+      "startHref": "/hinglish/lessons/reading-candles",
+      "startLabel": "Lesson 1: pehli candle padho",
+      "shareText": "Main hoon Naya Khiladi: pehle seekhunga, trade baad mein. Kaunsa trader hai tu?"
+    },
+    {
+      "key": "reels",
+      "name": "Reels Scholar",
+      "tagline": "Dekhne mein PhD, karne mein first year.",
+      "description": "Saare shabd pata hain, saare rocket dekh liye. Ab yeh seekh ki padhaai kaunsi hai aur natak kaunsa. Phir purane chart par khud haath chala.",
+      "startHref": "/hinglish/safety/fake-signal-groups",
+      "startLabel": "Asli ya nakli: signal scam pakdo",
+      "shareText": "Main hoon Reels Scholar: 400 video dekhe, 0 notes banaye. Kaunsa trader hai tu?"
+    },
+    {
+      "key": "jugaadu",
+      "name": "Jugaadu Jet",
+      "tagline": "Ungliyan tez. Plan abhi load ho raha hai.",
+      "description": "Josh bhi hai, himmat bhi. Bas ek chhota sa hisaab missing hai, har trade se pehle wala. Das second lagte hain, mahino ka rona bach sakta hai.",
+      "startHref": "/hinglish/lessons/risk-and-position-size",
+      "startLabel": "Lesson 7: trade se pehle ka hisaab",
+      "shareText": "Main hoon Jugaadu Jet: ungliyan tez, plan loading. Kaunsa trader hai tu?"
+    },
+    {
+      "key": "thanda",
+      "name": "Thanda Dimaag",
+      "tagline": "Shaant. Thoda boring. Badhiya.",
+      "description": "Tu timeframe aur stop poochta hai. Ab usse bada sawaal: mashhoor pattern chalte bhi hain kya? Humne 15 test kiye.",
+      "startHref": "/hinglish/guides/we-tested-15-patterns",
+      "startLabel": "15 pattern ke test ka result dekho",
+      "shareText": "Main hoon Thanda Dimaag: pehle stop poochta hoon. Kaunsa trader hai tu?"
+    }
+  ],
+  "note": "Mazaak ke liye, aur pehla lesson chunne ke liye. Yeh talent nahi naapta, aur kya trade karna hai iski salah nahi hai."
+}

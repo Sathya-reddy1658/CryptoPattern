@@ -1,0 +1,65 @@
+---
+title: "Our method: how we test patterns and write lessons"
+description: "The full rules behind our pattern tests: data, entry, exits, costs and luck checks. Also how pages are written, reviewed and corrected. Nothing hidden."
+slug: "method"
+locale: "en"
+type: "pages"
+level: "intermediate"
+order: 2
+updated: "2026-12-29"
+status: "draft"
+related: ["guides/we-tested-15-patterns", "glossary/backtesting", "glossary/atr", "glossary/win-rate"]
+---
+
+If you cannot check a number, you should not trust it. This page is here so you can check ours.
+
+## How we test a pattern
+
+**1. Rules first.** We write what counts as the pattern before we look at any result. The rules and code were saved before the first run.
+
+**2. Data.** Bitcoin and Ethereum spot prices from Binance's public market data, 17 August 2017 to 30 September 2026. Main timeframe: 4-hour candles. A second run uses 1-day candles. We use this source for prices only and recommend no platform.
+
+**3. Entry.** At the opening price of the next candle, after the pattern is complete. The test never uses later information.
+
+**4. Exits.** Target and stop are both 2 [ATR](/glossary/atr) away. If neither is reached in 30 candles, we close and call it "unclear".
+
+**5. The strict choice.** If one candle touches both target and stop, we count a failure.
+
+**6. No double counting.** While one test trade is open, new signals of the same pattern on the same coin are skipped.
+
+**7. Costs.** 0.30% for a round trip. That is 0.10% fee and 0.05% slippage on each side. Your platform may cost more. Tax, TDS and funding are not included.
+
+**8. The chance score.** What you would get by entering on every candle, with the same coins, directions and exits. It is below 50% because some cases stay unclear.
+
+**9. The luck check.** An exact statistical test against the chance score, corrected for testing 15 patterns at once. Below 30 cases, we give no verdict.
+
+## How to read our numbers
+
+| Word | Meaning |
+|---|---|
+| Worked | Target reached first |
+| Failed | Stop reached first |
+| Average after costs | Average result of one test trade, minus 0.30% |
+| No clear difference | We could not show that it differs from chance |
+
+## How we pick examples
+
+By rule, not by beauty. The failed example on each pattern page is the most recent failed Bitcoin case in the test.
+
+## What we do not claim
+
+These are results from the past. They do not predict anything. Two coins and one price source are a limited view. Real trades also have delays, bad fills and human nerves.
+
+## How we checked ourselves
+
+- Separate code, written from the same rules, gave the same results for three patterns.
+- The whole study was downloaded and run again from zero, and the numbers matched.
+- Automatic checks confirm that no pattern uses future candles.
+
+## How pages are written
+
+[OWNER: confirm this section is true before publishing]
+
+Drafts are prepared with the help of AI tools. A page is published only after the owner has read it, checked it and added personal experience. Hinglish pages are written separately, not machine-translated. Tax pages need a CA's review.
+
+Every page shows the date it was last updated. When we get something wrong, it goes on the [Corrections page](/corrections).

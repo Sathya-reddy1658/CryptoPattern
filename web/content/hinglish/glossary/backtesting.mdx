@@ -1,0 +1,44 @@
+---
+title: "Backtesting kya hai? Accha result bhi jhooth bolta"
+description: "Purane chart par rules chala ke dekhna backtesting hai. Yeh chaar tareeke se dhokha deti hai. Hamari study ka asli example: 63.9% se 34.2% tak ka safar."
+slug: "backtesting"
+locale: "hinglish"
+type: "glossary"
+level: "advanced"
+order: 11
+updated: "2026-12-29"
+status: "draft"
+related: ["guides/we-tested-15-patterns", "patterns/shooting-star", "glossary/win-rate", "lessons/trends"]
+---
+
+**Backtesting matlab pakke rules ko purane price par chala ke dekhna ki kya hota.** Kaam ki cheez hai. Aur trading mein jhooth bolne ka sabse aasaan tareeka bhi, zyada tar khud se.
+
+## Hamare hi data ki sachchi kahani
+
+[Shooting star](/hinglish/patterns/shooting-star) 2021-2023 mein 63.9% baar chala. Sirf wahi saal dekhte to yeh page ad hota. 2024-2026 mein wahi rules 34.2% baar chale.
+
+Kisi ne cheating nahi ki. Pehla result zyada tar kismat tha, sirf 36 case ka.
+
+## Chaar tareeke jinse backtest jhooth bolti hai
+
+**1. Setting ghumana.** 50 setting try karo, sabse acchi dikha do. Kuch na kuch to kismat se accha dikhega hi. *Hum kya karte hain:* rules pehle run se pehle likh ke save.
+
+**2. Aage jhaankna.** Woh jaankari use karna jo us waqt thi hi nahi. "Swing high" kai candle baad pata chalta hai. *Hum:* automatic check, baad ki candle se purana signal nahi badalna chahiye.
+
+**3. Kharcha bhoolna.** ₹10,000 par ₹30, itna sa! 1,156 doji trade mein ₹34,680 ho gaya. *Hum:* har trade par 0.30%.
+
+**4. Comparison nahi.** "46% baar chala." Accha hai? Bina dekhe entry bhi 46% chali. *Hum:* har result ke saath tukke ka score.
+
+## Ek chhoti si khud karo
+
+1. Ek rule, ek line mein likho.
+2. Purane chart ka aage ka hissa chhupao. Ek ek candle badhao.
+3. Kam se kam 30 case likho, boring wale bhi.
+4. Kharcha ghatao.
+5. 30 random candle par entry se milao.
+
+Ek shaam ka kaam hai. Uske baad zindagi bhar bade bade daave kam asar karenge.
+
+## Imaandaar backtest ki bhi seema hai
+
+Yeh bas purani baat batati hai, un coin par, un rules ke saath. Market badalta hai. Isi liye hum "history" bolte hain, "prediction" nahi.

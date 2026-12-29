@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-trading-psychology",
+  "lessonSlug": "trading-psychology",
+  "locale": "en",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "You have lost twice today and feel sure about the next one. What does your plan need to say?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop for the day, decided before today"
+        },
+        {
+          "id": "b",
+          "text": "Take it, but with double size"
+        },
+        {
+          "id": "c",
+          "text": "Take it, because the third one usually works"
+        }
+      ],
+      "answer": "a",
+      "explain": "The market does not balance your luck. A rule made on a calm day protects you now."
+    },
+    {
+      "id": "q2",
+      "text": "Price is close to your stop. Which change is acceptable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the stop further away"
+        },
+        {
+          "id": "b",
+          "text": "Remove it until price recovers"
+        },
+        {
+          "id": "c",
+          "text": "Leave it alone"
+        }
+      ],
+      "answer": "c",
+      "explain": "A stop may only move in the direction that reduces your loss."
+    },
+    {
+      "id": "q3",
+      "text": "A pattern that is no better than a coin toss wins five times in a row. What have you learned?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The pattern works"
+        },
+        {
+          "id": "b",
+          "text": "Very little, because runs like this happen by luck"
+        },
+        {
+          "id": "c",
+          "text": "You should raise your trade size"
+        }
+      ],
+      "answer": "b",
+      "explain": "Short runs, good or bad, are normal even for a fair coin."
+    }
+  ]
+}

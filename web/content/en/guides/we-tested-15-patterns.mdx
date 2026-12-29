@@ -1,0 +1,85 @@
+---
+title: "We tested 15 patterns on Bitcoin and Ethereum"
+description: "4,097 test trades, nine years, fees included. None of the 15 classic chart and candlestick patterns clearly beat chance. Full table, method, limits and data."
+slug: "we-tested-15-patterns"
+locale: "en"
+type: "guides"
+level: "intermediate"
+order: 1
+updated: "2026-12-29"
+status: "draft"
+related: ["patterns/morning-star", "patterns/double-bottom", "patterns/doji", "glossary/backtesting", "glossary/win-rate"]
+---
+
+We took 15 patterns that almost every trading course teaches. We wrote exact rules for each one, before looking at any result. Then we ran them on Bitcoin and Ethereum from August 2017 to September 2026.
+
+**None of the 15 clearly beat chance. On average, 11 of the 15 lost money after costs, and one more made almost exactly nothing.**
+
+This is a study of the past, for education. It is not a forecast and not advice to do anything.
+
+## The full table
+
+4-hour candles, both coins together. Target and stop at equal distance (2 ATR). Sorted by failure rate, best first.
+
+| Pattern | Cases | Worked | Failed | Unclear | Chance | Average after costs |
+|---|---|---|---|---|---|---|
+| [Three white soldiers](/patterns/three-white-soldiers) * | 29 | 51.7% | 31.0% | 17.2% | 46.0% | +0.73% |
+| [Double bottom](/patterns/double-bottom) | 46 | 58.7% | 37.0% | 4.3% | 46.0% | +0.19% |
+| [Morning star](/patterns/morning-star) | 149 | 51.0% | 38.9% | 10.1% | 46.0% | +0.68% |
+| [Hanging man](/patterns/hanging-man) | 125 | 45.6% | 43.2% | 11.2% | 44.9% | -0.22% |
+| [Symmetrical triangle](/patterns/symmetrical-triangle) | 198 | 47.5% | 45.5% | 7.1% | 45.5% | +0.04% |
+| [Hammer](/patterns/hammer) | 222 | 44.1% | 46.0% | 9.9% | 46.0% | -0.57% |
+| [Bull flag](/patterns/bull-flag) | 71 | 47.9% | 46.5% | 5.6% | 46.0% | -0.43% |
+| [Doji](/patterns/doji) | 1,156 | 43.0% | 46.7% | 10.3% | 45.4% | -0.53% |
+| [Ascending triangle](/patterns/ascending-triangle) | 77 | 51.9% | 46.8% | 1.3% | 46.0% | -0.32% |
+| [Bearish engulfing](/patterns/bearish-engulfing) | 909 | 45.3% | 47.3% | 7.4% | 44.9% | -0.65% |
+| [Bullish engulfing](/patterns/bullish-engulfing) | 785 | 41.3% | 47.6% | 11.1% | 46.0% | -0.54% |
+| [Evening star](/patterns/evening-star) | 155 | 40.6% | 47.7% | 11.6% | 44.9% | -0.91% |
+| [Shooting star](/patterns/shooting-star) | 118 | 45.8% | 50.0% | 4.2% | 44.9% | -0.41% |
+| [Double top](/patterns/double-top) | 37 | 40.5% | 56.8% | 2.7% | 44.9% | -1.52% |
+| [Head and shoulders](/patterns/head-and-shoulders) * | 20 | 40.0% | 60.0% | 0.0% | 44.9% | -0.52% |
+
+\* Fewer than 30 cases. We decided beforehand not to judge these.
+
+**"Chance"** is what you would score by entering on *every* candle, with the same exits. A pattern is only interesting if it beats that number by more than luck can explain.
+
+## Five things we learned
+
+**1. The most common patterns were the least useful.** Doji, bullish engulfing and bearish engulfing gave 2,850 cases. All three lost money after costs. With samples that big, a large advantage would have shown up.
+
+**2. The best-looking patterns had the smallest samples.** Double bottom scored 58.7%, from 46 cases. In 2017-2020 it worked 76.5% of the time, and in 2021-2023 only 33.3%. Small samples swing.
+
+**3. A shape and its mirror image disagreed.** Morning star did well and evening star did badly. Double bottom did well and double top did badly. If the shapes carried real information, both sides should help.
+
+**4. A good win rate can still lose money.** The ascending triangle worked more often than it failed and lost 0.32% per trade.
+
+**5. You can choose your win rate.** Move the target closer and the bull flag "works" 60.6% of the time. The average result stays near zero.
+
+## Method in short
+
+- **Data:** Bitcoin and Ethereum spot prices from Binance's public data, 17 August 2017 to 30 September 2026. That is 19,975 four-hour candles per coin. We used it as a price source only. It is not a recommendation.
+- **Entry:** the opening price after the pattern is complete. No peeking ahead.
+- **Exits:** target and stop at 2 [ATR](/glossary/atr), or after 30 candles.
+- **Costs:** 0.30% per round trip. Tax and TDS are not included and would make every line worse.
+- **Luck check:** an exact test against the chance score, corrected because we tested 15 patterns at once.
+- **Fixed end date:** we left out the most recent months on purpose, so nobody reads this as a view on today's market.
+
+The [Method page](/method) has every rule. [OWNER: link the public data and code files here once the site is live]
+
+## What this study cannot tell you
+
+- Our rules are one fair reading of each pattern. Your eyes may pick differently.
+- We tested patterns alone, not together with volume, news or levels.
+- Two coins that often move together are not two fully separate tests.
+- We used one main timeframe. On 1-day candles, no pattern clearly beat chance either, and most had fewer than 30 cases.
+- "No clear difference" means *not proven*. It does not mean *proven useless*.
+
+## So should you stop learning patterns?
+
+No. Patterns are a language for describing charts, and a good way to train your eye. They also give you a clear place to say "I was wrong".
+
+Just do not pay for them as if they were secrets. And when someone shows you a pattern with a high success rate, you now have three questions: **How many cases? Compared with what? After costs?**
+
+Found a mistake? Tell us, and it goes on the [Corrections page](/corrections).
+
+[OWNER: two or three sentences on how you felt when you saw these results, after 4 years of trading]

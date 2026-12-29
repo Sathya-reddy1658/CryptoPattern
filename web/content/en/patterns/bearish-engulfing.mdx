@@ -1,0 +1,65 @@
+---
+title: "Bearish engulfing: 909 cases, no edge"
+description: "Bearish engulfing on Bitcoin and Ethereum, tested 909 times from 2017 to 2026. It matched chance and lost after costs. Rules, a failed example and rupee maths."
+slug: "bearish-engulfing"
+locale: "en"
+type: "patterns"
+level: "beginner"
+order: 5
+updated: "2026-12-29"
+status: "draft"
+related: ["patterns/bullish-engulfing", "patterns/evening-star", "lessons/leverage-and-liquidation", "glossary/perpetual-futures", "glossary/funding-rate"]
+direction: "bearish"
+kind: "candlestick"
+studyId: "bearish-engulfing-4h"
+---
+
+A green candle, then a larger red one whose body covers it. It is the mirror image of the [bullish engulfing](/patterns/bullish-engulfing), and people treat it as a sell alarm.
+
+## First, what can a beginner do with a bearish pattern?
+
+If you only buy and hold coins (spot), a bearish pattern can only tell you to wait, or to sell something you own. Profiting from a fall needs futures. That brings borrowed money, funding charges and [liquidation](/lessons/leverage-and-liquidation).
+
+So before asking "does it work?", ask "what would I even do with it?" For most beginners the honest answer is: nothing yet.
+
+## The numbers
+
+We found 909 cases on 4-hour charts, the second largest sample in our study.
+
+- **Failed: 47.3%**
+- Worked: 45.3%
+- Unclear: 7.4%
+- Chance score: 44.9%
+
+A result this close to chance, with this many cases, is quite convincing. We would have noticed a big edge. The average trade lost 0.65% after costs. It was also steady: Bitcoin and Ethereum each lost 0.65%.
+
+The worst losing run was 9 in a row.
+
+## The rules we tested
+
+The red candle must open at or just above the green close, close below the green open, and have a body of at least half an [ATR](/glossary/atr). Price must be rising before the green candle. The next candle's open is our entry.
+
+## The same loss, with and without borrowing
+
+**Bitcoin, 30 August 2026, 20:00 UTC candle.** Bitcoin was rising. A green candle closed at $78,856. The next candle fell to close at $77,682 and covered it. The test bet on a fall from $77,682. Within a day price rose to the stop at $78,948.
+
+That is a move of only 1.6% against the trade. Look what it does:
+
+| | No borrowing | 5x leverage |
+|---|---|---|
+| Your money | ₹25,000 | ₹5,000 |
+| Position | ₹25,000 | ₹25,000 |
+| Loss with costs | about ₹482 | about ₹482 |
+| Share of your money lost | 1.9% | **9.6%** |
+
+Same chart, same mistake. Funding charges are not included.
+
+## Mistakes
+
+- **Selling a long-term holding on one 4-hour candle.** Match the chart to your plan. See [timeframes](/lessons/timeframes).
+- **Reading it as "a crash is coming".** Our target was only 2 ATR, on average about 4.3%. Even that was reached less than half the time.
+- **Using leverage because the pattern "looks clean".** Clean patterns failed too.
+
+This page describes the past. It does not predict the next candle.
+
+[OWNER: your view on when a beginner should even look at bearish patterns]

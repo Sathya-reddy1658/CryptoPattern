@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-leverage-and-liquidation",
+  "lessonSlug": "leverage-and-liquidation",
+  "locale": "en",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "You use 10x leverage. Roughly what move against you ends the trade?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1%"
+        },
+        {
+          "id": "b",
+          "text": "10%"
+        },
+        {
+          "id": "c",
+          "text": "90%"
+        }
+      ],
+      "answer": "b",
+      "explain": "100 ÷ 10 = 10%. In practice it happens slightly before that."
+    },
+    {
+      "id": "q2",
+      "text": "You put in ₹5,000 at 20x. Costs are 0.30% for the round trip. How much do you pay?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹15"
+        },
+        {
+          "id": "b",
+          "text": "₹30"
+        },
+        {
+          "id": "c",
+          "text": "₹300"
+        }
+      ],
+      "answer": "c",
+      "explain": "Costs are charged on the full ₹1,00,000 position, not on your ₹5,000."
+    },
+    {
+      "id": "q3",
+      "text": "Price drops 5%, then rises 12%. You bought at 20x before the drop. What happens to you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "You are probably liquidated before the rise"
+        },
+        {
+          "id": "b",
+          "text": "You make 12% x 20"
+        },
+        {
+          "id": "c",
+          "text": "You make 7% x 20"
+        }
+      ],
+      "answer": "a",
+      "explain": "The trade ends at the drop. The later rise does not bring it back."
+    }
+  ]
+}

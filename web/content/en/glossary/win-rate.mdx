@@ -1,0 +1,53 @@
+---
+title: "Win rate: why 60% wins can still lose money"
+description: "Win rate tells you how often, not how much. Work out break-even win rate in one line, see how many trades you need, and learn how a rate gets inflated."
+slug: "win-rate"
+locale: "en"
+type: "glossary"
+level: "intermediate"
+order: 12
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/risk-reward-ratio", "patterns/ascending-triangle", "patterns/bull-flag", "guides/how-to-read-a-signal", "glossary/backtesting"]
+---
+
+**Win rate is the share of your trades that made money.** 12 wins in 20 trades is 60%. It is the most quoted number in trading and one of the least useful on its own.
+
+## Two traders
+
+| | Ravi | Meena |
+|---|---|---|
+| Win rate | 60% | 40% |
+| Average win | ₹300 | ₹900 |
+| Average loss | ₹600 | ₹400 |
+| After 10 trades | 6 x 300 - 4 x 600 = **-₹600** | 4 x 900 - 6 x 400 = **+₹1,200** |
+
+Ravi wins more often and posts more happy screenshots. Meena has more money. (Both are invented, but the sum is real.)
+
+## The one line to remember
+
+> Average per trade = (win rate x average win) - (loss rate x average loss) - costs
+
+If someone tells you a win rate without the other parts, they have told you almost nothing.
+
+## It happened in our study
+
+The [ascending triangle](/patterns/ascending-triangle) worked 51.9% of the time and failed 46.8%. The average trade still lost 0.32% after costs.
+
+## How a win rate gets inflated
+
+- A very close target. Our [bull flag](/patterns/bull-flag) "worked" 60.6% of the time once we moved the target closer. The average result was about zero.
+- Counting the first small target as a full win.
+- Leaving out trades that are still open and losing.
+- Leaving out costs.
+- Showing only a good month.
+
+## How many trades do you need?
+
+| Trades | If you see 55%, the truth may be about |
+|---|---|
+| 20 | 34% to 74% |
+| 100 | 45% to 64% |
+| 1,000 | 52% to 58% |
+
+So a 55% rate from 20 trades does not tell you if you are good or lucky. Patience is part of the maths.

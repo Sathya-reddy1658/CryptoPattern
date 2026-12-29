@@ -1,0 +1,69 @@
+{
+  "quizId": "lesson-volume",
+  "lessonSlug": "volume",
+  "locale": "en",
+  "updated": "2026-12-29",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "A candle has a very tall volume bar. What do you know for sure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buyers were stronger"
+        },
+        {
+          "id": "b",
+          "text": "A lot was traded in that time"
+        },
+        {
+          "id": "c",
+          "text": "The price will continue"
+        }
+      ],
+      "answer": "b",
+      "explain": "Every trade has a buyer and a seller. Volume counts trades, not winners."
+    },
+    {
+      "id": "q2",
+      "text": "Two apps show different Bitcoin volume for the same hour. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each shows trades from its own exchange or sources"
+        },
+        {
+          "id": "b",
+          "text": "One of them must be a scam"
+        },
+        {
+          "id": "c",
+          "text": "Volume is random"
+        }
+      ],
+      "answer": "a",
+      "explain": "Crypto trades in many places at once and nobody counts them all in one official total."
+    },
+    {
+      "id": "q3",
+      "text": "A coin traded ₹4,00,000 today. You want to buy ₹40,000. What is the main danger?",
+      "options": [
+        {
+          "id": "a",
+          "text": "You will be charged more tax"
+        },
+        {
+          "id": "b",
+          "text": "The chart will stop working"
+        },
+        {
+          "id": "c",
+          "text": "Your own order can move the price against you"
+        }
+      ],
+      "answer": "c",
+      "explain": "You would be a tenth of the day's trading. Getting in is costly, and getting out can be worse."
+    }
+  ]
+}

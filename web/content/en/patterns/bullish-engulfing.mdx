@@ -1,0 +1,65 @@
+---
+title: "Bullish engulfing on Bitcoin: 785 tests"
+description: "One of the most popular buy patterns failed more than it worked on Bitcoin and Ethereum. 785 cases, 2017 to 2026, with exact rules, costs and a failed trade."
+slug: "bullish-engulfing"
+locale: "en"
+type: "patterns"
+level: "beginner"
+order: 4
+updated: "2026-12-29"
+status: "draft"
+related: ["patterns/bearish-engulfing", "patterns/three-white-soldiers", "glossary/slippage", "lessons/risk-and-position-size", "guides/we-tested-15-patterns"]
+direction: "bullish"
+kind: "candlestick"
+studyId: "bullish-engulfing-4h"
+---
+
+A red candle, then a bigger green candle whose body covers the red one completely. The message seems clear: buyers took over.
+
+It is easy to spot, it turns up often, and it is taught almost everywhere. So it deserved a big test.
+
+## 785 trades later
+
+| Result | Bullish engulfing | Entering on any candle |
+|---|---|---|
+| Worked | 41.3% | 46.0% |
+| Failed | **47.6%** | |
+| Unclear | 11.1% | |
+| Average after costs | -0.54% | -0.23% |
+
+It scored *below* chance. Is it a bad pattern, then? We have to be careful. Looked at alone, the gap seems real. But we tested 15 patterns, and when you test many things, one will look unusual by luck. After correcting for that, the gap is not strong enough to call.
+
+What we can say: over nine years, these rules did not help, and buying this way lost money after costs. The likely range for the average trade was between -0.93% and -0.16%, entirely below zero.
+
+## Why might a "strong" candle do badly?
+
+We did not test the reason, so treat this as a guess. By the time the green candle closes, the bounce has already happened. You are paying a higher price than everyone who bought during it.
+
+## Rules, step by step
+
+1. Price is falling before the red candle.
+2. Candle one is red. Candle two is green.
+3. The green candle opens at or just below the red close. Crypto trades all day and night, so gaps are rare and we allow a tiny tolerance.
+4. The green candle closes above the red candle's open.
+5. The green body is at least half an [ATR](/glossary/atr). This removes tiny candles.
+
+Only bodies count. Wicks do not need to be covered.
+
+## Four days to nowhere
+
+**Bitcoin, 24 September 2026.** A red candle closed at $83,934. The next one, at 04:00 UTC, went up to close at $84,524 and covered it. Entry $84,524, stop $82,597.
+
+Price wandered for more than four days, then hit the stop. On a ₹25,000 trade the loss was about **₹645**, of which ₹75 was only costs.
+
+Now think about how often this pattern appears. Take 20 such trades of ₹25,000 and you pay about ₹1,500 in costs before being right or wrong even once. See [slippage](/glossary/slippage).
+
+## Common errors
+
+- **Counting it in a sideways market.** Engulfing candles are everywhere there. Our rule needs a fall first.
+- **Buying because the green candle is huge.** A huge candle puts your stop further away.
+- **Increasing the trade after a few losses.** The longest losing run here was 8 in a row. With 8 losses at 2% of your account each, about 15% is gone.
+- **Seeing the pattern on one chart and hunting for a lower timeframe that agrees.** You can always find one.
+
+Past results only. Not a suggestion to do the opposite either.
+
+[OWNER: your story here, an engulfing candle you bought too late]

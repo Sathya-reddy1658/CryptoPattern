@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { PaperEditRequest, PaperImportRequest, PaperOrderInput } from "@/lib/contracts";
-import { MAX_IMPORT, MAX_LEVERAGE } from "@/lib/paper/rules";
+import { MAX_ACTIONS, MAX_IMPORT, MAX_LEVERAGE } from "@/lib/paper/rules";
 import { SYMBOL_LIST } from "../market/symbols";
 import { price } from "../signals/input";
 
@@ -58,7 +58,7 @@ export const importInput = z.object({
               z.object({ kind: z.literal("cancel"), at }),
             ]),
           )
-          .max(40),
+          .max(MAX_ACTIONS),
       }),
     )
     .max(MAX_IMPORT),

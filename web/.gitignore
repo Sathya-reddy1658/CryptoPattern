@@ -17,6 +17,7 @@
 /.next/
 /.next-test/
 /.next-seo/
+/.seo-guard/
 /out/
 
 # production

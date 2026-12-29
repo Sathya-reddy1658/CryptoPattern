@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "@/components/shell/icons";
 import type { Locale } from "@/lib/contracts";
 
 function youtubeId(url: string): string | null {
@@ -15,7 +14,7 @@ export function LessonVideo({ url, title, locale }: { url?: string; title: strin
   const en = locale === "en";
   if (!id) {
     return (
-      <div className="grid aspect-video place-items-center rounded-md border-2 border-dashed border-rule p-6 text-center">
+      <div className="grid aspect-video place-items-center border-2 border-dashed border-rule p-6 text-center">
         <p className="max-w-[28ch] text-lg font-semibold">{en ? "The video for this lesson is not ready yet. The notes are below." : "Is lesson ka video abhi ready nahi hai. Notes neeche hain."}</p>
       </div>
     );
@@ -29,9 +28,11 @@ export function LessonVideo({ url, title, locale }: { url?: string; title: strin
       allowFullScreen
     />
   ) : (
-    <button type="button" onClick={() => setOpen(true)} className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-md bg-raise p-6">
-      <span className="grid size-20 place-items-center rounded-full bg-solid text-on-solid">
-        <Icon name="video" className="size-9" />
+    <button type="button" onClick={() => setOpen(true)} className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-raise p-6">
+      <span className="grid size-20 place-items-center rounded-full bg-gold text-black">
+        <svg viewBox="0 0 24 24" className="size-9" fill="currentColor" aria-hidden>
+          <path d="M8 5v14l11-7z" />
+        </svg>
       </span>
       <span className="text-xl font-bold">{en ? "Play video" : "Video chalao"}</span>
       <span className="text-base text-muted">{en ? "Loads from YouTube and uses mobile data" : "YouTube se load hoga, mobile data lagega"}</span>

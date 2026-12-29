@@ -1,17 +1,18 @@
 "use client";
 
 import type {
-  GameAnswerRequest,
+  EmailSignInRequest,
+  GoogleStartResponse,
   Locale,
   ProgressResponse,
   ProgressUpdateRequest,
-  QuizResultRequest,
-  QuizResultResponse,
+  SessionResponse,
+  SignalsQuery,
+  SignalsResponse,
+  TickersResponse,
 } from "@/lib/contracts";
-import type { Answer, Consents, LoggedSignal, Round, SessionResponse } from "./backend-types";
-import { answerFor, roundFrom, type MockRound } from "./mock/rounds";
-import { emptyProgress, emptyTotals, indiaDate, recordLearningDay } from "./progress";
-import { accountStore, gameStore, progressStore } from "./store";
+import { emptyProgress, indiaDate, recordLearningDay } from "./progress";
+import { accountStore, progressStore } from "./store";
 
 /**
  * The only file that talks to the backend.
@@ -43,36 +44,6 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     throw new ApiFailure(res.status, problem?.error?.code ?? "SERVER_ERROR", Number(res.headers.get("retry-after")) || null);
   }
   return res.json();
-}
-
-let mockRounds: Promise<MockRound[]> | null = null;
-const seen = new Set<string>();
-const loadRounds = () =>
-  (mockRounds ??= call<MockRound[]>("/mock/rounds.json").catch((e) => {
-    mockRounds = null; // let the next tap try again
-    throw e;
-  }));
-
-export async function getRound(): Promise<Round> {
-  if (live) return call("/api/game/round");
-  const all = await loadRounds();
-  // The first round is already on the page.
-  let left = all.filter((r, i) => i > 0 && !seen.has(r.id));
-  if (!left.length) {
-    seen.clear();
-    left = all;
-  }
-  const pick = left[Math.floor(Math.random() * left.length)];
-  seen.add(pick.id);
-  return roundFrom(pick);
-}
-
-export async function postAnswer(body: GameAnswerRequest): Promise<Answer> {
-  // The homepage's first chart is built into the page, so the backend does not know it.
-  if (live && !body.roundId.startsWith("mock-")) return call("/api/game/answer", body);
-  const round = (await loadRounds()).find((r) => r.id === body.roundId);
-  if (!round) throw new Error("Unknown round");
-  return answerFor(round, body.guess);
 }
 
 export async function saveProgress(body: ProgressUpdateRequest): Promise<ProgressResponse> {
@@ -122,18 +93,29 @@ export async function syncProgress(locale: Locale): Promise<void> {
   }
 }
 
-export async function saveQuiz(body: QuizResultRequest): Promise<QuizResultResponse> {
-  if (!live || !accountStore.get().signedIn) return { saved: false };
-  try {
-    return await call("/api/quiz/result", body);
-  } catch {
-    return { saved: false };
-  }
+export async function getSignals(query: SignalsQuery = {}): Promise<SignalsResponse> {
+  if (!live) return (await import("./mock/signals")).sampleSignals(query);
+  const search = new URLSearchParams(Object.entries(query).filter(([, v]) => v));
+  return call(`/api/signals?${search}`);
 }
 
-export async function getSignals(): Promise<LoggedSignal[]> {
-  if (live) return (await call<{ signals: LoggedSignal[] }>("/api/signals")).signals;
-  return (await import("./mock/signals")).sampleSignals;
+const TICKER_COINS = ["BTC", "ETH", "SOL", "XRP", "BNB", "ADA", "DOGE", "AVAX", "LINK", "DOT", "LTC", "TRX"];
+
+export async function getTickers(): Promise<TickersResponse> {
+  if (live) return call("/api/market/tickers");
+  // Without the backend, ask the exchange's public address directly. These are real prices, never made up.
+  const symbols = encodeURIComponent(JSON.stringify(TICKER_COINS.map((c) => `${c}USDT`)));
+  const res = await fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI&symbols=${symbols}`, { signal: AbortSignal.timeout(8_000) });
+  if (!res.ok) throw new Error(`The exchange answered ${res.status}`);
+  const rows: { symbol: string; openPrice: string; lastPrice: string }[] = await res.json();
+  return {
+    tickers: TICKER_COINS.flatMap((coin) => {
+      const row = rows.find((r) => r.symbol === `${coin}USDT`);
+      return row ? [{ symbol: row.symbol, coin, price: +row.lastPrice, change24h: +row.lastPrice / +row.openPrice - 1 }] : [];
+    }),
+    updatedAt: new Date().toISOString(),
+    stale: false,
+  };
 }
 
 // Accounts. An account is optional and only saves progress.
@@ -145,6 +127,8 @@ export async function getSession(): Promise<SessionResponse> {
   return session;
 }
 
+type Consents = Required<Pick<EmailSignInRequest, "ageConfirmed" | "privacyAccepted">>;
+
 /** False in mock mode, where there is nobody to send the email. */
 export const signInIsOn = live;
 
@@ -153,14 +137,13 @@ export const sendCode = (email: string) => call("/api/auth/email/send-code", { e
 export const signInWithCode = (email: string, code: string, consents: Consents) => call("/api/auth/email/sign-in", { email, code, ...consents });
 
 export async function googleUrl(returnTo: string, consents: Consents): Promise<string> {
-  return (await call<{ url: string }>("/api/auth/google/start", { returnTo, ...consents })).url;
+  return (await call<GoogleStartResponse>("/api/auth/google/start", { returnTo, ...consents })).url;
 }
 
 /** Phones are often shared, so leaving also clears this phone's copy. */
 function forget() {
   accountStore.set({ signedIn: false });
   progressStore.set(emptyProgress);
-  gameStore.set(emptyTotals);
 }
 
 export async function signOut() {

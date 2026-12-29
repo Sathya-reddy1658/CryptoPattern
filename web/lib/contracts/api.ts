@@ -1,4 +1,5 @@
 import type { Locale } from "./content";
+import type { WaitlistName } from "./waitlist";
 
 /*
  * Request and response types for the routes in app/api/.
@@ -6,12 +7,28 @@ import type { Locale } from "./content";
  * Rates are fractions: 0.5 means 50%.
  */
 
-/** Body of every non-2xx response. */
+/** Body of every non-2xx response. A 429 also has a Retry-After header, in seconds. */
 export interface ApiError {
-  error: { code: string; message: string };
+  error: { code: ApiErrorCode; message: string };
 }
 
+export type ApiErrorCode =
+  | "BAD_REQUEST"
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "INVALID_CODE"
+  /** New account without the 18+ and privacy confirmations. */
+  | "CONSENT_REQUIRED"
+  | "RATE_LIMITED"
+  | "LIMIT_REACHED"
+  | "MARKET_DATA_UNAVAILABLE"
+  | "EMAIL_UNAVAILABLE"
+  | "SERVER_ERROR";
+
 // GET /api/market/candles?symbol&interval&from&to
+// Symbols: every coin a signal can use (SYMBOLS in server/market/symbols.ts). At most 1500 candles per request.
+// Only finished candles are returned, never the one still forming.
 
 export type CandleInterval = "15m" | "1h" | "4h" | "1d" | "1w";
 
@@ -42,51 +59,27 @@ export interface CandlesResponse {
   candles: Candle[];
 }
 
-// GET /api/game/round
+// GET /api/market/tickers: 12 major coins, for the ticker bar. Ask at most every 15 seconds.
 
-/** Has no time, so a player cannot look the chart up. */
-export type GameCandle = Omit<Candle, "openTime">;
-
-export interface GameRoundResponse {
-  roundId: string;
-  interval: CandleInterval;
-  /** Oldest first. The answer is not included. */
-  candles: GameCandle[];
-  timeLimitSeconds: number;
-}
-
-// POST /api/game/answer
-
-export type GameGuess = "up" | "down";
-
-export interface GameAnswerRequest {
-  roundId: string;
-  /** Null when the player ran out of time. */
-  guess: GameGuess | null;
-}
-
-export interface GameAnswerResponse {
-  roundId: string;
-  correct: boolean;
-  answer: GameGuess;
-  /** What the chart was, shown only after answering. */
+export interface Ticker {
+  /** For example "BTCUSDT". */
   symbol: string;
-  /** The candles that were hidden, oldest first. */
-  revealed: Candle[];
-  /** Score expected from pure guessing. */
-  chanceRate: number;
-  /** Null when the player is not signed in. */
-  totals: GameTotals | null;
+  /** For example "BTC". */
+  coin: string;
+  price: number;
+  /** Change over 24 hours as a fraction: 0.021 means +2.1%. */
+  change24h: number;
 }
 
-export interface GameTotals {
-  played: number;
-  correct: number;
-  currentStreak: number;
-  bestStreak: number;
+export interface TickersResponse {
+  tickers: Ticker[];
+  /** When these prices were fetched. Null when there are none yet. */
+  updatedAt: string | null;
+  /** True when the exchange is not answering: show the prices as old, never as live. */
+  stale: boolean;
 }
 
-// GET and POST /api/progress
+// GET and POST /api/progress (401 when not signed in: keep progress on the device instead)
 
 export type LessonStatus = "started" | "completed";
 
@@ -118,60 +111,10 @@ export interface ProgressUpdateRequest {
 /** POST returns the full updated progress. */
 export type ProgressUpdateResponse = ProgressResponse;
 
-// POST /api/quiz/result
+// Signals and results: see signals.ts. Waiting list: see waitlist.ts.
 
-export interface QuizResultRequest {
-  quizId: string;
-  /** Result key, for example a trader type or "passed". */
-  outcome: string;
-  /** Question id to chosen option id. */
-  answers: Record<string, string>;
-}
-
-export interface QuizResultResponse {
-  /** False when the visitor is not signed in, so nothing was stored. */
-  saved: boolean;
-}
-
-// GET /api/signals (404 with ApiError unless the feature flag is on)
-
-interface SignalBase {
-  id: string;
-  /** Position in the append-only log, starting at 1. */
-  sequence: number;
-  symbol: string;
-  direction: "long" | "short";
-  /** Prices are decimal strings so hashing never depends on number rounding. */
-  entry: string;
-  stop: string;
-  targets: string[];
-  reason: string;
-  createdAt: string;
-  /** Hash of the previous log entry. Null for the first entry. */
-  previousHash: string | null;
-  hash: string;
-}
-
-export interface OpenSignal extends SignalBase {
-  status: "open";
-}
-
-export interface ClosedSignal extends SignalBase {
-  status: "closed";
-  closedAt: string;
-  exit: string;
-  /** Signed result after fees, as a fraction. */
-  resultAfterFees: number;
-}
-
-export type Signal = OpenSignal | ClosedSignal;
-
-/** The whole log, open entries included. Deliberately has no win rate. */
-export interface SignalsResponse {
-  signals: Signal[];
-}
-
-// POST /api/account/delete
+// POST /api/account/delete (signed in)
+// For people without a session, link to GET /api/account/delete: a plain page that emails a deletion link.
 
 export interface AccountDeleteRequest {
   confirm: true;
@@ -193,9 +136,9 @@ export interface ConsentRecord {
 
 export interface AccountExportResponse {
   exportedAt: string;
-  account: { email: string; createdAt: string };
+  account: { email: string; createdAt: string; signInMethods: string[] };
   progress: ProgressResponse;
-  quizResults: (QuizResultRequest & { createdAt: string })[];
-  gameTotals: GameTotals;
+  plans: { plan: string; startsAt: string; endsAt: string | null }[];
+  waitlists: { list: WaitlistName; joinedAt: string }[];
   consents: ConsentRecord[];
 }

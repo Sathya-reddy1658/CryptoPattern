@@ -1,6 +1,6 @@
-import type { GameCandle } from "@/lib/contracts";
+import type { Candle } from "@/lib/contracts";
 
-export type Ohlc = Pick<GameCandle, "open" | "high" | "low" | "close">;
+export type Ohlc = Pick<Candle, "open" | "high" | "low" | "close">;
 
 export const VIEW_W = 400;
 

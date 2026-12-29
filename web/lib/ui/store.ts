@@ -2,8 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { ProgressResponse } from "@/lib/contracts";
-import type { Totals } from "./backend-types";
-import { emptyProgress, emptyTotals, indiaDate } from "./progress";
+import { emptyProgress, indiaDate } from "./progress";
 
 /** A value kept on this phone. Works without sign-in, and in private mode falls back to memory. */
 function createStore<T>(key: string, initial: T) {
@@ -42,13 +41,7 @@ function createStore<T>(key: string, initial: T) {
   };
 }
 
-export interface QuizMemory {
-  outcome: string | null;
-}
-
 export const progressStore = createStore<ProgressResponse>("cp.progress", emptyProgress);
-export const gameStore = createStore<Totals>("cp.game", emptyTotals);
-export const quizStore = createStore<QuizMemory>("cp.quiz", { outcome: null });
 
 /** Remembers only whether this phone was signed in, so the header can say "Account". */
 export const accountStore = createStore<{ signedIn: boolean }>("cp.account", { signedIn: false });

@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { ApiFailure, deleteAccount, getSession, googleUrl, sendCode, signInIsOn, signInWithCode, signOut, syncProgress } from "@/lib/ui/api";
-import type { SessionResponse } from "@/lib/ui/backend-types";
-import type { Locale } from "@/lib/contracts";
+import type { Locale, SessionResponse } from "@/lib/contracts";
 
 const copy = {
   en: {
@@ -39,7 +38,7 @@ const copy = {
     outNote: "Signing out clears your progress from this phone. It stays in your account.",
     copyData: "Download my data",
     remove: "Delete my account",
-    removeAsk: "This deletes your account, lessons, streak, quiz results and game scores. It cannot be undone.",
+    removeAsk: "This deletes your account, lessons, streak and waiting list entries. It cannot be undone.",
     removeYes: "Yes, delete everything",
     keep: "Keep my account",
     removed: "Your account is deleted.",
@@ -76,7 +75,7 @@ const copy = {
     outNote: "Sign out karne par is phone se progress hat jaayegi. Account mein rahegi.",
     copyData: "Mera data download karo",
     remove: "Mera account delete karo",
-    removeAsk: "Isse account, lessons, streak, quiz results aur game score sab delete ho jaayega. Wapas nahi aayega.",
+    removeAsk: "Isse account, lessons, streak aur waiting list entries sab delete ho jaayega. Wapas nahi aayega.",
     removeYes: "Haan, sab delete karo",
     keep: "Account rehne do",
     removed: "Aapka account delete ho gaya.",

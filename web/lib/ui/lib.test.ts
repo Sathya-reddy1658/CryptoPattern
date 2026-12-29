@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { href, rupees, swapLocale } from "./i18n";
 import { futuresTaxViews, positionSize, readNumber, spotTax, wipeOutDay, wipeOutPrice } from "./money";
-import { coinTossOdds, emptyProgress, indiaDate, luckRange, recordGuess, recordLearningDay, visibleStreak } from "./progress";
+import { emptyProgress, indiaDate, recordLearningDay, visibleStreak } from "./progress";
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
 
@@ -61,15 +61,8 @@ test("India date rolls over at 18:30 UTC", () => {
   assert.equal(indiaDate(Date.UTC(2026, 0, 1, 18, 29)), "2026-01-01");
   assert.equal(indiaDate(Date.UTC(2026, 0, 1, 18, 30)), "2026-01-02");
 });
-test("luck", () => {
-  near(coinTossOdds(10).reduce((a, b) => a + b), 1);
-  near((coinTossOdds(10)[4] + coinTossOdds(10)[5] + coinTossOdds(10)[6]) * 1024, 672);
-  const [lo, hi] = luckRange(10);
-  assert.deepEqual([lo, hi], [3, 7]);
-  assert.deepEqual(recordGuess({ played: 4, correct: 2, currentStreak: 2, bestStreak: 2, expectedByChance: 2 }, true), { played: 5, correct: 3, currentStreak: 3, bestStreak: 3, expectedByChance: 2.5 });
-});
 test("language links and rupees", () => {
   assert.equal(href("hinglish", "/"), "/hinglish");
-  for (const p of ["/", "/play", "/patterns/hammer"]) assert.equal(swapLocale(swapLocale(p)), p);
+  for (const p of ["/", "/signals", "/academy/patterns/hammer"]) assert.equal(swapLocale(swapLocale(p)), p);
   assert.equal(rupees(1234567), "₹12,34,567");
 });

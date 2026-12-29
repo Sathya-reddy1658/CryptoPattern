@@ -1,23 +1,13 @@
 /**
- * The only place the brand name, tagline, handles and look are chosen.
+ * The only place the brand name, tagline and handles are chosen.
  * The name is a working name. PLACEHOLDER values must be replaced by the owner.
  */
-export type ThemeName = "laal-farsh" | "holi-subah" | "kadapa-raat";
-
-export const brand: {
-  name: string;
-  tagline: { en: string; hinglish: string };
-  theme: ThemeName;
-  email: string;
-  social: { instagram: string; youtube: string };
-} = {
+export const brand = {
   name: "Crypto Pattern",
   tagline: {
-    en: "Practise on real past charts. See honest results.",
-    hinglish: "Asli purane charts par practice. Sach ke saath.",
+    en: "Crypto signals with the whole trade on show, and a free trading course.",
+    hinglish: "Crypto signals jinmein poora trade dikhta hai, aur free trading course.",
   },
-  /** Visual direction. See docs/design-directions/. */
-  theme: "laal-farsh",
   email: "PLACEHOLDER: contact email",
   social: {
     instagram: "PLACEHOLDER: Instagram handle",

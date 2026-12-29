@@ -9,11 +9,9 @@ export function MotionSwitch({ locale }: { locale: Locale }) {
   useEffect(() => {
     document.documentElement.dataset.motion = on ? "on" : "off";
   }, [on]);
-  const label = locale === "en" ? "Animation" : "Animation";
-  const state = on ? "on" : "off";
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => setMotion(!on)} className="min-h-11 text-left font-semibold underline decoration-2 underline-offset-4">
-      {label}: {state}
+    <button type="button" role="switch" aria-checked={on} onClick={() => setMotion(!on)} className="link min-h-11 text-left">
+      {locale === "en" ? `Animation: ${on ? "on" : "off"}` : `Animation: ${on ? "chalu" : "band"}`}
     </button>
   );
 }

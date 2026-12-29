@@ -174,11 +174,11 @@ export const trustPages: Record<TrustPage, Page> = {
 export function TrustView({ locale, page }: { locale: Locale; page: TrustPage }) {
   const p = trustPages[page];
   return (
-    <article className="shell py-8 md:py-16">
+    <article className="shell pb-16 pt-28 md:pt-36">
       <h1 className="max-w-[16ch]">{p.title[locale]}</h1>
       <p className="mt-4 text-xl text-muted">{p.description[locale]}</p>
       {p.legalDraft && (
-        <p className="mt-6 max-w-[66ch] rounded-md bg-raise px-4 py-3 font-semibold">
+        <p className="mt-6 max-w-[66ch] bg-raise px-4 py-3 font-semibold">
           {locale === "en" ? "Draft: a lawyer has not reviewed this page yet." : "Draft: yeh page abhi lawyer ne review nahi kiya hai."}
         </p>
       )}

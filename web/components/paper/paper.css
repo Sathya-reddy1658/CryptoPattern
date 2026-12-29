@@ -564,7 +564,8 @@
     border-radius: 9px;
     background: var(--fg);
     box-shadow: 0 0 0 2px #05060a;
-    opacity: 0;
+    /* Always there, but quiet, so nobody has to find out by chance that an edge moves. */
+    opacity: 0.6;
     transition: opacity 0.15s;
   }
   .paper-grip {

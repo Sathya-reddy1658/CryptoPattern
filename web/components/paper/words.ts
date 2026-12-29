@@ -47,8 +47,8 @@ const en = {
   /** One at a time, at the step where it helps. Each one is shown until it has been used. */
   hints: {
     side: "Where will the price go? Nothing is placed yet.",
-    stop: "Red: you were wrong, it closes. Pull it.",
-    target: "Green: your gain is taken. You can pull it too.",
+    stop: "Red edge: your stop. If the price gets here, the trade closes. Drag it to move it.",
+    target: "Green edge: your target. Here the trade closes with a gain. You can drag it too.",
     risk: "Risk: the part of your money that can go.",
     costs: "Fees make a trade start a little below zero. It closes by itself at red or green.",
   },
@@ -388,8 +388,8 @@ const hinglish: PaperWords = {
   edge: { lose: "Galat: nuksaan", make: "Sahi: fayda", safe: "Stop par: fayda", bare: "Stop nahi: nuksaan", target: "Target {n}: fayda" },
   hints: {
     side: "Price ab kidhar jaayega? Abhi kuch lagta nahi hai.",
-    stop: "Laal: galat hue, band. Ise kheencho.",
-    target: "Hara: fayda mil gaya. Ise bhi kheench sakte ho.",
+    stop: "Laal kinara: aapka stop. Price yahan aaya to trade band. Kheench kar hilao.",
+    target: "Hara kinara: aapka target. Yahan trade fayde ke saath band. Ise bhi kheench sakte ho.",
     risk: "Risk: paise ka itna hissa ja sakta hai.",
     costs: "Fees se shuruaat zero se neeche hoti hai. Laal ya hare par trade khud band hoga.",
   },

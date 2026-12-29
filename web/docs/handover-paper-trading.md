@@ -40,6 +40,8 @@ The screen was rebuilt on branch `claude/paper-trading-redesign-e2b196`, see "Th
 - **The areas are before fees, the figures on them are after fees.** The figures are the same ones as in the panel and the engine.
 - **Quiet first** (third round, after "too clumsy"). At rest the page shows the coin and its price, the balance, the chart, and two buttons: Up and Down. The coin list opens from the coin's name. Open trades, waiting orders, history and statistics are one quiet line until someone opens it.
 - **Each number once.** What can be lost and made stands on the shape ("Wrong: lose 100", "Right: make 200"), exact prices on the price scale. The strip does not repeat them. Its risk control shows percent.
+- **Whole numbers on the shape** from 10 USDT up, with the currency once, at the loss. The exact figures are under "Adjust", in the table and in the history. If the price moves between the tap and the fill, 100 can still become 101.
+- **Handles** on the edges are always there, quiet on a computer. A number on the scale is left out where a coloured price tag would cover it.
 - **The strip under the chart** (`dock.tsx`) shows only what can be done now: Up and Down, then the risk, "Adjust" and the main button, then "If you close now, you lose 11.66" with "Close now" and "Close half". A waiting order says at which price it opens.
 - **Below the screen** (`components/views/paper-trading.tsx`) a short text from the server says what paper trading is, for search engines and before the scripts have loaded.
 - **"Adjust"** (`simple.tsx`) opens the exact numbers beside the chart, on a phone as a sheet over the lower half.
@@ -51,7 +53,7 @@ The screen was rebuilt on branch `claude/paper-trading-redesign-e2b196`, see "Th
 - **Simple is the default.** Leverage and target are worked out in `lib/paper/simple.ts`. The normal plan and engine run after that, so every figure includes fees and equals the result to the cent.
 - **Full** shows every control in the same calm design: order types, amount in three ways, leverage, several targets, free money and the sum of the open trades. That sum now counts all fees, so it equals the results in the table. Without a stop, the main button adds one instead of being grey. The choice is remembered on the device (`cp.paper.view2`).
 - **Computer:** in full mode the edges of the panels can be dragged or moved with the arrow keys (`cp.paper.layout2`).
-- **Phone:** the page is exactly as high as the room between the two menu bars. While planning, the chart takes 63% of a 390 x 844 screen, and the strip lies below it.
+- **Phone:** the page is exactly as high as the room between the two menu bars. While planning, the chart takes 60% of a 390 x 844 screen, and more once the explanations are gone, and the strip lies below it.
 - **One order for live and replay:** `order.ts` holds the plan, `simple.tsx` and `ticket.tsx` show it, `lines.ts` draws it. `host.tsx` says whether the prices are live or from a past day.
 - **Every figure on a line** of a running trade is the final result after fees, the same number as in the table (`ifStopped`, `atTargets`, `ifClosed`).
 

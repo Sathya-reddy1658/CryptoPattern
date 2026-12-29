@@ -221,7 +221,14 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   }
   const frame: Frame = { plot, axis, range, y, price, index, gap, wants, block };
 
-  // Scale and grid.
+  // The prices that get a coloured tag on the scale. Right after opening, the entry and the price now are nearly the same
+  // number. Then it is said once.
+  const tagged = lines.filter((l) => l.price > low && l.price < high && !(l.tone === "gold" && last && [last.close, ...lines.filter((o) => o !== l).map((o) => o.price)].some((p) => Math.abs(y(l.price) - y(p)) < 22)));
+  const tagAt = (p: number) => Math.min(plot.height - 11, Math.max(11, y(p)));
+  const tags = [...tagged.map((l) => l.price), ...(last ? [last.close] : [])].map(tagAt);
+  if (cross && cross.x < plot.width && cross.y < plot.height) tags.push(tagAt(price(cross.y)));
+
+  // Scale and grid. A number that a tag would half cover is left out.
   ctx.textBaseline = "middle";
   ctx.lineWidth = 1;
   const gridStep = niceStep(high - low, plot.height / 84);
@@ -233,7 +240,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     ctx.moveTo(0, py);
     ctx.lineTo(plot.width, py);
     ctx.stroke();
-    if (py > 10 && py < plot.height - 8) {
+    if (py > 10 && py < plot.height - 8 && !tags.some((t) => Math.abs(t - py) < 19)) {
       ctx.fillStyle = MUTED;
       ctx.fillText(showPrice(p, digits), plot.width + 8, py);
     }
@@ -373,7 +380,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   }
 
   const label = (p: number, background: string, colour: string, text = showPrice(p, digits)) => {
-    const py = Math.min(plot.height - 11, Math.max(11, y(p)));
+    const py = tagAt(p);
     ctx.fillStyle = background;
     ctx.fillRect(plot.width, py - 11, axis, 22);
     ctx.fillStyle = colour;
@@ -381,8 +388,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     ctx.font = font(13, 700);
     ctx.fillText(text, plot.width + 8, py + 0.5);
   };
-  // Right after opening, the entry and the price now are nearly the same number. Then it is said once.
-  for (const l of lines) if (l.price > low && l.price < high && !(l.tone === "gold" && [last.close, ...lines.filter((o) => o !== l).map((o) => o.price)].some((p) => Math.abs(y(l.price) - y(p)) < 22))) label(l.price, COLOUR[l.tone], "#0a0508");
+  for (const l of tagged) label(l.price, COLOUR[l.tone], "#0a0508");
   // The last price. Grey as soon as it is not live.
   const rising = last.close >= last.open;
   const tone = !scene.live ? "#77756f" : rising ? COLOUR.up : COLOUR.down;

@@ -10,7 +10,7 @@ import { getProgress } from "../progress";
 import { getRiskSettings } from "../risk-settings";
 import type { CurrentUser } from "../session";
 
-/** Everything we hold about one person. */
+/** The account data of one person. Not in it: the scrambled lines in the security log, and the admin record. */
 export async function exportAccount(user: CurrentUser): Promise<AccountExportResponse> {
   const db = getDb();
   const [progress, linked, plans, waiting, given, journal, alerts, emails, risk, questionsToday, paperTrading] = await Promise.all([

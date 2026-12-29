@@ -1630,3 +1630,8 @@ a.slab:is(:hover, :focus-visible) {
     }
   }
 }
+
+/* The headline font sits tight at small sizes, so words get a little more air. */
+main :is(h3, .display) {
+  word-spacing: 0.1em;
+}

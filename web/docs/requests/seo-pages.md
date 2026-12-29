@@ -1,6 +1,6 @@
 # SEO: what the pages should call
 
-From the SEO session (branch `seo-layer`), 29 December 2026. All imports are from `@/lib/seo`, in server code only.
+From the SEO session (branch `seo-layer`), 29 December 2026. **All of it is built (7ad3c20). Kept as the reference for new pages.** All imports are from `@/lib/seo`, in server code only.
 Replace `"en"` with `"hinglish"` in the Hinglish twin.
 
 | Page | `metadata` | Structured data in the page |

@@ -6,8 +6,11 @@ import { BASE_HEADERS, OWN_SITE_ONLY, SITE_CSP } from "./server/security-headers
 const nextConfig: NextConfig = {
   // A second folder lets a test build run beside the one people are looking at.
   distDir: process.env.NEXT_DIST || ".next",
-  // The stylesheet is small. Sending it inside the page saves slow phones a whole round trip.
-  experimental: { inlineCss: process.env.INLINE_CSS !== "off" },
+  // inlineCss puts the stylesheet inside the page. It adds about 300 KB before compression, because Next.js sends it three
+  // times, but a first visit on a slow phone shows its main content sooner. Middle of 5 alternating Lighthouse runs on
+  // 29 December 2026 (slow 4G, 4x slower processor), inside or as a file: homepage 2.01 s or 3.12 s, lesson 1.01 s or 1.98 s.
+  // Next.js calls this experimental: measure again after every Next.js update.
+  experimental: { inlineCss: true, globalNotFound: true },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

@@ -134,7 +134,7 @@ export function HomeView({ locale }: { locale: Locale }) {
           <ProCompare copy={pro} rows={rows} prices={{ monthly: withPlan(pro.priceMonthly), yearly: withPlan(pro.priceYearly) }} saves={withPlan(pro.yearlySaves)} locale={locale} />
         </div>
       </section>
-      <Behind copy={copy.behind} words={w.behind} below={below} locale={locale} />
+      <Behind copy={{ title: copy.behind.title, facts: copy.behind.facts, button: copy.behind.button }} words={w.behind} below={below} locale={locale} />
       <StaySafe copy={copy.staySafe} words={w.safe} locale={locale} />
       <section aria-labelledby="faq-title" className="relative z-10 bg-bg pb-20 md:pb-28">
         <div className="shell grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.8fr]">

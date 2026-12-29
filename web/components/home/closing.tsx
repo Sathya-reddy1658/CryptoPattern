@@ -69,7 +69,7 @@ export function ProCompare({ copy, rows, prices, saves, locale }: { copy: HomeCo
 }
 
 /** Three claims. Touch one and it shows where to check it. */
-export function Behind({ copy, words: w, below, locale }: { copy: HomeCopy["behind"]; words: HomeWords["behind"]; below: number; locale: Locale }) {
+export function Behind({ copy, words: w, below, locale }: { copy: Pick<HomeCopy["behind"], "title" | "facts" | "button">; words: HomeWords["behind"]; below: number; locale: Locale }) {
   const [at, setAt] = useState(1);
   const links = ["/about", "/academy/guides/we-tested-45-patterns", "/risk"];
   return (

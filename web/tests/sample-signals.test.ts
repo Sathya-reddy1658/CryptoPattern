@@ -10,7 +10,7 @@ createTestDatabase();
 /** Runs the real command. The unreachable database addresses prove it refuses before connecting. */
 const run = (env: Record<string, string>, ...args: string[]) =>
   new Promise<{ failed: boolean; text: string }>((done) =>
-    execFile("npx", ["tsx", "server/cli/sample-signals.ts", ...args], { env: { ...process.env, ...env } }, (error, out, err) =>
+    execFile("node_modules/.bin/tsx", ["server/cli/sample-signals.ts", ...args], { env: { ...process.env, ...env } }, (error, out, err) =>
       done({ failed: error !== null, text: out + err }),
     ),
   );

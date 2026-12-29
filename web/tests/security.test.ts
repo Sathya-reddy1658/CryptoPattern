@@ -74,8 +74,12 @@ describe("reports of blocked scripts", () => {
     expect(statuses.filter((s) => s === 429)).toHaveLength(2);
     expect(await events()).toHaveLength(30);
     await getDb().delete(rateLimits);
-    for (let i = 0; i < 1001; i++) await hitRateLimit({ name: "security-script-blocked", max: 1000, windowSeconds: 86_400 }, "all");
+    // As if 999 were saved today: the next one still is, the one after it is not.
+    await hitRateLimit({ name: "security-script-blocked", max: 1000, windowSeconds: 86_400 }, "all");
+    await getDb().update(rateLimits).set({ count: 999 });
     await send(old(`${SITE}/`, "inline"));
-    expect(await events()).toHaveLength(30);
+    expect(await events()).toHaveLength(31);
+    await send(old(`${SITE}/`, "inline"));
+    expect(await events()).toHaveLength(31);
   });
 });

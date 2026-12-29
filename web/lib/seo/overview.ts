@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ContentStatus, Locale } from "@/lib/contracts";
-import { allPages } from "./content";
+import { allPages, type ContentPage } from "./content";
 import { DRAFT_SITE_PAGES, SITE_PAGES } from "./hubs";
 import lastCheck from "./last-check.json";
 import { localePath, LOCALES, type PageType } from "./site";
@@ -43,16 +43,16 @@ export interface SeoOverview {
 export function seoOverview(now = Date.now()): SeoOverview {
   const check = lastCheck as unknown as NonNullable<SeoOverview["lastCheck"]> & { byPage: Record<string, string[]> };
   const found = (path: string) => check.byPage?.[path] ?? [];
-  // Read once. Outside a real build allPages() reads every file again each time.
-  const all = allPages();
-  const languages = Map.groupBy(all, ({ frontmatter: f }) => `${f.type}/${f.slug}`);
-  const content = all.map((page): SeoPageRow => {
+  const written = allPages();
+  const key = ({ frontmatter: f }: ContentPage, locale: Locale) => `${locale}/${f.type}/${f.slug}`;
+  const known = new Set(written.map((p) => key(p, p.frontmatter.locale)));
+  const content = written.map((page): SeoPageRow => {
     const { frontmatter: f, path } = page;
     const body = readFileSync(join(process.cwd(), "content", f.locale, f.type, `${f.slug}.mdx`), "utf8");
     const notes = body.match(/\[OWNER/g)?.length ?? 0;
     const missing = [
       ...(notes ? [`${notes} ${notes === 1 ? "note" : "notes"} for the owner to fill in`] : []),
-      ...(languages.get(`${f.type}/${f.slug}`)!.length < LOCALES.length ? ["No page in the other language"] : []),
+      ...(LOCALES.some((l) => !known.has(key(page, l))) ? ["No page in the other language"] : []),
       ...(f.status === "reviewed" && !(f.reviewedBy && f.reviewedOn) ? ["Reviewed, but nobody's name and date are on it"] : []),
       ...found(path),
     ];

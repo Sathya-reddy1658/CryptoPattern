@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { NotForPro } from "@/components/pro/parts";
 import type { Locale } from "@/lib/contracts";
-import { fill } from "@/lib/ui/fill";
 import type { HomeCopy } from "@/lib/ui/home-copy";
 import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
@@ -78,7 +77,7 @@ export interface TestedPattern {
   beat: boolean;
 }
 /** A newspaper that opens as it comes up the screen. The 45 candles on the front page are the 45 tests. */
-export function Behind({ copy, words: w, below, tested, locale }: { copy: Pick<HomeCopy["behind"], "title" | "facts" | "button">; words: HomeWords["behind"]; below: number; tested: TestedPattern[]; locale: Locale }) {
+export function Behind({ copy, words: w, tested, locale }: { copy: Pick<HomeCopy["behind"], "title" | "facts" | "button">; words: HomeWords["behind"]; tested: TestedPattern[]; locale: Locale }) {
   const [on, setOn] = useState<TestedPattern | null>(null);
   const root = useRef<HTMLElement>(null);
   const moving = useMoving();
@@ -130,7 +129,7 @@ export function Behind({ copy, words: w, below, tested, locale }: { copy: Pick<H
               <li key={f} className="press-column">
                 {pictures[i]}
                 <h3 className="mt-4 text-3xl leading-[1.02] lg:text-4xl">{f}</h3>
-                <p className="mt-3 text-lg">{fill(w.proof[i], { below })}</p>
+                <p className="mt-3 text-lg">{w.proof[i]}</p>
                 <Link href={href(locale, links[i])} className="mt-1 inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4">
                   {w.links[i]}
                 </Link>

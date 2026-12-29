@@ -8,6 +8,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { stage } from "@/components/stage/stage-state";
 import { useDevice } from "@/lib/ui/capable";
 import { useMotionAllowed } from "@/lib/ui/motion";
+import { follow, placeOf } from "@/lib/ui/place";
 import { clamp01 } from "@/lib/ui/trade";
 
 const Stage = dynamic(() => import("@/components/stage/stage"), { ssr: false });
@@ -38,7 +39,8 @@ export function StageHost({ children }: { children: ReactNode }) {
     const lenis = new Lenis({ lerp: 0.11, anchors: { offset: 40 } });
     lenis.on("scroll", ScrollTrigger.update);
     const step = (seconds: number) => lenis.raf(seconds * 1000);
-    gsap.ticker.add(step);
+    // Scrolls first, then every section reads its new place.
+    gsap.ticker.add(step, false, true);
     gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(step);
@@ -90,16 +92,17 @@ export function StageHost({ children }: { children: ReactNode }) {
     const after = document.getElementById("signals");
     if (!story || !after) return;
     let shown = true;
+    let faded = "";
     const end = document.getElementById("sunrise");
     const track = () => {
       const h = window.innerHeight;
-      const top = story.getBoundingClientRect().top;
-      const left = after.getBoundingClientRect().top;
+      const top = placeOf(story).top;
+      const left = placeOf(after).top;
       const swap = h * 0.55;
       stage.hero = clamp01(window.scrollY / Math.max(1, top + window.scrollY - swap));
       stage.inStory = top <= swap;
       stage.enter = clamp01((swap - top) / swap);
-      const rise = end ? clamp01((h - end.getBoundingClientRect().top) / (h * 0.7)) : 0;
+      const rise = end ? clamp01((h - placeOf(end).top) / (h * 0.7)) : 0;
       stage.dawn = rise;
       if (rise > 0) {
         stage.inStory = false;
@@ -107,15 +110,28 @@ export function StageHost({ children }: { children: ReactNode }) {
       }
       const now = left > -h * 0.1 || rise > 0;
       if (now !== shown) setRunning((shown = now));
-      if (shell.current) shell.current.style.opacity = Math.max(rise, clamp01((left + h * 0.1) / (h * 0.8))).toFixed(3);
+      const seen = Math.max(rise, clamp01((left + h * 0.1) / (h * 0.8))).toFixed(3);
+      if (shell.current && seen !== faded) {
+        shell.current.style.opacity = faded = seen;
+        shell.current.style.visibility = seen === "0.000" ? "hidden" : "";
+      }
     };
+    const leave = follow(...[story, after, end].filter((el) => el !== null));
     gsap.ticker.add(track);
     return () => {
+      leave();
       gsap.ticker.remove(track);
       stage.hero = stage.dawn = 0;
       stage.inStory = false;
     };
   }, [live]);
+
+  // Movement that runs on the clock rests while its section is far from the screen.
+  useEffect(() => {
+    const watch = new IntersectionObserver((seen) => seen.forEach((e) => e.target.toggleAttribute("data-far", !e.isIntersecting)), { rootMargin: "40% 0px" });
+    document.querySelectorAll("main section").forEach((el) => watch.observe(el));
+    return () => watch.disconnect();
+  }, []);
 
   return (
     <StageContext value={{ live }}>

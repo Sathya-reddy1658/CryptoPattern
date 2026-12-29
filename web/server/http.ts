@@ -14,10 +14,18 @@ export class HttpError extends Error {
   }
 }
 
+/** For everything under /api that is data and not a page: a browser that opens it may load and run nothing. */
+const DATA_CSP = "default-src 'none'; frame-ancestors 'none'";
+
+/** Adds what every answer under /api needs, unless it brings its own (small HTML pages, the few answers that may be cached). */
+export function sealed(response: Response): Response {
+  if (!response.headers.has("cache-control")) response.headers.set("cache-control", "no-store");
+  if (!response.headers.has("content-security-policy")) response.headers.set("content-security-policy", DATA_CSP);
+  return response;
+}
+
 export function json<T>(body: T, init: { status?: number; headers?: HeadersInit } = {}): Response {
-  const headers = new Headers(init.headers);
-  if (!headers.has("cache-control")) headers.set("cache-control", "no-store");
-  return Response.json(body, { status: init.status, headers });
+  return sealed(Response.json(body, init));
 }
 
 export function toHttpError(error: unknown): HttpError {
@@ -59,7 +67,7 @@ export function checkOrigin(req: Request) {
 
 const MAX_BODY_BYTES = 32 * 1024;
 
-async function readBody(req: Request): Promise<string> {
+export async function readBody(req: Request, max = MAX_BODY_BYTES): Promise<string> {
   const chunks: Uint8Array[] = [];
   let size = 0;
   if (!req.body) return "";
@@ -68,7 +76,7 @@ async function readBody(req: Request): Promise<string> {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BODY_BYTES) {
+    if (size > max) {
       await reader.cancel();
       throw new HttpError(413, "BAD_REQUEST", "The request is too large.");
     }

@@ -8,6 +8,7 @@ import hinglish from "@/content/hinglish/copy/assistant.json";
 import type { AssistantAnswer, AssistantStatusResponse, AssistantTurn, Locale } from "@/lib/contracts";
 import { ApiFailure } from "@/lib/ui/api";
 import { acceptNotice, ask, assistantStatus } from "@/lib/ui/assistant";
+import { paperLink } from "@/lib/paper/link";
 import { fill } from "@/lib/ui/fill";
 import { href } from "@/lib/ui/i18n";
 import { accountStore } from "@/lib/ui/store";
@@ -372,6 +373,11 @@ function Answer({ a, t, locale, signedIn, onClose }: { a: AssistantAnswer; t: ty
           <p className="mt-2 text-[0.875rem] text-muted">{t.always.sum}</p>
         </div>
       ))}
+      {a.paperDraft && (
+        <Link href={paperLink(locale, a.paperDraft)} onClick={() => window.innerWidth < 640 && onClose()} className="btn btn-line mt-4">
+          {locale === "en" ? "Open in paper trading" : "Paper trading mein kholo"}
+        </Link>
+      )}
       {safe.length > 0 && (
         <div className="mt-3">
           {a.mode === "ai" && <p className="text-base text-muted">{t.always.source}</p>}

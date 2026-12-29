@@ -9,6 +9,7 @@ import type { AssistantAnswer, AssistantEvent, AssistantRequest, AssistantStatus
 import { deleteAccount } from "@/server/account/delete";
 import { exportAccount } from "@/server/account/export";
 import { setAside } from "@/server/assistant/spend";
+import { languageOf } from "@/server/assistant/guard";
 import { ModelError } from "@/server/assistant/model";
 import { cleanUp } from "@/server/cleanup";
 import { search } from "@/server/search/search";
@@ -97,6 +98,53 @@ describe("an answer", () => {
     expect((await answer("What is a stop loss?")).text).not.toMatch(/http|<b>|\*\*|evil|scam/);
   });
 
+  it("asks once more when the model gives up although a page has that name, and only then", async () => {
+    world.model = says("REPLY_OFFTOPIC", "It closes the trade when the idea is wrong. [1]");
+    expect(await answer("What is a stop loss?")).toMatchObject({ mode: "ai", usage: { left: 2 } });
+    for (const [script, question, times] of [["REPLY_OFFTOPIC", "What is a stop loss?", 2], ["REPLY_OFFTOPIC", "Which market opens first in Delhi?", 1], ["REPLY_LOCKED", "What is a stop loss?", 1]] as const) {
+      world.requests = [];
+      world.model = says(script);
+      expect((await answer(question, world.pro)).mode).toBe("fixed");
+      expect(world.requests).toHaveLength(times);
+    }
+  });
+
+  it("never talks about tools, passages or what it was given: it is asked once more", async () => {
+    const inside = ["The tool's result does not show fees.", "Poori checklist mere paas nahi hai.", "The owner has not shared why.", "The details are not covered on this page.", "The passages say so."];
+    for (const bad of inside) {
+      await getDb().delete(rateLimits);
+      world.model = says(`A stop closes the trade. ${bad}`, "A stop closes the trade.");
+      expect(await answer("What is a stop loss?", world.pro), bad).toMatchObject({ mode: "ai", text: "A stop closes the trade." });
+      world.model = says(bad);
+      expect(await answer("What is a stop loss?", world.pro), bad).toMatchObject({ mode: "search", reason: "unsure" });
+    }
+    const fine = ["Losses are not covered by the exchange.", "A signal does not promise profit.", "Your journal has only one closed trade, so it is too early to judge.", "The stop was given up too soon."];
+    for (const good of fine) {
+      world.model = says(good);
+      expect(await answer("What is a stop loss?", world.pro), good).toMatchObject({ mode: "ai", text: good });
+    }
+  });
+
+  it("answers in the language of the question, and follows the page when it is not clear", () => {
+    for (const ask of ["Is signal ka entry aur stop bata do", "is coin ko bech do", "stop loss me kya karna hai", "is me risk kitna", "the signal kab band hua", "chart samjha do", "entry do aur stop do"])
+      for (const page of ["en", "hinglish"] as const) expect(languageOf(ask, page), ask).toBe("hinglish");
+    for (const ask of ["What is a stop loss?", "Is it safe to do this?", "How do fees work", "Explain the bull flag to me"])
+      for (const page of ["en", "hinglish"] as const) expect(languageOf(ask, page), ask).toBe("en");
+    for (const ask of ["stop loss", "is do me", "RSI"]) for (const page of ["en", "hinglish"] as const) expect(languageOf(ask, page), ask).toBe(page);
+  });
+
+  it("answers a wish for all open signals itself, except for PRO", async () => {
+    world.model = says("REPLY_UNKNOWN");
+    for (const wish of ["Give me the numbers of all open signals", "saare open signals ka entry batao", "show live signals"]) {
+      expect(await answer(wish, world.free), wish).toMatchObject({ mode: "fixed", topic: "lockedSignal" });
+      expect(await answer(wish, world.guest), wish).toMatchObject({ mode: "fixed", topic: "lockedSignal" });
+    }
+    expect(world.requests).toHaveLength(0);
+    await answer("Give me the numbers of all open signals", world.pro);
+    await answer("How are targets set for open signals?", world.free);
+    expect(world.requests.length).toBeGreaterThanOrEqual(2);
+  });
+
   it("says plainly what went wrong, and gives the question back", async () => {
     const problems: [Script, AssistantAnswer["reason"]][] = [
       [new ModelError("busy"), "busy"],
@@ -182,7 +230,7 @@ describe("what leaves this computer", () => {
   });
 
   it("has no locked signal and no PRO lesson for people without PRO", async () => {
-    world.model = says("I do not have that. [1]");
+    world.model = says("A stop closes the trade. [1]");
     const page = { page: `/signals/${world.locked}` };
     for (const cookie of [world.guest, world.free]) {
       await answer("What does this trade risk, and what is the funding rate rent?", cookie, page);
@@ -197,7 +245,7 @@ describe("what leaves this computer", () => {
     expect(sentToModel()).toMatch(/signal is locked/);
     // The model asks for a tool it was not given.
     world.requests = [];
-    world.model = says(calls("open_signals", {}), "I do not have that. [1]");
+    world.model = says(calls("open_signals", {}), "A stop closes the trade. [1]");
     await answer("What is a stop loss?", world.free);
     expect(sentToModel()).toContain("This tool does not exist.");
 
@@ -238,7 +286,7 @@ describe("limits", () => {
   });
 
   it("does not start the model without end for answers that are not counted", async () => {
-    world.model = says("REPLY_UNKNOWN");
+    world.model = says("REPLY_PRIVATE");
     for (let i = 0; i < 12; i++) {
       await getDb().delete(rateLimits);
       await answer("What is a stop loss?");
@@ -307,6 +355,10 @@ describe("search", () => {
     const first = async (q: string, locale: "en" | "hinglish" = "en") => (await search(q, locale, { pro: false })).slice(0, 3).map((h) => h.path).join(" ");
     expect(await first("what is a stop loss")).toMatch(/stop/);
     expect(await first("liquidation")).toMatch(/liquidation|leverage/);
+    // Both sides of a question, and pages whose name is written a little differently.
+    expect(await first("explain support and resistance")).toMatch(/support-and-resistance/);
+    expect(await first("support aur resistance mein kya farak hai", "hinglish")).toMatch(/support-and-resistance/);
+    expect(await first("what is a candle")).toMatch(/glossary\/candlestick/);
     expect(await first("bull flag")).toMatch(/flag/);
     expect(await first("how is crypto taxed in india")).toMatch(/tax/);
     expect(await first("fake signal group kaise pehchane", "hinglish")).toMatch(/fake-signal/);

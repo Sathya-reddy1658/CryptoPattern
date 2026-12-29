@@ -6,12 +6,18 @@ const COMMON = [
   "default-src 'self'",
   "font-src 'self'",
   "object-src 'none'",
-  "base-uri 'self'",
+  "base-uri 'none'",
+  "script-src-attr 'none'",
+  "manifest-src 'self'",
+  "media-src 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   // Only on Vercel: it would break plain http://localhost.
   ...(process.env.VERCEL ? ["upgrade-insecure-requests"] : []),
 ];
+/** Where browsers tell us what they blocked. New browsers use report-to, the others report-uri. */
+export const REPORT_PATH = "/api/security/csp-report";
+const REPORTS = [`report-uri ${REPORT_PATH}`, "report-to csp"];
 const EVAL = isDev ? " 'unsafe-eval'" : "";
 
 /**
@@ -28,6 +34,7 @@ export const SITE_CSP = [
   ["connect-src 'self'", ...FEED_ADDRESSES].join(" "),
   "frame-src https://www.youtube-nocookie.com",
   "worker-src 'self' blob:",
+  ...REPORTS,
 ].join("; ");
 
 /** Admin pages are built on every visit, so they get the strict version. */
@@ -38,6 +45,7 @@ export const adminCsp = (nonce: string) =>
     `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "img-src 'self' data:",
     "connect-src 'self'",
+    ...REPORTS,
   ].join("; ");
 
 export const BASE_HEADERS = [
@@ -46,5 +54,13 @@ export const BASE_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // No "preload": browsers build that list in, and leaving it takes months.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "Reporting-Endpoints", value: `csp="${REPORT_PATH}"` },
 ];
+
+/** Other websites may not show our files, except the pictures made for sharing. */
+export const OWN_SITE_ONLY = {
+  source: "/((?!(?:.*/)?(?:opengraph|twitter)-image|og/).*)",
+  headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }],
+};

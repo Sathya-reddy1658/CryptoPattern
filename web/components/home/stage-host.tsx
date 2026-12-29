@@ -90,6 +90,7 @@ export function StageHost({ children }: { children: ReactNode }) {
     const after = document.getElementById("signals");
     if (!story || !after) return;
     let shown = true;
+    const end = document.getElementById("sunrise");
     const track = () => {
       const h = window.innerHeight;
       const top = story.getBoundingClientRect().top;
@@ -98,14 +99,20 @@ export function StageHost({ children }: { children: ReactNode }) {
       stage.hero = clamp01(window.scrollY / Math.max(1, top + window.scrollY - swap));
       stage.inStory = top <= swap;
       stage.enter = clamp01((swap - top) / swap);
-      const now = left > -h * 0.1;
+      const rise = end ? clamp01((h - end.getBoundingClientRect().top) / (h * 0.7)) : 0;
+      stage.dawn = rise;
+      if (rise > 0) {
+        stage.inStory = false;
+        stage.hero = 0;
+      }
+      const now = left > -h * 0.1 || rise > 0;
       if (now !== shown) setRunning((shown = now));
-      if (shell.current) shell.current.style.opacity = clamp01((left + h * 0.1) / (h * 0.8)).toFixed(3);
+      if (shell.current) shell.current.style.opacity = Math.max(rise, clamp01((left + h * 0.1) / (h * 0.8))).toFixed(3);
     };
     gsap.ticker.add(track);
     return () => {
       gsap.ticker.remove(track);
-      stage.hero = 0;
+      stage.hero = stage.dawn = 0;
       stage.inStory = false;
     };
   }, [live]);

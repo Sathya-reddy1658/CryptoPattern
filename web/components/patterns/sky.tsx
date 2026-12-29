@@ -10,7 +10,7 @@ import type { PatternCopy } from "@/lib/ui/pattern-copy";
 import type { PackedShape, Star } from "@/lib/ui/pattern-space";
 import { skyHeight } from "@/lib/ui/swarm";
 import { BigTitle } from "@/components/home/lower/big-title";
-import { Gauge, pointsText } from "./gauge";
+import { Gauge, meaning, pointsText } from "./gauge";
 import { inWall, roomOf, ROWS, useWall, type Room } from "./wall";
 import type { Berth, SkyScene, Target } from "./sky-scene";
 
@@ -30,7 +30,6 @@ export interface SkyWords extends PatternCopy {
   workedLabel: string;
   failedLabel: string;
   average: string;
-  verdict: Record<string, string>;
 }
 /** Where a beginner starts: shapes that are easy to see. Not chosen for their results. */
 const FIRST = ["hammer", "bullish-engulfing", "double-bottom", "head-and-shoulders", "bull-flag", "ascending-triangle"];
@@ -59,7 +58,7 @@ const Flat = ({ slug, className = "" }: { slug: string; className?: string }) =>
  */
 export function Sky({ stars, words: w, head, skyHead }: { stars: Star[]; words: SkyWords; head: ReactNode; skyHead: ReactNode }) {
   const best = useMemo(() => [...stars].sort((a, b) => b.worked - b.chance - (a.worked - a.chance)), [stars]);
-  const [picked, setPicked] = useState(best[0]);
+  const [picked, setPicked] = useState(() => best.find((p) => p.slug === "bull-flag") ?? best[0]);
   const [text, setText] = useState("");
   const [on, setOn] = useState<Partial<Record<Filter, string>>>({});
   const [order, setOrder] = useState<Order>("course");
@@ -153,8 +152,9 @@ export function Sky({ stars, words: w, head, skyHead }: { stars: Star[]; words: 
                 <div aria-live="polite">
                   <p className="display big-3">{out.name}</p>
                   <p className="mt-3 text-lg font-semibold md:text-xl">{out.what}</p>
-                  <p className="num mt-2 text-muted max-md:hidden">
-                    {fill(w.rate, { worked: percent(out.worked, 1), cases: out.cases.toLocaleString("en-IN"), chance: percent(out.chance, 1) })} {w.verdict[out.verdict]}
+                  <p className="mt-3 font-semibold text-gold">{meaning(out, w)}</p>
+                  <p className="num mt-1 text-muted max-md:hidden">
+                    {fill(w.rate, { worked: percent(out.worked, 1), cases: out.cases.toLocaleString("en-IN"), chance: percent(out.chance, 1) })}
                   </p>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-6">
@@ -217,7 +217,9 @@ export function Sky({ stars, words: w, head, skyHead }: { stars: Star[]; words: 
                   </span>
                 </button>
                 <div className="first-more">
-                  <p className="text-lg">{p.what}</p>
+                  <p className="text-lg md:text-xl">{p.what}</p>
+                  <p className="mt-2 font-semibold text-gold">{meaning(p, w)}</p>
+                  <p className="num text-muted">{fill(w.rate, { worked: percent(p.worked, 1), cases: p.cases.toLocaleString("en-IN"), chance: percent(p.chance, 1) })}</p>
                   <Link href={p.href} className="link inline-flex min-h-11 items-center font-semibold">
                     {w.open}
                   </Link>
@@ -272,18 +274,15 @@ export function Sky({ stars, words: w, head, skyHead }: { stars: Star[]; words: 
             <div aria-live="polite">
               <p className="display text-xl md:text-4xl">{picked.name}</p>
               <p className="mt-1 max-md:text-[0.9375rem] max-md:leading-snug">{picked.what}</p>
-              <p className="num mt-0.5 font-semibold md:mt-1.5" style={{ color: picked.worked > picked.chance ? "var(--up)" : "var(--down-text)" }}>
-                {pointsText(picked, w)}
-              </p>
+              <p className="mt-1 font-semibold text-gold max-md:text-[0.9375rem] max-md:leading-snug md:mt-2">{meaning(picked, w)}</p>
               <Gauge p={picked} className="mt-1 md:mt-4" />
               <p className="num mt-2 text-base max-md:hidden">
                 {percent(picked.worked, 1)} {w.worked}, {percent(picked.chance, 1)} {w.byChance}. {fill(w.cases, { n: picked.cases.toLocaleString("en-IN") })}.
               </p>
-              <p className="mt-1 font-semibold max-md:text-[0.9375rem] max-md:leading-snug">
-                <span className="num md:hidden">{fill(w.cases, { n: picked.cases.toLocaleString("en-IN") })}. </span>
-                {w.verdict[picked.verdict]}
+              <p className="num mt-1 text-[0.9375rem] leading-snug md:hidden">
+                {pointsText(picked, w)}. {fill(w.cases, { n: picked.cases.toLocaleString("en-IN") })}.
               </p>
-              {clear && !picked.few && <p className="mt-1 max-w-[44ch] text-base text-muted max-md:hidden">{w.luck}</p>}
+              {clear && !picked.few && <p className="mt-1 max-w-[44ch] text-sm leading-snug text-muted md:text-base">{w.luck}</p>}
             </div>
             <div className="mt-2 flex items-center gap-2 md:mt-5">
               <Link href={picked.href} className="btn btn-solid max-md:!min-h-11 max-md:grow">
@@ -372,7 +371,7 @@ export function Sky({ stars, words: w, head, skyHead }: { stars: Star[]; words: 
                 </ViewTransition>
                 <span className="mt-2 block text-base leading-snug">{p.what}</span>
                 <Gauge p={p} className="mt-3" />
-                <span className="num mt-2 block text-base font-semibold leading-snug">{p.few ? <span className="text-muted">{w.few}</span> : pointsText(p, w)}</span>
+                <span className="num mt-2 block text-base font-semibold leading-snug">{meaning(p, w)}</span>
                 <span className="num block text-base leading-snug text-muted">
                   {percent(p.worked, 1)} {w.worked}, {percent(p.chance, 1)} {w.byChance}, {fill(w.cases, { n: p.cases.toLocaleString("en-IN") })}
                 </span>
@@ -423,7 +422,7 @@ function Versus({ two, w }: { two: Star[]; w: SkyWords }) {
         {two.map((p, i) => (
           <span key={p.slug} className={i ? "order-3" : "text-right"}>
             <strong className="block text-xl">{signed(p.average)}</strong>
-            {w.verdict[p.verdict]}
+            {meaning(p, w)}
           </span>
         ))}
         <span className="versus-name">{w.average}</span>

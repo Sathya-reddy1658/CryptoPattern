@@ -1,6 +1,6 @@
 import { BoxGeometry, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PerspectiveCamera, Scene, ShaderMaterial, Vector4, WebGLRenderer } from "three";
 import type { PackedShape } from "@/lib/ui/pattern-space";
-import { GLASS_FRAGMENT, TONES } from "./glass";
+import { GLASS_FRAGMENT, glowMaterial, TONES } from "./glass";
 
 /** Where one pattern should be, in pixels of the page. `w` is the width it may fill. */
 export interface Berth {
@@ -46,7 +46,8 @@ const vertex = (count: number) => /* glsl */ `
   uniform vec4 uPose[${count}];
   uniform float uLean[${count}];
   varying vec3 vUnit, vSpan, vFace, vNormalW, vTint;
-  varying float vHeat, vSeen, vShine;
+  varying float vHeat, vSeen, vShine, vPad;
+  varying vec2 vPlace;
   mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
   void main() {
     int who = int(aWho.x + 0.5);
@@ -55,6 +56,11 @@ const vertex = (count: number) => /* glsl */ `
     float ease = 1.0 - pow(1.0 - grown, 3.0);
     vec3 size = aSize * vec3(ease, ease, ease);
     vec3 p = position * size;
+    #ifdef GLOW
+      vPad = min(3.0, min(size.x, size.y) * 0.5 + 0.8);
+      p = vec3(position.xy * (size.xy + 2.0 * vPad), 0.0);
+      vPlace = p.xy;
+    #endif
     p.xy = rot(aWho.z) * p.xy;
     p += aAt;
     p.y += (1.0 - ease) * 26.0;
@@ -68,6 +74,9 @@ const vertex = (count: number) => /* glsl */ `
     vHeat = grown > 0.0 && grown < 1.0 ? 1.0 - grown : 0.0;
     vSeen = grown > 0.0 ? pose.w : 0.0;
     vShine = (p.x + p.y * 0.6) / 170.0 - pose.x * 1.3;
+    #ifdef GLOW
+      vSpan = size;
+    #endif
     gl_Position = projectionMatrix * viewMatrix * world;
     if (vSeen < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`;
@@ -78,6 +87,7 @@ export class SkyScene {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(CALM, 1, 10, 9000);
   private readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+  private readonly glow: ShaderMaterial | null = null;
   private readonly places: Vector4[];
   private readonly poses: Vector4[];
   private readonly leans: number[];
@@ -118,13 +128,13 @@ export class SkyScene {
       for (let i = 0; i < count; i++) {
         const [o, h, l, c] = shape.c.slice(i * 4, i * 4 + 4).map(Y);
         const tone = c >= o ? "up" : "down";
-        const deep = Math.min(15, Math.max(7, slot * 0.95));
-        box(n, i / count, X(i), (o + c) / 2, slot * 0.72, Math.max(1.4, Math.abs(c - o)), deep, tone);
-        box(n, i / count, X(i), (h + l) / 2, Math.max(0.7, slot * 0.14), h - l, Math.max(0.7, slot * 0.14), tone);
+        const deep = Math.min(5, Math.max(2.4, slot * 0.34));
+        box(n, i / count, X(i), (o + c) / 2, slot * 0.5, Math.max(1.4, Math.abs(c - o)), deep, tone);
+        box(n, i / count, X(i), (h + l) / 2, Math.max(0.5, slot * 0.06), h - l, Math.max(0.5, slot * 0.06), tone);
       }
       for (const [x1, y1, x2, y2] of shape.l) {
         const [dx, dy] = [X(x2) - X(x1), Y(y2) - Y(y1)];
-        box(n, Math.min(0.97, x2 / count), (X(x1) + X(x2)) / 2, (Y(y1) + Y(y2)) / 2, Math.hypot(dx, dy), 0.9, 17, "room", Math.atan2(dy, dx));
+        box(n, Math.min(0.97, x2 / count), (X(x1) + X(x2)) / 2, (Y(y1) + Y(y2)) / 2, Math.hypot(dx, dy), 0.7, 8, "room", Math.atan2(dy, dx));
       }
     });
     const geometry = new InstancedBufferGeometry();
@@ -141,6 +151,11 @@ export class SkyScene {
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
+    if (!light) {
+      const glow = new Mesh(geometry, (this.glow = glowMaterial(material.vertexShader, material.uniforms)));
+      glow.frustumCulled = false;
+      this.scene.add(glow);
+    }
     this.bodies = shapes.map((_, i) => ({ x: 0, y: 0, z: -2600, w: 60, h: 40, seen: 0, turn: 0, big: false, hold: 0, lean: 0, lift: 0, build: 0, goal: 1, rx: 0, ry: 2.4, delay: (i * 7919) % 45 / 45, spin: 0 }));
   }
 
@@ -248,6 +263,7 @@ export class SkyScene {
   dispose() {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.glow?.dispose();
     this.renderer.dispose();
   }
 }

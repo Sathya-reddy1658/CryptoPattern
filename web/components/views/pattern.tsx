@@ -5,7 +5,7 @@ import { ViewTransition, type CSSProperties } from "react";
 import { LiveChart } from "@/components/chart/live-chart";
 import { Mdx } from "@/components/content/mdx";
 import { TrustBox } from "@/components/content/trust-box";
-import { pointsText } from "@/components/patterns/gauge";
+import { meaning } from "@/components/patterns/gauge";
 import "@/styles/big.css";
 import "@/components/patterns/page.css";
 import { Stage } from "@/components/patterns/stage";
@@ -91,6 +91,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
   const moved = before.length ? before[before.length - 1].close - before[0].open : 0;
   const usual = before.reduce((sum, c) => sum + c.high - c.low, 0) / Math.max(1, before.length);
   const road = moved > usual * 1.5 ? "climb" : moved < -usual * 1.5 ? "fall" : "quiet";
+  const rest = data.cases - data.worked - data.failed;
   const other = Math.max(0, 1 - star.worked - star.failed);
   const apart = star.low > star.chance || star.high < star.chance;
   const cases = star.cases.toLocaleString("en-IN");
@@ -109,7 +110,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           worked: `${p.worked} ${percent(star.worked, 1)}`,
           failed: `${p.failed} ${percent(star.failed, 1)}`,
           chance: `${w.chance} ${percent(star.chance, 1)}`,
-          model: p.model,
+          model: w.model,
           copy: { both: w.both, modelWorks: w.modelWorks, modelFails: w.modelFails, drag: w.drag, flat: w.flat, solid: w.solid },
         }}
         hero={
@@ -122,9 +123,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               <h2 className="ask-small">{w.ask.look}</h2>
               <p className="text-xl font-semibold">{patternWhat[slug][locale]}</p>
               <Direction direction={star.direction} words={m} />
-              <p className="num font-semibold">
-                <span className="text-gold">{pointsText(star, w)}</span>. {star.few ? p.tooFew : m.verdict[star.verdict as keyof typeof m.verdict]}
-              </p>
+              <p className="font-semibold text-gold">{meaning(star, w)}</p>
               <p className="num">{fill(w.rate, { worked: percent(star.worked, 1), cases, chance: percent(star.chance, 1) })}</p>
             </div>
             <p className="stage-hint">
@@ -173,6 +172,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
             <h2 className="chapter-name">{w.ask.fail}</h2>
             <p className="mt-4 text-lg">{w.fails[star.direction]}</p>
             <p className="num mt-3 text-lg font-semibold text-[var(--down-text)]">{fill(w.failRate, { failed: data.failed.toLocaleString("en-IN"), cases })}</p>
+            {rest > 0 && <p className="num mt-1 text-muted">{rest === 1 ? w.restOne : fill(w.rest, { n: rest })}</p>}
             <h3 className="step-name fork-name mt-5">{w.forkTitle}</h3>
           </>
         }
@@ -209,7 +209,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
                 {percent(Math.abs(star.average), 2)}
               </strong>
             </p>
-            <p className="mt-3 text-lg font-bold">{star.few ? m.verdict["too-few"] : m.verdict[star.verdict as keyof typeof m.verdict]}</p>
+            <p className="mt-3 text-lg font-bold">{meaning(star, w)}</p>
             {apart && !star.few && <p className="mt-1 text-base">{w.luck}</p>}
             <p className="mt-2 text-base text-muted">{p.period}</p>
           </>
@@ -241,7 +241,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           <p className="part-title display">{w.picture}</p>
           <figure>
             <Image src={`/pictures/patterns/${pictureName(slug, locale)}`} alt={pictureText(slug, star.name, locale)} width={1200} height={800} loading="lazy" unoptimized className="h-auto w-full" />
-            <figcaption className="mt-3">{pictureText(slug, star.name, locale)} {p.model}</figcaption>
+            <figcaption className="mt-3">{pictureText(slug, star.name, locale)} {w.model}.</figcaption>
           </figure>
         </div>
         <div className="read-part">

@@ -92,7 +92,7 @@
   opacity: 0.16;
 }
 .drum-wall[data-out] .drum-card {
-  opacity: 0.05;
+  opacity: 0;
 }
 .pulled {
   position: absolute;
@@ -194,8 +194,18 @@
   .first-grid ol {
     grid-area: 1 / 2 / 3 / 3;
   }
+  .first-item > button {
+    min-height: 5.6rem;
+  }
+  .first-more {
+    padding-bottom: 1.6rem;
+  }
+  .first-spot {
+    width: 8rem;
+    height: 4.4rem;
+  }
   .first-stage {
-    height: 21rem;
+    height: 24rem;
   }
 }
 @media (max-width: 899px) {

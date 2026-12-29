@@ -18,6 +18,16 @@ export function pointsText(p: Pick<Score, "worked" | "chance">, w: Pick<PatternC
   return size === "0.0" ? w.level : fill(points > 0 ? w.above : w.below, { n: size });
 }
 
+/** What the result means, before any number. "Random" is entering at random moments with the same stop and target, as in the study. */
+export function meaning(p: Score & { verdict: string }, w: Pick<PatternCopy, "means">): string {
+  if (p.few) return w.means.few;
+  if (p.verdict === "worse-than-chance") return w.means.worse;
+  if (p.verdict === "better-than-chance") return w.means.better;
+  const apart = p.low > p.chance || p.high < p.chance;
+  if (Math.abs(pointsFrom(p)) < 3 && !apart) return w.means.same;
+  return p.worked > p.chance ? w.means.maybeBetter : w.means.maybeWorse;
+}
+
 /** One result: the likely range as a band, the tested rate as a dot, chance as the gold line. */
 export function Gauge({ p, className = "" }: { p: Score; className?: string }) {
   const good = p.worked > p.chance;

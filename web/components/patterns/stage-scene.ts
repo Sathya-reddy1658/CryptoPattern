@@ -2,7 +2,7 @@ import { BoxGeometry, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, 
 import type { Ohlc } from "@/lib/ui/chart";
 import { seeded } from "@/lib/ui/random";
 import { ending, forming, unpack, type StageData } from "@/lib/ui/stage-data";
-import { GLASS_FRAGMENT, TONES } from "./glass";
+import { GLASS_FRAGMENT, glowMaterial, TONES } from "./glass";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -40,14 +40,24 @@ const blockVertex = /* glsl */ `
   attribute vec3 aAt, aSize, aTint, aMix; // heat, seen, tilt
   varying vec3 vUnit, vSpan, vFace, vNormalW, vTint;
   varying float vHeat, vSeen, vShine;
+  varying vec2 vPlace;
+  varying float vPad;
   uniform float uPixels;
   void main() {
     vec3 p = position * aSize;
+    #ifdef GLOW
+      vPad = min(0.3, min(aSize.x, aSize.y) * 0.5 + 0.06);
+      p = vec3(position.xy * (aSize.xy + 2.0 * vPad), 0.0);
+      vPlace = p.xy;
+    #endif
     float c = cos(aMix.z), s = sin(aMix.z);
     p.xy = mat2(c, s, -s, c) * p.xy;
     vec4 view = viewMatrix * modelMatrix * vec4(p + aAt, 1.0);
     vUnit = position; vFace = abs(normal); vTint = aTint;
     vSpan = aSize * uPixels / max(1.0, -view.z);
+    #ifdef GLOW
+      vSpan = aSize;
+    #endif
     vNormalW = normalize(mat3(modelMatrix) * normal);
     vHeat = aMix.x; vSeen = aMix.y;
     vShine = (p.x + aAt.x + aAt.y) * 0.045 + cameraPosition.x * 0.02;
@@ -101,6 +111,7 @@ export class StageScene {
   private readonly group = new Group();
   private readonly blocks: Mesh<InstancedBufferGeometry, ShaderMaterial>;
   private readonly cases: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+  private readonly glow: ShaderMaterial | null = null;
   private readonly columns: Record<"aAt" | "aSize" | "aTint" | "aMix", InstancedBufferAttribute>;
   private readonly candles: Ohlc[];
   private readonly good: Ohlc[];
@@ -184,6 +195,11 @@ export class StageScene {
     this.cases = new Mesh(wall, new ShaderMaterial({ uniforms: { uBurst: { value: 0 }, uCell: { value: cell }, uSmall: { value: 0.16 }, uPixels: { value: 1 }, uReach: { value: Math.max(5, n * 0.3) } }, vertexShader: caseVertex, fragmentShader: GLASS_FRAGMENT }));
     this.blocks.frustumCulled = this.cases.frustumCulled = false;
     this.group.add(this.blocks, this.cases);
+    if (!light) {
+      const glow = new Mesh(geometry, (this.glow = glowMaterial(blockVertex, this.blocks.material.uniforms)));
+      glow.frustumCulled = false;
+      this.group.add(glow);
+    }
     this.scene.add(this.group);
   }
 
@@ -272,8 +288,8 @@ export class StageScene {
     const heat = t < 1 ? 0.25 + 0.45 * Math.abs(Math.sin(this.now * 7)) : 0;
     const [a, b] = [this.y(Math.min(c.open, f.price)), this.y(Math.max(c.open, f.price))];
     const body = Math.max(0.14, b - a);
-    this.put(x, (a + b) / 2, z, 0.72, body, deep, tint, heat, seen);
-    this.put(x, (this.y(f.high) + this.y(f.low)) / 2, z, 0.13, this.y(f.high) - this.y(f.low), 0.13, tint, heat, seen);
+    this.put(x, (a + b) / 2, z, 0.5, body, deep, tint, heat, seen);
+    this.put(x, (this.y(f.high) + this.y(f.low)) / 2, z, 0.06, this.y(f.high) - this.y(f.low), 0.06, tint, heat, seen);
     return f.price;
   }
 
@@ -293,7 +309,7 @@ export class StageScene {
 
     const { data, candles } = this;
     const n = candles.length;
-    const deep = clamp(n / 26, 0.8, 1.7);
+    const deep = clamp(n / 60, 0.32, 0.6);
     const head = now("head");
     const burst = now("burst");
     const whole = 1 - clamp(burst * 2.2);
@@ -317,8 +333,8 @@ export class StageScene {
       const tall = ((roof - ground) * FLOOR * 0.62 * (0.25 + (0.75 * range) / most) * soft(clamp(head - i))) / (1 + FLOOR);
       const bought = clamp((c.close - c.low) / range, 0.04, 0.96);
       const seen = floor > 0.02 && head > i ? floor * 0.95 : 0;
-      this.put(i, ground + (tall * bought) / 2, 0, 0.72, tall * bought, 0.5, TONES.up, 0, seen);
-      this.put(i, ground + tall * (bought + (1 - bought) / 2), 0, 0.72, tall * (1 - bought), 0.5, TONES.down, 0, seen);
+      this.put(i, ground + (tall * bought) / 2, 0, 0.5, tall * bought, 0.2, TONES.up, 0, seen);
+      this.put(i, ground + tall * (bought + (1 - bought) / 2), 0, 0.5, tall * (1 - bought), 0.2, TONES.down, 0, seen);
     });
     for (const [x1, p1, x2, p2] of data.lines) {
       const shown = clamp((head - x1) / Math.max(1, x2 - x1));
@@ -341,7 +357,7 @@ export class StageScene {
       [this.good, 1, this.shares.good],
       [this.bad, -1, this.shares.bad],
     ] as const;
-    for (const [road, side, share] of runs) road.forEach((c, i) => void this.candle(c, n + i, side * (0.8 + i * 0.55), clamp(fork * (road.length + 1) - i), whole * share, 0.9));
+    for (const [road, side, share] of runs) road.forEach((c, i) => void this.candle(c, n + i, side * (0.8 + i * 0.55), clamp(fork * (road.length + 1) - i), whole * share, 0.4));
 
     // The gold line of chance. Under the whole shape it lies as far away as the result was from chance; in the wall it marks the score.
     const gold = now("gold");
@@ -483,6 +499,7 @@ export class StageScene {
   }
 
   dispose() {
+    this.glow?.dispose();
     for (const m of [this.blocks, this.cases]) {
       m.geometry.dispose();
       m.material.dispose();

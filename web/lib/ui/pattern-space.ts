@@ -93,8 +93,8 @@ export function shapeSprite(): string {
     candles.forEach((c, i) => {
       const mid = (i + 0.5) * slot;
       const [top, bottom] = [y(at(Math.max(c.open, c.close))), y(at(Math.min(c.open, c.close)))];
-      const wick = Math.min(1, slot * 0.2);
-      paint[c.close >= c.open ? "up" : "down"] += `M${n(mid - wick / 2)} ${n(y(at(c.high)))}h${n(wick)}V${n(y(at(c.low)))}h-${n(wick)}zM${n(mid - slot * 0.34)} ${n(top)}h${n(slot * 0.68)}V${n(Math.max(bottom, top + 1))}h-${n(slot * 0.68)}z`;
+      const wick = Math.min(0.7, slot * 0.12);
+      paint[c.close >= c.open ? "up" : "down"] += `M${n(mid - wick / 2)} ${n(y(at(c.high)))}h${n(wick)}V${n(y(at(c.low)))}h-${n(wick)}zM${n(mid - slot * 0.25)} ${n(top)}h${n(slot * 0.5)}V${n(Math.max(bottom, top + 1))}h-${n(slot * 0.5)}z`;
     });
     const line = lines.map((l) => `M${n((l[0] + 0.5) * slot)} ${n(y(l[1]))}L${n((l[2] + 0.5) * slot)} ${n(y(l[3]))}`).join("");
     return `<symbol id="${slug}" viewBox="0 0 160 90"><path d="${paint.up}" fill="#19f58c"/><path d="${paint.down}" fill="#ff4a68"/>${line && `<path d="${line}" stroke="#c3b3ff" stroke-width="1.2" fill="none"/>`}</symbol>`;

@@ -15,7 +15,7 @@ import { href } from "@/lib/ui/i18n";
 import { OPEN_ASSISTANT } from "@/lib/ui/store";
 import { PaperChart, type ChartControls } from "./chart";
 import { CoinList } from "./coins";
-import { Desk, JournalButton, OpenResult, type DeskTab } from "./desk";
+import { Desk, isFresh, JournalButton, OpenResult, type DeskTab } from "./desk";
 import { Dock } from "./dock";
 import type { Studies } from "./draw";
 import { coinOf, share, showPrice, usdt } from "./format";
@@ -253,6 +253,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
     onPlace: () => void place(),
     words: w,
   };
+  const fresh = data !== null && isFresh(data.account);
   const openTrades = active.filter((t) => t.status === "open");
 
   const coinsShown = sheet === "coins" || (!simple && coinsOpen);
@@ -274,7 +275,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
               <Figure name={w.openResult} term="open" words={w}>{data ? <OpenResult trades={openTrades} /> : "…"}</Figure>
             </dl>
           )}
-          <Purse balance={data?.account.balance ?? null} words={w} />
+          <Purse balance={data?.account.balance ?? null} live={simple && openTrades.length > 0 ? <OpenResult trades={openTrades} on={data!.account.balance} /> : null} words={w} />
           <ChartMenu times={TIMES} chart={chart} interval={interval} studies={view.studies} onInterval={chooseInterval} onStudy={toggle} source={feed ? put(w.source, { name: feed.name }) : undefined} words={w} />
           <Pop label={w.menu} className="paper-tool" button={<Icon name="menu" />}>
             <div className="paper-menu">
@@ -291,6 +292,12 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
 
       <div className="paper-notes">
         {children}
+        {/* For someone who has never been here, and has never seen a chart. Gone after the first trade. */}
+        {fresh && simple && !order.chosen && (
+          <p className="paper-first">
+            <b>{w.first}</b> {put(w.colours, { time: w.bar[interval] })}
+          </p>
+        )}
         {backup && feed && <p role="status" className="paper-note">{put(w.backup, { name: feed.name, main: FEEDS[0].name })}</p>}
         {state.away.length > 0 && <Away moments={state.away} words={w} />}
         {state.status === "failed" && (
@@ -368,18 +375,20 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
           </div>
           {film && (
             <TradeFilm key={film.id} trade={film} unit={Number(data?.account.balance ?? START_BALANCE) / 100} onClose={closeFilm} words={w}>
-              <JournalButton t={film} state={state} locale={locale} words={w} className="paper-quiet" />
+              {!state.guest && <JournalButton t={film} state={state} locale={locale} words={w} className="paper-quiet" />}
             </TradeFilm>
           )}
         </div>
       </section>
 
       {!film && (
-        <Dock panel={panel} trade={!simple && deskOpen ? null : shown} several={active.length > 1} state={state} adjusting={adjusting} onAdjust={() => setSheet(adjusting ? "none" : "ticket")} onPick={pickSide} another={another} onAnother={setAnother} />
+        <Dock panel={panel} trade={!simple && deskOpen ? null : shown} several={active.length > 1} fresh={fresh} state={state} adjusting={adjusting} onAdjust={() => setSheet(adjusting ? "none" : "ticket")} onPick={pickSide} another={another} onAnother={setAnother} />
       )}
 
       {(!simple || adjusting) && <OrderPanel panel={panel} coin={coinOf(symbol)} onClose={() => setSheet("none")} />}
 
+      {/* Before the first trade there is nothing to list. */}
+      {!(fresh && simple) && (
       <div data-keep-clear className="paper-desk">
         <Split panel="desk" label={w.sizeDesk} />
         {data ? (
@@ -402,6 +411,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
           </p>
         )}
       </div>
+      )}
 
     </Frame>
   );

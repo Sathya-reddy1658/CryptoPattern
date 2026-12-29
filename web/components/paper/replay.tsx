@@ -14,7 +14,7 @@ import type { PaperState } from "@/lib/paper/session";
 import { getSession } from "@/lib/ui/api";
 import { href } from "@/lib/ui/i18n";
 import { ChartView, type ChartControls } from "./chart";
-import { Desk, type DeskTab } from "./desk";
+import { Desk, isFresh, type DeskTab } from "./desk";
 import { Dock } from "./dock";
 import { coinOf, share, showPrice, signed, toneOf, usdt, when } from "./format";
 import { PaperHostProvider, type PaperHost } from "./host";
@@ -285,7 +285,8 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
   const marks = useMemo(() => marksOf([...active, ...account.recent]), [active, account.recent]);
 
   const state: PaperState = { status: "ready", guest: false, data: now.view, problem, busy: null, moments, away: [], checking: [], offer: 0, brought: null };
-  const open = active.filter((t) => t.status === "open").reduce((sum, t) => sum + (ifClosed(t, market) ?? 0), 0);
+  const running = active.filter((t) => t.status === "open");
+  const open = running.reduce((sum, t) => sum + (ifClosed(t, market) ?? 0), 0);
   const first = now.shown.find((c) => c.openTime >= from)?.open ?? market;
   const count = account.stats.closed;
   const leave = () => (over || (active.length === 0 && account.recent.length === 0) ? onLeave() : setLeaving(true));
@@ -324,7 +325,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
                 </Figure>
               </dl>
             )}
-            <Purse balance={account.balance} words={w} />
+            <Purse balance={account.balance} live={simple && running.length > 0 ? usdt(Number(account.balance) + open - running.reduce((sum, t) => sum + Number(t.realised), 0)) : null} words={w} />
             <ChartMenu times={STEPS} chart={chart} interval={interval} studies={view.studies} onInterval={setSize} onStudy={(key) => prefs.set({ ...view, studies: { ...view.studies, [key]: !view.studies[key] } })} words={w} />
             <Pop label={w.menu} className="paper-tool" button={<Icon name="menu" />}>
               <div className="paper-menu">
@@ -408,10 +409,11 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
         </section>
 
         {!over && !film && (
-          <Dock panel={panel} trade={!simple && deskOpen ? null : shown} several={active.length > 1} state={state} adjusting={adjusting} onAdjust={() => setSheet(adjusting ? "none" : "ticket")} onPick={pickSide} another={another} onAnother={setAnother} />
+          <Dock panel={panel} trade={!simple && deskOpen ? null : shown} several={active.length > 1} fresh={false} state={state} adjusting={adjusting} onAdjust={() => setSheet(adjusting ? "none" : "ticket")} onPick={pickSide} another={another} onAnother={setAnother} />
         )}
         {(!simple || adjusting) && <OrderPanel panel={panel} coin={coin} onClose={() => setSheet("none")} />}
 
+        {!(simple && isFresh(account)) && (
         <div data-keep-clear className="paper-desk">
           <Split panel="desk" label={w.sizeDesk} />
           <Desk
@@ -431,6 +433,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             words={w}
           />
         </div>
+        )}
       </Frame>
     </PaperHostProvider>
   );

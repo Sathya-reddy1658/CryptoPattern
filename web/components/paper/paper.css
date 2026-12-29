@@ -493,6 +493,22 @@
     max-width: 78ch;
     gap: 0.25rem;
   }
+  .paper-verdict summary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+  }
+  .paper-verdict details > p {
+    padding-bottom: 0.5rem;
+    color: var(--muted);
+  }
+  .paper-first {
+    padding: 0.15rem 1rem 0.5rem;
+    line-height: 1.4;
+  }
   .paper-verdict > p:first-child {
     font-size: 1.0625rem;
   }
@@ -681,10 +697,15 @@
     font-weight: 600;
   }
   .paper-risk output {
-    min-width: 3.25rem;
-    font-size: 1.0625rem;
-    font-weight: 700;
+    display: grid;
+    min-width: 10.5rem;
+    line-height: 1.3;
     text-align: center;
+  }
+  .paper-risk small {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
   }
   .paper-tool:disabled {
     opacity: 0.35;
@@ -1391,6 +1412,10 @@
   }
   /* A phone held upright: one thing below the other. Held sideways, or at 200% zoom, the strip stays one row. */
   @media (max-width: 599px) {
+    .paper-risk output {
+      min-width: 9.25rem;
+      font-size: 0.875rem;
+    }
     .paper-dock:is([data-state="plan"], [data-state="run"], [data-state="wait"]) .paper-dock-row {
       flex-direction: column;
       align-items: stretch;
@@ -1420,7 +1445,14 @@
       gap: 0;
     }
     .paper-dock-tools .paper-tool {
-      padding-inline: 0.5rem;
+      padding-inline: 0.25rem;
+    }
+  }
+  @media (max-width: 379px) {
+    .paper-risk output {
+      min-width: 9rem;
+      font-size: 0.8125rem;
+      white-space: nowrap;
     }
   }
 

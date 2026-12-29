@@ -4,7 +4,7 @@ import { binanceFirstPrices } from "@/lib/live-prices/feeds";
 import { accountOf } from "@/lib/paper/account";
 import { applyCandle, closeTrade, editTrade, placeTrade } from "@/lib/paper/engine";
 import { orderOf, planOf, type Draft } from "@/lib/paper/plan";
-import { aimPrice, AIMS, atTargets, costsOf, exitFor, ifClosed, ifStopped, ifTargets, leverageFor, nextRisk, plannedLoss, RISKS, riskShare, ROOM, simplify, stopFor, stopTooClose, usualMove, verdictOf, type Room } from "@/lib/paper/simple";
+import { aimPrice, AIMS, atTargets, costsOf, exitFor, ifClosed, ifStopped, ifTargets, leverageFor, nextRisk, plannedLoss, RISKS, riskShare, ROOM, simplify, stopFor, stopTooClose, usualMove, verdictOf, whyOf, type Room } from "@/lib/paper/simple";
 
 const T0 = Date.UTC(2026, 0, 5, 10);
 const money = { balance: "10000", available: "10000" };
@@ -182,6 +182,23 @@ describe("a running trade: what it can still lose or make", () => {
     expect((Number(target) - 100) * s).toBeGreaterThan(0);
     const both = editTrade(safe, { targets: [{ price: target, share: 100 }] }, { market: "100", at: T0 + 2000 });
     expect(ifTargets(both)!).toBeGreaterThan(0);
+  });
+
+  it("says why a trade ended, in the direction the price really went", () => {
+    const open = (side: "long" | "short", extra = {}) => placeTrade("id", { ...order(side, [{ price: side === "long" ? "104" : "96", share: 100 }], side === "long" ? "98" : "102"), ...extra }, { market: "100", at: T0 });
+    const byHand = (side: "long" | "short", price: number, id = "a") => whyOf(closeTrade(open(side), 100, { market: String(price), at: T0 + 5000 }, id));
+    const hit = (side: "long" | "short", price: number) => whyOf(applyCandle(open(side), touch(price, 100), "1s"));
+    expect(hit("long", 104)).toEqual({ why: "target", rose: true });
+    expect(hit("long", 98)).toEqual({ why: "stop", rose: false });
+    expect(hit("short", 96)).toEqual({ why: "target", rose: false });
+    expect(hit("short", 102)).toEqual({ why: "stop", rose: true });
+    expect(byHand("long", 102)).toEqual({ why: "with", rose: true });
+    expect(byHand("long", 99)).toEqual({ why: "against", rose: false });
+    expect(byHand("short", 99)).toEqual({ why: "with", rose: false });
+    expect(byHand("short", 101)).toEqual({ why: "against", rose: true });
+    expect(byHand("long", 100.01)?.why).toBe("flat");
+    expect(byHand("long", 102, "day-over")?.why).toBe("day");
+    expect(whyOf(open("long"))).toBeNull();
   });
 
   it("picks the honest sentence for every way a trade can end", () => {

@@ -106,6 +106,9 @@ export function SignalDetail({ copy, detail: d, patterns, locale }: { copy: Boar
       <div className="mt-8">
         <SignalChart key={s.id + s.status} signal={s} words={words} names={copy.names} events={d.events} example={copy.example} replay={copy.replay} size="h-80 md:h-[34rem]" />
       </div>
+      <Link href={`${href(locale, "/paper-trading")}?signal=${s.id}`} className="btn btn-line mt-6">
+        {isOpen(s) ? words.paper : words.study}
+      </Link>
       <div className="mt-14 grid gap-x-16 gap-y-12 lg:grid-cols-2">
         <section>
           <h2 className="part-title">{d.levels}</h2>

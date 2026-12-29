@@ -337,7 +337,7 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
         )}
       </div>
 
-      <aside data-name="coins" aria-label={w.coins} className="paper-panel paper-coins">
+      <aside data-keep-clear data-name="coins" aria-label={w.coins} className="paper-panel paper-coins">
         <SheetTop title={w.coins} onClose={() => setSheet("none")} words={w} />
         <CoinList
           coins={coins}
@@ -376,7 +376,7 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
         </p>
       </section>
 
-      <aside data-name="ticket" aria-label={w.type} className="paper-panel paper-ticket">
+      <aside data-keep-clear data-name="ticket" aria-label={w.type} className="paper-panel paper-ticket">
         <SheetTop title={coinOf(symbol)} onClose={() => setSheet("none")} words={w} />
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <Ticket
@@ -395,7 +395,7 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
         </div>
       </aside>
 
-      <div className="paper-desk">
+      <div data-keep-clear className="paper-desk">
         {data ? (
           <Desk state={state} account={data.account} tab={tab} onTab={setTab} onShow={showTrade} locale={locale} words={w} />
         ) : (
@@ -413,7 +413,7 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
         )}
       </div>
 
-      <div className="paper-thumb">
+      <div data-keep-clear className="paper-thumb">
         <button type="button" data-side="long" className="paper-go" onClick={() => openTicket("long")}>
           ▲ {w.long}
         </button>

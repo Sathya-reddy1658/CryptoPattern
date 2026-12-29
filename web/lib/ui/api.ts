@@ -12,6 +12,7 @@ import type {
   JournalDeleteResponse,
   JournalResponse,
   JournalStatsResponse,
+  WeeklyReviewResponse,
   JournalTradeInput,
   JournalTradeResponse,
   PlanResponse,
@@ -195,6 +196,8 @@ export const readAccount = {
   risk: () => call<RiskSettingsResponse>("/api/risk-settings"),
   alerts: () => call<AlertSettingsResponse>("/api/alerts"),
   journal: (cursor?: string | null) => call<JournalResponse>(`/api/journal${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`),
+  /** Any day of the week wanted. Left out means the last finished week. */
+  weeklyReview: (week?: string) => call<WeeklyReviewResponse>(`/api/journal/weekly-review${week ? `?week=${week}` : ""}`),
   journalStats: () => call<JournalStatsResponse>("/api/journal/stats"),
 };
 export const saveRisk = (settings: RiskSettings | null) => call<RiskSettingsResponse>("/api/risk-settings", { settings });

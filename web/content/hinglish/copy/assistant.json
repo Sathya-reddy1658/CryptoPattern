@@ -245,7 +245,7 @@
     "declined": "Theek hai. Kuch nahi bheja. Yahi number tumhare journal page par bina AI ke dikhte hain."
   },
   "first": {
-    "text": "Poochne se pehle: tumhara sawaal, yeh chat aur usse milta lesson ka text Anthropic ko jaata hai, jo Claude AI banati hai. Jawaab wahi likhta hai. Naam, password ya bank ki detail mat likhna.",
+    "text": "Poochne se pehle: tumhara sawaal, yeh chat, milta hua lesson aur is page ki detail Anthropic ko jaati hai, jo Claude AI banati hai. Jawaab wahi likhta hai. Naam, password ya bank ki detail mat likhna.",
     "link": {
       "label": "Kya bhejte hain",
       "href": "/hinglish/privacy"

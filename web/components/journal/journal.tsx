@@ -9,7 +9,7 @@ import { NumberField } from "@/components/tools/field";
 import type { JournalGroup, JournalMistake, JournalResponse, JournalStatsResponse, JournalTrade, JournalTradeInput, Locale } from "@/lib/contracts";
 import { ApiFailure, deleteTrade, readAccount, saveTrade } from "@/lib/ui/api";
 import { fill } from "@/lib/ui/fill";
-import { percent, rupees, shortDate } from "@/lib/ui/i18n";
+import { href, percent, rupees, shortDate } from "@/lib/ui/i18n";
 import { readNumber } from "@/lib/ui/money";
 import { useRemote } from "@/lib/ui/remote";
 import { accountStore, syncState } from "@/lib/ui/store";
@@ -65,6 +65,7 @@ const copy = {
     few: "Two or three trades prove nothing. Look again after twenty.",
     noClosed: "Statistics start with your first closed trade.",
     average: "Average result",
+    weekly: "Open the weekly review",
     m: { "no-plan": "No plan", "no-stop": "No stop", "moved-stop": "Moved the stop", "too-big": "Too big", "entered-late": "Entered late", "closed-early": "Closed early", "revenge-trade": "Revenge trade", other: "Other" },
   },
   hinglish: {
@@ -117,9 +118,11 @@ const copy = {
     few: "Do teen trade se kuch saabit nahi hota. Bees ke baad phir dekho.",
     noClosed: "Pehla trade band hote hi statistics shuru honge.",
     average: "Average result",
+    weekly: "Hafte ka review kholo",
     m: { "no-plan": "Plan nahi tha", "no-stop": "Stop nahi tha", "moved-stop": "Stop khiskaya", "too-big": "Size bada tha", "entered-late": "Late entry", "closed-early": "Jaldi band kiya", "revenge-trade": "Badla trade", other: "Kuch aur" },
   },
 };
+export const mistakeNames = { en: copy.en.m, hinglish: copy.hinglish.m };
 type Words = (typeof copy)["en"];
 /** "1 trade", not "1 trades". */
 const one = (s: string) => s.replace(/^1 trades/, "1 trade");
@@ -222,6 +225,9 @@ export function Journal({ locale }: { locale: Locale }) {
       )}
       <div className="mt-20">
         <Stats locale={locale} t={t} />
+        <Link href={href(locale, "/journal/weekly-review")} className="link mt-8 inline-flex min-h-11 items-center text-lg">
+          {t.weekly}
+        </Link>
       </div>
     </div>
   );

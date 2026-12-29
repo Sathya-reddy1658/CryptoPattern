@@ -37,9 +37,9 @@ export function HomeView({ locale }: { locale: Locale }) {
             </p>
             <div className="rise mt-7 flex flex-wrap gap-4" style={{ "--delay": "1.2s" } as React.CSSProperties}>
               <Magnetic className="max-sm:w-full">
-                <a href="#signals" className="btn btn-solid w-full">
+                <Link href={href(locale, "/signals")} className="btn btn-solid w-full">
                   {hero.primaryButton}
-                </a>
+                </Link>
               </Magnetic>
               <Magnetic className="max-sm:w-full">
                 <Link href={href(locale, "/academy")} className="btn btn-line w-full">

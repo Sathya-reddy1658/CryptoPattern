@@ -168,7 +168,10 @@ export function PriceRide({ words: w, example }: { words: HomeWords["signal"]; e
             onPointerCancel={() => void (live.current.held = false)}
           >
             <span>↕</span>
-            <b>{price.toLocaleString("en-US")}</b>
+            <b>
+              <small>{w.price}</small>
+              {price.toLocaleString("en-US")}
+            </b>
           </button>
         </div>
         <div className="shell price-foot">

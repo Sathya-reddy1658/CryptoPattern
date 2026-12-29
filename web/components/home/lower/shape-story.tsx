@@ -196,6 +196,7 @@ export function ShapeStory({ words: w, flag, example, locale }: { words: HomeWor
             </span>
           ))}
           <span className="tag tag-example absolute left-5 top-2 lg:left-12">{example}</span>
+          {step === 0 && <p className="shape-key">{w.candles}</p>}
         </div>
         <div className="shell shape-panel">
           <div role="group" aria-label={w.title} className="shape-steps">

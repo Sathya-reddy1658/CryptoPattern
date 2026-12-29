@@ -63,6 +63,10 @@
 .step-name {
   font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.9rem);
 }
+/* It explains the volume bars, which only the moving drawing has. */
+.stage:not([data-live]) .stage-flow {
+  display: none;
+}
 .still-fork {
   position: relative;
   height: 22rem;

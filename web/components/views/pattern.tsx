@@ -136,7 +136,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
             <h2 className="chapter-name">{w.ask.who}</h2>
             <h3 className="step-name mt-5">{w.road[road][0]}</h3>
             <p className="mt-2 text-lg">{w.road[road][1]}</p>
-            <p className="mt-3 text-muted">{w.flow}</p>
+            <p className="stage-flow mt-3 text-muted">{w.flow}</p>
           </div>,
           ...[...steps].map(([i, x]) => (
             <div key={i}>

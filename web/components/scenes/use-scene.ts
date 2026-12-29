@@ -51,6 +51,9 @@ export function useScene<T extends Scene>(canvas: RefObject<HTMLCanvasElement | 
     };
     const start = async () => {
       try {
+        // On a slow line the fonts go first, or the headline would wait for the 3D code.
+        await Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 4000))]);
+        if (gone) return;
         const make = await loader.current();
         if (gone) return;
         scene.current = make(el, device.light);

@@ -33,3 +33,16 @@ Page styles live beside the components (`pro.css`, `results.css`, `tools.css`) a
 
 - No signal in the rooms is real. All prices, emails and journal trades are made up in the code and carry an example label.
 - `CardFace` was taken out of `MemberCard`, which the homepage also uses. `MemberCard` looks and works as before.
+
+## Weight and speed
+
+Slow 4G, processor slowed 4 times, 412 wide, median of 3, old and new measured one after the other on a busy Mac. "Main content" is when the largest text or picture is on the screen.
+
+| Page | Main content before | after | Weight before | after |
+| --- | --- | --- | --- | --- |
+| `/pro` | 2.1 s | 1.3 s | 771 KB | 995 KB |
+| `/results` | 0.8 s | 0.7 s | 682 KB | 899 KB |
+| `/tools` | 0.8 s | 0.8 s | 771 KB | 996 KB |
+
+The extra weight is the 3D library. It loads after the fonts, only near the 3D picture, and not at all on weak devices.
+On `/results` the headline has stand-in fonts of the same width (`results.css`). If the headline font changes, change their `size-adjust` too.

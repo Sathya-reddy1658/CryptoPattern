@@ -44,12 +44,14 @@ function StillSea({ line }: { line: FullSignal[] }) {
       </defs>
       <rect width={1000} height={400} fill="url(#sea-sky)" />
       <rect y={400} width={1000} height={200} fill="url(#sea-water)" />
-      {last.map((t, i) => {
+      <g data-many={last.length > 6 || undefined}>
+        {last.map((t, i) => {
         const v = t.resultAfterFees;
         const x = (last.length > 6 ? 500 : 500 - last.length * 18) + i * 36;
         const h = v === null ? 0 : (Math.abs(v) / max) * 170;
         return v === null ? <rect key={t.id} x={x + 7} y={394} width={12} height={12} fill="#a9a79f" /> : <rect key={t.id} x={x} y={v > 0 ? 400 - h : 400} width={26} height={h} fill={v > 0 ? "var(--up)" : "var(--down)"} />;
       })}
+      </g>
       <path d="M0 400H1000" stroke="#b8efff" strokeWidth={2} />
     </svg>
   );

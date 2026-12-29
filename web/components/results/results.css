@@ -27,6 +27,12 @@
   z-index: -2;
   transition: opacity 0.9s;
 }
+/* A phone cuts the sides off this picture. All blocks must fit, or it would show the wins and hide the losses. */
+@media (max-width: 899px) {
+  .sea-still g[data-many] {
+    transform: translate(100px, 188px) scale(0.53);
+  }
+}
 .sea-shade {
   position: absolute;
   inset: 0 0 auto;
@@ -87,8 +93,28 @@
 .sea[data-has] .sea-title {
   min-height: calc(100svh - var(--start));
 }
+/* Stand-ins as wide as the headline font, so the headline does not jump when that font arrives. */
+@font-face {
+  font-family: "Headline Near";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 700 900;
+  size-adjust: 104.5%;
+  ascent-override: 84%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Headline Near Android";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  font-weight: 700 900;
+  size-adjust: 112%;
+  ascent-override: 78.5%;
+  descent-override: 18.8%;
+  line-gap-override: 0%;
+}
 .sea-title h1 {
   max-width: 12ch;
+  font-family: Archivo, "Headline Near", "Headline Near Android", system-ui, sans-serif;
 }
 .sea-title {
   text-shadow: 0 0 2rem #03060d;

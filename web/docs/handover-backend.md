@@ -26,7 +26,7 @@ Branch `backend`, in the worktree `.worktrees/backend/`. Committed on this compu
 
 On 29 December 2026, on this Mac, with Postgres 16 and live Binance prices:
 
-- **Automated tests**, type check, lint and the production build all pass.
+- **133 automated tests**, type check, lint and the production build all pass.
 - **Real past prices.** 800 random signals were followed through two real periods: the crash of 19 May 2021, and 25 April 2021, when the exchange was down for almost five hours. A second, much simpler tracker that reads every single second found exactly the same events and prices for all of them. Running at random times gave the same answer as running once (240 signals).
 - **Every endpoint** was called on the running production build.
 - **The admin panel** was clicked through in Chrome at phone size. The only browser message was the missing site icon, which the frontend will add.

@@ -25,7 +25,10 @@ export class FakeMarket {
   candle(symbol: string, openTime: number, step: number): Candle {
     const outage = this.outages.find(([a, b]) => openTime >= a && openTime < b);
     const start = outage ? outage[1] : openTime;
-    const inside = this.prices[symbol]
+    // The first trade after an outage belongs to the candle it happens in.
+    const restarts = this.outages.filter(([, b]) => b > start && b < openTime + step).map(([, b]): [number, number] => [b, this.priceAt(symbol, b)]);
+    const inside = [...this.prices[symbol], ...restarts]
+      .sort(([a], [b]) => a - b)
       .filter(([t]) => t > start && t < openTime + step && !this.outages.some(([a, b]) => t >= a && t < b))
       .map(([, p]) => p);
     const open = this.priceAt(symbol, start);

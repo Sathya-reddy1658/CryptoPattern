@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Candle } from "@/lib/contracts";
 import { plain, tradeResult } from "@/server/signals/decimal";
 import { advance, eventsInCandle, type CandleSource } from "@/server/signals/engine";
 import { applyEvent, startState, type SignalState } from "@/server/signals/state";
+import { exchangeSource } from "@/server/signals/tracker";
 import { FakeMarket, inMinutes, LONG, SHORT } from "./market";
 
 const T0 = Date.parse("2026-01-05T10:20:30Z");
@@ -145,6 +146,27 @@ describe("gaps in price data", () => {
     const { story, events } = await follow(LONG, [[5, 99], [100, 80]], { change: outage });
     expect(story).toEqual(["entry 100", "stopped 80"]);
     expect(Date.parse(events[1].at)).toBeGreaterThanOrEqual(T0 + 200 * MINUTE);
+  });
+
+  it("finds the same event wherever an outage falls within the hour", async () => {
+    vi.stubEnv("DATABASE_URL", "postgres://localhost/unused");
+    vi.stubEnv("AUTH_SECRET", "x".repeat(32));
+    vi.stubEnv("SITE_URL", "http://localhost:3100");
+    for (let minute = 0; minute < 60; minute++) {
+      const start = Date.UTC(2026, 0, 5, 10, minute);
+      const at = (m: number) => start + m * MINUTE;
+      const market = new FakeMarket();
+      market.now = () => at(120);
+      market.prices.BTCUSDT = [[0, 105], [at(5), 99], [at(40), 85]];
+      market.outages = [[at(30), at(60)]];
+      market.install();
+      const plan = { ...LONG, expiresAt: new Date(at(600)).toISOString(), salt: "" };
+      const { events } = await advance(startState(plan), 105, start, at(119), exchangeSource("BTCUSDT"));
+      expect(events.map((e) => [e.kind, e.price, e.at]), `minute ${minute}`).toEqual([
+        ["entry", "100", new Date(at(5)).toISOString()],
+        ["stopped", "85", new Date(at(60)).toISOString()],
+      ]);
+    }
   });
 
   it("waits, and does not skip ahead, when the newest candles have not arrived", async () => {

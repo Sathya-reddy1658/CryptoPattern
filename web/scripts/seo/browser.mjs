@@ -7,7 +7,7 @@ import path from "node:path";
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Runs in the page, with the page's own scripts off. */
+/** Runs in the page: with the page's own scripts off, and again with them on. */
 const LOOK = `(() => {
   const main = document.querySelector("main") ?? document.body;
   const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
@@ -83,13 +83,15 @@ export async function lookAt(base, paths) {
       while (Date.now() < until && !heard.some((m) => m.sessionId === sessionId && m.method === "Page.loadEventFired")) await wait(30);
       // A busy computer loads slowly: wait until no new file has come for 1.5 seconds.
       let files = -1;
-      for (let i = 0; scripts && i < 12; i++) {
+      if (scripts) for (let i = 0; i < 12; i++) {
         await wait(1500);
         const { result: { value } } = await tell("Runtime.evaluate", { expression: 'performance.getEntriesByType("resource").length', returnByValue: true });
         if (value === files) break;
         files = value;
       }
-      const { result, exceptionDetails } = await tell("Runtime.evaluate", { expression: scripts ? LOADED : LOOK, returnByValue: true, awaitPromise: true });
+      // An entrance animation is not hidden text: let it finish.
+      else await wait(1200);
+      const { result, exceptionDetails } = await tell("Runtime.evaluate", { expression: scripts ? `${LOADED}.then((a) => ({ ...a, hidden: ${LOOK}.hidden }))` : LOOK, returnByValue: true, awaitPromise: true });
       if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? "the page could not be read");
       const errors = heard.filter((m) => m.sessionId === sessionId && m.method === "Runtime.exceptionThrown").map((m) => (m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text).split("\n")[0]);
       await send("Target.closeTarget", { targetId });

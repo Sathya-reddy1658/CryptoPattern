@@ -112,10 +112,17 @@ export function compare(before, after) {
     if (b.failed) return add(2, "browser could not read it", path, b.failed);
     const count = (list) => list.reduce((n, t) => n + wordsIn(t), 0);
     const old = a && !a.failed ? a : null;
-    const hidden = count(b.plain.hidden);
+    // Hidden with scripts on as well: a choice of the design, for example a line only for wide screens.
+    const always = new Set(b.loaded.hidden ?? []);
+    const [waits, never] = [b.plain.hidden.filter((t) => !always.has(t)), b.plain.hidden.filter((t) => always.has(t))];
     const strong = open ? 3 : 1;
+    const longest = (list) => short(list.toSorted((x, y) => y.length - x.length)[0]);
+    const earlier = old ? count(old.plain.hidden) : 0;
     if (!b.plain.h1Seen) add(strong, "main heading invisible without JavaScript", path, "the h1 is hidden until a script runs");
-    if (hidden > (old ? count(old.plain.hidden) : 0) + LIMITS.hiddenWords) add(strong, "text invisible without JavaScript", path, `${hidden} words${old ? ` (${count(old.plain.hidden)} before)` : ""}, first: "${short(b.plain.hidden.toSorted((x, y) => y.length - x.length)[0])}"`);
+    if (count(b.plain.hidden) > earlier + LIMITS.hiddenWords) {
+      if (count(waits) > LIMITS.hiddenWords) add(strong, "text invisible without JavaScript", path, `${count(waits)} words, first: "${longest(waits)}"`);
+      if (count(never) > LIMITS.hiddenWords) add(open ? 2 : 1, "text not shown on a phone", path, `${count(never)} words, first: "${longest(never)}"`);
+    }
     if (old && b.plain.textTop !== null && old.plain.textTop !== null && b.plain.textTop > old.plain.textTop + LIMITS.textLower) add(open ? 2 : 1, "first sentence is further down", path, `${old.plain.textTop} px before, ${b.plain.textTop} px now (a phone screen is 844)`);
     if (b.plain.h1Top > 844) add(strong, "main heading below the first screen", path, `${b.plain.h1Top} px down`);
     if (old && b.loaded.scriptKb > old.loaded.scriptKb + LIMITS.scriptKb) add(open ? 2 : 1, "more JavaScript", path, `${old.loaded.scriptKb} KB before, ${b.loaded.scriptKb} KB now`);

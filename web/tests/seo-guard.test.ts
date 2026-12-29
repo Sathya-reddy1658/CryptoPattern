@@ -46,6 +46,10 @@ describe("the guard", () => {
     ["more scripts", look({}, { scriptKb: 500 }), "more JavaScript"],
     ["a script error", look({}, { errors: ["TypeError"] }), "script error"],
   ])("catches %s in the browser", (_, seen, kind) => expect(kinds(page(TEXT), seen)).toContain(kind));
+  it("tells text that is never shown on a phone from text that waits for a script", () => {
+    const line = "one two three four five six seven eight nine ten eleven twelve thirteen";
+    expect(kinds(page(TEXT), look({ hidden: [line] }, { hidden: [line] }))).toEqual(["text not shown on a phone"]);
+  });
   it("does not count decoration as a picture without words", () => {
     expect(readOutline(page('<h1>x</h1><canvas aria-hidden="true"></canvas><div aria-hidden="true"><canvas></canvas></div><img src="/a.png" alt="">')).unnamed).toEqual([]);
   });

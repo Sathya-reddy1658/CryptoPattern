@@ -1,6 +1,6 @@
 import type { ContentType, Locale } from "@/lib/contracts";
 
-/** Content folders. "pages" holds About, Method and Corrections, which live at the top level of the site. */
+/** Content folders. "pages" holds How to use, About, FAQ and Risk, which live at the top level of the site. */
 export type PageType = ContentType | "pages";
 
 export const LOCALES: Locale[] = ["en", "hinglish"];
@@ -31,8 +31,18 @@ export function localePath(locale: Locale, path = "/"): string {
   return (locale === "en" ? clean : `/hinglish${clean}`) || "/";
 }
 
+/** Where each content type lives. Safety pages sit with the guides, and slugs are unique across both. */
+const SECTION: Record<PageType, string> = {
+  lessons: "academy", patterns: "academy/patterns", glossary: "academy/glossary", guides: "academy/guides", safety: "academy/guides", pages: "",
+};
+
 export function contentPath(locale: Locale, type: PageType, slug: string): string {
-  return localePath(locale, type === "pages" ? slug : `${type}/${slug}`);
+  return localePath(locale, `${SECTION[type]}/${slug}`);
+}
+
+/** The list page a content type belongs to. */
+export function hubPath(locale: Locale, type: ContentType): string {
+  return localePath(locale, SECTION[type]);
 }
 
 export function absoluteUrl(path: string): string {

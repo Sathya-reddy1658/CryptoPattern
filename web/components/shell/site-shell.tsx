@@ -5,11 +5,13 @@ import type { Locale } from "@/lib/contracts";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href, langTag } from "@/lib/ui/i18n";
 import { navItems } from "@/lib/ui/nav";
+import { AccountMenu } from "@/components/account/account-menu";
+import { AccountSync } from "@/components/account/account-sync";
 import { CursorTrail } from "./cursor-trail";
 import { LogoMark } from "./logo";
 import { MotionSwitch } from "./motion-switch";
 import { DesktopNav, PhoneNav } from "./nav";
-import { AccountLink, LanguageSwitch, PageLanguage } from "./page-state";
+import { LanguageSwitch, PageLanguage } from "./page-state";
 import { RiskNote } from "./risk-note";
 
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
@@ -23,18 +25,18 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       </a>
       <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#05060a] via-[#05060a]/95 via-75% to-transparent">
         <div className="shell flex min-h-17 items-center justify-between gap-3">
-          <Link href={href(locale, "/")} className="display flex min-h-11 items-center gap-2.5 whitespace-nowrap text-[1.4rem]">
+          <Link href={href(locale, "/")} className="display flex min-h-11 items-center gap-2 whitespace-nowrap text-[1.4rem] max-[380px]:text-[1.1rem]">
             <LogoMark className="h-8" />
-            {brand.name}
+            <span className="max-[345px]:sr-only">{brand.name}</span>
           </Link>
           <Suspense fallback={null}>
             <DesktopNav items={items.desktop} label={en ? "Main" : "Main menu"} />
           </Suspense>
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             <Suspense fallback={null}>
               <LanguageSwitch locale={locale} />
+              <AccountMenu locale={locale} label={nav.signIn} items={items.account} />
             </Suspense>
-            <AccountLink locale={locale} label={nav.signIn} />
           </div>
         </div>
       </header>
@@ -43,7 +45,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       </main>
       <RiskNote locale={locale} />
       <Suspense fallback={null}>
-        <PhoneNav items={items.phone} more={items.more} words={{ quick: en ? "Quick links" : "Seedhe links", more: nav.more, close: nav.close }} />
+        <PhoneNav items={items.phone} more={items.more} locale={locale} words={{ signIn: nav.signIn, quick: en ? "Quick links" : "Seedhe links", more: nav.more, close: nav.close }} />
       </Suspense>
       <footer className="relative z-10 bg-bg max-lg:pb-20">
         <div className="shell grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">
@@ -87,6 +89,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       </footer>
       <CursorTrail />
       <PageLanguage locale={locale} />
+      <AccountSync locale={locale} />
     </div>
   );
 }

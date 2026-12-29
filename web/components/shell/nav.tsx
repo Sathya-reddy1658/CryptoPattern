@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSignInLink } from "@/components/account/account-menu";
+import type { Locale } from "@/lib/contracts";
+import { accountStore } from "@/lib/ui/store";
 import { useRef, type CSSProperties } from "react";
 import type { NavItem } from "@/lib/ui/nav";
 
@@ -35,15 +38,17 @@ export function DesktopNav({ items, label }: { items: NavItem[]; label: string }
 }
 
 /** Five keys at the bottom of a phone. The last one slides the rest of the desk up. */
-export function PhoneNav({ items, more, words }: { items: NavItem[]; more: NavItem[]; words: { quick: string; more: string; close: string } }) {
+export function PhoneNav({ items, more, locale, words }: { items: NavItem[]; more: NavItem[]; locale: Locale; words: { signIn: string; quick: string; more: string; close: string } }) {
   const desk = useRef<HTMLDialogElement>(null);
   const current = useCurrent(items);
+  const { signedIn } = accountStore.use();
+  const signIn = useSignInLink(locale);
   const close = () => desk.current?.close();
   const key = "flex min-h-15 w-full flex-col items-center justify-center gap-1 text-sm font-semibold";
   return (
     <>
       <nav aria-label={words.quick} className="fixed inset-x-0 bottom-0 z-50 border-t border-gold/30 bg-[#07080d] pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <ul className="grid grid-cols-5">
+        <ul className="grid auto-cols-fr grid-flow-col">
           {items.map((i) => (
             <li key={i.id}>
               <Link href={i.href} aria-current={current === i.id ? "page" : undefined} className={`${key} aria-[current=page]:text-gold ${i.id === "pro" ? "text-gold" : ""}`}>
@@ -67,13 +72,20 @@ export function PhoneNav({ items, more, words }: { items: NavItem[]; more: NavIt
         className="desk fixed inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] w-full max-w-none overflow-y-auto bg-[#0b0d14] text-fg shadow-[0_-1px_0_var(--gold),0_-30px_80px_rgb(255_107_26/0.25)] backdrop:bg-black/70 lg:hidden"
       >
         <div className="shell pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3">
-          <div className="flex justify-end">
+          <div className="flex min-h-12 items-center justify-between">
+            {signedIn ? (
+              <span />
+            ) : (
+              <Link href={signIn} onClick={close} className="btn btn-solid !min-h-11">
+                {words.signIn}
+              </Link>
+            )}
             <button type="button" onClick={close} className="min-h-11 px-2 font-semibold">
               {words.close}
             </button>
           </div>
           <ul className="grid grid-cols-2 gap-x-6">
-            {more.map((i, n) => (
+            {more.filter((i) => signedIn || i.id !== "account").map((i, n) => (
               <li key={i.id} style={{ "--i": n } as CSSProperties} className="border-b border-rule">
                 <Link href={i.href} onClick={close} className="display flex min-h-16 items-center text-[1.4rem] active:text-gold">
                   {i.label}

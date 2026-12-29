@@ -2,57 +2,31 @@
 
 import gsap from "gsap";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { BoardCard, SignalHead, StatusLine, type BoardCopy } from "@/components/signals/board-card";
-import { Distances, Ladder } from "@/components/signals/ladder";
-import { SignalChart } from "@/components/signals/signal-chart";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import type { BoardCopy } from "@/components/signals/board-card";
 import { stage } from "@/components/stage/stage-state";
-import type { FullSignal, Locale, SignalDirection, SignalsResponse, SignalTab } from "@/lib/contracts";
+import type { Locale, Signal, SignalsResponse } from "@/lib/contracts";
 import { getSignals } from "@/lib/ui/api";
+import { fill } from "@/lib/ui/fill";
 import type { HomeCopy } from "@/lib/ui/home-copy";
+import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
+import { follow, placeOf } from "@/lib/ui/place";
 import { usePrices } from "@/lib/ui/prices";
-import { isOpen } from "@/lib/ui/signals";
+import { isOpen, signedPercent } from "@/lib/ui/signals";
 import { clamp01, mix, ramp, smooth } from "@/lib/ui/trade";
 import { isWide } from "@/lib/ui/wide";
 import { BigTitle } from "./lower/big-title";
-import { useMoving, useScrub } from "./lower/scrub";
-import { Scramble } from "./scramble";
+import { PriceRide } from "./lower/price-ride";
 import { useStage } from "./stage-host";
 
-type Filter = "all" | SignalTab | SignalDirection;
-const filters: Filter[] = ["all", "active", "waiting", "closed", "long", "short"];
-const queryFor = (f: Filter) => (f === "all" ? {} : f === "long" || f === "short" ? { direction: f } : { status: f });
-
-/** Scene 5. The large card is the one the story folds into: it waits in the middle of the screen, then flies to its place. */
-export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["scene5Signals"]; board: BoardCopy; locale: Locale; first: SignalsResponse | null }) {
+/** What a signal is, in three plain lines. The story ends on this ticket and it flies here. Then the price tells the rest. */
+export function LiveSignals({ copy, words: w, board, boardWords, locale, first }: { copy: HomeCopy["scene5Signals"]; words: HomeWords["signal"]; board: BoardCopy; boardWords: HomeWords["board2"]; locale: Locale; first: SignalsResponse | null }) {
   const { live } = useStage();
-  const prices = usePrices();
-  const [filter, setFilter] = useState<Filter>("all");
-  const [data, setData] = useState<SignalsResponse | null>(first);
-  const [failed, setFailed] = useState(false);
-  const [asked, setAsked] = useState(0);
   const section = useRef<HTMLElement>(null);
-  const slot = useRef<HTMLLIElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLDivElement>(null);
   const shock = useRef<HTMLSpanElement>(null);
-  const hand = useRef<HTMLUListElement>(null);
-  const ghost = useRef<HTMLParagraphElement>(null);
-
-  useEffect(() => {
-    let gone = false;
-    getSignals(queryFor(filter)).then(
-      (r) => {
-        if (gone) return;
-        setData(r);
-        setFailed(false);
-      },
-      () => !gone && setFailed(true),
-    );
-    return () => {
-      gone = true;
-    };
-  }, [filter, asked]);
 
   const land = useCallback(() => {
     const [home, box, words] = [slot.current, section.current, header.current];
@@ -60,9 +34,9 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
     if (!home || !card || !box || !words) return;
     const h = window.innerHeight;
     const wide = isWide();
-    const at = home.getBoundingClientRect();
+    const at = placeOf(home);
     const appear = smooth(ramp(stage.story, 0.945, 0.985));
-    if (box.getBoundingClientRect().top > h * 1.02 && appear === 0) {
+    if (placeOf(box).top > h * 1.02 && appear === 0) {
       card.style.opacity = "0";
       return;
     }
@@ -87,153 +61,197 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
     card.style.opacity = appear.toFixed(3);
     card.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) perspective(1200px) rotateY(${((1 - appear) * -140 + (1 - drop) * -10).toFixed(1)}deg) rotateZ(${(Math.sin(slide * Math.PI) * 4).toFixed(2)}deg) scale(${size.toFixed(3)})`;
     // The falling card uncovers the heading on a phone, so the two never overlap.
-    const text = words.getBoundingClientRect();
+    const text = placeOf(words);
     const edge = at.top + at.height / 2 + dy - (at.height * size) / 2 - 14;
     words.style.clipPath = wide ? "" : `inset(0 -20px ${Math.max(0, text.bottom - edge).toFixed(1)}px -20px)`;
   }, []);
 
   useEffect(() => {
-    if (!live || filter !== "all") return;
+    if (!live) return;
     const home = slot.current;
     const words = header.current;
+    const leave = follow(...[section.current, home, words].filter((el) => el !== null));
     gsap.ticker.add(land);
     return () => {
+      leave();
       gsap.ticker.remove(land);
       words?.removeAttribute("style");
       home?.firstElementChild?.removeAttribute("style");
     };
-  }, [live, filter, land]);
+  }, [live, land]);
 
-  const moving = useMoving();
-  useScrub(section, moving, ({ pass }) => {
-    // The four cards lie on one pile, then fan out as they come up the screen.
-    const at = hand.current?.getBoundingClientRect().top;
-    if (at !== undefined) hand.current!.style.setProperty("--deal", smooth(ramp((window.innerHeight * 0.98 - at) / window.innerHeight, 0, 0.42)).toFixed(3));
-    if (ghost.current) ghost.current.style.transform = `translate3d(${(18 - pass * 60).toFixed(2)}vw, 0, 0)`;
-  });
-
-  const signals = data?.signals ?? [];
-  const price = (symbol: string) => (prices.fresh ? (prices.of[symbol] ?? null) : null);
-  const shown = signals.filter((s): s is FullSignal => !s.locked && s.status !== "cancelled");
-  const lead = shown.find(isOpen) ?? shown[0];
-  const rest = signals.filter((s) => s !== lead).slice(0, 4);
   return (
-    <section ref={section} id="signals" data-room="signals" aria-labelledby="signals-title" className="relative z-20 overflow-x-clip pb-24 pt-16 md:pb-36 md:pt-24">
-      {lead && (
-        <p ref={ghost} aria-hidden className="ghost-coin">
-          {lead.coin} {lead.coin} {lead.coin}
-        </p>
-      )}
-      <div className="shell">
-        <div ref={header} className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.7fr_1fr]">
-          <div>
-            <Scramble text={copy.eyebrow} />
-            <BigTitle id="signals-title" text={copy.title} className="mt-3 max-w-[9ch]" />
-          </div>
-          <div>
-            <p className="lead">{copy.sub}</p>
-            <div role="group" aria-label={copy.eyebrow} className="mt-5 flex flex-wrap gap-2">
-              {filters.map((f) => (
-                <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="chip">
-                  {copy.filters[f]}
-                </button>
-              ))}
-            </div>
-          </div>
+    <section ref={section} id="signals" data-room="signals" aria-labelledby="signals-title" className="relative z-20 overflow-x-clip pt-16 md:pt-24">
+      <div className="shell grid items-center gap-x-16 gap-y-10 pb-16 lg:grid-cols-[1.5fr_1fr]">
+        <div ref={header}>
+          <BigTitle id="signals-title" text={w.title} />
+          <p className="lead mt-5 max-w-[42ch]">{w.sub}</p>
         </div>
-        {failed ? (
-          <div role="alert" className="mt-8 max-w-xl">
-            <h3>{copy.error.title}</h3>
-            <p className="mt-1">{copy.error.text}</p>
-            <button type="button" className="btn btn-solid mt-4" onClick={() => setAsked(asked + 1)}>
-              {copy.error.button}
-            </button>
-          </div>
-        ) : (
-          <>
-            <ul className="mt-10">
-              {lead && (
-                <li ref={slot} className="relative">
-                  <Lead key={lead.id} signal={lead} price={price(lead.symbol)} copy={copy} board={board} locale={locale} />
-                  <span ref={shock} aria-hidden className="shock" />
-                </li>
-              )}
-            </ul>
-            <ul ref={hand} className="hand" style={{ "--n": rest.length } as CSSProperties}>
-              {rest.map((s, i) => (
-                <li key={s.id} style={{ "--i": i - (rest.length - 1) / 2 } as CSSProperties}>
-                  <BoardCard as="div" signal={s} price={price(s.symbol)} copy={board} locale={locale} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {data && !failed && signals.length === 0 && (
-          <div className="mt-8 max-w-xl border-l-4 border-gold pl-5">
-            <h3>{copy.empty.title}</h3>
-            <p className="mt-1">{copy.empty.text.split(". ")[0].replace(/\.?$/, ".")}</p>
-          </div>
-        )}
-        <div className="mt-12 flex justify-center">
-          <Link href={href(locale, "/signals")} className="btn btn-solid">
-            {copy.allButton}
-          </Link>
+        <div ref={slot} className="relative w-full max-w-md max-lg:mx-auto">
+          <dl className="ticket num">
+            <div className="ticket-head">
+              <dt className="display text-4xl">BTC</dt>
+              <dd className="tag tag-example">{board.example}</dd>
+            </div>
+            <div style={{ "--tone": "var(--up)" } as CSSProperties}>
+              <dt>
+                {w.profit} <small>{w.profitTerm}</small>
+              </dt>
+              <dd className="ticket-three">
+                <span>61,200</span> <span>62,400</span> <span>64,200</span>
+              </dd>
+            </div>
+            <div style={{ "--tone": "var(--gold)" } as CSSProperties}>
+              <dt>
+                {w.in} <small>{w.inTerm}</small>
+              </dt>
+              <dd>60,000</dd>
+            </div>
+            <div style={{ "--tone": "var(--down-text)" } as CSSProperties}>
+              <dt>
+                {w.out} <small>{w.outTerm}</small>
+              </dt>
+              <dd>58,800</dd>
+            </div>
+          </dl>
+          <span ref={shock} aria-hidden className="shock" />
         </div>
       </div>
+      <PriceRide words={w} example={board.example} />
+      <Board copy={copy} words={boardWords} board={board} locale={locale} first={first} />
     </section>
   );
 }
 
-/** The newest open signal, large, with its real candles moving. */
-function Lead({ signal: s, price, copy, board, locale }: { signal: FullSignal; price: number | null; copy: HomeCopy["scene5Signals"]; board: BoardCopy; locale: Locale }) {
-  const light = (e: PointerEvent<HTMLDivElement>) => {
-    const b = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--sx", `${(((e.clientX - b.left) / b.width) * 100).toFixed(1)}%`);
-    e.currentTarget.style.setProperty("--sy", `${(((e.clientY - b.top) / b.height) * 100).toFixed(1)}%`);
-  };
+/** Every signal as one straight track, from the stop on the left to the last target on the right. */
+function Board({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene5Signals"]; words: HomeWords["board2"]; board: BoardCopy; locale: Locale; first: SignalsResponse | null }) {
+  const prices = usePrices();
+  const [data, setData] = useState<SignalsResponse | null>(first);
+  const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
+  useEffect(() => {
+    let gone = false;
+    getSignals({}).then(
+      (r) => {
+        if (gone) return;
+        setData(r);
+        setFailed(false);
+      },
+      () => !gone && setFailed(true),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [asked]);
+  const all = (data?.signals ?? []).filter((s) => s.status !== "cancelled");
+  // One that can be read in full comes first, so the first line explains the rest.
+  const lead = all.find((s) => !s.locked && isOpen(s)) ?? all.find((s) => !s.locked);
+  const list = [...(lead ? [lead] : []), ...all.filter((s) => s !== lead)].slice(0, 5);
   return (
-    <div className="console" onPointerMove={light}>
-      <div className="console-in">
-        <span aria-hidden className="console-light" />
-        <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <div>
-            <p className="eyebrow mb-2">{isOpen(s) ? board.words.lead : board.words.was}</p>
-            <SignalHead signal={s} copy={board} big />
-          </div>
-          <StatusLine signal={s} copy={board} />
+    <div className="pb-24 pt-20 md:pb-36 md:pt-28">
+      <div className="shell grid items-end gap-x-12 gap-y-4 lg:grid-cols-[1.5fr_1fr]">
+        <h3 className="big">{w.title}</h3>
+        <p className="lead max-w-[40ch] lg:pb-3">
+          {list.length > 0 && list.every((s) => s.example) && <span className="tag tag-example mr-2 align-middle">{board.example}</span>}
+          {w.sub}
+        </p>
+      </div>
+      {failed ? (
+        <div role="alert" className="shell mt-8">
+          <h4 className="text-2xl font-bold">{copy.error.title}</h4>
+          <p className="mt-1">{copy.error.text}</p>
+          <button type="button" className="btn btn-solid mt-4" onClick={() => setAsked(asked + 1)}>
+            {copy.error.button}
+          </button>
         </div>
-        <div className="relative mt-6 grid gap-x-9 gap-y-7 lg:grid-cols-[2fr_1fr]">
-          <div className="min-w-0">
-            <SignalChart signal={s} words={board.words} names={board.names} events={board.events} example={board.example} replay={board.replay} size="h-64 md:h-[25rem]" />
-          </div>
-          <div>
-            <Ladder signal={s} price={price} names={board.names} words={board.words} size="h-64 md:h-72" />
-            <div className="mt-3">
-              <Distances signal={s} price={price} words={board.words} />
-            </div>
-          </div>
+      ) : data && !list.length ? (
+        <div className="shell mt-8">
+          <h4 className="text-2xl font-bold">{copy.empty.title}</h4>
+          <p className="mt-1">{copy.empty.text.split(". ")[0].replace(/\.?$/, ".")}</p>
         </div>
-        <div className="relative mt-6 grid items-end gap-x-10 gap-y-5 lg:grid-cols-[1fr_auto]">
-          <p className="max-w-[64ch]">
-            <strong>{board.why}:</strong> {s.reason} <span className="text-muted">{board.education}.</span>
-          </p>
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-            <Link href={href(locale, `/signals/${s.id}`)} className="btn btn-solid">
-              {board.words.full}
-            </Link>
-            {isOpen(s) && (
-              <Link href={`${href(locale, "/paper-trading")}?signal=${s.id}`} className="link inline-flex min-h-11 items-center">
-                {board.words.paper}
-              </Link>
-            )}
-            {s.pattern && (
-              <Link href={href(locale, `/academy/patterns/${s.pattern}`)} className="link inline-flex min-h-11 items-center">
-                {copy.lead.lesson}
-              </Link>
-            )}
-          </div>
-        </div>
+      ) : (
+        <ul className="tracks">
+          {list.map((s) => (
+            <Track key={s.id} signal={s} price={prices.fresh ? (prices.of[s.symbol] ?? null) : null} copy={copy} words={w} board={board} locale={locale} />
+          ))}
+        </ul>
+      )}
+      <div className="shell mt-10">
+        <Link href={href(locale, "/signals")} className="btn btn-solid">
+          {copy.allButton}
+        </Link>
       </div>
     </div>
+  );
+}
+
+function Track({ signal: s, price, copy, words: w, board, locale }: { signal: Signal; price: number | null; copy: HomeCopy["scene5Signals"]; words: HomeWords["board2"]; board: BoardCopy; locale: Locale }) {
+  const result = s.locked ? null : s.resultAfterFees;
+  const reached = s.status === "tp1" ? 1 : s.status === "tp2" ? 2 : s.status === "tp3" ? 3 : 0;
+  const open = isOpen(s);
+  const state = s.status === "waiting" ? w.waiting : open ? (reached ? fill(w.tp, { n: reached }) : w.active) : result === null || result === 0 ? w.even : result > 0 ? w.won : w.lost;
+  const tone = s.status === "waiting" ? "var(--gold)" : open ? "var(--up)" : result !== null && result < 0 ? "var(--down)" : result ? "var(--up)" : "var(--muted)";
+  const head = (
+    <div>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="track-coin">{s.coin}</span>
+        <span className={`tag ${s.direction === "long" ? "tag-up" : "tag-down"}`}>{s.direction === "long" ? "LONG" : "SHORT"}</span>
+        {s.example && <span className="tag tag-example">{board.example}</span>}
+      </p>
+      <p className="text-base text-muted">{s.direction === "long" ? w.long : w.short}</p>
+    </div>
+  );
+  if (s.locked)
+    return (
+      <li className="track track-pro" style={{ "--tone": "var(--gold)" } as CSSProperties}>
+        <Link href={href(locale, "/pro")} className="shell track-row">
+          {head}
+          {/* No numbers here: the server never sends them for a locked signal. */}
+          <span aria-hidden className="track-shutter" />
+          <span>
+            <strong className="block text-xl text-gold">{copy.locked.title}</strong>
+            <span>{copy.locked.text}</span>
+          </span>
+        </Link>
+      </li>
+    );
+  const [stop, entry, last] = [Number(s.stop), Number(s.entry), Number(s.targets[2])];
+  const at = (v: number) => clamp01((v - stop) / (last - stop));
+  const here = open ? price : null;
+  return (
+    <li className="track" style={{ "--tone": tone } as CSSProperties}>
+      <Link href={href(locale, `/signals/${s.id}`)} aria-label={`${s.coin}: ${state} ${w.open}`} className="shell track-row">
+        {head}
+        <span className="track-line num" style={{ "--in": at(entry), "--now": here === null ? at(entry) : at(here) } as CSSProperties}>
+          <span className="track-bar" />
+          <span className="track-end">
+            {w.stop}
+            <b>{stop.toLocaleString("en-US")}</b>
+          </span>
+          <span className="track-entry">
+            {w.entry}
+            <b>{entry.toLocaleString("en-US")}</b>
+          </span>
+          {s.targets.map((t, i) => (
+            <i key={i} className={`track-target ${i < reached ? "track-hit" : ""}`} style={{ left: `${at(Number(t)) * 100}%` }} />
+          ))}
+          <span className="track-end track-end-right">
+            {w.last}
+            <b>{last.toLocaleString("en-US")}</b>
+          </span>
+          {here !== null && <span className="track-dot" />}
+        </span>
+        <span>
+          <strong className="block text-xl" style={{ color: tone === "var(--down)" ? "var(--down-text)" : tone }}>
+            {state}
+          </strong>
+          {result !== null && (
+            <span className="display num text-4xl">
+              {signedPercent(result)} <span className="font-sans text-base font-normal tracking-normal text-muted">{board.words.result}</span>
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
   );
 }

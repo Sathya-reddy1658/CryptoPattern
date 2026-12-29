@@ -68,7 +68,11 @@ export function TickerBar({ copy, locale }: { copy: HomeCopy["scene3Ticker"]; lo
     if (front.current) watch.observe(front.current);
     if (back.current) watch.observe(back.current);
     const wrap = (x: number, w: number) => (w ? -(((x % w) + w) % w) : 0);
+    let seen = true;
+    const near = new IntersectionObserver(([e]) => void (seen = e.isIntersecting), { rootMargin: "20% 0px" });
+    near.observe(el);
     const tick = (_: number, ms: number) => {
+      if (!seen) return void (last = window.scrollY);
       const step = Math.min(ms, 50) / 16.7;
       const speed = window.scrollY - last;
       last = window.scrollY;
@@ -103,6 +107,7 @@ export function TickerBar({ copy, locale }: { copy: HomeCopy["scene3Ticker"]; lo
     gsap.ticker.add(tick);
     return () => {
       watch.disconnect();
+      near.disconnect();
       gsap.ticker.remove(tick);
       for (const [name, fn] of Object.entries(events)) el.removeEventListener(name, fn as EventListener);
     };

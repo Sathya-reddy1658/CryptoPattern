@@ -39,7 +39,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(var(--sky-top) 22%, transparent 48%);
+  background: linear-gradient(var(--sky-top) 30%, transparent 52%);
 }
 @media (min-width: 1024px) {
   .hall-words::before {

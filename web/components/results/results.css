@@ -1,8 +1,8 @@
-/* Results: a sea cut open from the side. The surface is zero. */
+/* Results: bars on a polished plane. The plane is zero. */
 .results-page {
   --deep: #03060d;
   --start: clamp(8.6rem, 14svh, 10rem);
-  background: linear-gradient(#020918 0, #04102a 60rem, var(--night) 130rem);
+  background: linear-gradient(#03060d 0, #060b16 60rem, var(--night) 130rem);
 }
 .sea {
   position: relative;
@@ -39,11 +39,11 @@
   height: 100svh;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(3 6 13 / 0.72), transparent 52%), linear-gradient(transparent 82%, rgb(2 9 24 / 0.95));
+  background: linear-gradient(90deg, rgb(3 6 13 / 0.55), transparent 40%), linear-gradient(transparent 82%, rgb(3 6 13 / 0.95));
 }
 @media (max-width: 899px) {
   .sea-shade {
-    background: linear-gradient(rgb(3 6 13 / 0.8), rgb(3 6 13 / 0.35) 45%, transparent 60%, transparent 82%, rgb(2 9 24 / 0.95));
+    background: linear-gradient(rgb(3 6 13 / 0.8), rgb(3 6 13 / 0.35) 45%, transparent 60%, transparent 82%, rgb(3 6 13 / 0.95));
   }
 }
 .sea-names {

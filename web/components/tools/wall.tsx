@@ -65,8 +65,8 @@ export function Wall({ gap, falls, sign, children }: { gap: number | null; falls
         <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
           {ROAD.map(([x, top, w, h]) => (
             <g key={x}>
-              <rect x={x + w * 0.44} y={top - h * 0.14} width={w * 0.12} height={h * 1.28} />
-              <rect x={x} y={top} width={w} height={h} />
+              <rect x={x + w * 0.48} y={top - h * 0.14} width={w * 0.04} height={h * 1.28} />
+              <rect x={x + w * 0.25} y={top} width={w * 0.5} height={h} />
             </g>
           ))}
         </svg>

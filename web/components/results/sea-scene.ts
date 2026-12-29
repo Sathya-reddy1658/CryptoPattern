@@ -1,8 +1,5 @@
 import {
-  AdditiveBlending,
   BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
   DataTexture,
   DoubleSide,
   InstancedBufferAttribute,
@@ -11,7 +8,6 @@ import {
   Mesh,
   PerspectiveCamera,
   PlaneGeometry,
-  Points,
   RGBAFormat,
   Scene as World,
   ShaderMaterial,
@@ -19,7 +15,6 @@ import {
   WebGLRenderer,
 } from "three";
 import type { Scene } from "@/components/scenes/use-scene";
-import { seeded } from "@/lib/ui/random";
 
 /** One finished signal. `v` is the result after fees, null when it was never entered. */
 export interface Block {
@@ -36,30 +31,24 @@ const FRONT = 1.1;
 const BACK = -26;
 export const SPOTS = 16;
 
-const WAVE = /* glsl */ `
-  float wave(vec2 p, float t) {
-    return 0.05 * sin(p.x * 1.1 + t * 0.9) + 0.035 * sin(p.x * 2.4 - t * 1.3 + p.y * 0.9) + 0.03 * sin(p.y * 1.7 + t * 1.1 + p.x * 0.5);
-  }`;
-
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
- * A sea cut open from the side. The surface is zero: what a trade made stands on it, what a trade lost
- * hangs under it, both on one scale. The camera sails along the trades and dives.
+ * A bar chart with depth. The polished plane is zero: what a trade made stands on it, what a trade lost
+ * hangs under it, both on one scale, with a fine line for every percent. The camera glides along and goes under.
  */
 export class SeaScene implements Scene {
   private readonly renderer: WebGLRenderer;
   private readonly world = new World();
   private readonly camera = new PerspectiveCamera(38, 1, 0.1, 120);
-  private readonly time = { value: 0 };
   private bars: InstancedMesh | null = null;
   private barPaint: ShaderMaterial | null = null;
   private lit = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat);
   private readonly surface: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly face: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly behind: Mesh<PlaneGeometry, ShaderMaterial>;
-  private readonly specks: Points<BufferGeometry, ShaderMaterial>;
+  private readonly scale: Mesh<PlaneGeometry, ShaderMaterial>;
   private blocks: Block[] = [];
   private heights: number[] = [];
   private grown = 0;
@@ -74,27 +63,20 @@ export class SeaScene implements Scene {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, light ? 1.4 : 1.75));
     this.renderer.setClearColor("#03060d");
-    const time = this.time;
 
-    // Sky over the line, dark water under it.
+    // Nearly black, with a cold light where the plane ends.
     this.behind = new Mesh(
       new PlaneGeometry(150, 80),
       new ShaderMaterial({
         depthWrite: false,
-        uniforms: { time },
         vertexShader: `varying vec3 at; void main() { at = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0); }`,
         fragmentShader: /* glsl */ `
           varying vec3 at;
-          uniform float time;
           void main() {
-            float up = max(at.y, 0.0);
-            vec3 sky = mix(vec3(0.10, 0.30, 0.62), vec3(0.012, 0.022, 0.055), 1.0 - exp(-up * 0.17));
-            sky += vec3(0.20, 0.48, 0.80) * exp(-up * 0.9) * 0.55;
-            // Seen from under the water there is no sky, only light from above.
-            sky = mix(sky, vec3(0.03, 0.20, 0.38), smoothstep(0.0, -0.8, cameraPosition.y));
-            float down = max(-at.y, 0.0);
-            vec3 sea = mix(vec3(0.03, 0.20, 0.38), vec3(0.004, 0.012, 0.035), 1.0 - exp(-down * 0.13));
-            gl_FragColor = vec4(at.y > 0.0 ? sky : sea, 1.0);
+            float off = abs(at.y);
+            float side = exp(-pow((at.x - cameraPosition.x - 5.0) * 0.05, 2.0));
+            vec3 c = vec3(0.010, 0.014, 0.024) + vec3(0.05, 0.13, 0.25) * exp(-off * (at.y > 0.0 ? 0.42 : 0.6)) * side;
+            gl_FragColor = vec4(c, 1.0);
           }`,
       }),
     );
@@ -104,49 +86,36 @@ export class SeaScene implements Scene {
     const lit = { value: this.lit };
     const count = { value: 0 };
     this.surface = new Mesh(
-      new PlaneGeometry(110, FRONT - BACK, light ? 150 : 240, light ? 26 : 44),
+      new PlaneGeometry(110, FRONT - BACK),
       new ShaderMaterial({
         side: DoubleSide,
         transparent: true,
-        uniforms: { time, lit, count },
-        vertexShader: /* glsl */ `
-          ${WAVE}
-          uniform float time;
-          varying vec3 at;
-          void main() {
-            at = (modelMatrix * vec4(position, 1.0)).xyz;
-            at.y += wave(at.xz, time);
-            gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
-          }`,
+        uniforms: { lit, count },
+        vertexShader: `varying vec3 at; void main() { at = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0); }`,
         fragmentShader: /* glsl */ `
-          ${WAVE}
-          uniform float time, count;
+          uniform float count;
           uniform sampler2D lit;
           varying vec3 at;
+          float rule(float v) { float w = max(fwidth(v), 0.0001); return (1.0 - smoothstep(0.4, 1.4, abs(fract(v - 0.5) - 0.5) / w)) * (1.0 - smoothstep(0.15, 0.5, w)); }
           void main() {
             vec2 p = at.xz;
-            float e = 0.06;
-            float h = wave(p, time) + 0.012 * sin(p.x * 7.0 + time * 2.0 + p.y * 3.0) + 0.010 * sin(p.y * 9.0 - time * 1.7 + p.x * 4.0);
-            float hx = wave(p + vec2(e, 0.0), time) + 0.012 * sin((p.x + e) * 7.0 + time * 2.0 + p.y * 3.0) + 0.010 * sin(p.y * 9.0 - time * 1.7 + (p.x + e) * 4.0);
-            float hz = wave(p + vec2(0.0, e), time) + 0.012 * sin(p.x * 7.0 + time * 2.0 + (p.y + e) * 3.0) + 0.010 * sin((p.y + e) * 9.0 - time * 1.7 + p.x * 4.0);
-            vec3 n = normalize(vec3(h - hx, e, h - hz));
             vec3 eye = normalize(cameraPosition - at);
-            float over = step(0.0, cameraPosition.y - at.y);
-            float fres = pow(1.0 - abs(dot(n, eye)), 3.0);
-            float spark = pow(max(0.0, dot(reflect(-eye, n), normalize(vec3(0.15, 0.35, -1.0)))), 40.0);
-            vec3 c = mix(vec3(0.01, 0.05, 0.12), vec3(0.16, 0.46, 0.82), fres);
-            c += vec3(0.55, 0.85, 1.0) * spark * 0.8;
-            // The light of each block on the water around it.
+            float over = step(0.0, cameraPosition.y);
+            float fres = pow(1.0 - abs(eye.y), 4.0);
+            float fade = smoothstep(${BACK.toFixed(1)}, ${(BACK + 18).toFixed(1)}, p.y);
+            vec3 c = mix(vec3(0.008, 0.012, 0.020), vec3(0.030, 0.062, 0.115), fres);
+            c += vec3(0.30, 0.44, 0.62) * (rule(p.x / ${GAP.toFixed(2)} + 0.5) + rule(p.y / ${GAP.toFixed(2)})) * 0.16 * fade;
+            // In front of the bars the plane is clear glass, or it would dim the losses under it.
+            // Each bar throws its light along the polished plane.
             float col = p.x / ${GAP.toFixed(2)};
             float i = floor(col + 0.5);
             if (count > 0.0 && i >= 0.0 && i < count) {
               vec4 l = texture2D(lit, vec2((i + 0.5) / count, 0.5));
-              float off = (col - i) * ${GAP.toFixed(2)} + n.x * 1.1;
-              float near = exp(-off * off * 5.0) * exp(-abs(p.y) * 0.55);
-              c += (vec3(0.10, 0.96, 0.55) * l.r + vec3(1.0, 0.29, 0.41) * l.g) * near * 0.85;
+              float off = (col - i) * ${GAP.toFixed(2)};
+              float near = exp(-off * off * 16.0 / (1.0 + abs(p.y) * 0.5)) * exp(-abs(p.y) * 0.42);
+              c += (vec3(0.10, 0.96, 0.55) * l.r + vec3(1.0, 0.29, 0.41) * l.g) * near * 0.5;
             }
-            float fade = smoothstep(${BACK.toFixed(1)}, ${(BACK + 16).toFixed(1)}, p.y);
-            gl_FragColor = vec4(c, over > 0.5 ? mix(0.25, 0.86, fade) : 0.34 * smoothstep(-15.0, 0.0, p.y));
+            gl_FragColor = vec4(c, over > 0.5 ? mix(0.3, 0.92, fade) * (1.0 - 0.85 * smoothstep(-0.1, 0.35, p.y)) : 0.4 * smoothstep(-15.0, 0.0, p.y));
           }`,
       }),
     );
@@ -154,87 +123,33 @@ export class SeaScene implements Scene {
     this.surface.position.z = (FRONT + BACK) / 2;
     this.surface.renderOrder = 2;
 
-    // The pane of glass the water stands behind.
-    this.face = new Mesh(
-      new PlaneGeometry(110, 1, light ? 200 : 320, 1),
-      new ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        uniforms: { time },
-        vertexShader: /* glsl */ `
-          ${WAVE}
-          uniform float time;
-          varying vec3 at;
-          varying float under;
-          void main() {
-            at = (modelMatrix * vec4(position, 1.0)).xyz;
-            float top = wave(vec2(at.x, ${FRONT.toFixed(2)}), time);
-            at.y = position.y > 0.0 ? top : -22.0;
-            under = top - at.y;
-            gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform float time;
-          varying vec3 at;
-          varying float under;
-          void main() {
-            float slant = at.x + under * 0.38;
-            float ray = pow(0.5 + 0.5 * sin(slant * 0.9 + time * 0.25), 3.0) * 0.6 + pow(0.5 + 0.5 * sin(slant * 2.3 - time * 0.35 + 1.0), 5.0) * 0.5;
-            ray *= exp(-under * 0.28);
-            vec3 c = mix(vec3(0.05, 0.27, 0.50), vec3(0.008, 0.03, 0.09), 1.0 - exp(-under * 0.3));
-            c += vec3(0.20, 0.55, 0.85) * ray * 0.6;
-            float line = 1.0 - smoothstep(0.0, 0.05, under);
-            c = mix(c, vec3(0.72, 0.94, 1.0), line);
-            gl_FragColor = vec4(c, max(line, 0.24 + 0.3 * smoothstep(3.0, 9.0, under)));
-          }`,
-      }),
-    );
+    // The front edge of the plane: the zero line.
+    this.face = new Mesh(new PlaneGeometry(110, 0.022), new ShaderMaterial({ vertexShader: `void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`, fragmentShader: `void main() { gl_FragColor = vec4(0.80, 0.90, 1.0, 1.0); }` }));
     this.face.position.z = FRONT;
     this.face.renderOrder = 3;
 
-    // Stars over the line, bubbles under it.
-    const n = light ? 170 : 420;
-    const rand = seeded(77);
-    const at = new Float32Array(n * 3);
-    const kind = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      kind[i] = i % 3 ? 1 : 0;
-      at.set([(rand() - 0.5) * 44, rand() * 12, kind[i] ? 0.9 - rand() * 9 : -12 - rand() * 12], i * 3);
-    }
-    const cloud = new BufferGeometry();
-    cloud.setAttribute("position", new BufferAttribute(at, 3));
-    cloud.setAttribute("bubble", new BufferAttribute(kind, 1));
-    this.specks = new Points(
-      cloud,
+    // One fine line for every percent, up and down.
+    this.scale = new Mesh(
+      new PlaneGeometry(110, 2 * TALL + 1.6),
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        blending: AdditiveBlending,
-        uniforms: { time, dot: { value: 40 } },
-        vertexShader: /* glsl */ `
-          attribute float bubble;
-          uniform float time, dot;
-          varying float shine;
+        uniforms: { percent: { value: 1 } },
+        vertexShader: `varying vec3 at; void main() { at = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0); }`,
+        fragmentShader: /* glsl */ `
+          uniform float percent;
+          varying vec3 at;
           void main() {
-            vec3 p = position;
-            if (bubble > 0.5) {
-              p.y = -mod(p.y - time * (0.12 + fract(p.x * 7.3) * 0.25), 12.0);
-              p.x += sin(time * 0.8 + p.z * 4.0) * 0.08;
-              shine = 0.55 * smoothstep(0.0, 0.6, -p.y);
-            } else {
-              p.y = 1.5 + p.y;
-              shine = 0.35 + 0.35 * sin(time * 0.9 + p.x * 9.0);
-            }
-            vec4 v = modelViewMatrix * vec4(p, 1.0);
-            gl_PointSize = dot * (bubble > 0.5 ? 0.9 + fract(p.z * 9.0) : 1.6) / -v.z;
-            gl_Position = projectionMatrix * v;
+            float v = at.y / percent;
+            float w = max(fwidth(v), 0.0001);
+            float line = 1.0 - smoothstep(0.35, 1.35, abs(fract(v - 0.5) - 0.5) / w);
+            gl_FragColor = vec4(0.62, 0.76, 0.95, line * 0.2 * step(0.5, abs(v)) * (1.0 - smoothstep(0.2, 0.5, w)));
           }`,
-        fragmentShader: `varying float shine; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(0.65, 0.88, 1.0, shine * smoothstep(0.5, 0.1, d)); }`,
       }),
     );
-    this.specks.frustumCulled = false;
-    this.specks.renderOrder = 1;
-    this.world.add(this.behind, this.surface, this.face, this.specks);
+    this.scale.position.z = -0.5;
+    this.scale.renderOrder = 1;
+    this.world.add(this.behind, this.surface, this.face, this.scale);
   }
 
   /** Puts in the trades, oldest first. They grow out of the line. */
@@ -252,8 +167,9 @@ export class SeaScene implements Scene {
     const n = blocks.length;
     const max = Math.max(0.0001, ...blocks.map((b) => Math.abs(b.v ?? 0)));
     this.heights = blocks.map((b) => (b.v === null ? 0 : (b.v / max) * TALL));
+    this.scale.material.uniforms.percent.value = (0.01 / max) * TALL;
     const light = new Uint8Array(Math.max(1, n) * 4);
-    this.heights.forEach((h, i) => light.set([h > 0 ? 255 : 0, h < 0 ? 170 : 0, 0, 255], i * 4));
+    this.heights.forEach((h, i) => light.set([h > 0 ? 255 : 0, h < 0 ? 255 : 0, 0, 255], i * 4));
     this.lit.dispose();
     this.lit = new DataTexture(light, Math.max(1, n), 1, RGBAFormat);
     this.lit.needsUpdate = true;
@@ -261,20 +177,20 @@ export class SeaScene implements Scene {
     this.surface.material.uniforms.count.value = n;
     if (!n) return;
 
-    const box = new BoxGeometry(0.92, 1, 0.92).translate(0, 0.5, 0);
+    const box = new BoxGeometry(0.5, 1, 0.22).translate(0, 0.5, 0);
     box.setAttribute("tall", new InstancedBufferAttribute(new Float32Array(this.heights), 1));
     box.setAttribute("order", new InstancedBufferAttribute(new Float32Array(blocks.map((_, i) => i)), 1));
     this.barPaint = new ShaderMaterial({
-      uniforms: { time: this.time, grown: { value: 0 }, lead: { value: 0 }, chosen: { value: -1 } },
+      uniforms: { grown: { value: 0 }, lead: { value: 0 }, chosen: { value: -1 } },
       vertexShader: /* glsl */ `
         attribute float tall, order;
-        uniform float time, grown, lead;
+        uniform float grown, lead;
         varying vec2 spot;
         varying vec3 face;
-        varying float kind, along, id;
+        varying float kind, along, id, tip;
         varying vec3 at;
         void main() {
-          // The blocks near the camera come first.
+          // The bars near the camera come first.
           float t = clamp(grown * 1.6 - min(abs(order - lead), 12.0) * 0.07, 0.0, 1.0);
           float e = 1.0 - pow(1.0 - t, 4.0);
           vec3 p = position;
@@ -283,8 +199,9 @@ export class SeaScene implements Scene {
           spot = uv;
           face = normal;
           along = position.y;
-          if (kind == 0.0) p = vec3(p.x * 0.42, (p.y - 0.5) * 0.4 + 0.04 * sin(time * 1.4 + order), p.z * 0.42) * max(e, 0.001);
+          if (kind == 0.0) p = vec3(p.x, (p.y - 0.5) * 0.05, p.z) * max(e, 0.001);
           else p.y *= tall * max(e, 0.001);
+          tip = (1.0 - position.y) * abs(tall);
           at = (instanceMatrix * vec4(p, 1.0)).xyz;
           gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
         }`,
@@ -292,18 +209,17 @@ export class SeaScene implements Scene {
         uniform float chosen;
         varying vec2 spot;
         varying vec3 face, at;
-        varying float kind, along, id;
+        varying float kind, along, id, tip;
         void main() {
-          vec3 base = kind > 0.0 ? vec3(0.05, 0.80, 0.44) : kind < 0.0 ? vec3(1.5, 0.20, 0.34) : vec3(0.62, 0.63, 0.66);
-          vec3 eye = normalize(cameraPosition - at);
-          float side = abs(face.z) > 0.5 ? 0.62 : abs(face.y) > 0.5 ? 1.05 : 0.3;
-          vec2 rim = min(spot, 1.0 - spot);
-          float edge = 1.0 - smoothstep(0.0, 0.05, abs(face.y) > 0.5 ? min(rim.x, rim.y) : rim.x);
-          // Brightest at the end that matters: the top of a win, the bottom of a loss.
-          float glow = kind == 0.0 ? 0.6 : 0.55 + 0.8 * along * along;
-          float sheen = pow(1.0 - abs(eye.x * 0.7 + (spot.x - 0.5) * 0.9), 6.0) * 0.18;
-          vec3 c = base * side * glow + base * edge * 0.55 + sheen;
-          if (abs(id - chosen) < 0.5) c = mix(c, vec3(1.0), 0.22) * 1.25;
+          vec3 base = kind > 0.0 ? vec3(0.07, 0.94, 0.53) : kind < 0.0 ? vec3(1.35, 0.30, 0.45) : vec3(0.62, 0.63, 0.66);
+          bool front = abs(face.z) > 0.5;
+          float rim = min(spot.x, 1.0 - spot.x);
+          float edge = front ? 1.0 - smoothstep(0.0, max(0.03, fwidth(spot.x) * 1.5), rim) : 0.0;
+          // Dark glass at the zero line, full light at the end that counts. Red looks darker than green, so it gets more light.
+          float body = kind == 0.0 ? 0.6 : (kind < 0.0 ? 0.2 : 0.10) + 0.45 * along * along;
+          float cap = kind == 0.0 ? 0.0 : 1.0 - smoothstep(0.02, 0.045, tip);
+          vec3 c = base * (front ? body : body * 0.45) + base * edge * (0.25 + 0.5 * along) + base * cap * 0.8;
+          if (abs(id - chosen) < 0.5) c = mix(c, vec3(1.0), 0.18) * 1.3;
           gl_FragColor = vec4(c, 1.0);
         }`,
     });
@@ -314,7 +230,7 @@ export class SeaScene implements Scene {
     this.world.add(this.bars);
   }
 
-  /** `along` 0 to 1 sails from the first trade to the last. `height` is where the eye is: over zero is over water. */
+  /** `along` 0 to 1 glides from the first trade to the last. `height` is where the eye is: over zero is over the plane. */
   go(along: number, height: number) {
     this.aim.along = along;
     this.aim.height = height;
@@ -336,12 +252,12 @@ export class SeaScene implements Scene {
     let best: { id: string; far: number } | null = null;
     const v = new Vector3();
     this.blocks.forEach((b, i) => {
-      v.set(i * GAP, 0, 0.46).project(this.camera);
+      v.set(i * GAP, 0, 0.11).project(this.camera);
       const px = ((v.x + 1) / 2) * this.size.w;
       const far = Math.abs(px - x);
       if (far < (best?.far ?? 1e9)) best = { id: b.id, far };
     });
-    const half = new Vector3(0, 0, 0.46).project(this.camera).x - new Vector3(GAP / 2, 0, 0.46).project(this.camera).x;
+    const half = new Vector3(0, 0, 0.11).project(this.camera).x - new Vector3(GAP / 2, 0, 0.11).project(this.camera).x;
     return best && (best as { far: number }).far < (Math.abs(half) * this.size.w) / 2 ? (best as { id: string }).id : null;
   }
 
@@ -352,17 +268,15 @@ export class SeaScene implements Scene {
     this.camera.aspect = width / height;
     this.camera.fov = this.wide ? 38 : 52;
     this.camera.updateProjectionMatrix();
-    this.specks.material.uniforms.dot.value = height * this.renderer.getPixelRatio() * 0.055;
   }
 
   frame(seconds: number) {
     const still = seconds === 0;
-    this.time.value += seconds;
     const s = this.shown;
     const last = Math.max(0, this.blocks.length - 1) * GAP;
     const z = this.wide ? 11 : 14.5;
     const half = Math.tan((this.camera.fov * Math.PI) / 360) * z * this.camera.aspect;
-    // Few trades stand in the middle. Many start beside the words and are sailed past.
+    // Few trades stand in the middle. Many start beside the words and are glided past.
     const from = this.wide ? half * 0.02 : last / 2 < half * 0.7 ? last / 2 : half * 0.55;
     const to = last < half * 1.2 ? last / 2 : last - half * 0.35;
     const x = this.wide ? -from + (to + from) * this.aim.along : from + (to - from) * this.aim.along;
@@ -377,9 +291,9 @@ export class SeaScene implements Scene {
       this.barPaint.uniforms.grown.value = this.grown;
       this.barPaint.uniforms.lead.value = Math.max(0, s.x / GAP);
     }
-    this.camera.position.set(s.x + s.px * 1.1, s.y + 0.35 * Math.sign(s.y || 1) * Math.min(1, Math.abs(s.y)) - s.py * 0.3 + (still ? 0 : Math.sin(this.time.value * 0.5) * 0.05), z);
+    this.camera.position.set(s.x + s.px * 1.1, s.y + 0.35 * Math.sign(s.y || 1) * Math.min(1, Math.abs(s.y)) - s.py * 0.3, z);
     this.camera.lookAt(s.x - s.px * 0.5, s.y, 0);
-    this.behind.position.x = this.surface.position.x = this.face.position.x = this.specks.position.x = s.x;
+    this.behind.position.x = this.surface.position.x = this.face.position.x = this.scale.position.x = s.x;
     this.camera.updateMatrixWorld();
     this.label();
     this.renderer.render(this.world, this.camera);
@@ -398,7 +312,7 @@ export class SeaScene implements Scene {
         continue;
       }
       const late = clamp(this.grown * 1.6 - Math.min(Math.abs(i - Math.max(0, this.shown.x / GAP)), 12) * 0.07);
-      v.set(i * GAP, h === 0 ? 0.25 : h * (1 - (1 - late) ** 4), 0.46).project(this.camera);
+      v.set(i * GAP, h === 0 ? 0.25 : h * (1 - (1 - late) ** 4), 0.11).project(this.camera);
       const [x, y] = [((v.x + 1) / 2) * this.size.w, ((1 - v.y) / 2) * this.size.h];
       this.place(s, i, x, y, h < 0, x > -60 && x < this.size.w + 60 ? smooth(late) : 0);
     }
@@ -408,7 +322,7 @@ export class SeaScene implements Scene {
     this.setBlocks([]);
     this.lit.dispose();
     this.world.traverse((o) => {
-      if (o instanceof Mesh || o instanceof Points) {
+      if (o instanceof Mesh) {
         o.geometry.dispose();
         (o.material as ShaderMaterial).dispose();
       }

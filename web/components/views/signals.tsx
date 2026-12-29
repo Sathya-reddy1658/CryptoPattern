@@ -50,8 +50,8 @@ export function SignalView({ locale }: { locale: Locale }) {
 }
 
 const key = {
-  en: { one: "One block is one finished trade.", up: "Above the water: it made money.", down: "Under the water: it lost money." },
-  hinglish: { one: "Ek block matlab ek khatam trade.", up: "Paani ke upar: paisa bana.", down: "Paani ke neeche: paisa gaya." },
+  en: { one: "One bar is one finished trade. Each fine line is 1%.", up: "Above the line: it made money.", down: "Under the line: it lost money." },
+  hinglish: { one: "Ek patti matlab ek khatam trade. Har patli line 1% hai.", up: "Line ke upar: paisa bana.", down: "Line ke neeche: paisa gaya." },
 };
 /** What the picture shows, readable before anything moves. */
 function Key({ locale }: { locale: Locale }) {

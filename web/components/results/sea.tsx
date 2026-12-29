@@ -9,16 +9,16 @@ import type { SeaScene } from "./sea-scene";
 
 const own = {
   en: {
-    up: ["This line is zero.", "A block above it earned that much, after fees."],
+    up: ["This line is zero.", "A bar above it earned that much, after fees."],
     down: ["Now look underneath.", "These trades lost money. Same scale as the wins, nothing shrunk."],
-    end: ["Pick one. Watch it again.", "Tap a block, or start with the latest."],
+    end: ["Pick one. Watch it again.", "Tap a bar, or start with the latest."],
     replay: "Replay a trade",
     list: "Skip to the list",
   },
   hinglish: {
-    up: ["Yeh line zero hai.", "Jo block iske upar hai, usne fees ke baad utna kamaya."],
+    up: ["Yeh line zero hai.", "Jo patti iske upar hai, usne fees ke baad utna kamaya."],
     down: ["Ab neeche dekho.", "In trades mein paisa gaya. Scale wahi, kuch chhota nahi kiya."],
-    end: ["Ek chuno. Phir se dekho.", "Kisi block par tap karo, ya sabse naye se shuru karo."],
+    end: ["Ek chuno. Phir se dekho.", "Kisi patti par tap karo, ya sabse naye se shuru karo."],
     replay: "Trade phir se chalao",
     list: "Seedha list par jao",
   },
@@ -26,7 +26,7 @@ const own = {
 const load = () => import("./sea-scene").then((m) => m.default);
 const SPOTS = 16;
 
-/** The same picture without 3D: blocks on a line, and water under it. */
+/** The same picture without 3D: bars on the zero line, with a fine line for every percent. */
 function StillSea({ line }: { line: FullSignal[] }) {
   const last = line.slice(-14);
   const max = Math.max(0.0001, ...last.map((t) => Math.abs(t.resultAfterFees ?? 0)));
@@ -35,21 +35,24 @@ function StillSea({ line }: { line: FullSignal[] }) {
       <defs>
         <linearGradient id="sea-sky" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#03060d" />
-          <stop offset="1" stopColor="#1c5a9c" />
+          <stop offset="1" stopColor="#0b1a30" />
         </linearGradient>
         <linearGradient id="sea-water" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#0d4478" />
-          <stop offset="1" stopColor="#02081a" />
+          <stop offset="0" stopColor="#081220" />
+          <stop offset="1" stopColor="#03060d" />
         </linearGradient>
       </defs>
       <rect width={1000} height={400} fill="url(#sea-sky)" />
       <rect y={400} width={1000} height={200} fill="url(#sea-water)" />
+      {Array.from({ length: Math.min(40, Math.floor(max * 100)) }, (_, i) => ((i + 1) / 100 / max) * 170).map((y) => (
+        <path key={y} d={`M0 ${400 - y}H1000M0 ${400 + y}H1000`} stroke="#9fc0ee" strokeOpacity={0.16} />
+      ))}
       <g data-many={last.length > 6 || undefined}>
         {last.map((t, i) => {
           const v = t.resultAfterFees;
           const x = (last.length > 6 ? 500 : 500 - last.length * 18) + i * 36;
           const h = v === null ? 0 : (Math.abs(v) / max) * 170;
-          return v === null ? <rect key={t.id} x={x + 7} y={394} width={12} height={12} fill="#a9a79f" /> : <rect key={t.id} x={x} y={v > 0 ? 400 - h : 400} width={26} height={h} fill={v > 0 ? "var(--up)" : "var(--down)"} />;
+          return v === null ? <rect key={t.id} x={x + 6} y={398} width={14} height={4} fill="#a9a79f" /> : <rect key={t.id} x={x + 6} y={v > 0 ? 400 - h : 400} width={14} height={h} fill={v > 0 ? "var(--up)" : "var(--down)"} />;
         })}
       </g>
       <path d="M0 400H1000" stroke="#b8efff" strokeWidth={2} />
@@ -58,7 +61,7 @@ function StillSea({ line }: { line: FullSignal[] }) {
 }
 
 /**
- * The way in: every trade on one line. Wins stand over the water, losses hang under it, and scrolling takes
+ * The way in: every trade on one line. Wins stand over zero, losses hang under it, and scrolling takes
  * you along them and then down. Tapping a block opens that trade in the player.
  */
 export function Sea({
@@ -142,11 +145,11 @@ export function Sea({
       const long = box.height - window.innerHeight;
       const p = long > 10 ? clamp01(-box.top / long) : 0;
       const tall = window.innerWidth < 900;
-      // Over the water, down through the line, under it, and back up to the middle.
+      // Over the line, down through the line, under it, and back up to the middle.
       const first = tall ? 3.8 : 0.85;
       const high = tall ? 3.8 : 1.9;
       const eye = p < 0.3 ? mix(first, high, smooth(ramp(p, 0, 0.3))) : p < 0.62 ? mix(high, tall ? -2.9 : -2.1, smooth(ramp(p, 0.34, 0.6))) : mix(tall ? -2.9 : -2.1, tall ? 1.6 : 0.5, smooth(ramp(p, 0.78, 0.96)));
-      // Out over the water to the latest trade, and back underneath, past everything that lost.
+      // Out along the top to the latest trade, and back underneath, past everything that lost.
       scene.current?.go(smooth(ramp(p, 0.06, 0.4)) - smooth(ramp(p, 0.44, 0.86)), eye);
       const beats = words.current?.children;
       if (!beats) return;

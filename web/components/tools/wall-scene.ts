@@ -1,4 +1,4 @@
-import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, InstancedMesh, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Points, Scene as World, ShaderMaterial, Vector3, WebGLRenderer } from "three";
+import { BoxGeometry, InstancedMesh, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Scene as World, ShaderMaterial, Vector3, WebGLRenderer } from "three";
 import type { Scene } from "@/components/scenes/use-scene";
 import { seeded } from "@/lib/ui/random";
 
@@ -17,11 +17,11 @@ const NOISE = /* glsl */ `
     vec2 i = floor(p), f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-  }
-  float flow(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 3.0) * 0.15; }`;
+  }`;
 
 /**
- * You stand on your entry price and look at where the exchange closes you out. `go` moves that wall.
+ * You stand on your entry price and look at where the exchange closes you out, drawn like a liquidation
+ * heatmap. `go` moves that wall.
  * The distance is true to scale: more leverage is nothing but a shorter road.
  */
 export class WallScene implements Scene {
@@ -33,7 +33,6 @@ export class WallScene implements Scene {
   private readonly heat = { value: 0 };
   private readonly wall: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly posts: InstancedMesh<BoxGeometry, ShaderMaterial>;
-  private readonly sparks: Points<BufferGeometry, ShaderMaterial>;
   private gap: number | null = 0.1;
   private marks: number[] = [];
   private speed = 0;
@@ -52,12 +51,11 @@ export class WallScene implements Scene {
     const floor = new Mesh(
       new PlaneGeometry(70, 130),
       new ShaderMaterial({
-        uniforms: { time, wallAt, heat },
+        uniforms: { wallAt, heat },
         vertexShader: `varying vec3 at; void main() { at = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0); }`,
         fragmentShader: /* glsl */ `
-          ${NOISE}
           varying vec3 at;
-          uniform float time, wallAt, heat;
+          uniform float wallAt, heat;
           float rule(float v, float w) { float d = abs(fract(v - 0.5) - 0.5) / max(fwidth(v), 0.0001); return 1.0 - smoothstep(w, w + 1.0, d); }
           void main() {
             float away = -at.z;
@@ -68,12 +66,11 @@ export class WallScene implements Scene {
             // Gold where you stand.
             float me = smoothstep(1.4, 0.0, abs(at.z + 1.6)) * smoothstep(2.6, 1.2, abs(at.x));
             c += vec3(1.0, 0.70, 0.2) * me * 0.16;
-            // The wall burns on the polished floor in front of it.
+            // The wall is mirrored in the polished floor in front of it.
             float to = at.z - wallAt;
             float near = to > 0.0 ? exp(-to * 0.1) : 0.0;
-            float ripple = 0.55 + 0.6 * flow(vec2(at.x * 0.5 + time * 0.1, to * 0.35 - time * 0.4));
-            c += vec3(1.0, 0.15, 0.17) * near * ripple * (0.55 + heat * 0.7);
-            float line = exp(-abs(to) * 5.0);
+            c += vec3(1.0, 0.15, 0.17) * near * (0.3 + heat * 0.4);
+            float line = exp(-abs(to) * 14.0);
             c += vec3(1.0, 0.45, 0.35) * line;
             gl_FragColor = vec4(c, 1.0);
           }`,
@@ -92,16 +89,30 @@ export class WallScene implements Scene {
           varying vec2 at;
           varying float far;
           uniform float time, heat;
+          // Rows of price, each with its own run of forced exits: dark where few sit, bright where many do.
+          vec2 rows(float x, float y, float fine) {
+            float v = y * 9.0 * fine;
+            float row = floor(v);
+            float some = hash(vec2(row, 3.0 + fine));
+            float run = noise(vec2(x * (0.10 + some * 0.22) * fine + row * 7.7 + time * (some - 0.5) * 0.12, row * 0.37));
+            float w = fwidth(v);
+            float gap = mix(smoothstep(0.0, 0.16 + w, fract(v)) * smoothstep(1.0, 0.84 - w, fract(v)), 0.7, smoothstep(0.3, 0.9, w));
+            return vec2(smoothstep(0.42, 0.95, run * 0.62 + some * 0.5), gap);
+          }
           void main() {
             float y = at.y + ${(TALL / 2).toFixed(2)};
-            float body = flow(vec2(at.x * 0.45, y * 0.35 - time * 0.35));
-            float vein = pow(1.0 - abs(flow(vec2(at.x * 0.8 + 11.0, y * 0.7 - time * 0.55)) - 0.5) * 2.0, 9.0);
-            vec3 c = mix(vec3(0.16, 0.005, 0.03), vec3(0.86, 0.06, 0.13), body);
-            c += vec3(1.0, 0.42, 0.22) * vein * (0.7 + heat);
-            c *= 0.45 + 0.75 * exp(-y * 0.16) + 0.25 * heat;
-            c = mix(vec3(0.05, 0.004, 0.014), c, exp(-far * 0.022));
-            // A burning edge along the top.
-            c += vec3(1.0, 0.5, 0.3) * exp(-(${TALL.toFixed(2)} - y) * 5.0) * 0.9;
+            // The closer it comes, the finer the rows, so it stays a chart right up to your face.
+            float zoom = log2(clamp(11.0 / far, 1.0, 64.0));
+            float step2 = floor(zoom);
+            vec2 a = rows(at.x, y, exp2(step2)), b = rows(at.x, y, exp2(step2 + 1.0));
+            vec2 now = mix(a, b, smoothstep(0.5, 1.0, zoom - step2));
+            float much = now.x, gap = now.y;
+            vec3 c = mix(vec3(0.045, 0.006, 0.014), vec3(0.50, 0.035, 0.075), much);
+            c = mix(c, vec3(1.0, 0.36, 0.30), smoothstep(0.72, 1.0, much) * 0.75);
+            c *= gap * (0.55 + 0.65 * exp(-y * 0.28) + 0.35 * heat);
+            c = mix(vec3(0.035, 0.004, 0.012), c, exp(-far * 0.02));
+            // One exact line along the foot and the top.
+            c += vec3(1.0, 0.42, 0.36) * (exp(-y * 26.0) + exp(-(${TALL.toFixed(2)} - y) * 26.0) * 0.6);
             gl_FragColor = vec4(c, 1.0);
           }`,
       }),
@@ -113,19 +124,22 @@ export class WallScene implements Scene {
     const box = new BoxGeometry(1, 1, 1);
     const paint = new ShaderMaterial({
       uniforms: { wallAt, heat },
-      vertexShader: /* glsl */ `varying vec3 at; varying vec3 face; varying float up; void main() { at = (instanceMatrix * vec4(position, 1.0)).xyz; face = normal; up = position.y + 0.5; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0); }`,
+      vertexShader: /* glsl */ `varying vec3 at; varying vec3 face; varying float up; varying vec2 spot; void main() { spot = uv; at = (instanceMatrix * vec4(position, 1.0)).xyz; face = normal; up = position.y + 0.5; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0); }`,
       fragmentShader: /* glsl */ `
         varying vec3 at, face;
         varying float up;
+        varying vec2 spot;
         uniform float wallAt, heat;
         void main() {
           if (at.z < wallAt) discard;
           float to = at.z - wallAt;
           float lit = exp(-to * 0.08);
           float mist = exp(at.z * 0.035);
-          vec3 c = vec3(0.20, 0.17, 0.17) * (0.5 + 0.5 * abs(face.x)) * mist;
-          c += vec3(0.75, 0.5, 0.2) * abs(face.x) * 0.3 * up * exp(at.z * 0.07);
-          c += vec3(1.0, 0.13, 0.17) * lit * (0.25 + 0.45 * abs(face.x)) * (0.6 + heat * 0.7);
+          vec2 rim = min(spot, 1.0 - spot) / max(fwidth(spot), vec2(0.0001));
+          float edge = (1.0 - smoothstep(0.6, 1.8, min(rim.x, rim.y))) * smoothstep(-45.0, -8.0, at.z);
+          vec3 c = vec3(0.055, 0.048, 0.055) * (0.5 + 0.5 * abs(face.x)) * mist + vec3(0.62, 0.42, 0.36) * edge * 0.6;
+          c += vec3(0.75, 0.5, 0.2) * abs(face.x) * 0.1 * up * exp(at.z * 0.07);
+          c += vec3(1.0, 0.13, 0.17) * lit * (0.05 + 0.22 * abs(face.x)) * (0.6 + heat * 0.7);
           gl_FragColor = vec4(c, 1.0);
         }`,
     });
@@ -137,39 +151,13 @@ export class WallScene implements Scene {
       for (const [k, side] of [-1, 1].entries()) {
         const z = -1.5 - i * (62 / rows);
         const h = 1.4 + rand() * 3.4;
-        const x = side * (4.4 + rand() * 1.3);
+        const x = side * (3.9 + rand() * 0.9);
         const y = FLOOR + 0.8 + rand() * 0.8 + h / 2;
-        this.posts.setMatrixAt(i * 4 + k * 2, m.makeScale(0.75, h, 0.75).setPosition(x, y, z));
-        this.posts.setMatrixAt(i * 4 + k * 2 + 1, m.makeScale(0.08, h + 1.6, 0.08).setPosition(x, y, z));
+        this.posts.setMatrixAt(i * 4 + k * 2, m.makeScale(0.36, h, 0.36).setPosition(x, y, z));
+        this.posts.setMatrixAt(i * 4 + k * 2 + 1, m.makeScale(0.03, h + 1.6, 0.03).setPosition(x, y, z));
       }
 
-    const n = light ? 130 : 340;
-    const at = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) at.set([(rand() - 0.5) * 16, rand() * 6, rand()], i * 3);
-    const cloud = new BufferGeometry().setAttribute("position", new BufferAttribute(at, 3));
-    this.sparks = new Points(
-      cloud,
-      new ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        uniforms: { time, wallAt, heat, dot: { value: 30 } },
-        vertexShader: /* glsl */ `
-          uniform float time, wallAt, dot, heat;
-          varying float shine;
-          void main() {
-            float life = fract(position.z + time * (0.07 + 0.09 * fract(position.x * 3.7)));
-            vec3 p = vec3(position.x + sin(time + position.y * 5.0) * 0.3, ${FLOOR.toFixed(2)} + mod(position.y + life * 3.0, 6.5), wallAt + life * 10.0);
-            shine = sin(life * 3.1416) * (0.5 + heat * 0.5);
-            vec4 v = viewMatrix * vec4(p, 1.0);
-            gl_PointSize = min(14.0, dot / -v.z);
-            gl_Position = projectionMatrix * v;
-          }`,
-        fragmentShader: `varying float shine; void main() { gl_FragColor = vec4(1.0, 0.45, 0.2, shine * smoothstep(0.5, 0.05, length(gl_PointCoord - 0.5))); }`,
-      }),
-    );
-    this.sparks.frustumCulled = false;
-    this.world.add(floor, this.wall, this.posts, this.sparks);
+    this.world.add(floor, this.wall, this.posts);
   }
 
   /** How far away the forced exit is: 0.1 is 10 percent. Null when there is none. */
@@ -191,7 +179,6 @@ export class WallScene implements Scene {
     this.camera.aspect = width / height;
     this.camera.fov = width > height ? 58 : 74;
     this.camera.updateProjectionMatrix();
-    this.sparks.material.uniforms.dot.value = height * this.renderer.getPixelRatio() * 0.035;
   }
 
   frame(seconds: number) {
@@ -200,8 +187,8 @@ export class WallScene implements Scene {
     const goal = this.gap === null ? -FAR : -Math.min(FAR, Math.max(0.22, this.gap * 100 * PERCENT));
     if (still) this.z = goal;
     else {
-      // A heavy spring: it rushes at you and settles.
-      this.speed += ((goal - this.z) * 38 - this.speed * 9.5) * seconds;
+      // Fast at first, then it settles without swinging back.
+      this.speed += ((goal - this.z) * 60 - this.speed * 15.5) * seconds;
       this.z += this.speed * seconds;
       if (this.z > -0.2) [this.z, this.speed] = [-0.2, 0];
     }
@@ -211,9 +198,7 @@ export class WallScene implements Scene {
     const k = still ? 1 : 1 - Math.exp(-seconds * 5);
     this.eye.x += (this.aim.x - this.eye.x) * k;
     this.eye.y += (this.aim.y - this.eye.y) * k;
-    const shake = still ? 0 : Math.min(0.05, Math.abs(this.speed) * 0.0022) + close * 0.004;
-    const t = this.time.value;
-    this.camera.position.set(this.eye.x * 0.35 + Math.sin(t * 41) * shake, 0.75 + Math.sin(t * 0.9) * (still ? 0 : 0.02) + Math.sin(t * 53) * shake, 0);
+    this.camera.position.set(this.eye.x * 0.35, 0.75, 0);
     this.camera.lookAt(this.eye.x * 1.1, 0.35 - this.eye.y * 0.3, -9);
     this.camera.updateMatrixWorld();
     if (this.place) {
@@ -230,7 +215,7 @@ export class WallScene implements Scene {
 
   dispose() {
     this.world.traverse((o) => {
-      if (o instanceof Mesh || o instanceof Points) {
+      if (o instanceof Mesh) {
         o.geometry.dispose();
         (o.material as ShaderMaterial).dispose();
       }

@@ -15,7 +15,7 @@ const DAYS = [won, [...lost, ...lost.slice(-5).map((b, i) => ({ open: b.open - 1
 const START = 15;
 const SIZE = 10_000;
 
-/** Market replay, in small: the rest of the day stays behind a curtain until you ask for the next candle. */
+/** Market replay, in small: the rest of the day stays covered until you ask for the next candle. */
 export function ReplayRoom({ locale, example }: { locale: Locale; example: string }) {
   const t = own[locale];
   const [day, setDay] = useState(0);

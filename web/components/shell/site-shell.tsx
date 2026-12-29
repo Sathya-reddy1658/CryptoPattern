@@ -18,6 +18,8 @@ import { DesktopNav, PhoneNav } from "./nav";
 import { LanguageSwitch } from "./page-state";
 import { RiskNote } from "./risk-note";
 
+/** The name on the assistant's button. */
+const ASK = { en: "Ask AI", hinglish: "AI se poocho" };
 const assistantCopy = { en: assistantEn, hinglish: assistantHi };
 
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
@@ -54,7 +56,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         <PhoneNav items={items.phone} more={items.more} locale={locale} words={{ signIn: nav.signIn, quick: en ? "Quick links" : "Seedhe links", more: nav.more, close: nav.close }} />
       </Suspense>
       <Suspense fallback={null}>
-        <Assistant locale={locale} test={process.env.ASSISTANT_FAKE === "1"} words={{ label: assistantCopy[locale].button.label, open: assistantCopy[locale].button.aria }} />
+        <Assistant locale={locale} test={process.env.ASSISTANT_FAKE === "1"} words={{ label: ASK[locale], open: `${ASK[locale]}. ${assistantCopy[locale].button.aria}` }} />
       </Suspense>
       <footer className="relative z-10 bg-[linear-gradient(rgb(5_6_10/0.82),var(--night)_85%)] max-lg:pb-20">
         <div className="shell grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">

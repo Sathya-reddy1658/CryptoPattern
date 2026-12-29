@@ -66,6 +66,6 @@ export const BASE_HEADERS = [
 
 /** Other websites may not show our files, except the pictures made for sharing. */
 export const OWN_SITE_ONLY = {
-  source: "/((?!(?:.*/)?(?:opengraph|twitter)-image|og/|share/).*)",
+  source: "/((?!(?:.*/)?(?:opengraph|twitter)-image|og/).*)",
   headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }],
 };

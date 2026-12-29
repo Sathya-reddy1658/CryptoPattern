@@ -38,6 +38,8 @@ export const DOORS: Record<string, Door> = {
   "POST /api/[...unknown]": bare("open"),
   "PUT /api/[...unknown]": bare("open"),
 
+  "GET /.well-known/security.txt": get("open"),
+
   "GET /api/account/delete": get("open"),
   "POST /api/account/delete": json("signed-in"),
   "GET /api/account/delete/confirm": get("open"),
@@ -126,6 +128,7 @@ export const ADMIN_PAGES: Record<string, "open" | "setup" | "verify" | "admin"> 
   "/admin": "admin",
   "/admin/audit": "admin",
   "/admin/breakdowns": "admin",
+  "/admin/content": "admin",
   "/admin/flags": "admin",
   "/admin/login": "open",
   "/admin/pro": "admin",

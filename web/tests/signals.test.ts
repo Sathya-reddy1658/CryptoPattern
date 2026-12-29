@@ -407,7 +407,7 @@ describe("who sees what", () => {
     expect((await setPro(endProRoute, { userId })).status).toBe(303);
     expect([await sees(member), await pro()]).toEqual([false, false]);
     expect((await setPro(endProRoute, { userId })).status).toBe(409);
-    const log = (await getDb().select().from(auditLog)).filter((a) => a.action.startsWith("pro."));
+    const log = (await getDb().select().from(auditLog).orderBy(auditLog.id)).filter((a) => a.action.startsWith("pro."));
     expect(log.map((a) => [a.action, a.detail.userId])).toEqual([["pro.grant", userId], ["pro.grant", userId], ["pro.grant", userId], ["pro.end", userId]]);
     expect(JSON.stringify(log)).not.toContain("@");
   });

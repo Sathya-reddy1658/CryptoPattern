@@ -2,6 +2,13 @@
 
 ## To the frontend session
 
+**Security layer.**
+
+1. **Sign out on all devices:** `POST /api/account/sign-out-all` with `{}`. It ends this session too: show the signed-out state and clear the chat.
+2. **Code `SWITCHED_OFF` (503):** the owner paused new accounts or paper trading. For new accounts, show that existing members can still sign in. Google sends the person back with `?error=SWITCHED_OFF`.
+3. **Delete account:** do not say that everything disappears at once. Backup copies are replaced within about two weeks, and scrambled security entries stay up to one year. The same words are on `/api/account/delete`.
+4. **No inline handlers** (`onclick="..."` in HTML) and no `<base>`. The browser blocks them.
+
 Version 3, PRO tools. Types and rules are in `lib/contracts/pro.ts` and `lib/contracts/course.ts`.
 
 **Version 4: assistant and Weekly review.** Types: `lib/contracts/assistant.ts`, and the end of `lib/contracts/pro.ts`.

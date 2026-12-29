@@ -1,11 +1,24 @@
 {
   "hub": {
     "title": "Zero to Pro",
-    "hero": "Bas 20 episode, phir har chart kuch bolega.",
-    "sub": "Free. Dekhne ke liye sign-up nahi. Ek candle se shuru, apne likhe plan par khatam.",
-    "start": "Episode 1 shuru karo",
-    "continue": "Episode {n} jaari rakho",
-    "done": "20 mein se {n} ho gaye",
+    "hero": "\"Coin kya hai?\" se apni playbook tak.",
+    "sub": "8 level, 40 lesson. Level 1 se 6 free, sign-up bhi nahi. Neeche se shuru karo, upar chadho.",
+    "start": "Lesson 1 shuru karo",
+    "continue": "Lesson {n} jaari rakho",
+    "done": "40 mein se {n} ho gaye",
+    "level": "Level {n}",
+    "can": "Iske baad tum yeh kar paoge",
+    "proNote": "Level 7 aur 8 PRO mein hain. Har lesson ki shuruaat padh sakte ho.",
+    "proButton": {
+      "label": "PRO dekho",
+      "href": "/hinglish/pro"
+    },
+    "levelCard": {
+      "title": "Level {n}: {title}. Ho gaya.",
+      "share": "Card share karo",
+      "note": "Tumhara apna milestone hai, certificate ya qualification nahi.",
+      "next": "Aage: level {n}"
+    },
     "signInNote": "Sign in karo, progress har phone par milegi",
     "side": {
       "patterns": {
@@ -23,14 +36,17 @@
     }
   },
   "lesson": {
-    "episode": "Episode {n}",
-    "videoSoon": "Video aa raha hai. Neeche notes poore hain.",
-    "markDone": "Ho gaya",
+    "number": "Lesson {n}",
+    "promise": "Is lesson ke baad",
+    "task": "Abhi karo",
+    "summary": "Teen line yaad rakho",
+    "markDone": "Kaam kar liya",
     "done": "Ho gaya",
-    "next": "Agla episode",
+    "next": "Agla lesson",
     "previous": "Pichhla",
     "notes": "Notes",
-    "replay": "Chart phir se chalao"
+    "replay": "Chart phir se chalao",
+    "signal": "Yahi setup ek asli, band signal mein dekho"
   },
   "patterns": {
     "hero": "45 shape jo market baar baar banata hai",

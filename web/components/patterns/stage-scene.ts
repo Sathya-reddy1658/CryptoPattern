@@ -226,7 +226,7 @@ export class StageScene {
     const road = data.start;
     const [lowest, highest] = [Math.min(this.y(stop), this.y(target), l0), Math.max(this.y(stop), this.y(target), h0)];
     const poses: Pose[] = [
-      { ...base, head: n, gold: 1, yaw: -0.5, pitch: 0.16, view: all, area: wide ? [Math.min(0.58, this.title + 0.02), 0.96, 0.16, 0.8] : [0.06, 0.94, clamp((this.edges[0] ?? 0.45) + 0.06, 0.4, 0.62), 0.84] },
+      { ...base, head: n, gold: 1, yaw: -0.5, pitch: 0.16, view: all, area: wide ? [Math.min(0.58, this.title + 0.02), 0.96, 0.16, 0.8] : [0.06, 0.94, clamp((this.edges[0] ?? 0.45) + 0.06, 0.4, 0.7), 0.87] },
       { ...base, head: road, tide: 0.6, yaw: -0.62, pitch: 0.2, view: near(road + 2), area: area(1) },
     ];
     data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, labels: 1, tide: 1, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: area(i + 2) }));

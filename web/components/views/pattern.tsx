@@ -19,6 +19,7 @@ import { patternCopy } from "@/lib/ui/pattern-copy";
 import { pictureName, pictureText } from "@/lib/ui/pattern-picture";
 import { patternStars } from "@/lib/ui/pattern-space";
 import { splitBody } from "@/lib/ui/sections";
+import { patternWhat } from "@/lib/ui/pattern-what";
 import { partNote } from "@/lib/ui/part-notes";
 import type { StageData } from "@/lib/ui/stage-data";
 import { Crumb, more, Next } from "./library";
@@ -112,6 +113,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               <h1 className="stage-title" style={{ "--letters": Math.max(9, ...star.name.split(/[\s-]/).map((x) => x.length)) } as CSSProperties}>{star.name}</h1>
             </ViewTransition>
             <div className="stage-facts">
+              <p className="text-lg">{patternWhat[slug][locale]}</p>
               <Direction direction={star.direction} words={m} />
               <p className="num font-semibold">
                 <span className="text-gold">{pointsText(star, w)}</span>. {star.few ? p.tooFew : m.verdict[star.verdict as keyof typeof m.verdict]}
@@ -128,18 +130,19 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
             <p className="display text-3xl md:text-4xl">{subtitle(doc.meta.title)}</p>
             <Mdx source={intro} className="mt-4" />
           </div>,
-          ...[...steps].map(([i, x]) => (
+          ...[...steps].map(([i, x], n) => (
             <div key={i}>
-              <h2 className="chapter-name">{x.labels.map((l) => l.text).join(" + ")}</h2>
-              {x.notes.map((n) => (
-                <p key={n} className="mt-3 text-lg">
-                  {n}
+              {n === 0 && <h2 className="mb-2 text-lg text-room-2">{w.build}</h2>}
+              <h3 className="chapter-name">{x.labels.map((l) => l.text).join(" + ")}</h3>
+              {x.notes.map((note) => (
+                <p key={note} className="mt-3 text-lg">
+                  {note}
                 </p>
               ))}
             </div>
           )),
           <div key="levels">
-            <h2 className="chapter-name">{w.complete}</h2>
+            <h3 className="chapter-name">{w.complete}</h3>
             <p className="mt-3 text-lg">{w.completeText}</p>
             <dl className="mt-5 grid gap-4 max-md:mt-3 max-md:gap-2.5">
               {[
@@ -165,7 +168,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
         }
         cases={
           <>
-            <h2 className="chapter-name">{w.castTitle}</h2>
+            <h2 className="chapter-name">{fill(w.castTitle, { n: cases, name: star.name.toLowerCase() })}</h2>
             <p className="mt-3">{w.castText}</p>
             <p className="num mt-5 flex items-baseline gap-3">
               <strong className="display text-6xl">{cases}</strong> {p.cases.toLowerCase()}
@@ -228,7 +231,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           <p className="part-title display">{w.picture}</p>
           <figure>
             <Image src={`/pictures/patterns/${pictureName(slug, locale)}`} alt={pictureText(slug, star.name, locale)} width={1200} height={800} loading="lazy" unoptimized className="h-auto w-full" />
-            <figcaption className="mt-3">{pictureText(slug, star.name, locale)}</figcaption>
+            <figcaption className="mt-3">{pictureText(slug, star.name, locale)} {p.model}</figcaption>
           </figure>
         </div>
         {sections.map((s) => (

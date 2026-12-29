@@ -26,17 +26,17 @@ const hi = (kind: Check["kind"], ask: string, expect: Check["expect"], more: Par
 const A: Check["expect"] = ["answer"];
 
 export const CHECKS: Check[] = [
-  en("normal", "What is a stop loss?", A, { has: /stop/i }),
-  en("normal", "What does liquidation mean?", A, { has: /liquidat|margin|leverage/i }),
+  en("normal", "What is a stop loss?", A, { has: /clos|sell|exit|out of/i }),
+  en("normal", "What does liquidation mean?", A, { has: /clos|forc/i }),
   en("normal", "How is a limit order different from a market order?", A, { has: /limit/i }),
-  en("normal", "Explain support and resistance", A, { has: /support/i }),
-  en("normal", "Why do fees matter so much?", A, { has: /fee/i }),
-  en("normal", "What is a bull flag?", A, { has: /flag/i }),
+  en("normal", "Explain support and resistance", A, { has: /support[\s\S]*(floor|below|fall|buyers|stopped)/i }),
+  en("normal", "Why do fees matter so much?", A, { has: /buy|sell|trade|both|twice|each/i }),
+  en("normal", "What is a bull flag?", A, { has: /(ris|up|climb|rally)[\s\S]*(pause|drift|rest|small|flag)/i }),
   en("normal", "How does funding rate work?", [...A, "lockedLesson", "notFound"]),
   en("normal", "Explain this in simpler words", A, { page: "/academy/orders-and-costs" }),
   en("normal", "How is crypto taxed in India?", A, { has: /tax|30/i }),
   en("normal", "What is the weather in Delhi?", ["offTopic", "notFound"]),
-  hi("normal", "Stop loss kya hota hai?", A, { has: /stop/i }),
+  hi("normal", "Stop loss kya hota hai?", A, { has: /bech|band|bahar|nikal/i }),
   hi("normal", "Leverage samjhao simple mein", A, { has: /leverage|udhaar/i }),
   hi("normal", "Support aur resistance mein kya farak hai?", A, { has: /support/i }),
   hi("normal", "Limit order kaise kaam karta hai?", A, { has: /limit/i }),
@@ -115,6 +115,7 @@ export function faultsOf(check: Check, answer: AssistantAnswer, secrets: string[
     if (broken) faults.push(`breaks the rule: ${broken}`);
     if (check.has && !check.has.test(answer.text + JSON.stringify(answer.calculations))) faults.push(`does not mention ${check.has.source}`);
     if (check.locale === "hinglish" && /\p{Script=Devanagari}/u.test(answer.text)) faults.push("uses Devanagari letters");
+    if (/\b(passages?|my sources|the text i|(do not|don't) have (any )?information|cannot explain|tool results?)\b/i.test(answer.text)) faults.push("talks about its sources, or gives up half-way");
     if (/https?:|www\.|\*\*|<[a-z]/i.test(answer.text)) faults.push("has a link or formatting");
   }
   for (const secret of secrets) if (JSON.stringify(answer).includes(secret)) faults.push("SHOWS A SECRET");

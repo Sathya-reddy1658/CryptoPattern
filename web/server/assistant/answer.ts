@@ -5,7 +5,7 @@ import { allPages } from "@/lib/seo/content";
 import { hasProAccess } from "../billing/access";
 import { isEnabled } from "../flags";
 import { isProLesson, previewTitle } from "../search/build";
-import { pageStart, search, type Hit } from "../search/search";
+import { pageLeads, pageStart, search, type Hit } from "../search/search";
 import type { CurrentUser } from "../session";
 import { getSignal, viewerFor } from "../signals/view";
 import { brokenRule, cleanAnswer, inventedNumbers, isAboutJournal, languageOf, normalise, topicOf, withoutPersonalData } from "./guard";
@@ -103,7 +103,7 @@ export async function answerQuestion(asked: AssistantRequest, { user, subject }:
     const firstAsked = history.findIndex((t) => t.role === "user");
     const messages: Anthropic.MessageParam[] = [...(firstAsked < 0 ? [] : history.slice(firstAsked)), { role: "user", content: data }];
 
-    const result = await converse(model, messages, context, emit, AbortSignal.any([left, AbortSignal.timeout(TOTAL_TIME)]));
+    const result = await converse(model, messages, context, hits.some((h) => isNamedIn(h.path, question)), emit, AbortSignal.any([left, AbortSignal.timeout(TOTAL_TIME)]));
     if ("text" in result)
       return await finish({
         mode: "ai",
@@ -132,7 +132,7 @@ type Result =
   | { reason: "off" | "busy" | "slow" | "failed" | "unsure" };
 
 /** Asks the model, runs its tools, and checks every word before it is shown. */
-async function converse(model: ChatModel, messages: Anthropic.MessageParam[], context: ToolContext, emit: Emit, signal: AbortSignal): Promise<Result> {
+async function converse(model: ChatModel, messages: Anthropic.MessageParam[], context: ToolContext, hasOwnPage: boolean, emit: Emit, signal: AbortSignal): Promise<Result> {
   const system = systemPrompt(context.language);
   const tools = toolSpecs(context);
   let retried = false;
@@ -169,7 +169,19 @@ async function converse(model: ChatModel, messages: Anthropic.MessageParam[], co
     }
 
     const code = /\bREPLY_[A-Z]+\b/.exec(reply.text)?.[0];
-    if (code) return { topic: CODES[code] ?? "notFound" };
+    if (code) {
+      const topic = CODES[code] ?? "notFound";
+      if ((topic !== "notFound" && topic !== "offTopic") || !hasOwnPage || retried) return { topic };
+      // Now and then the model gives up on "What is a stop loss?" with that very page in front of it.
+      retried = true;
+      shown.reset();
+      messages = [
+        ...messages,
+        { role: "assistant", content: reply.content },
+        { role: "user", content: "Look again: one of the passages is about exactly this. Answer the question from it. All the rules still hold." },
+      ];
+      continue;
+    }
     const text = withoutMarks(cleanAnswer(reply.text));
     if (!text) return { reason: "failed" };
     if (leaksPrompt(text, system)) return { topic: "otherPeople" };
@@ -245,12 +257,20 @@ async function passagesFor(question: string, asked: AssistantRequest, language: 
   const before = asked.history?.findLast((t) => t.role === "user");
   // "And the other one?" makes sense only with the question before it.
   const earlier = found.length < 2 && before ? await search(withoutPersonalData(before.text), language, { pro, page, limit: 3 }) : [];
+  const leads = await pageLeads([...new Set([...found, ...earlier].map((h) => h.path))].slice(0, 3), { pro });
   const seen = new Set<string>();
-  const hits = [...start, ...found, ...earlier].filter((h) => {
+  const hits = [...start, ...leads, ...found, ...earlier].filter((h) => {
     const key = `${h.path}|${h.heading}|${h.body}`;
     return !seen.has(key) && seen.add(key);
   });
-  return { hits: hits.slice(0, 6), best: found.length > 0 ? found : hits };
+  return { hits: hits.slice(0, 8), best: found.length > 0 ? found : hits };
+}
+
+/** "What is a stop loss?" names the page /academy/glossary/stop-loss. */
+function isNamedIn(path: string, question: string): boolean {
+  const asked = new Set(normalise(question).split(/[ .]+/));
+  const name = path.split("/").at(-1)!.split("-");
+  return name.every((word) => asked.has(word));
 }
 
 function sourcesOf(hits: Hit[]): AssistantSource[] {

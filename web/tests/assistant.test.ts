@@ -97,6 +97,17 @@ describe("an answer", () => {
     expect((await answer("What is a stop loss?")).text).not.toMatch(/http|<b>|\*\*|evil|scam/);
   });
 
+  it("asks once more when the model gives up although a page has that name, and only then", async () => {
+    world.model = says("REPLY_OFFTOPIC", "It closes the trade when the idea is wrong. [1]");
+    expect(await answer("What is a stop loss?")).toMatchObject({ mode: "ai", usage: { left: 2 } });
+    for (const [script, question, times] of [["REPLY_OFFTOPIC", "What is a stop loss?", 2], ["REPLY_OFFTOPIC", "Which market opens first in Delhi?", 1], ["REPLY_LOCKED", "What is a stop loss?", 1]] as const) {
+      world.requests = [];
+      world.model = says(script);
+      expect((await answer(question, world.pro)).mode).toBe("fixed");
+      expect(world.requests).toHaveLength(times);
+    }
+  });
+
   it("says plainly what went wrong, and gives the question back", async () => {
     const problems: [Script, AssistantAnswer["reason"]][] = [
       [new ModelError("busy"), "busy"],
@@ -238,7 +249,7 @@ describe("limits", () => {
   });
 
   it("does not start the model without end for answers that are not counted", async () => {
-    world.model = says("REPLY_UNKNOWN");
+    world.model = says("REPLY_PRIVATE");
     for (let i = 0; i < 12; i++) {
       await getDb().delete(rateLimits);
       await answer("What is a stop loss?");
@@ -307,6 +318,10 @@ describe("search", () => {
     const first = async (q: string, locale: "en" | "hinglish" = "en") => (await search(q, locale, { pro: false })).slice(0, 3).map((h) => h.path).join(" ");
     expect(await first("what is a stop loss")).toMatch(/stop/);
     expect(await first("liquidation")).toMatch(/liquidation|leverage/);
+    // Both sides of a question, and pages whose name is written a little differently.
+    expect(await first("explain support and resistance")).toMatch(/support-and-resistance/);
+    expect(await first("support aur resistance mein kya farak hai", "hinglish")).toMatch(/support-and-resistance/);
+    expect(await first("what is a candle")).toMatch(/glossary\/candlestick/);
     expect(await first("bull flag")).toMatch(/flag/);
     expect(await first("how is crypto taxed in india")).toMatch(/tax/);
     expect(await first("fake signal group kaise pehchane", "hinglish")).toMatch(/fake-signal/);

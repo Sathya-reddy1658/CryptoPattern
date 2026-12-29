@@ -1,4 +1,4 @@
-import type { Candle, LiveInterval, PaperResponse, PaperTrade, ReplayResponse } from "@/lib/contracts";
+import type { Candle, LiveInterval, PaperResponse, PaperTrade, ReplayCandle, ReplayResponse } from "@/lib/contracts";
 import { accountOf, checkBalance, endedAt } from "./account";
 import { PaperFailure, type PaperClient } from "./client";
 import { plain } from "./decimal";
@@ -7,7 +7,8 @@ import { MAX_ACTIVE } from "./rules";
 
 /*
  * Market replay: one past day, played candle by candle with the same engine as live paper trading.
- * It runs in the browser and is not part of the practice account. The candles come from a PRO route.
+ * It runs in the browser and is not part of the practice account. The candles come from a PRO
+ * route, each one only when it is time to show it, so the browser does not hold the rest of the day.
  *
  * One minute is the smallest candle here. If one minute touches the stop and a target, the stop counts and the trade
  * says so, because nobody can tell which came first.
@@ -41,23 +42,25 @@ export interface ReplayDay {
   client: PaperClient;
   progress(): DayProgress;
   view(): PaperResponse;
-  /** Only what has been shown. Later candles never leave this file. */
+  /** Every candle so far. */
   shown(): Candle[];
   price(): number;
   over(): boolean;
-  /** Shows the next candle of this size. At the end of the day everything still open is closed. */
-  next(step: number): void;
+  /** Where the next candle of this size ends. */
+  end(step: number): number;
+  /** Adds the candles up to `until`. At the end of the day everything still open is closed. */
+  add(candles: ReplayCandle[], until: number): void;
 }
 
-export function openDay({ symbol, day, from, to, candles }: ReplayResponse, saved?: DayProgress | null): ReplayDay {
-  const all = candles.map(([openTime, open, high, low, close, volume]): Candle => ({ openTime, open, high, low, close, volume }));
-  const known = saved?.symbol === symbol && saved.day === day && saved.at >= from && saved.at <= to;
-  let at = known ? saved.at : from;
-  let trades = known ? saved.trades : [];
-  let count = all.findIndex((c) => c.openTime >= at);
-  if (count === -1) count = all.length;
+const candle = ([openTime, open, high, low, close, volume]: ReplayCandle): Candle => ({ openTime, open, high, low, close, volume });
 
-  const price = () => all[count - 1].close;
+export function openDay({ symbol, day, from, to, until, candles }: ReplayResponse, saved?: DayProgress | null): ReplayDay {
+  let all = candles.map(candle);
+  const known = saved?.symbol === symbol && saved.day === day && saved.at === until;
+  let at = until;
+  let trades = known ? saved.trades : [];
+
+  const price = () => all[all.length - 1].close;
   const now = () => ({ market: plain(price()), at });
   const over = () => at >= to;
   const view = (): PaperResponse => ({
@@ -105,23 +108,24 @@ export function openDay({ symbol, day, from, to, candles }: ReplayResponse, save
       reset: async () => {
         at = from;
         trades = [];
-        count = all.findIndex((c) => c.openTime >= from);
+        all = all.filter((c) => c.openTime < from);
         return view();
       },
       past: async () => ({ trades: trades.filter((t) => !isActive(t)).sort((a, b) => endedAt(b) - endedAt(a)), nextCursor: null }),
     },
     progress: () => ({ symbol, day, at, trades }),
     view,
-    shown: () => all.slice(0, count),
+    shown: () => all,
     price,
     over,
-    next(step) {
+    end: (step) => Math.min(to, (Math.floor(at / step) + 1) * step),
+    add(more, until) {
       if (over()) return;
-      const until = Math.min(to, (Math.floor(at / step) + 1) * step);
-      for (; count < all.length && all[count].openTime < until; count++) {
-        const c = all[count];
+      const fresh = more.map(candle).filter((c) => c.openTime >= at && c.openTime < until);
+      for (const c of fresh) {
         trades = trades.map((t) => (isActive(t) && touches(t, c) ? applyCandle(t, c, "1m") : t));
       }
+      all = [...all, ...fresh];
       at = until;
       trades = trades.map((t) => (isActive(t) ? { ...t, checkedUntil: at } : t));
       if (over()) trades = endAll("day-over");

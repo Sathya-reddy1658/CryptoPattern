@@ -561,6 +561,27 @@
       padding: 0.5rem 0.75rem;
       background: linear-gradient(transparent, var(--night) 40%);
     }
+    /* The candle buttons stay under the thumb, right above Long and Short. */
+    .paper-player {
+      position: fixed;
+      inset-inline: 0;
+      bottom: calc(8rem + env(safe-area-inset-bottom));
+      z-index: 40;
+      flex-wrap: nowrap;
+      padding: 0.5rem 0.75rem 0;
+      background: var(--night);
+    }
+    .paper-player .btn {
+      flex: 1;
+      padding-inline: 0.5rem;
+      white-space: nowrap;
+    }
+    .paper-grid[data-replay] {
+      padding-bottom: 4rem;
+    }
+    .paper-grid[data-replay] .paper-stage {
+      height: max(15rem, 38svh);
+    }
     .paper-panel {
       position: fixed;
       inset-inline: 0;
@@ -593,7 +614,7 @@
     .paper-grid[data-sheet="ticket"] :is(.paper-head, .paper-notes, .paper-tools, .paper-player) {
       display: none;
     }
-    .paper-grid[data-sheet="ticket"] .paper-stage {
+    .paper-grid[data-sheet="ticket"] .paper-stage.paper-stage {
       height: calc(44dvh - 8.6rem);
       min-height: 9rem;
     }

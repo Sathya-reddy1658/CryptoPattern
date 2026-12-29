@@ -6,10 +6,10 @@ import type { Locale } from "@/lib/contracts";
 import type { Ohlc } from "./chart";
 import { shortDate, type Text } from "./i18n";
 
-const read = (...parts: string[]) => {
-  const file = path.join(process.cwd(), ...parts);
-  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
-};
+const parse = (file: string) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null);
+// Each folder is written out in full, so the build packs that folder and not the whole project.
+const readExample = (slug: string) => parse(path.join(process.cwd(), "study", "examples", `${slug}.json`));
+const readShape = (slug: string) => parse(path.join(process.cwd(), "content", "shapes", `${slug}.json`));
 const safe = (slug: string) => /^[\w-]+$/.test(slug);
 const words = {
   entry: { en: "Entry", hinglish: "Entry" },
@@ -36,7 +36,7 @@ export interface CaseChart {
 
 /** The latest real case of a pattern that worked or failed, from study/examples. */
 export function realCase(slug: string, outcome: "failed" | "worked", locale: Locale): CaseChart | null {
-  const c: RealCase | null = safe(slug) ? (read("study", "examples", `${slug}.json`)?.[outcome] ?? null) : null;
+  const c: RealCase | null = safe(slug) ? (readExample(slug)?.[outcome] ?? null) : null;
   if (!c) return null;
   const at = Math.max(0, c.candles.findIndex((k) => k.openTime === Date.parse(c.signalCandle.replace("Z", ":00Z"))));
   const coin = c.symbol.replace("USDT", "");
@@ -74,7 +74,7 @@ export interface Shape {
 
 /** The clean model drawing of a pattern, in made-up price units. */
 export function getShape(slug: string): Shape | null {
-  const raw = safe(slug) ? read("content", "shapes", `${slug}.json`) : null;
+  const raw = safe(slug) ? readShape(slug) : null;
   if (!raw) return null;
   return { ...raw, candles: (raw.candles as { o: number; h: number; l: number; c: number }[]).map((k) => ({ open: k.o, high: k.h, low: k.l, close: k.c })) };
 }

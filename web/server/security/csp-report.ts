@@ -1,15 +1,13 @@
 import { z } from "zod";
 
-/** The two shapes browsers use: the old report-uri one, and the newer Reporting API with several in a list. */
-const old = z.object({
+const report = z.object({
   "csp-report": z.object({
-    "document-uri": z.string().optional(),
+    "document-uri": z.string(),
     "effective-directive": z.string().optional(),
     "violated-directive": z.string().optional(),
-    "blocked-uri": z.string().optional(),
+    "blocked-uri": z.string(),
   }),
 });
-const modern = z.array(z.object({ type: z.string(), body: z.object({ documentURL: z.string().optional(), effectiveDirective: z.string().optional(), blockedURL: z.string().optional() }).nullish() })).max(20);
 
 export interface Blocked {
   rule: string;
@@ -18,8 +16,13 @@ export interface Blocked {
   page: string;
 }
 
-function tidy(rule = "", blocked = "", page = "", site: string): Blocked | null {
-  const directive = rule.split(" ")[0];
+/** What was blocked on one of our own pages, or null. Everything else in the report is dropped. */
+export function readReport(value: unknown, site: string): Blocked | null {
+  const found = report.safeParse(value).data?.["csp-report"];
+  if (!found) return null;
+  const { "blocked-uri": blocked, "document-uri": page } = found;
+  // Older browsers send the whole line of the policy here.
+  const directive = (found["effective-directive"] ?? found["violated-directive"] ?? "").split(" ")[0];
   if (!/^[a-z-]{3,40}$/.test(directive) || !URL.canParse(page) || new URL(page).origin !== site) return null;
   let what: string;
   if (/^[a-z-]{1,30}$/.test(blocked)) what = blocked;
@@ -30,15 +33,4 @@ function tidy(rule = "", blocked = "", page = "", site: string): Blocked | null 
     what = url.host || url.protocol.slice(0, -1);
   } else return null;
   return { rule: directive, blocked: what.slice(0, 100), page: new URL(page).pathname.slice(0, 200) };
-}
-
-/** What was blocked on our own pages. Everything else in the report is dropped. */
-export function readReport(value: unknown, site: string): Blocked[] {
-  const one = old.safeParse(value);
-  const found = one.success
-    ? [tidy(one.data["csp-report"]["effective-directive"] ?? one.data["csp-report"]["violated-directive"], one.data["csp-report"]["blocked-uri"], one.data["csp-report"]["document-uri"], site)]
-    : (modern.safeParse(value).data ?? [])
-        .filter((r) => r.type === "csp-violation")
-        .map(({ body }) => tidy(body?.effectiveDirective, body?.blockedURL, body?.documentURL, site));
-  return [...new Map(found.flatMap((b) => (b ? [[JSON.stringify(b), b] as const] : []))).values()];
 }

@@ -245,7 +245,10 @@ export interface PaperExport {
 export type LiveInterval = "1m" | "5m" | CandleInterval;
 
 // GET /api/paper/replay?symbol=BTCUSDT&day=2026-03-04   Market replay, PRO only (403 PRO_REQUIRED, 401 for a visitor).
-// One past day in one-minute candles, with the two days before it. The caller plays them back. Nothing is saved.
+// Without more: the two days before that day, in one-minute candles. Then the day itself, piece by piece:
+//   &until=<ms>              everything before that moment, to go on after a reload
+//   &after=<ms>&until=<ms>   only the candles in between: ask for the next one when the person does
+// So later candles are not in the browser before they are asked for. Nothing is saved.
 
 /** Open time in Unix milliseconds, open, high, low, close, volume. */
 export type ReplayCandle = [number, number, number, number, number, number];
@@ -257,6 +260,8 @@ export interface ReplayResponse {
   /** Unix milliseconds. Candles before `from` are what a trader would have seen that morning. */
   from: number;
   to: number;
+  /** `candles` holds everything asked for that opened before this moment. Never later than `to`. */
+  until: number;
   /** Oldest first. Minutes without a trade can be missing. */
   candles: ReplayCandle[];
 }

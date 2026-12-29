@@ -32,7 +32,7 @@ const en = {
   leaveYes: "Leave",
   leaveNo: "Stay",
   over: "The day is over",
-  overText: "You made {result} USDT after fees in {trades} trades. {coin} itself moved {move} that day.",
+  overText: "Your result: {result} USDT after fees. Finished trades: {trades}. {coin} itself moved {move} that day.",
   overNone: "You made no trades. {coin} moved {move} that day. Waiting is a decision too.",
   overClosed: "What was still open closed at the last price.",
   luck: "One good day proves nothing. A replay score is practice and says nothing about tomorrow.",
@@ -76,7 +76,7 @@ const hinglish: Words = {
   leaveYes: "Chhod do",
   leaveNo: "Yahin raho",
   over: "Din khatam",
-  overText: "Aapne {trades} trades mein fees ke baad {result} USDT banaye. {coin} khud us din {move} hila.",
+  overText: "Aapka result: fees ke baad {result} USDT. Khatam trades: {trades}. {coin} khud us din {move} hila.",
   overNone: "Aapne koi trade nahi liya. {coin} us din {move} hila. Rukna bhi ek faisla hai.",
   overClosed: "Jo khula tha, woh aakhri price par band hua.",
   luck: "Ek achha din kuch saabit nahi karta. Replay ka score practice hai, kal ke baare mein kuch nahi batata.",
@@ -99,6 +99,7 @@ const changed: Record<Locale, (w: PaperWords) => Partial<PaperWords>> = {
     fills: { ...w.fills, manual: "Closed" },
     empty: { ...w.empty, open: "No open trades. Choose long or short and set a stop, then show the next candle." },
     resetSure: "This removes every trade of this day and starts it again from the morning.",
+    problems: { ...w.problems, MARKET_DATA_UNAVAILABLE: "The next candle did not arrive. Please try again.", PRO_REQUIRED: en.pro },
     howList: en.how,
   }),
   hinglish: (w) => ({
@@ -108,6 +109,7 @@ const changed: Record<Locale, (w: PaperWords) => Partial<PaperWords>> = {
     fills: { ...w.fills, manual: "Band hua" },
     empty: { ...w.empty, open: "Koi khula trade nahi. Long ya short chuno, stop lagao, phir agli candle dekho." },
     resetSure: "Is din ke saare trades hat jaayenge aur din subah se phir shuru hoga.",
+    problems: { ...w.problems, MARKET_DATA_UNAVAILABLE: "Agli candle nahi aayi. Phir se try karo.", PRO_REQUIRED: hinglish.pro },
     howList: hinglish.how,
   }),
 };

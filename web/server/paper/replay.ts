@@ -11,10 +11,11 @@ const ENOUGH = 60;
 const KEPT_DAYS = 30;
 
 /** Past days never change, so the ones people pick most are kept in memory. */
-const days = new Map<string, Promise<ReplayResponse>>();
+type Whole = Omit<ReplayResponse, "until">;
+const days = new Map<string, Promise<Whole>>();
 export const clearReplayDays = () => days.clear();
 
-async function load(symbol: MarketSymbol, day: string, from: number): Promise<ReplayResponse> {
+async function load(symbol: MarketSymbol, day: string, from: number): Promise<Whole> {
   const [first, to] = [from - REPLAY_BEFORE, from + DAY];
   const page = EXCHANGE_MAX_CANDLES * MINUTE;
   const starts = Array.from({ length: Math.ceil((to - first) / page) }, (_, i) => first + i * page);
@@ -25,8 +26,7 @@ async function load(symbol: MarketSymbol, day: string, from: number): Promise<Re
   return { symbol, day, from, to, candles };
 }
 
-/** Checking for PRO is the route's job. */
-export function replayDay(symbol: MarketSymbol, day: string): Promise<ReplayResponse> {
+function wholeDay(symbol: MarketSymbol, day: string): Promise<Whole> {
   const from = Date.parse(`${day}T00:00:00Z`);
   // The last minute needs a moment to become final.
   if (from + DAY + MINUTE > Date.now()) throw new HttpError(400, "BAD_REQUEST", "This day is not over yet.");
@@ -39,4 +39,14 @@ export function replayDay(symbol: MarketSymbol, day: string): Promise<ReplayResp
   if (days.size > KEPT_DAYS) days.delete(days.keys().next().value!);
   fresh.catch(() => days.delete(key));
   return fresh;
+}
+
+/**
+ * The candles in [after, until). Without `until` only the days before, so nothing of the day itself is given away.
+ * Checking for PRO is the route's job.
+ */
+export async function replayDay(symbol: MarketSymbol, day: string, after = 0, until?: number): Promise<ReplayResponse> {
+  const whole = await wholeDay(symbol, day);
+  const end = Math.min(whole.to, Math.max(whole.from, until ?? whole.from));
+  return { ...whole, until: end, candles: whole.candles.filter(([at]) => at >= after && at < end) };
 }

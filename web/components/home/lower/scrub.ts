@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { useEffect, useEffectEvent, type RefObject } from "react";
 import { useDevice } from "@/lib/ui/capable";
 import { useMotionAllowed } from "@/lib/ui/motion";
+import { follow, placeOf } from "@/lib/ui/place";
 import { clamp01 } from "@/lib/ui/trade";
 
 /** True once the page is interactive and motion is allowed. Until then every section is a plain, complete page. */
@@ -28,14 +29,18 @@ export function useScrub(ref: RefObject<HTMLElement | null>, moving: boolean, pa
     if (!el || !moving) return;
     let last = NaN;
     const tick = () => {
-      const { top, height } = el.getBoundingClientRect();
+      const { top, height } = placeOf(el);
       const h = window.innerHeight;
       if (top > h * 1.2 || top + height < -h * 0.2 || top === last) return;
       last = top;
       draw({ pin: clamp01(-top / Math.max(1, height - h)), pass: clamp01((h - top) / (h + height)) }, el);
     };
+    const leave = follow(el);
     gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+      leave();
+    };
   }, [ref, moving]);
 }
 

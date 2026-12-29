@@ -1,10 +1,7 @@
-import { TrustView, trustPages } from "@/components/views/trust";
+import { TermsView, terms } from "@/components/views/terms";
 
-export const metadata = {
-  title: trustPages["terms"].title.en,
-  description: trustPages["terms"].description.en,
-};
+export const metadata = { title: terms.title.en, description: terms.description.en };
 
 export default function Page() {
-  return <TrustView locale="en" page="terms" />;
+  return <TermsView locale="en" />;
 }

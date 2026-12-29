@@ -10,10 +10,6 @@ export interface NavItem {
 const paper: Text = { en: "Paper trading", hinglish: "Paper trading" };
 const paperShort: Text = { en: "Practice", hinglish: "Practice" };
 
-/** Pages still being built stay out of every menu. */
-const BUILDING = new Set(["signals", "results", "tools", "howTo", "faq"]);
-const built = (items: NavItem[]) => items.filter((i) => !BUILDING.has(i.id));
-
 /** Every menu on the site is built from this list. */
 export function navItems(locale: Locale) {
   const n = homeCopy[locale].common.nav;
@@ -39,15 +35,15 @@ export function navItems(locale: Locale) {
     terms: item("terms", "/terms", "Terms"),
   };
   return {
-    desktop: built([all.signals, all.academy, all.patterns, all.paper, all.results, all.tools, all.pro]),
+    desktop: [all.signals, all.academy, all.patterns, all.paper, all.results, all.tools, all.pro],
     /** The logo above goes home, so practice takes that place in the bar. "More" is the fifth. */
-    phone: built([all.signals, all.academy, { ...all.paper, label: paperShort[locale] }, all.pro]),
-    more: built([all.home, all.patterns, all.paper, all.results, all.tools, all.journal, all.howTo, all.glossary, all.guides, all.about, all.faq, all.account]),
-    account: built([all.account, { ...all.academy, label: locale === "en" ? "My lessons" : "Mere lessons" }, all.journal, all.paper]),
+    phone: [all.signals, all.academy, { ...all.paper, label: paperShort[locale] }, all.pro],
+    more: [all.home, all.patterns, all.paper, all.results, all.tools, all.journal, all.howTo, all.glossary, all.guides, all.about, all.faq, all.account],
+    account: [all.account, { ...all.academy, label: locale === "en" ? "My lessons" : "Mere lessons" }, all.journal, all.paper],
     footer: [
       [all.signals, all.results, all.paper, all.tools, all.journal, all.pro],
       [all.academy, all.patterns, all.glossary, all.guides, all.howTo],
       [all.about, all.faq, all.risk, all.privacy, all.terms],
-    ].map(built),
+    ],
   };
 }

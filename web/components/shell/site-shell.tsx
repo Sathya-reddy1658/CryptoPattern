@@ -23,7 +23,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       <a href="#main" className="fixed left-3 top-3 z-[90] -translate-y-24 bg-gold px-4 py-3 font-bold text-black focus:translate-y-0">
         {skipToContent}
       </a>
-      <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#05060a] via-[#05060a]/95 via-75% to-transparent">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#05060a]">
         <div className="shell flex min-h-17 items-center justify-between gap-3">
           <Link href={href(locale, "/")} className="display flex min-h-11 items-center gap-2 whitespace-nowrap text-[1.4rem] max-[380px]:text-[1.1rem]">
             <LogoMark className="h-8" />

@@ -1,6 +1,11 @@
 "use client";
 
 import type {
+  CandlesQuery,
+  CandlesResponse,
+  ResultsRange,
+  ResultsResponse,
+  SignalResponse,
   AlertSettings,
   AlertSettingsResponse,
   JournalDeleteResponse,
@@ -122,6 +127,28 @@ export async function getSignals(query: SignalsQuery = {}): Promise<SignalsRespo
     throw problem;
   }
 }
+
+/** Null when the signal does not exist, or signals are switched off. */
+export async function getSignal(id: string): Promise<SignalResponse | null> {
+  try {
+    return await call(`/api/signals/${encodeURIComponent(id)}`);
+  } catch (problem) {
+    if (problem instanceof ApiFailure && (problem.status === 404 || problem.status === 400)) return null;
+    throw problem;
+  }
+}
+
+/** Null when signals are switched off. */
+export async function getResults(range: ResultsRange): Promise<ResultsResponse | null> {
+  try {
+    return await call(`/api/results?range=${range}`);
+  } catch (problem) {
+    if (problem instanceof ApiFailure && problem.status === 404) return null;
+    throw problem;
+  }
+}
+
+export const getCandles = (q: CandlesQuery) => call<CandlesResponse>(`/api/market/candles?symbol=${q.symbol}&interval=${q.interval}&from=${q.from}&to=${q.to}`);
 
 /** Real prices from our own server in both modes. The page never talks to an exchange itself. */
 export const getTickers = () => call<TickersResponse>("/api/market/tickers");

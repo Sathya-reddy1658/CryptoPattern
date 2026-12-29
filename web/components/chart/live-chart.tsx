@@ -25,6 +25,8 @@ export interface ChartData {
 }
 interface Props extends ChartData {
   replay?: string;
+  /** Plays by itself when first seen, instead of following the scroll. */
+  once?: boolean;
   /** Tailwind height classes. */
   size?: string;
   className?: string;
@@ -38,7 +40,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  * so the picture can be read at any scroll speed. The server sends it finished, so it also works without scripts.
  * Shapes stretch with the box; words are real text on top, so they stay readable on a phone.
  */
-export function LiveChart({ candles, levels = [], zones = [], marks = [], lines = [], alt, replay, tag, size = "h-64 md:h-88", className = "" }: Props) {
+export function LiveChart({ candles, levels = [], zones = [], marks = [], lines = [], alt, replay, once = false, tag, size = "h-64 md:h-88", className = "" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const { x, y, slot } = useMemo(() => {
     const prices = [...candles.flatMap((c) => [c.high, c.low]), ...levels.map((l) => l.price), ...zones.flatMap((z) => [z.low, z.high])];
@@ -61,7 +63,7 @@ export function LiveChart({ candles, levels = [], zones = [], marks = [], lines 
       const seen = clamp((head - Number(g.dataset.at)) / 2.5);
       g.style.opacity = (0.28 + 0.72 * seen).toFixed(3);
     });
-  });
+  }, { once });
 
   // Labels on the right may sit close together, so push them apart.
   const spots = levels.map((l, i) => ({ i, at: y(l.price) })).sort((a, b) => a.at - b.at);

@@ -14,6 +14,8 @@ import { captureEmails, SITE, signIn, signInAdmin } from "./setup";
 
 const at = vi.hoisted(() => ({ cookie: "" }));
 vi.mock("@/server/assistant/model", async (original) => ({ ...(await original<object>()), chatModel: () => world.model }));
+// Drawing needs files this test world cuts off. What matters here: which page is asked for, and by whom.
+vi.mock("@/lib/seo/share-image", () => ({ drawShareImage: (page: object) => new Response(JSON.stringify(page), { headers: { "content-type": "image/png" } }) }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ cookie: at.cookie }) }));
 vi.mock("next/navigation", async (original) => ({
   ...(await original<object>()),
@@ -101,12 +103,12 @@ async function knock(name: string, who: Role | "nobody", { body, headers, cron }
   await getDb().insert(journalTrades).values(savedTrade).onConflictDoNothing();
   await getDb().insert(paperTrades).values(savedPaper).onConflictDoUpdate({ target: [paperTrades.userId, paperTrades.id], set: savedPaper });
   const given = paramsFor(address);
-  const filled = address.replace("[...unknown]", "no-such-route").replace(/\[(\w+)\]/g, (_, key: string) => given[key]);
+  const filled = address.replace("[...unknown]", "no-such-route").replace("[...path]", "en.png").replace(/\[(\w+)\]/g, (_, key: string) => given[key]);
   const usual: Record<string, string> = method === "GET" ? {} : { origin: SITE, ...(door.takes !== "none" && { "content-type": TYPE[door.takes] }) };
   const sent = method === "GET" || door.takes === "none" ? undefined : (body ?? (door.takes === "form" ? "" : "{}"));
   const response = await handlers[name](
     request(method, filled + (door.query ? `?${door.query}` : ""), who === "nobody" ? "" : cookies[who], sent, { ...usual, ...headers, ...(cron && { authorization: `Bearer ${cron}` }) }),
-    { params: Promise.resolve(given) },
+    { params: Promise.resolve(address.includes("[...path]") ? ({ path: ["en.png"] } as never) : given) },
   );
   return { status: response.status, headers: response.headers, text: await response.text() };
 }
@@ -231,6 +233,12 @@ describe("what comes out", () => {
 
   it("every answer has the strictest browser rules, and nothing is stored on the way, except the few answers that are the same for everyone", async () => {
     for (const [name, door] of doors) {
+      if (door.picture) {
+        const [guest, pro] = [await knock(name, "guest"), await knock(name, "pro")];
+        expect([guest.status, guest.headers.get("content-type"), guest.headers.get("set-cookie")], name).toEqual([200, "image/png", null]);
+        expect(pro.text === guest.text, name).toBe(true);
+        continue;
+      }
       const answers = await Promise.all((["guest", "pro"] as const).map(async (who) => ({ who, ...(await knock(name, who)) })));
       for (const { status, headers, who } of answers)
         if (door.cached) expect([status, headers.get("cache-control")], name).toEqual([200, expect.stringMatching(/^public, /)]);

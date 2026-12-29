@@ -18,6 +18,8 @@ export interface Door {
   takes: "json" | "form" | "report" | "none";
   /** The answer is the same for everyone and may be stored for a short time. */
   cached?: true;
+  /** A picture made while the site is built. next.config.ts sets its headers, as for every page. */
+  picture?: true;
   /** Valid input that needs PRO, on a route that is otherwise for every account. */
   proInput?: object;
   /** Needed to reach the part of an open route that shows something. */
@@ -111,6 +113,7 @@ export const DOORS: Record<string, Door> = {
   "GET /api/risk-settings": get("signed-in"),
   "POST /api/risk-settings": json("signed-in", { proInput: { settings: { accountSize: 1000, riskPerTrade: 0.01, feesRate: 0.001, leverage: 1 } } }),
   "POST /api/security/csp-report": { access: "open", takes: "report" },
+  "GET /share/[...path]": get("open", { picture: true }),
   "GET /api/signals": get("open"),
   "GET /api/signals/[id]": get("open"),
   "POST /api/waitlist": json("open"),

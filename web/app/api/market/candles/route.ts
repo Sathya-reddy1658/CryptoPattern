@@ -1,12 +1,13 @@
 import { z } from "zod";
 import type { CandleInterval, CandlesResponse } from "@/lib/contracts";
 import { HttpError, json, parse, route } from "@/server/http";
-import { getCandles, INTERVAL_MS, SYMBOLS, type MarketSymbol } from "@/server/market/candles";
+import { getCandles, INTERVAL_MS } from "@/server/market/candles";
+import { SYMBOL_LIST } from "@/server/market/symbols";
 
 const MAX_CANDLES = 1500;
 const time = z.string().regex(/^\d{1,14}$/, "must be Unix milliseconds").transform(Number);
 const query = z.object({
-  symbol: z.enum(Object.keys(SYMBOLS) as [MarketSymbol]),
+  symbol: z.enum(SYMBOL_LIST),
   interval: z.enum(Object.keys(INTERVAL_MS) as [CandleInterval]),
   from: time,
   to: time,

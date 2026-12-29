@@ -2,8 +2,10 @@ import type { ComponentProps, ReactNode } from "react";
 
 const LINKS = [
   ["/admin", "Overview"],
-  ["/admin/signals", "Signal log"],
-  ["/admin/flags", "Feature flags"],
+  ["/admin/signals", "Signals"],
+  ["/admin/pro", "PRO"],
+  ["/admin/waitlist", "Waiting list"],
+  ["/admin/flags", "Settings"],
   ["/admin/audit", "Audit log"],
 ] as const;
 
@@ -12,7 +14,7 @@ export function AdminHeader({ title }: { title: string }) {
     <header className="mb-6 border-b border-neutral-300 pb-4">
       <nav className="flex flex-wrap items-center gap-4">
         {LINKS.map(([href, label]) => (
-          <a key={href} href={href} className="underline">
+          <a key={href} href={href} className="py-2 underline">
             {label}
           </a>
         ))}
@@ -39,7 +41,7 @@ export function Confirm() {
   return (
     <label className="flex gap-2">
       <input type="checkbox" name="confirm" value="yes" required />
-      <span>I have checked every value. This entry can never be edited or deleted.</span>
+      <span>I am sure. This can never be edited or deleted.</span>
     </label>
   );
 }
@@ -53,6 +55,8 @@ const india = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle:
 export function Time({ at }: { at: Date }) {
   return <time dateTime={at.toISOString()}>{india.format(at)} IST</time>;
 }
+
+export const percent = (fraction: number) => `${fraction > 0 ? "+" : ""}${(fraction * 100).toFixed(2)}%`;
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (

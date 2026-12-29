@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { CandleInterval } from "@/lib/contracts";
+import { SYMBOL_LIST } from "../market/symbols";
 
 /** A price typed as plain digits, saved without extra zeros so equal prices look equal. */
 const price = z
@@ -12,56 +14,45 @@ const price = z
   })
   .refine((v) => v !== "0", "must be more than zero");
 
-/** Set only by the warning page, after the owner has seen the market price. */
-const acceptFar = z.literal("yes").optional();
+const confirmed = z.literal("yes", "confirm first: this can never be edited or deleted");
+const text = (max: number) => z.string().trim().min(3, "write a few words").max(max);
 
-const confirmed = z.literal("yes", "tick the box to confirm: this entry can never be edited or deleted");
+export const TIMEFRAMES = ["15m", "1h", "4h", "1d", "1w"] as const satisfies CandleInterval[];
+/** How long a signal may wait for its entry, in hours. */
+export const WAIT_HOURS = ["24", "72", "168", "336", "720"] as const;
 
-export const openForm = z
+export const signalForm = z
   .object({
-    symbol: z
+    /** Made when the page opens, so sending the form twice saves one signal. */
+    id: z.uuid(),
+    symbol: z.enum(SYMBOL_LIST, "choose a coin from the list"),
+    direction: z.enum(["long", "short"]),
+    timeframe: z.enum(TIMEFRAMES),
+    pattern: z
       .string()
       .trim()
-      .toUpperCase()
-      .regex(/^[A-Z0-9]{5,20}$/, "use a crypto pair, for example BTCUSDT"),
-    direction: z.enum(["long", "short"]),
+      .toLowerCase()
+      .max(80)
+      .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "use the page name, for example bull-flag")
+      .default("")
+      .transform((v) => v || null),
     entry: price,
     stop: price,
-    targets: z
-      .string()
-      .transform((v) => v.split(",").map((t) => t.trim()).filter(Boolean))
-      .pipe(z.array(price).min(1, "add at least one target").max(6, "at most 6 targets")),
-    reason: z.string().trim().min(10, "write at least 10 characters").max(2000),
+    tp1: price,
+    tp2: price,
+    tp3: price,
+    reason: text(2000),
+    waitHours: z.enum(WAIT_HOURS).transform(Number),
     confirm: confirmed,
-    acceptFar,
   })
-  .superRefine(({ direction, entry, stop, targets }, ctx) => {
+  .superRefine(({ direction, entry, stop, tp1, tp2, tp3 }, ctx) => {
     const sign = direction === "long" ? 1 : -1;
-    const above = (a: string, b: string) => (Number(a) - Number(b)) * sign > 0;
-    if (!above(entry, stop))
-      ctx.addIssue({ code: "custom", path: ["stop"], message: `for a ${direction}, the stop must be ${sign > 0 ? "below" : "above"} the entry` });
-    if (!targets.every((target, i) => above(target, i === 0 ? entry : targets[i - 1])))
-      ctx.addIssue({ code: "custom", path: ["targets"], message: `for a ${direction}, targets must go ${sign > 0 ? "up" : "down"} from the entry, nearest first` });
+    const beyond = (a: string, b: string) => (Number(a) - Number(b)) * sign > 0;
+    const [good, bad] = sign > 0 ? ["above", "below"] : ["below", "above"];
+    if (!beyond(entry, stop)) ctx.addIssue({ code: "custom", path: ["stop"], message: `for a ${direction}, the stop must be ${bad} the entry` });
+    if (!beyond(tp1, entry)) ctx.addIssue({ code: "custom", path: ["tp1"], message: `for a ${direction}, TP1 must be ${good} the entry` });
+    if (!beyond(tp2, tp1)) ctx.addIssue({ code: "custom", path: ["tp2"], message: `for a ${direction}, TP2 must be ${good} TP1` });
+    if (!beyond(tp3, tp2)) ctx.addIssue({ code: "custom", path: ["tp3"], message: `for a ${direction}, TP3 must be ${good} TP2` });
   });
 
-export const closeForm = z.object({
-  signalId: z.uuid(),
-  exit: price,
-  /** Typed as a percentage, saved as a fraction. */
-  feesPercent: z
-    .string()
-    .trim()
-    .regex(/^\d{1,2}(\.\d{1,4})?$/, "use a percentage, for example 0.15"),
-  note: z.string().trim().max(1000).default(""),
-  confirm: confirmed,
-  acceptFar,
-});
-
-/** "0.15" percent to "0.0015", moving the decimal point as text. */
-export function percentToFraction(percent: string): string {
-  const [whole, fraction = ""] = percent.split(".");
-  const digits = whole.padStart(3, "0") + fraction;
-  const point = digits.length - fraction.length - 2;
-  const value = `${digits.slice(0, point)}.${digits.slice(point)}`;
-  return value.replace(/^0+(?=\d)/, "").replace(/\.?0+$/, "") || "0";
-}
+export const actionForm = z.object({ signalId: z.uuid(), text: text(1000), confirm: confirmed });

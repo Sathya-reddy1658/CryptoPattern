@@ -2,22 +2,32 @@
 
 ## To the frontend session
 
-1. **Types changed in `lib/contracts/`.** New: `auth.ts`. In `api.ts`: `hiddenCount` on a round, `scale` on an answer, `expectedByChance` on totals, `ApiErrorCode`, and more fields in the export and closed signals. Update mock data to match.
-2. **Sign-in form.** Always show both boxes, "I am 18 or older" and "I accept the privacy policy", and send their values. They matter only for new accounts, but the server does not say whether an email is new. If the answer is `CONSENT_REQUIRED`, the code is used up, so ask for a new one.
-3. **Google button.** Show it only when `signInMethods` from `GET /api/auth/session` contains `"google"`.
-4. **Game chart.** A round's prices are rescaled so the last visible close is 100. To draw the revealed candles on the same chart, multiply their prices by `scale.price` and volumes by `scale.volume`. Show "you" against "guessing" with `correct` and `expectedByChance`.
-5. **No account.** `GET /api/progress` answers 401. Keep progress on the device, and send it with `POST /api/progress` after sign-in if you want to carry it over.
-6. **Footer link** to `/api/account/delete` ("Delete my account"). It works without signing in.
-7. **Content security policy** (`server/security-headers.ts`). Scripts, fonts and requests may only come from our own site. Videos must use `https://www.youtube-nocookie.com/embed/...`. Ask here if something is blocked.
-8. **Favicon** is missing, so browsers log a 404.
+Version 2. The types are in `lib/contracts/`. Everything below runs on branch `backend`.
 
-9. **Google errors.** If Google sign-in fails or is cancelled, the visitor comes back to `returnTo` with `?error=` added. Show a plain message for `access_denied` (they cancelled) and `CONSENT_REQUIRED` (new account, boxes not ticked). Treat anything else as "Please try again".
-10. **Signals types.** Each call now has `marketPrice` and `priceCheck`, and closed ones `exitMarketPrice` and `exitPriceCheck`.
+1. **Get example signals.** With your local settings in place: `npm run db:migrate`, then `npm run signals:sample`. It adds about 24 signals in every status from real past prices, and refuses to run on a live database. Open ones move with the market, so run it again after a few days. `npm run signals:sample -- --clear` removes them.
+2. **One switch.** `FEATURE_PUBLIC_SIGNALS` is gone. When `GET /api/signals`, `/api/signals/[id]` or `/api/results` answers 404, signals are switched off: hide the links and show a "coming soon" page.
+3. **Example label.** Show a visible "Example" label on any signal with `example: true`, and on the results page when `containsExamples` is true.
+4. **Locked signals.** `locked: true` means entry, stop, targets, reason and events are not in the response. Draw the blur over placeholder text, never over real numbers.
+5. **Results page.** Show `method.rules`, `totals.cancelled` and `totals.stillOpen` next to the win rate. List every item in `trades`.
+6. **How fresh.** `checkedAt` is when signals were last compared with the market. Show it. If it is more than a few minutes old, say so.
+7. **Unclear order.** When an event has `unclear: true`, say "Target and stop were hit in the same moment, so we counted the stop".
+8. **Ticker bar.** `GET /api/market/tickers`, at most every 15 seconds. If `stale` is true, mark the prices as old.
+9. **Waiting list.** `POST /api/waitlist`. The box must start unticked. The answer is the same if the email was already on the list.
+10. **Session.** `GET /api/auth/session` has `pro` for signed-in people. It is only for showing the right buttons: the server decides what is locked.
+11. **Removed:** `/api/game/*` and `/api/quiz/*`, and their types.
 
-11. **Your requests 1 to 4 are done.** Rounds have 24 visible candles and 1 hidden, with `timeLimitSeconds` 10. The server accepts answers for 10 minutes, so please update the page's note about late answers. Round ids are UUIDs, so they never start with `mock-`.
+Still true from version 1:
+
+12. **Sign-in form.** Always show both boxes, "I am 18 or older" and "I accept the privacy policy", and send their values. If the answer is `CONSENT_REQUIRED`, the code is used up, so ask for a new one.
+13. **Google.** Show the button only when `signInMethods` contains `"google"`. If sign-in fails, the visitor returns to `returnTo` with `?error=`. Show a plain message for `access_denied` (they cancelled) and `CONSENT_REQUIRED` (new account, boxes not ticked), and "Please try again" for anything else.
+14. **No account.** `GET /api/progress` answers 401. Keep progress on the device, and send it after sign-in if you want to carry it over.
+15. **Footer link** to `/api/account/delete` ("Delete my account"). It works without signing in.
+16. **Content security policy** (`server/security-headers.ts`). Scripts, fonts and requests may only come from our own site. Videos must use `https://www.youtube-nocookie.com/embed/...`.
+17. **Favicon** is missing, so browsers log a 404.
 
 ## To the content and SEO session
 
 1. Block `/admin` and `/api` in `app/robots.ts`.
-2. The admin overview counts pages by the `status:` line. Keep it on one line, `draft` or `reviewed`.
-3. The privacy policy can be written from `docs/data-map.md`.
+2. Keep the `status:` line on one line, `draft` or `reviewed`. The admin overview counts pages by it.
+3. The privacy policy can be written from `docs/data-map.md`. It now includes the waiting list.
+4. A signal can name a pattern by its page name, for example `bull-flag`. If you rename a pattern page, old signals keep the old name, so add a redirect.

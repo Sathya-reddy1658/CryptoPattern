@@ -14,8 +14,8 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { CandleInterval, GameGuess, LessonStatus, Locale } from "@/lib/contracts";
-import type { SignalPayload } from "@/server/signals/hash";
+import type { CandleInterval, LessonStatus, Locale, SignalDirection, SignalStatus, WaitlistName } from "@/lib/contracts";
+import type { LogKind, LogPayload } from "@/server/signals/hash";
 
 const time = (name: string) => timestamp(name, { withTimezone: true, precision: 3, mode: "date" });
 const ms = (name: string) => bigint(name, { mode: "number" });
@@ -167,61 +167,6 @@ export const streaks = pgTable("streaks", {
   freezeDaysLeft: integer("freeze_days_left").notNull(),
 });
 
-export const quizResults = pgTable(
-  "quiz_results",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: userId(),
-    quizId: text("quiz_id").notNull(),
-    outcome: text("outcome").notNull(),
-    answers: jsonb("answers").$type<Record<string, string>>().notNull(),
-    createdAt: time("created_at").notNull().defaultNow(),
-  },
-  (t) => [index("quiz_results_user_idx").on(t.userId, t.createdAt)],
-);
-
-/* ---------- Candle game ---------- */
-
-export const gameRounds = pgTable(
-  "game_rounds",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    /** Null for players without an account. */
-    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
-    symbol: text("symbol").notNull(),
-    interval: text("interval").$type<CandleInterval>().notNull(),
-    startTime: ms("start_time").notNull(),
-    visibleCount: integer("visible_count").notNull(),
-    hiddenCount: integer("hidden_count").notNull(),
-    answer: text("answer").$type<GameGuess>().notNull(),
-    /** Chance of a correct answer from pure guessing, as a fraction. */
-    chanceRate: doublePrecision("chance_rate").notNull(),
-    createdAt: time("created_at").notNull().defaultNow(),
-    /** Later answers count as "ran out of time". */
-    answerBy: time("answer_by").notNull(),
-    answeredAt: time("answered_at"),
-    guess: text("guess").$type<GameGuess>(),
-    correct: boolean("correct"),
-  },
-  (t) => [
-    index("game_rounds_user_idx").on(t.userId, t.createdAt),
-    index("game_rounds_created_idx").on(t.createdAt),
-    check("game_rounds_answer_check", sql`${t.answer} in ('up', 'down')`),
-  ],
-);
-
-export const gameScores = pgTable("game_scores", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => users.id, { onDelete: "cascade" }),
-  played: integer("played").notNull().default(0),
-  correct: integer("correct").notNull().default(0),
-  currentStreak: integer("current_streak").notNull().default(0),
-  bestStreak: integer("best_streak").notNull().default(0),
-  /** Sum of chance_rate over the rounds played: what pure guessing would have scored. */
-  expectedByChance: doublePrecision("expected_by_chance").notNull().default(0),
-});
-
 /* ---------- Market data cache ---------- */
 
 export const candles = pgTable(
@@ -253,25 +198,61 @@ export const candleChunks = pgTable(
   (t) => [primaryKey({ columns: [t.symbol, t.interval, t.chunkStart] })],
 );
 
+/** Latest known price per coin for the ticker bar. */
+export const tickers = pgTable("tickers", {
+  symbol: text("symbol").primaryKey(),
+  price: doublePrecision("price").notNull(),
+  change24h: doublePrecision("change_24h").notNull(),
+  fetchedAt: time("fetched_at").notNull(),
+});
+
 /* ---------- Signal log: append-only, enforced by triggers in the migrations ---------- */
 
+/** Every event of every signal, in one hash chain. This is the truth: the signals table below is worked out from it. */
 export const signalLog = pgTable(
   "signal_log",
   {
     sequence: integer("sequence").primaryKey(),
-    kind: text("kind").$type<"open" | "close">().notNull(),
+    kind: text("kind").$type<LogKind>().notNull(),
     signalId: uuid("signal_id").notNull(),
-    payload: jsonb("payload").$type<SignalPayload>().notNull(),
+    payload: jsonb("payload").$type<LogPayload>().notNull(),
     createdAt: time("created_at").notNull(),
     previousHash: text("previous_hash").unique(),
     hash: text("hash").notNull().unique(),
   },
   (t) => [
-    /** One "open" and at most one "close" per call. */
-    uniqueIndex("signal_log_signal_kind_idx").on(t.signalId, t.kind),
-    check("signal_log_kind_check", sql`${t.kind} in ('open', 'close')`),
+    index("signal_log_signal_idx").on(t.signalId, t.sequence),
+    /** The database itself refuses the same event twice, whatever the code does. Only notes may repeat. */
+    uniqueIndex("signal_log_signal_kind_idx").on(t.signalId, t.kind).where(sql`${t.kind} <> 'note'`),
+    /** A signal can finish only once. */
+    uniqueIndex("signal_log_one_end_idx").on(t.signalId).where(
+      sql`${t.kind} in ('tp3', 'stopped', 'breakeven', 'trailing_stop', 'closed_early', 'cancelled', 'expired')`,
+    ),
+    check(
+      "signal_log_kind_check",
+      sql`${t.kind} in ('created', 'entry', 'tp1', 'tp2', 'tp3', 'stopped', 'breakeven', 'trailing_stop', 'closed_early', 'cancelled', 'expired', 'note')`,
+    ),
     check("signal_log_first_check", sql`(${t.sequence} = 1) = (${t.previousHash} is null)`),
   ],
+);
+
+/** Where each signal stands now, for filtering, paging and tracking. Can be rebuilt from signal_log. */
+export const signals = pgTable(
+  "signals",
+  {
+    id: uuid("id").primaryKey(),
+    /** Position of its "created" entry in the log. Gives the order. */
+    sequence: integer("sequence").notNull().unique(),
+    example: boolean("example").notNull(),
+    symbol: text("symbol").notNull(),
+    direction: text("direction").$type<SignalDirection>().notNull(),
+    status: text("status").$type<SignalStatus>().notNull(),
+    /** Price when it was posted: tells whether the market must fall or rise to the entry. */
+    referencePrice: text("reference_price"),
+    /** Candles up to this moment have been compared with the signal. */
+    checkedUntil: time("checked_until").notNull(),
+  },
+  (t) => [index("signals_status_idx").on(t.status), index("signals_symbol_idx").on(t.symbol)],
 );
 
 /* ---------- Operations ---------- */
@@ -305,6 +286,35 @@ export const rateLimits = pgTable(
     expiresAt: time("expires_at").notNull(),
   },
   (t) => [index("rate_limits_expires_idx").on(t.expiresAt)],
+);
+
+/** Small settings the owner changes in the admin panel. */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: integer("value").notNull(),
+});
+
+/** Makes sure a repeated job runs on one server at a time and not too often. */
+export const jobClaims = pgTable("job_claims", {
+  job: text("job").primaryKey(),
+  claimedAt: time("claimed_at").notNull(),
+  finishedAt: time("finished_at"),
+});
+
+export const waitlist = pgTable(
+  "waitlist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    list: text("list").$type<WaitlistName>().notNull(),
+    locale: text("locale").$type<Locale>().notNull(),
+    consentVersion: text("consent_version").notNull(),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("waitlist_email_list_idx").on(t.email, t.list),
+    check("waitlist_list_check", sql`${t.list} in ('pro', 'app')`),
+  ],
 );
 
 /* ---------- Plans (no payments) ---------- */

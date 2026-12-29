@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, or } from "drizzle-orm";
 import { brand } from "@/config/brand";
 import { getDb, type Db } from "@/db/client";
-import { deletionTokens, users, verifications } from "@/db/schema";
+import { deletionTokens, users, verifications, waitlist } from "@/db/schema";
 import { sendEmail } from "../email";
 import { env } from "../env";
 import { HttpError } from "../http";
@@ -13,11 +13,12 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 /** Removes the person. The database then removes every row that belongs to them (ON DELETE CASCADE). */
 async function deleteUser(db: Db, userId: string) {
   const [gone] = await db.delete(users).where(eq(users.id, userId)).returning({ email: users.email });
-  // Unused sign-in codes are filed under the email address, not the account.
-  if (gone)
-    await db
-      .delete(verifications)
-      .where(or(eq(verifications.identifier, `sign-in-otp-${gone.email}`), eq(verifications.value, userId)));
+  // Unused sign-in codes and waiting lists are filed under the email address, not the account.
+  if (!gone) return;
+  await db
+    .delete(verifications)
+    .where(or(eq(verifications.identifier, `sign-in-otp-${gone.email}`), eq(verifications.value, userId)));
+  await db.delete(waitlist).where(eq(waitlist.email, gone.email));
 }
 
 export async function deleteAccount(userId: string) {

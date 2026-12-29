@@ -1,31 +1,49 @@
 import { createHash } from "node:crypto";
-import type { MarketCheck } from "./price-check";
+import type { CandleInterval, SignalDirection, SignalEventKind } from "@/lib/contracts";
 
-export interface OpenPayload extends MarketCheck {
+export type LogKind = SignalEventKind;
+
+export interface CreatedPayload {
   symbol: string;
-  direction: "long" | "short";
+  direction: SignalDirection;
+  timeframe: CandleInterval;
+  pattern: string | null;
   entry: string;
   stop: string;
-  targets: string[];
+  targets: [string, string, string];
   reason: string;
-}
-
-export interface ClosePayload extends MarketCheck {
-  exit: string;
-  /** Round-trip fees as a fraction, for example "0.0015". */
+  expiresAt: string;
+  /** Live price fetched by the server when it was posted. */
+  marketPrice: string | null;
   feesRate: string;
-  /** Signed fraction after fees, for example "-0.021500". */
-  resultAfterFees: string;
-  note: string;
+  example: boolean;
+  /** Random text. Without it, a published hash could be used to guess the prices of a locked signal. */
+  salt: string;
 }
 
-export type SignalPayload = OpenPayload | ClosePayload;
+export interface EventPayload {
+  /** Market time of the event. */
+  at: string;
+  price: string | null;
+  /** Percent of the position closed: 0, 25, 50 or 100. */
+  closedPercent: number;
+  /** Set on the event that finishes a signal with a trade in it. */
+  resultAfterFees: string | null;
+  text: string | null;
+  /** Size of the candle that showed it, or "live" for the owner's own actions. */
+  seenOn: "1h" | "1m" | "1s" | "live";
+  unclear: boolean;
+  salt: string;
+}
+
+export type LogPayload = CreatedPayload | EventPayload;
 
 export interface LogEntry {
   sequence: number;
-  kind: "open" | "close";
+  kind: LogKind;
   signalId: string;
-  payload: SignalPayload;
+  payload: LogPayload;
+  /** When the server wrote it. */
   createdAt: Date;
   previousHash: string | null;
   hash: string;
@@ -46,7 +64,7 @@ function canonical(value: unknown): string {
 /** SHA-256 over the whole entry plus the previous entry's hash. Changing the format breaks old entries. */
 export function hashEntry(entry: Omit<LogEntry, "hash">): string {
   const text = canonical({
-    v: 1,
+    v: 2,
     sequence: entry.sequence,
     kind: entry.kind,
     signalId: entry.signalId,
@@ -57,7 +75,9 @@ export function hashEntry(entry: Omit<LogEntry, "hash">): string {
   return createHash("sha256").update(text).digest("hex");
 }
 
-export type ChainCheck = { ok: true; entries: number; headHash: string | null } | { ok: false; brokenAt: number; reason: string };
+export type ChainCheck =
+  | { ok: true; entries: number; headHash: string | null }
+  | { ok: false; brokenAt: number; reason: string };
 
 /** Entries must be in sequence order. */
 export function verifyChain(entries: LogEntry[]): ChainCheck {

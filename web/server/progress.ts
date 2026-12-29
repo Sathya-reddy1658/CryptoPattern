@@ -1,13 +1,12 @@
 import { asc, count, eq, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { lessonProgress, quizResults, streaks, users } from "@/db/schema";
-import type { LearningStreak, ProgressResponse, ProgressUpdateRequest, QuizResultRequest } from "@/lib/contracts";
+import { lessonProgress, streaks, users } from "@/db/schema";
+import type { LearningStreak, ProgressResponse, ProgressUpdateRequest } from "@/lib/contracts";
 import { HttpError } from "./http";
 import { indiaDate, NO_STREAK, recordActivity, streakToday } from "./streak";
 
 /** Far above real use. Stops one account from filling the database. */
 const MAX_LESSONS = 1000;
-const MAX_QUIZ_RESULTS = 2000;
 
 const streakColumns = {
   currentDays: streaks.currentDays,
@@ -67,14 +66,4 @@ export async function updateProgress(userId: string, update: ProgressUpdateReque
     if (update.status === "completed") await saveActivity(tx, userId, now);
   });
   return getProgress(userId, now);
-}
-
-export async function saveQuizResult(userId: string, result: QuizResultRequest, now = new Date()) {
-  await getDb().transaction(async (tx) => {
-    await lockUser(tx, userId);
-    const [{ total }] = await tx.select({ total: count() }).from(quizResults).where(eq(quizResults.userId, userId));
-    if (total >= MAX_QUIZ_RESULTS) throw new HttpError(409, "LIMIT_REACHED", "Too many quiz results saved for one account.");
-    await tx.insert(quizResults).values({ userId, ...result, createdAt: now });
-    await saveActivity(tx, userId, now);
-  });
 }

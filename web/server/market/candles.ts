@@ -4,16 +4,7 @@ import { candleChunks, candles } from "@/db/schema";
 import type { Candle, CandleInterval } from "@/lib/contracts";
 import { toHttpError } from "../http";
 import { fetchCandles } from "./exchange";
-
-/** First full week of trading on the exchange, in Unix milliseconds. */
-export const SYMBOLS = {
-  BTCUSDT: 1503273600000,
-  ETHUSDT: 1503273600000,
-  SOLUSDT: 1597622400000,
-  XRPUSDT: 1525651200000,
-  ADAUSDT: 1524441600000,
-} as const;
-export type MarketSymbol = keyof typeof SYMBOLS;
+import { SYMBOLS, type MarketSymbol } from "./symbols";
 
 const MINUTE = 60_000;
 export const INTERVAL_MS: Record<CandleInterval, number> = {

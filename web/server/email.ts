@@ -3,7 +3,7 @@ import { env } from "./env";
 import { HttpError } from "./http";
 
 /** Sends a plain-text email. Resend is called over plain HTTPS, so changing provider means changing this file only. */
-export async function sendEmail(message: { to: string; subject: string; text: string }) {
+export async function sendEmail(message: { to: string; subject: string; text: string; headers?: Record<string, string> }) {
   const { EMAIL_TRANSPORT, EMAIL_API_KEY, EMAIL_FROM } = env();
   if (EMAIL_TRANSPORT === "console") {
     console.log(`[email to ${message.to}] ${message.subject}\n${message.text}`);
@@ -22,6 +22,7 @@ export async function sendEmail(message: { to: string; subject: string; text: st
       to: [message.to],
       subject: message.subject,
       text: message.text,
+      headers: message.headers,
     }),
     signal: AbortSignal.timeout(8_000),
   }).catch((error: unknown) => {

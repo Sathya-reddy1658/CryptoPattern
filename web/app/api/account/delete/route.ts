@@ -13,7 +13,7 @@ const body: z.ZodType<AccountDeleteRequest> = z.object({ confirm: z.literal(true
 export const GET = route({ name: "delete-page", max: 120, windowSeconds: 60 }, async () =>
   htmlPage(
     "Delete your account",
-    `<p>This removes your account, lesson progress, streak, quiz results and game scores. It cannot be undone.</p>
+    `<p>This removes your account, lesson progress, streak, any PRO access, and your place on our waiting lists. It cannot be undone.</p>
 <p>Enter your email and we will send you a link to confirm.</p>
 <form method="post" action="/api/account/delete/request"><label>Email <input type="email" name="email" required autocomplete="email"></label><button>Send the link</button></form>`,
   ),

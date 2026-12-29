@@ -2,7 +2,7 @@
 
 What the website stores about people, why, and for how long. Written to prepare for India's Digital Personal Data Protection (DPDP) Rules, 2025. **This is a working list for a lawyer, not legal advice.** The Rules were notified in November 2025, and most duties are reported to start 18 months later, around mid-May 2027. Confirm the exact date and duties with the lawyer.
 
-Learning on the site needs no account. Without one, the only thing stored is an anonymous game round.
+Learning and reading signals need no account. Without one, nothing is stored about a visitor unless they join a waiting list.
 
 ## Stored about a person with an account
 
@@ -14,10 +14,16 @@ Learning on the site needs no account. Without one, the only thing stored is an 
 | Sign-in codes, as a hash | `verifications` | Sign-in | 10 minutes, then removed by the daily clean-up |
 | 18+ and privacy policy confirmations, with version and time | `consents` | Proof of consent | Account deleted |
 | Lessons opened and finished, streak | `lesson_progress`, `streaks` | Saving progress | Account deleted |
-| Quiz answers and outcome | `quiz_results` | Saving progress | Account deleted |
-| Game rounds and totals | `game_rounds`, `game_scores` | Comparing a player with chance | Account deleted. Unanswered rounds: 7 days |
-| Plans | `entitlements` | Future use. Empty today | Account deleted |
+| PRO access: from, until, given by hand | `entitlements` | Opening locked signals | Account deleted |
 | Deletion links, as a hash | `deletion_tokens` | Deleting without signing in | 1 hour, then the daily clean-up |
+
+## Stored about a person without an account
+
+| Data | Table | Why | Kept until |
+|---|---|---|---|
+| Email, which list (PRO or the app), language, consent version, date | `waitlist` | One email when PRO or the app is ready | They use the removal link, or delete an account with the same email |
+
+The owner can download the waiting list as a file. Copies on a computer are not removed when someone leaves, so delete old copies.
 
 Also stored, but not readable as personal data:
 
@@ -33,7 +39,7 @@ Also stored, but not readable as personal data:
 | Neon (database) | Everything above | Not set up yet |
 | Vercel (hosting) | All web traffic, including network addresses in its own logs | Not set up yet |
 | Resend (email) | Email addresses and the messages sent to them | Not set up yet |
-| Google (optional sign-in) | That a person signed in here | Not set up yet |
+| Google (optional sign-in) | That a person signed in here | Set up for local testing |
 | Binance (price history) | Nothing about visitors: only our server contacts it | In use |
 
 Choose the regions when these are set up, and list them in the privacy policy.
@@ -44,7 +50,7 @@ Choose the regions when these are set up, and list them in the privacy policy.
 |---|---|
 | See and download their data | `GET /api/account/export` while signed in |
 | Delete everything | `POST /api/account/delete` while signed in, or the page at `/api/account/delete`, which works from any link with no sign-in |
-| Withdraw consent | Delete the account. Both consents are needed to hold one |
+| Withdraw consent | Delete the account: both consents are needed to hold one. For a waiting list, the link in every email |
 | Correct data | Email is the only fact held. Changing it is not built: delete and join again |
 
 Deletion is immediate in the live database. Neon keeps a short restore history, so deleted data can still exist there until that window passes. Put the length chosen in the privacy policy.

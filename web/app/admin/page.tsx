@@ -4,22 +4,24 @@ import { users } from "@/db/schema";
 import { listContent } from "@/server/admin/content-status";
 import { adminPage } from "@/server/admin/page";
 import { listFlags } from "@/server/flags";
-import { checkLog, readLog, toSignals } from "@/server/signals/log";
-import { AdminHeader, Table } from "./ui";
+import { checkLog } from "@/server/signals/log";
+import { lastChecked } from "@/server/signals/tracker";
+import { listSignals } from "@/server/signals/view";
+import { AdminHeader, Table, Time } from "./ui";
 
 /** Depends on who is asking, so it is built on every visit. */
 export const instant = false;
 
 export default async function OverviewPage() {
   await adminPage("/admin");
-  const [[{ total }], flags, log, content] = await Promise.all([
+  const [[{ total }], flags, check, { counts }, checkedAt, content] = await Promise.all([
     getDb().select({ total: count() }).from(users),
     listFlags(),
-    readLog(),
+    checkLog(),
+    listSignals({}, { seesAll: true }),
+    lastChecked(),
     listContent(),
   ]);
-  const check = await checkLog(log);
-  const open = toSignals(log).filter((s) => s.status === "open").length;
   const groups = Object.entries(Object.groupBy(content, (p) => `${p.locale} / ${p.type}`));
   const unfinished = content.filter((p) => p.status !== "reviewed");
   return (
@@ -32,8 +34,14 @@ export default async function OverviewPage() {
             <td>{total.toLocaleString("en-IN")}</td>
           </tr>
           <tr>
-            <td>Open calls in the signal log</td>
-            <td>{open}</td>
+            <td>Signals</td>
+            <td>
+              {counts.waiting} waiting, {counts.active} active, {counts.closed} closed
+            </td>
+          </tr>
+          <tr>
+            <td>Signals last compared with the market</td>
+            <td>{checkedAt ? <Time at={checkedAt} /> : "Never"}</td>
           </tr>
           <tr>
             <td>Signal log check</td>
@@ -41,7 +49,7 @@ export default async function OverviewPage() {
           </tr>
           {flags.map((f) => (
             <tr key={f.key}>
-              <td>Flag: {f.key}</td>
+              <td>Switch: {f.key}</td>
               <td>{f.enabled ? "ON" : "Off"}</td>
             </tr>
           ))}

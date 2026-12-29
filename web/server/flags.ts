@@ -2,23 +2,25 @@ import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { featureFlags } from "@/db/schema";
 import { audit } from "./audit";
+import { isLocal } from "./local";
 
-/** Every flag the code knows. All are off unless switched on in the admin panel. */
+/** Every switch the code knows. */
 export const FLAGS = {
-  public_signals: "Shares the signal log publicly. Keep off until a lawyer has cleared it. This is one of two switches: it opens the data at /api/signals, and the public page also needs FEATURE_PUBLIC_SIGNALS=true in the hosting settings, followed by a new build. Turning this one off hides the calls straight away.",
+  public_signals: "Shows signals and results to visitors. This is the only switch. Until you change it, it is on for local work and off on the live site.",
 } as const;
 export type Flag = keyof typeof FLAGS;
 
+/** A switch nobody has touched follows the default: on for local work only. */
 export async function isEnabled(key: Flag): Promise<boolean> {
   const [flag] = await getDb().select({ enabled: featureFlags.enabled }).from(featureFlags).where(eq(featureFlags.key, key));
-  return flag?.enabled === true;
+  return flag?.enabled ?? isLocal();
 }
 
 export async function listFlags() {
   const rows = await getDb().select().from(featureFlags).orderBy(asc(featureFlags.key));
   return (Object.keys(FLAGS) as Flag[]).map((key) => {
     const row = rows.find((r) => r.key === key);
-    return { key, description: FLAGS[key], enabled: row?.enabled === true, updatedAt: row?.updatedAt ?? null };
+    return { key, description: FLAGS[key], enabled: row?.enabled ?? isLocal(), updatedAt: row?.updatedAt ?? null };
   });
 }
 

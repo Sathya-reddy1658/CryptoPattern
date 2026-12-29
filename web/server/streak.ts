@@ -2,7 +2,7 @@ import type { LearningStreak } from "@/lib/contracts";
 
 /*
  * Daily learning streak, in India time.
- * - Finishing a lesson or a quiz counts for the day. The candle game does not.
+ * - Finishing a lesson counts for the day.
  * - A missed day uses one freeze day. Everyone starts with 2, and 7 days in a row earns one back (2 at most).
  * - Missing more days than there are freezes starts a new streak with fresh freezes.
  */

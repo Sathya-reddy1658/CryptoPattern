@@ -7,6 +7,7 @@ import { LABELS, PARTS, stage } from "@/components/stage/stage-state";
 import type { HomeCopy } from "@/lib/ui/home-copy";
 import { seeded } from "@/lib/ui/random";
 import { BEATS, clamp01, HITS, mix, ramp, smooth, storyAt } from "@/lib/ui/trade";
+import { follow, placeOf } from "@/lib/ui/place";
 import { isWide } from "@/lib/ui/wide";
 import { StoryStill } from "./story-still";
 import { useStage } from "./stage-host";
@@ -62,7 +63,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
       const p = stage.story;
       const s = storyAt(p);
       // The last caption stays until the signals heading rises to meet it.
-      const next = (section.getBoundingClientRect().bottom - window.innerHeight * OVERLAP) / window.innerHeight;
+      const next = (placeOf(section).bottom - window.innerHeight * OVERLAP) / window.innerHeight;
       const wide = isWide();
       const leaving = 1 - ramp(next, wide ? 0.5 : 0.2, wide ? 0.66 : 0.32);
       fade(pinned.current, Math.min(clamp01(stage.enter * 1.6), 1 - leaving));
@@ -109,8 +110,10 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
         tape.current.style.backgroundPositionY = `${(-p * 9000).toFixed(0)}px`;
       }
     };
+    const leave = follow(section);
     gsap.ticker.add(tick);
     return () => {
+      leave();
       gsap.ticker.remove(tick);
       drive.scrollTrigger?.kill();
       drive.kill();

@@ -161,4 +161,6 @@ export interface AccountExportResponse {
   /** Signal emails sent, or tried, in the last 30 days. */
   signalEmails: { signalId: string; event: SignalEventKind; sentAt: string | null }[];
   riskSettings: RiskSettings | null;
+  /** Questions asked to the assistant today. The words are never kept. */
+  assistantQuestionsToday: number;
 }

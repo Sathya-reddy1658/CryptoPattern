@@ -1,4 +1,5 @@
 export type * from "./api";
+export type * from "./assistant";
 export type * from "./auth";
 export type * from "./content";
 export type * from "./course";

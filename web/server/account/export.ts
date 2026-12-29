@@ -46,5 +46,7 @@ export async function exportAccount(user: CurrentUser): Promise<AccountExportRes
     alerts,
     signalEmails: emails.map((e) => ({ signalId: e.signalId, event: e.event, sentAt: e.sentAt?.toISOString() ?? null })),
     riskSettings: risk,
+    // Filled in with the assistant itself.
+    assistantQuestionsToday: 0,
   };
 }

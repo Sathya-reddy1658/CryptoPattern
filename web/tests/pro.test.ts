@@ -182,7 +182,12 @@ describe("journal", () => {
     expect(statuses.filter((s) => s === 200)).toHaveLength(20);
     expect(statuses.filter((s) => s === 409)).toHaveLength(6);
     expect(await list(cookie)).toMatchObject({ total: 20, limit: 20, canAdd: false });
-    expect(await codeOf(await save(cookie, { paper: true }))).toEqual([409, "LIMIT_REACHED"]);
+
+    // Paper trades have their own places, and cannot be used to smuggle in a real one.
+    const practice = randomUUID();
+    expect((await save(cookie, { paper: true }, practice)).status).toBe(200);
+    expect(await list(cookie)).toMatchObject({ total: 20, canAdd: false, paper: { total: 1, limit: 200, canAdd: true } });
+    expect(await codeOf(await save(cookie, { paper: false }, practice))).toEqual([409, "LIMIT_REACHED"]);
 
     // Full does not mean frozen.
     const [{ id }] = (await list(cookie)).trades;
@@ -190,6 +195,21 @@ describe("journal", () => {
     expect((await remove(cookie, id)).status).toBe(200);
     expect((await list(cookie)).canAdd).toBe(true);
     expect((await save(cookie)).status).toBe(200);
+  });
+
+  it("holds 200 paper trades, with PRO too", async () => {
+    const cookie = await signIn(emails, "paper@example.com");
+    await grantPro("test", "paper@example.com", null);
+    const userId = await idOf("paper@example.com");
+    await getDb().insert(journalTrades).values(
+      Array.from({ length: 199 }, () => ({ userId, id: randomUUID(), market: "ETH/USDT", direction: "long" as const, entry: "1", openedAt: new Date(0), paper: true })),
+    );
+    expect((await save(cookie, { paper: true })).status).toBe(200);
+    expect(await codeOf(await save(cookie, { paper: true }))).toEqual([409, "LIMIT_REACHED"]);
+    const real = randomUUID();
+    expect((await save(cookie, {}, real)).status).toBe(200);
+    expect(await codeOf(await save(cookie, { paper: true }, real))).toEqual([409, "LIMIT_REACHED"]);
+    expect(await list(cookie)).toMatchObject({ total: 1, limit: null, canAdd: true, paper: { total: 200, canAdd: false } });
   });
 
   it("saves a double tap once, and keeps everything after PRO ends", async () => {
@@ -299,7 +319,8 @@ describe("plan", () => {
     expect(body).toMatchObject({
       price: { currency: "INR", monthly: 499, yearly: 3999, yearlySaving: 1989 },
       paymentsOpen: false,
-      free: { journalTrades: 20, openSignals: 2, breakdowns: 1 },
+      free: { journalTrades: 20, paperJournalTrades: 200, openSignals: 2, breakdowns: 1 },
+      assistant: { guest: 3, free: 5, pro: 50 },
     });
     expect(body.price.yearlySavingRate).toBeCloseTo(0.332, 3);
   });

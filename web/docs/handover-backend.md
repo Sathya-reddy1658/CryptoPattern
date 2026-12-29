@@ -38,6 +38,7 @@ Run it again after any change. It checks every file first and changes nothing if
 
 ### For you to decide
 
+- **Price data licence, most important.** See point 5 under "What you need to do" below.
 - Paper trades count towards the 20 free ones. Say if they should not.
 - The privacy policy must name the journal and account size. Show the lawyer `docs/data-map.md`.
 
@@ -114,7 +115,11 @@ Ask me before any of these if you want help. Each needs your decision or your ac
 2. **Neon** (database). The project `crypto-pattern` was created on 29 December 2026 on your free plan: Singapore (Neon has no region in India), Postgres 16. Its tables are ready. Next: put its *pooled* connection string in Vercel's settings, with `sslmode=require` changed to `sslmode=verify-full`. Reset the database password in Neon first, because the first one was shown in a chat session on this Mac.
 3. **Email.** Approve a Resend account, or name another company. It needs a domain you own. Until then nobody can receive a sign-in code or waiting list email on the live site.
 4. **Vercel plan.** The free plan is only for personal or non-commercial use, says https://vercel.com/legal/terms. This site plans to sell PRO, so expect to need the paid plan, or ask Vercel support first.
-5. **Binance data terms.** Their bulk data site rules out commercial use without a licence. I found no clear rule for the public prices we use. Ask Binance or your lawyer. Changing exchange means rewriting one file, `server/market/exchange.ts`.
+5. **Binance prices need a written licence before the site goes public.** This corrects my earlier note that I found no clear rule. It affects the ticker bar, charts, signal tracking, results and paper trading.
+   - Binance's data FAQ (https://github.com/binance/binance-public-data/blob/master/FAQ.md, read on 29 December 2026) says showing data to customers commercially needs an enterprise licence. A free feature, or a project that has not launched, can still count as commercial if it supports paid memberships. It lists selling signals as outside the personal permission.
+   - That FAQ is about their downloadable files. It says the live prices we use fall under separate "API Market Data Terms". The paper trading session reports that those also allow only non-commercial use. I could not open those terms myself, so have the lawyer read them.
+   - Next step: write to data.licensing@binance.com, or choose a price provider that sells display rights. Changing provider means rewriting `server/market/exchange.ts`, and the paper trading price feed.
+   - Binance also says not to wait until launch if the development is already commercial, so ask before going further with PRO.
 6. **Lawyer.** Show them `docs/data-map.md`, the signals pages before you switch them on, and the results page. Ask in particular about showing results for periods under 12 months, which Indian advertising rules may restrict.
 7. **Google sign-in on the live site** needs the return address `https://YOUR-SITE/api/auth/callback/google` in the Google client.
 

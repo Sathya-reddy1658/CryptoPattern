@@ -10,16 +10,41 @@ import { CandleFace } from "./candle";
 // The panel and its words are only fetched when someone opens it.
 const Panel = dynamic(() => import("./panel").then((m) => m.Panel), { ssr: false });
 
-/** Things the button must never sit on: anything to press or fill in, and the risk text. */
-const KEEP_CLEAR = "[data-keep-clear], main :is(a, button, input, select, textarea, summary), footer :is(a, button)";
+/** Things the button must never sit on, besides words: anything to press or fill in, and the risk text. */
+const KEEP_CLEAR = "[data-keep-clear], a, button, input, select, textarea, summary, label";
+const crosses = (a: DOMRect, b: { left: number; right: number; top: number; bottom: number }) => a.width > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-/** The candle at the bottom left. It steps aside when it would cover something that matters. */
+/** The space the full button takes, in pixels. Matches `.ask-button` in the stylesheet. */
+const FULL = { width: 76, height: 84, edge: 12 };
+
+/** True when words or controls of the page lie under this part of the screen. */
+function taken(area: { left: number; right: number; top: number; bottom: number }): boolean {
+  const seen = new Set<Element>();
+  for (let x = area.left + 2; x < area.right; x += 14)
+    for (let y = area.top + 2; y < area.bottom; y += 10)
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (seen.has(el)) continue;
+        seen.add(el);
+        if (el.closest("[data-ask]")) continue;
+        if (el.closest(KEEP_CLEAR)) return true;
+        for (const node of el.childNodes) {
+          if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+          const words = document.createRange();
+          words.selectNodeContents(node);
+          if ([...words.getClientRects()].some((r) => crosses(r, area))) return true;
+        }
+      }
+  return false;
+}
+
+/** The candle at the bottom right, with its name on it. Where it would cover something, it folds into a slim tab in the page margin. */
 export function Assistant({ locale, words, test }: { locale: Locale; test: boolean; words: { label: string; open: string } }) {
   const [status, setStatus] = useState<AssistantStatusResponse | null>(null);
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   const [near, setNear] = useState(false);
-  const [aside, setAside] = useState(false);
+  /** Null: the full button. A number: the slim tab, this many pixels higher. Infinity: no free place on this screen. */
+  const [tab, setTab] = useState<number | null>(null);
   const [focus, setFocus] = useState("");
   const button = useRef<HTMLButtonElement>(null);
   const { signedIn, pro } = accountStore.use();
@@ -41,16 +66,16 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
     let wait = 0;
     const look = () => {
       wait = 0;
-      const b = button.current?.getBoundingClientRect();
+      const b = button.current;
       if (!b) return;
-      // The button slides out to the left, so measure where it stands, not where it is.
-      const left = 0;
-      const right = 12 + b.width;
-      const hit = [...document.querySelectorAll(KEEP_CLEAR)].some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.left < right && r.right > left && r.top < b.bottom + 6 && r.bottom > b.top - 6;
-      });
-      setAside(hit);
+      // Measured for the full button, also while it is folded into the tab.
+      const right = document.documentElement.clientWidth;
+      const wide = window.innerWidth >= 1024;
+      const bottom = window.innerHeight - parseFloat(getComputedStyle(b).bottom);
+      if (!taken({ left: right - FULL.edge - FULL.width - 6, right, top: bottom - FULL.height - 6, bottom: bottom + 6 })) return setTab(null);
+      const [width, height] = wide ? [38, 116] : [19, 92];
+      for (let up = 0; bottom - up - height > 90; up += 28) if (!taken({ left: right - width, right, top: bottom - up - height, bottom: bottom - up })) return setTab(up);
+      setTab(Infinity);
     };
     const soon = () => {
       if (!wait) wait = window.setTimeout(look, 120);
@@ -75,6 +100,7 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
         <button
           ref={button}
           type="button"
+          data-ask
           aria-label={words.open}
           aria-haspopup="dialog"
           onPointerEnter={() => setNear(true)}
@@ -86,12 +112,11 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
             setUsed(true);
             setOpen(true);
           }}
-          className={`fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] left-3 z-40 flex min-h-14 items-center border border-gold/60 bg-[#14100a] px-2.5 py-1 text-base font-semibold shadow-[0_10px_34px_#000] transition-[translate,opacity] duration-300 lg:bottom-5 ${aside && !near ? "pointer-events-none -translate-x-[130%] opacity-0" : ""}`}
+          className={`ask-button ${tab === null ? "" : "ask-tab"} ${tab === Infinity && !near ? "ask-none" : ""}`}
+          style={tab && tab !== Infinity ? { translate: `0 ${-tab}px` } : undefined}
         >
-          <CandleFace awake={near} className="h-11 w-8" />
-          <span aria-hidden className={`overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-300 ${near ? "max-w-24 pl-2 pr-1.5" : "max-w-0"}`}>
-            {words.label}
-          </span>
+          <CandleFace awake={near} className="ask-face" />
+          <span aria-hidden>{words.label}</span>
         </button>
       )}
       {used && (

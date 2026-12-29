@@ -62,3 +62,17 @@ Read on 29 December 2026. Check them again on launch day.
 3. **Under 18s.** Guests also confirm that they are 18 or older, in the same tap as the notice before the first question. This is a statement by the visitor, not a check. Ask the lawyer whether it is enough. The server refuses a guest's question without it, and the guest cookie remembers the answer.
 4. **The model.** The plan uses Claude Haiku 5.5. Some other Claude models have their own data rules, so check again if the model changes.
 5. **Journal and distress messages** can reveal money trouble or health. Ask the lawyer what that changes.
+
+# Draft: live prices
+
+Same status: **a draft for the owner and a lawyer, not live.** Needed before the public can open a page with live prices, with or without the assistant. Checked by the paper trading session: see its rows in `docs/data-map.md`.
+
+> ### Live prices
+>
+> On pages with live prices, your browser connects directly to the crypto exchange Binance, or to Bybit when Binance cannot be reached. They can see your network address, your browser type and which coins you look at, even if you have no account here. We do not send them your name, email, account or trades. If you have used their websites before, your browser may also send them cookies they set then.
+
+Hinglish:
+
+> ### Live price
+>
+> Jin page par live price hota hai, wahan tumhara browser seedha Binance se judta hai, ya Bybit se jab Binance na mile. Unhe tumhara network address, browser ka type, aur tum kaunse coin dekh rahe ho, yeh dikh sakta hai, chahe yahan tumhara account na ho. Hum unhe tumhara naam, email, account ya trades nahi bhejte. Agar tum unki website pehle use kar chuke ho, to browser unki purani cookies bhi bhej sakta hai.

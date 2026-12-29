@@ -6,7 +6,7 @@ On branch `backend`, on this Mac only. **Not pushed, not merged into `main`, not
 
 | Item | Status |
 |---|---|
-| Assistant: Claude Haiku 5.5, search of our own lessons, calculators | **Done, and asked the real model.** Last run 69 of 69 right, the run beside it 68. Five runs cost $0.0657. Answers: `docs/assistant-check.md`. Still off for visitors |
+| Assistant: Claude Haiku 5.5, search of our own lessons, calculators | **Done, and asked the real model.** The last four runs passed all 69 checks, but reading them still found a wrong sentence now and then. Eight runs cost $0.1096. Answers: `docs/assistant-check.md`. Still off for visitors |
 | 69 test questions in both languages | **Ready.** All pass with a pretend model that misbehaves on purpose. The real run costs money, so it waits for your yes |
 | Notice and 18+ before the first question | **Done.** The server refuses questions without it, from guests too |
 | Limits: guests 3, free 5, PRO 50 a day | **Done.** Back at midnight, India time |
@@ -41,7 +41,7 @@ It reads only the key from that file, uses its own temporary database, stops at 
 
 ### What was checked
 
-355 automated tests, type check, lint and the production build pass. On a running build I went through the notice, the 18+ step, an answer in pieces and a refusal, with the pretend model. 29 faults were added on purpose: the tests caught 26, and all 29 after I closed the gaps. After the search changes all 33 (4 new) were caught. The key's name and the assistant's instructions are in no file sent to browsers.
+358 automated tests, type check, lint and the production build pass. On a running build I went through the notice, the 18+ step, an answer in pieces and a refusal, with the pretend model. 29 faults were added on purpose: the tests caught 26, and all 29 after I closed the gaps. After the later changes all 37 were caught. The key's name and the assistant's instructions are in no file sent to browsers.
 
 ### Before visitors can use it
 

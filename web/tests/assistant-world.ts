@@ -64,7 +64,7 @@ export function createWorld() {
     const at = new Date(Date.now() - 3_600_000);
     const expiresAt = new Date(Date.now() + 5 * 86_400_000).toISOString();
     const ids = [randomUUID(), randomUUID(), randomUUID()];
-    for (const id of ids) await createSignal("test", id, { ...LONG, expiresAt, ...(id === ids[2] && { entry: SECRET_ENTRY }) }, at);
+    for (const id of ids) await createSignal("test", id, { ...LONG, reason: "Price closed above its last high. The stop sits under the last low, because below it the idea is wrong.", expiresAt, ...(id === ids[2] && { entry: SECRET_ENTRY }) }, at);
     [world.open, , world.locked] = ids;
     const [en, hinglish] = (["en", "hinglish"] as const).map((locale) => ({
       slug: "perpetuals-and-funding",

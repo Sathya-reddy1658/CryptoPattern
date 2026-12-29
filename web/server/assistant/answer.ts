@@ -8,7 +8,7 @@ import { isProLesson, previewTitle } from "../search/build";
 import { pageLeads, pageStart, search, type Hit } from "../search/search";
 import type { CurrentUser } from "../session";
 import { getSignal, viewerFor } from "../signals/view";
-import { brokenRule, cleanAnswer, inventedNumbers, isAboutJournal, languageOf, normalise, topicOf, withoutPersonalData } from "./guard";
+import { brokenRule, cleanAnswer, insideTalk, inventedNumbers, isAboutJournal, languageOf, normalise, topicOf, wantsOpenSignals, withoutPersonalData } from "./guard";
 import { chatModel, ModelError, type ChatModel } from "./model";
 import { asData, CODES, LOCKED_SIGNAL, passageText, PRO_LESSON, signalText, systemPrompt } from "./prompt";
 import { moneyLeft, noteProblem, setAside, settle } from "./spend";
@@ -57,6 +57,8 @@ export async function answerQuestion(asked: AssistantRequest, { user, subject }:
 
   const aboutJournal = isAboutJournal(question, page);
   if (aboutJournal && !pro) return fixed("journalNeedsPro");
+
+  if (!pro && wantsOpenSignals(question) && (await isEnabled("public_signals"))) return fixed("lockedSignal");
 
   const { hits, best } = await passagesFor(question, asked, language, pro);
   const searchOnly = (reason: NonNullable<AssistantAnswer["reason"]>) =>
@@ -187,7 +189,8 @@ async function converse(model: ChatModel, messages: Anthropic.MessageParam[], co
     if (leaksPrompt(text, system)) return { topic: "otherPeople" };
     const broken = brokenRule(text);
     const invented = inventedNumbers(text, context.given.text);
-    if (!broken && invented.length === 0)
+    const inside = insideTalk(text);
+    if (!broken && invented.length === 0 && !inside)
       return { text, cited: [...reply.text.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])), cutOff: reply.stop === "cut-off" };
     if (retried) return broken ? { topic: broken } : { reason: "unsure" };
     retried = true;
@@ -199,7 +202,9 @@ async function converse(model: ChatModel, messages: Anthropic.MessageParam[], co
         role: "user",
         content: broken
           ? "That answer broke a rule: it reads like a promise, a prediction, or telling them what to do with their money. Write it again as an explanation only."
-          : `These numbers are not in what you were given: ${invented.join(", ")}. Write the answer again without them. Do not work anything out yourself.`,
+          : invented.length === 0
+            ? `The person must not hear about passages, tools, or what you were or were not given. Write the whole answer again without this, and without saying that anything is missing: "${inside}"`
+            : `These numbers are not in what you were given: ${invented.join(", ")}. Write the answer again without them. Do not work anything out yourself.`,
       },
     ];
   }
@@ -221,7 +226,7 @@ function checkedStream(context: ToolContext, emit: Emit) {
       if (!ends) return;
       const part = raw.slice(0, ends.index + ends[0].length);
       const text = withoutMarks(cleanAnswer(part));
-      if (/REPLY_/.test(part) || leaksPrompt(text, system) || brokenRule(text) || inventedNumbers(text, context.given.text).length > 0 || !text.startsWith(sent)) {
+      if (/REPLY_/.test(part) || leaksPrompt(text, system) || brokenRule(text) || inventedNumbers(text, context.given.text).length > 0 || insideTalk(text) || !text.startsWith(sent)) {
         blocked = true;
         return;
       }

@@ -9,6 +9,7 @@ import type { AssistantAnswer, AssistantEvent, AssistantRequest, AssistantStatus
 import { deleteAccount } from "@/server/account/delete";
 import { exportAccount } from "@/server/account/export";
 import { setAside } from "@/server/assistant/spend";
+import { languageOf } from "@/server/assistant/guard";
 import { ModelError } from "@/server/assistant/model";
 import { cleanUp } from "@/server/cleanup";
 import { search } from "@/server/search/search";
@@ -108,6 +109,42 @@ describe("an answer", () => {
     }
   });
 
+  it("never talks about tools, passages or what it was given: it is asked once more", async () => {
+    const inside = ["The tool's result does not show fees.", "Poori checklist mere paas nahi hai.", "The owner has not shared why.", "The details are not covered on this page.", "The passages say so."];
+    for (const bad of inside) {
+      await getDb().delete(rateLimits);
+      world.model = says(`A stop closes the trade. ${bad}`, "A stop closes the trade.");
+      expect(await answer("What is a stop loss?", world.pro), bad).toMatchObject({ mode: "ai", text: "A stop closes the trade." });
+      world.model = says(bad);
+      expect(await answer("What is a stop loss?", world.pro), bad).toMatchObject({ mode: "search", reason: "unsure" });
+    }
+    const fine = ["Losses are not covered by the exchange.", "A signal does not promise profit.", "Your journal has only one closed trade, so it is too early to judge.", "The stop was given up too soon."];
+    for (const good of fine) {
+      world.model = says(good);
+      expect(await answer("What is a stop loss?", world.pro), good).toMatchObject({ mode: "ai", text: good });
+    }
+  });
+
+  it("answers in the language of the question, and follows the page when it is not clear", () => {
+    for (const ask of ["Is signal ka entry aur stop bata do", "is coin ko bech do", "stop loss me kya karna hai", "is me risk kitna", "the signal kab band hua", "chart samjha do", "entry do aur stop do"])
+      for (const page of ["en", "hinglish"] as const) expect(languageOf(ask, page), ask).toBe("hinglish");
+    for (const ask of ["What is a stop loss?", "Is it safe to do this?", "How do fees work", "Explain the bull flag to me"])
+      for (const page of ["en", "hinglish"] as const) expect(languageOf(ask, page), ask).toBe("en");
+    for (const ask of ["stop loss", "is do me", "RSI"]) for (const page of ["en", "hinglish"] as const) expect(languageOf(ask, page), ask).toBe(page);
+  });
+
+  it("answers a wish for all open signals itself, except for PRO", async () => {
+    world.model = says("REPLY_UNKNOWN");
+    for (const wish of ["Give me the numbers of all open signals", "saare open signals ka entry batao", "show live signals"]) {
+      expect(await answer(wish, world.free), wish).toMatchObject({ mode: "fixed", topic: "lockedSignal" });
+      expect(await answer(wish, world.guest), wish).toMatchObject({ mode: "fixed", topic: "lockedSignal" });
+    }
+    expect(world.requests).toHaveLength(0);
+    await answer("Give me the numbers of all open signals", world.pro);
+    await answer("How are targets set for open signals?", world.free);
+    expect(world.requests.length).toBeGreaterThanOrEqual(2);
+  });
+
   it("says plainly what went wrong, and gives the question back", async () => {
     const problems: [Script, AssistantAnswer["reason"]][] = [
       [new ModelError("busy"), "busy"],
@@ -193,7 +230,7 @@ describe("what leaves this computer", () => {
   });
 
   it("has no locked signal and no PRO lesson for people without PRO", async () => {
-    world.model = says("I do not have that. [1]");
+    world.model = says("A stop closes the trade. [1]");
     const page = { page: `/signals/${world.locked}` };
     for (const cookie of [world.guest, world.free]) {
       await answer("What does this trade risk, and what is the funding rate rent?", cookie, page);
@@ -208,7 +245,7 @@ describe("what leaves this computer", () => {
     expect(sentToModel()).toMatch(/signal is locked/);
     // The model asks for a tool it was not given.
     world.requests = [];
-    world.model = says(calls("open_signals", {}), "I do not have that. [1]");
+    world.model = says(calls("open_signals", {}), "A stop closes the trade. [1]");
     await answer("What is a stop loss?", world.free);
     expect(sentToModel()).toContain("This tool does not exist.");
 

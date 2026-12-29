@@ -60,31 +60,35 @@
   letter-spacing: 0;
   color: var(--room-2);
 }
+.says {
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.18;
+}
+.numbers {
+  margin-top: 1rem;
+}
+.numbers summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  align-content: center;
+  font-weight: 650;
+  color: var(--room-2);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
 .step-name {
   font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.9rem);
 }
 /* It explains the volume bars, which only the moving drawing has. */
-.stage:not([data-live]) .stage-flow {
+.stage:not([data-live]) .chapter:has(> .chapter-card > .stage-flow) {
   display: none;
 }
 .still-fork {
   position: relative;
   height: 22rem;
   margin-top: 1.5rem;
-}
-.split {
-  position: relative;
-  display: flex;
-  height: 1.6rem;
-  margin-top: 1rem;
-}
-.split i {
-  position: absolute;
-  inset-block: -0.4rem;
-  width: 3px;
-  margin-left: -1.5px;
-  background: var(--gold);
-  box-shadow: 0 0 10px var(--gold);
 }
 .stage-switch {
   position: absolute;
@@ -175,6 +179,19 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* A thread from the name to the thing it names. */
+.stage-pins [data-lift="-1"]::after,
+.stage-pins [data-lift="1"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: 20px;
+  border-left: 2px solid currentColor;
+}
+.stage-pins [data-lift="1"]::after {
+  top: -20px;
+}
 .stage-pins span {
   position: absolute;
   left: 0;
@@ -218,6 +235,42 @@
   bottom: 0.35rem;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+/* One result: the likely range as a band, the tested rate as a dot, random entries as the gold line. */
+.gauge {
+  position: relative;
+  display: block;
+  height: 1.1rem;
+  background: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)) 0 50% / 100% 2px no-repeat;
+}
+.gauge-band {
+  position: absolute;
+  inset-block: 0.3rem;
+  min-width: 2px;
+  background: rgb(195 179 255 / 0.42);
+  transition: left 0.35s, right 0.35s;
+}
+.gauge-gold {
+  position: absolute;
+  inset-block: -0.1rem;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+.gauge-dot {
+  position: absolute;
+  top: 0.2rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: -0.35rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--night);
+  transition: left 0.35s;
+}
+.gauge[data-few] :is(.gauge-dot, .gauge-band) {
+  opacity: 0.5;
 }
 
 .proof {
@@ -345,8 +398,7 @@
     inset: 5rem 1.25rem auto;
     font-size: 0.9375rem;
   }
-  .stage-note,
-  .fork-name {
+  .stage-note {
     display: none;
   }
   .onward-shape {

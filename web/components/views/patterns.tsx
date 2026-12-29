@@ -25,11 +25,17 @@ export function PatternsView({ locale }: { locale: Locale }) {
       <JsonLd data={hubBreadcrumbData(locale, "patterns")} />
       <Sky
         stars={stars}
-        words={{ ...m, ...w, search: p.search, few: p.page.tooFew, casesLabel: p.page.cases, workedLabel: p.page.worked, failedLabel: p.page.failed, average: p.page.average }}
+        words={{ ...w, search: p.search, none: m.none, direction: m.direction, kind: m.kind, casesLabel: p.page.cases, workedLabel: p.page.worked, failedLabel: p.page.failed, average: p.page.average }}
         head={
           <>
-            <BigTitle as="h1" id="patterns-title" text={w.title} className="sphere-title" />
-            <p className="lead mx-auto mt-4 max-w-[58ch]">{w.titleText}</p>
+            <BigTitle as="h1" id="patterns-title" text={w.title} className="one-title" />
+            <p className="lead mt-3 max-w-[40ch] md:mt-5">{w.titleText}</p>
+          </>
+        }
+        wallHead={
+          <>
+            <BigTitle id="wall-title" text={w.wallTitle} className="sphere-title" />
+            <p className="lead mx-auto mt-4 max-w-[58ch]">{w.wallText}</p>
           </>
         }
         skyHead={
@@ -48,7 +54,7 @@ export function PatternsView({ locale }: { locale: Locale }) {
               {m.survived}
             </Link>
             <p className="mt-3 text-muted">
-              {p.page.period} {w.faint} {w.rangeHelp}
+              {p.page.period} {w.faint}
             </p>
           </div>
         </section>

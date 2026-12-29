@@ -61,11 +61,15 @@ export function inWall(t: Target, i: number, room: Room, turning: Turning, eye: 
   t.wall = { ry: -Math.atan2(Math.sin(a), Math.cos(a)), rx: -b, lean: -d };
 }
 
+/** The first six cards fill the first two columns; from here both are in view. */
+const FRONT = -16;
+
 /** Turns the wall: it drifts, follows the finger, and brings a card to the front. */
 export function useWall(root: RefObject<HTMLElement | null>, count: number) {
   const drum = useRef<HTMLDivElement>(null);
-  const state = useRef<Turning>({ at: 0, dive: 1 });
-  const hand = useRef({ pace: 0, goal: null as number | null, held: false, x: 0, begun: 0, touched: false });
+  const state = useRef<Turning>({ at: FRONT, dive: 1 });
+  /** While the first six are lit it only looks around them; otherwise it drifts. */
+  const hand = useRef({ calm: true, pace: 0, goal: null as number | null, held: false, x: 0, begun: 0, touched: false });
   const moving = useMotionAllowed();
 
   useEffect(() => {
@@ -85,7 +89,7 @@ export function useWall(root: RefObject<HTMLElement | null>, count: number) {
         s.at += h.pace * step;
         h.pace *= Math.pow(0.94, step);
         // It drifts until someone takes hold of it.
-        if (!h.touched && moving) s.at -= 0.045 * step;
+        if (!h.touched && moving) s.at = h.calm ? FRONT + Math.sin(time / 2600) * 4 : s.at - 0.045 * step;
       }
       const { top, height } = host.getBoundingClientRect();
       const screen = window.innerHeight;
@@ -105,6 +109,11 @@ export function useWall(root: RefObject<HTMLElement | null>, count: number) {
   }, [root, moving]);
 
   const wall = {
+    /** The first six in front, or the whole wall moving again. */
+    rest(calm: boolean) {
+      const h = hand.current;
+      Object.assign(h, { calm, touched: calm, pace: 0, goal: calm ? FRONT : null });
+    },
     /** Brings the wall fully onto the screen, so what was pulled out can be seen. */
     show() {
       const el = root.current?.querySelector("[data-wall]");

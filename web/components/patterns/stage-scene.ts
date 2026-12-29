@@ -9,14 +9,19 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const soft = (t: number) => t * t * (3 - 2 * t);
 const FOV = 30;
 
+/** The whole shape, the road and the volume come before the first part. */
+const FIRST_PART = 3;
+
 /** One moment of the page. Between two moments everything is blended by the scroll. */
 interface Pose {
   head: number;
-  levels: number;
-  fork: number;
+  entry: number;
+  target: number;
+  stop: number;
+  /** The two endings: how far each has run. */
+  win: number;
+  lose: number;
   burst: number;
-  gold: number;
-  labels: number;
   tide: number;
   yaw: number;
   pitch: number;
@@ -34,7 +39,6 @@ export interface StagePins {
   failed: HTMLElement;
   chance: HTMLElement;
 }
-export type Fate = "both" | "works" | "fails";
 
 const blockVertex = /* glsl */ `
   attribute vec3 aAt, aSize, aTint, aMix; // heat, seen, tilt
@@ -134,9 +138,10 @@ export class StageScene {
   private calmTide = 0;
   private pull = { yaw: 0, held: false };
   private lean = { x: 0, y: 0 };
-  private shares = { good: 1, bad: 1 };
+  private gold = 0;
   private readonly point = new Vector3();
-  fate: Fate = "both";
+  /** The reader has opened the numbers. */
+  numbers = false;
   /** Pointer from -1 to 1. */
   aim = { x: 0, y: 0 };
   /** Buyers above zero, sellers below. Read by the page after each frame. */
@@ -230,32 +235,43 @@ export class StageScene {
     };
     // On a phone the picture has the room between the menu and the card, which is less for a long chapter.
     const area = (step: number, right = 0.95, gap = 0.07): Pose["area"] => (wide ? [this.text + 0.03, Math.min(right, 0.95), 0.17, 0.84] : [0.05, right, 0.17, Math.max(0.3, (this.edges[step] ?? 0.5) - gap)]);
-    const base = { levels: 0, fork: 0, burst: 0, gold: 0, labels: 0, tide: 0 };
+    const base = { entry: 0, target: 0, stop: 0, win: 0, lose: 0, burst: 0, tide: 0 };
     const [l0, h0] = tops(0, n);
     const all: Pose["view"] = [-0.6, n - 0.4, l0, h0];
     // On a phone a long pattern would be a thread, so the camera walks along with it and steps back at the end.
     const reach = wide ? Math.max(15, n * 0.62) : Math.min(n, 17);
-    const near = (at: number): Pose["view"] => {
-      const right = clamp(at + reach * 0.3, reach - 0.6, n + 0.5);
-      const left = right - reach;
+    const near = (at: number, across = reach): Pose["view"] => {
+      const right = clamp(at + across * 0.3, across - 0.6, n + 0.5);
+      // Room for the nearest candle, which looks larger when it is close by.
+      const left = right - across - (across < reach ? 1.2 : 0);
       const [a, b] = tops(Math.floor(left), Math.ceil(at) + 1);
       // Room below the price for what was bought and sold in each candle.
       return [left, right, a - (b - a) * FLOOR, b];
     };
     const { stop, target } = data.levels;
     const road = data.start;
+    // Close by at first, so the first few candles and their volume are large.
+    const first = Math.min(reach, Math.max(8, road + 3));
     const [lowest, highest] = [Math.min(this.y(stop), this.y(target), l0), Math.max(this.y(stop), this.y(target), h0)];
     const poses: Pose[] = [
-      { ...base, head: n, gold: 1, yaw: -0.5, pitch: 0.16, view: all, area: wide ? [Math.min(0.58, this.title + 0.02), 0.96, 0.16, 0.8] : [0.06, 0.94, clamp((this.edges[0] ?? 0.45) + 0.06, 0.4, 0.7), 0.87] },
-      { ...base, head: road, tide: 0.6, yaw: -0.62, pitch: 0.2, view: near(road + 2), area: area(1) },
+      { ...base, head: n, yaw: -0.5, pitch: 0.16, view: all, area: wide ? [Math.min(0.58, this.title + 0.02), 0.96, 0.16, 0.8] : [0.06, 0.94, clamp((this.edges[0] ?? 0.45) + 0.06, 0.4, 0.7), 0.87] },
+      { ...base, head: road, yaw: -0.62, pitch: 0.2, view: near(road + 2, first), area: area(1) },
+      { ...base, head: Math.min(n, Math.max(road, 4)), tide: 1, yaw: -0.2, pitch: 0.12, view: near(road + 2, first), area: area(2) },
     ];
-    data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, labels: 1, tide: 1, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: area(i + 2) }));
+    data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, tide: n > 16 ? 1 : 0, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: area(i + 3) }));
     const next = poses.length;
     const from = Math.max(0, n - Math.max(14, n * (wide ? 0.6 : 0.4)));
-    poses.push({ ...base, head: n, labels: wide ? 1 : 0, levels: 1, yaw: -0.3, pitch: 0.1, view: [wide ? -0.6 : from, n + 9, lowest, highest], area: area(next, 0.9, 0.03) });
-    poses.push({ ...base, head: n, levels: 1, fork: 1, yaw: -0.74, pitch: 0.24, view: [Math.max(from, n - 13), n + 13, lowest, highest], area: area(next + 1, wide ? 0.86 : 0.82) });
+    const prices: Pick<Pose, "head" | "view"> = { head: n, view: [Math.max(from, n - 13), n + 13, lowest, highest] };
+    const right = wide ? 0.86 : 0.82;
+    poses.push({ ...base, ...prices, entry: 1, yaw: -0.2, pitch: 0.05, area: area(next, right, 0.03) });
+    poses.push({ ...base, ...prices, entry: 1, target: 1, win: 1, yaw: -0.3, pitch: 0.06, area: area(next + 1, right) });
+    // Closer, and almost straight on: the price has to be seen touching the red line.
+    const [stopY, entryY] = [this.y(stop), this.y(data.levels.entry)];
+    const [c0, c1] = tops(n - 3, n);
+    const edge = [stopY - (entryY - stopY) * 0.35, entryY + (entryY - stopY) * 1.5, c0, c1];
+    poses.push({ ...base, ...prices, view: [Math.max(0, n - 9), n + 13, Math.min(...edge), Math.max(...edge)], entry: 1, target: 1, stop: 1, win: 1, lose: 1, yaw: -0.2, pitch: 0.03, area: area(next + 2, right) });
     const { width, height, x, y } = this.tower;
-    poses.push({ ...base, head: n, burst: 1, gold: 1, yaw: -0.42, pitch: 0.08, view: [x - width / 2 - 1, x + width / 2 + 1, y - height / 2, y + height / 2], area: wide ? [this.text + 175 / this.width, 0.86, 0.12, 0.88] : [0.2, 0.74, 0.13, Math.max(0.3, (this.edges[next + 2] ?? 0.46) - 0.04)] });
+    poses.push({ ...base, head: n, burst: 1, yaw: -0.42, pitch: 0.08, view: [x - width / 2 - 1, x + width / 2 + 1, y - height / 2, y + height / 2], area: wide ? [this.text + 175 / this.width, 0.86, 0.12, 0.88] : [0.2, 0.74, 0.13, Math.max(0.3, (this.edges[next + 3] ?? 0.46) - 0.04)] });
     this.poses = poses;
   }
 
@@ -304,7 +320,7 @@ export class StageScene {
     const raw = clamp(this.at - k);
     // The middle of a chapter rests, so its words and its picture belong together.
     const t = soft(clamp((raw - 0.12) / 0.76));
-    const now = (key: "head" | "levels" | "fork" | "burst" | "gold" | "labels" | "tide" | "yaw" | "pitch") => mix(a[key], b[key], t);
+    const now = (key: "head" | "entry" | "target" | "stop" | "win" | "lose" | "burst" | "tide" | "yaw" | "pitch") => mix(a[key], b[key], t);
     const four = (key: "view" | "area") => a[key].map((v, i) => mix(v, b[key][i], t));
 
     const { data, candles } = this;
@@ -343,35 +359,26 @@ export class StageScene {
       this.put((x1 + ex) / 2, (ya + ey) / 2, 0, Math.hypot(ex - x1, ey - ya), 0.09, deep * 2.4, TONES.room, 0, shown > 0 ? whole * 0.9 : 0, Math.atan2(yb - ya, x2 - x1));
     }
 
-    const levels = now("levels") * whole;
-    const fork = now("fork");
-    const long = 9 + fork * 4;
-    (["target", "entry", "stop"] as const).forEach((name, i) => {
-      const grown = soft(clamp(levels * 1.8 - i * 0.35));
-      this.put(n - 1 + (long * grown) / 2, this.y(data.levels[name]), 0, long * grown, 0.13, 1.3 + fork * 0.5, name === "target" ? TONES.up : name === "entry" ? TONES.gold : TONES.down, 0, grown > 0.01 ? 0.92 : 0);
-    });
+    const long = 13;
+    for (const name of ["target", "entry", "stop"] as const) {
+      const grown = soft(clamp(now(name) * 1.4)) * whole;
+      this.put(n - 1 + (long * grown) / 2, this.y(data.levels[name]), 0, long * grown, 0.13, 1.6, name === "target" ? TONES.up : name === "entry" ? TONES.gold : TONES.down, 0, grown > 0.01 ? 0.92 : 0);
+    }
     const ease = 1 - Math.exp(-delta * 6);
-    this.shares.good += ((this.fate === "fails" ? 0.08 : 1) - this.shares.good) * ease;
-    this.shares.bad += ((this.fate === "works" ? 0.08 : 1) - this.shares.bad) * ease;
+    const [win, lose] = [now("win"), now("lose")];
+    // While the bad ending runs, the good one steps back.
     const runs = [
-      [this.good, 1, this.shares.good],
-      [this.bad, -1, this.shares.bad],
+      [this.good, 1, win, 1 - lose * 0.95],
+      [this.bad, -1, lose, 1],
     ] as const;
-    for (const [road, side, share] of runs) road.forEach((c, i) => void this.candle(c, n + i, side * (0.8 + i * 0.55), clamp(fork * (road.length + 1) - i), whole * share, 0.4));
+    for (const [road, side, run, share] of runs) road.forEach((c, i) => void this.candle(c, n + i, side > 0 ? 0.8 + i * 0.55 : -0.2, clamp(run * (road.length + 1) - i), whole * share, 0.4));
 
-    // The gold line of chance. Under the whole shape it lies as far away as the result was from chance; in the wall it marks the score.
-    const gold = now("gold");
+    // The gold line of random entries marks its score in the wall of cases, once the reader asks for the numbers.
     const { tower } = this;
-    const points = (data.worked / data.cases - data.chance) * 100;
-    const [l, r, lo, hi] = this.poses[0].view;
-    const horizon = (lo + hi) / 2 - (points / 22) * (hi - lo);
+    this.gold += ((this.numbers ? 1 : 0) - this.gold) * ease;
+    const gold = this.gold * clamp((burst - 0.55) / 0.35);
     const mark = tower.y - tower.height / 2 + data.chance * tower.height;
-    const inWall = burst > 0.001;
-    const goldWide = inWall ? tower.width * 1.35 + 2 : (r - l) * 5 * gold;
-    // Beside the words on a wide screen, never through them.
-    const goldAt = this.width >= 900 ? l - 0.4 + goldWide / 2 : (l + r) / 2;
-    const goldSeen = inWall ? clamp((burst - 0.55) / 0.35) : gold > 0.02 ? gold : 0;
-    this.put(inWall ? tower.x : goldAt, inWall ? mark : horizon, 0, goldWide, inWall ? tower.height * 0.012 : 0.09, inWall ? tower.height * 0.22 : 0.5, TONES.gold, 0.25, goldSeen);
+    this.put(tower.x, mark, 0, (tower.width * 1.35 + 2) * gold, tower.height * 0.012, tower.height * 0.22, TONES.gold, 0.25, gold > 0.02 ? gold : 0);
 
     // Buyers stream up, sellers press down, around the candle that is forming.
     this.calmTide += (clamp(tide, -1, 1) - this.calmTide) * ease;
@@ -390,42 +397,18 @@ export class StageScene {
     this.look(four("view"), four("area"), now("yaw"), now("pitch"), delta);
     this.renderer.render(this.scene, this.camera);
 
-    const labels = now("labels") * whole;
-    // The newest name comes first. An older one that would lie under it stays away.
-    const taken: number[][] = [];
-    let i = this.pins.parts.length;
-    for (const part of [...data.parts].reverse()) {
+    // One name at a time: the one the reader is at.
+    const near = (step: number) => clamp(1.7 - Math.abs(this.at - step) * 2.6) * whole;
+    data.parts.forEach((part, i) => {
       const c = candles[part.at];
-      const seen = clamp((head - part.at - 0.3) * 2) * labels;
-      for (const { below } of [...part.labels].reverse()) {
-        const el = this.pins.parts[--i];
-        const box = this.pin(el, part.at, this.y(below ? c.low : c.high), below ? 1 : -1, seen);
-        if (!box) continue;
-        if (taken.some((t) => box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) el.style.opacity = "0";
-        else if (seen > 0.3) taken.push(box);
-      }
-    }
-    const far = n - 1 + long;
-    // Prices that lie close together would write over each other, so their names keep apart.
-    const names = (["target", "entry", "stop"] as const).map((name, i) => ({ el: this.pins[name], box: this.pin(this.pins[name], far, this.y(data.levels[name]), 0, clamp(levels * 2 - 0.6 - i * 0.2)) })).filter((x) => x.box !== null);
-    names.sort((a, b) => a.box![1] - b.box![1]);
-    const middle = names.findIndex((x) => x.el === this.pins.entry);
-    names.forEach(({ el, box }, i) => {
-      const gap = i === middle || middle < 0 ? 0 : box![1] - names[middle].box![1];
-      const tall = box![3] - box![1];
-      el.style.translate = Math.abs(gap) < tall && gap ? `0 ${(Math.sign(gap) * (tall - Math.abs(gap))).toFixed(1)}px` : "";
+      this.pin(this.pins.parts[i], part.at, this.y(part.price ?? (part.below ? c.low : c.high)), part.below ? 1 : -1, near(i + FIRST_PART));
     });
+    (["entry", "target", "stop"] as const).forEach((name, i) => void this.pin(this.pins[name], n - 1 + long, this.y(data.levels[name]), name === "entry" ? 0 : (name === "target") === data.levels.target > data.levels.entry ? -1 : 1, near(i + FIRST_PART + data.parts.length)));
     const settled = clamp((burst - 0.8) * 6);
     const [side, foot] = [tower.x + tower.width / 2, tower.y - tower.height / 2];
     this.pin(this.pins.worked, side, foot + (data.worked / data.cases) * tower.height * 0.5, 0, settled, 1);
     this.pin(this.pins.failed, side, foot + (1 - data.failed / data.cases / 2) * tower.height, 0, settled, 1);
-    if (inWall) this.pin(this.pins.chance, tower.x - tower.width / 2 - tower.width * 0.12, mark, -1, settled, -1);
-    else {
-      // The word stands at the end of the line with the most air.
-      const air = (c: Ohlc) => Math.abs(this.y((c.high + c.low) / 2) - horizon);
-      const left = air(candles[0]) > air(candles[n - 1]);
-      this.pin(this.pins.chance, left ? l + 1 : r, horizon, this.y(candles[left ? 0 : n - 1].low) > horizon ? 1 : -1, gold);
-    }
+    this.pin(this.pins.chance, tower.x - tower.width / 2 - tower.width * 0.12, mark, -1, settled * gold, -1);
     this.pace(delta);
   }
 
@@ -484,7 +467,8 @@ export class StageScene {
     }
     const [w, h] = [el.offsetWidth, el.offsetHeight];
     const left = clamp((this.point.x * 0.5 + 0.5) * this.width - w / 2 + side * (w / 2 + 10), 6, this.width - w - 6);
-    const top = clamp((0.5 - this.point.y * 0.5) * this.height - h / 2 + lift * (h / 2 + 12), 72, this.height - h - 6);
+    const top = clamp((0.5 - this.point.y * 0.5) * this.height - h / 2 + lift * (h / 2 + 26), 72, this.height - h - 6);
+    el.dataset.lift = String(lift);
     el.style.transform = `translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)`;
     return [left, top, left + w, top + h];
   }

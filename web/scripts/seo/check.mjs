@@ -120,7 +120,9 @@ async function crawl(base) {
     known.add(p);
     queue.push(p);
   };
-  Object.keys(manifest.routes).forEach(add);
+  // A page may answer 404 on purpose, like /contact until the owner's details are in. A link to it still counts as broken.
+  const hidden = new Set(Object.keys(manifest.routes).filter((r) => manifest.routes[r].initialStatus === 404));
+  Object.keys(manifest.routes).filter((r) => !hidden.has(r)).forEach(add);
   [...EXTRA_PATHS, ...moved, ...addresses].forEach(add);
 
   const text = await fetch(`${base}/sitemap.xml`, { headers: HEADERS });
@@ -163,7 +165,7 @@ async function crawl(base) {
 
   return {
     pages, redirects, images, addresses, madeUp,
-    built: new Set(Object.keys(manifest.routes)),
+    built: new Set(Object.keys(manifest.routes).filter((r) => !hidden.has(r))),
     robotsTxt: await (await fetch(`${base}/robots.txt`)).text(),
     sitemap: { status: text.status, entries, isStatic: "/sitemap.xml" in manifest.routes },
     ...proText(),

@@ -1,10 +1,10 @@
 {
   "title": "PRO",
-  "note": "PRO page copy, in page order. {monthly}, {yearly} and {saving} come from config/plan.ts. The button joins the waitlist: no payment, no countdown. Lesson names and openings come from content/course.json, levels 7 and 8.",
+  "note": "PRO page copy, in page order. {monthly}, {yearly} and {saving} come from config/plan.ts. The button joins the waitlist: no payment, no countdown. Lesson names and openings come from content/course.json, levels 7 and 8. Everything in whenReady stays hidden until that feature works: then insert its table row after the row named in 'after', add its lines to the plan cards, and show its section and question.",
   "hero": {
     "eyebrow": "Membership",
     "title": "See the whole board.",
-    "sub": "Every live signal, the two advanced levels, and a journal that tells you the truth.",
+    "sub": "Free teaches you to trade safely. PRO is your trading desk: every live signal, and tools that study your own trading.",
     "button": {
       "label": "Join the waitlist",
       "href": "#waitlist"
@@ -39,7 +39,7 @@
         "45 patterns, glossary, guides and calculators",
         "A few open signals in full",
         "Every closed signal, win or lose",
-        "A journal for 20 trades"
+        "A journal for 20 real trades"
       ],
       "button": {
         "label": "Start free",
@@ -57,9 +57,9 @@
         "Every open signal: entry, stop, targets, reason",
         "Levels 7 and 8: futures desk and trade desk",
         "Email when a signal opens, hits a target or closes",
-        "Unlimited journal, with statistics",
+        "A journal with no limit, with statistics",
         "Every trade breakdown",
-        "Saved risk settings in the calculators"
+        "Your risk settings, filled in for you"
       ],
       "button": {
         "label": "Join the waitlist",
@@ -77,24 +77,24 @@
         "All 8 levels, 40 lessons"
       ],
       [
-        "45 patterns, glossary, guides, calculators",
-        "Yes",
-        "Yes"
+        "Patterns, glossary, guides, calculators",
+        "Everything",
+        "Everything"
       ],
       [
         "Closed signals and full results",
-        "Yes",
-        "Yes"
+        "Everything, losses too",
+        "Everything, losses too"
       ],
       [
         "Open signals",
         "A few",
-        "Every one, in full"
+        "Every one: entry, stop, targets, reason"
       ],
       [
         "Signal alerts",
         "No",
-        "By email. On your phone once the app is out"
+        "Email when a signal opens, hits a target or closes"
       ],
       [
         "Trade breakdowns",
@@ -103,13 +103,13 @@
       ],
       [
         "Trade journal",
-        "20 trades",
-        "Unlimited. Results by setup, time and mistake"
+        "20 real trades",
+        "No limit. Statistics by setup, time and mistake"
       ],
       [
         "Saved risk settings",
         "No",
-        "Yes"
+        "Filled in for you"
       ]
     ]
   },
@@ -195,5 +195,95 @@
     "done": "You're in. We'll write once.",
     "error": "That didn't go through. Try again.",
     "badEmail": "Check that email address"
-  }
+  },
+  "safety": {
+    "title": "What we'll never lock",
+    "text": "Stop losses, position size, risk and liquidation. Every lesson that protects your money is free, and stays free."
+  },
+  "whenReady": [
+    {
+      "feature": "paperTrading",
+      "after": "Trade journal",
+      "row": [
+        "Paper trading",
+        "Live prices, all order types",
+        "The same"
+      ],
+      "free": "Paper trading with live prices",
+      "pro": null,
+      "section": null,
+      "faq": null
+    },
+    {
+      "feature": "marketReplay",
+      "after": "Paper trading",
+      "row": [
+        "Market replay",
+        "No",
+        "Practise on past market days, candle by candle"
+      ],
+      "free": null,
+      "pro": "Market replay: trade a past day, one candle at a time",
+      "section": {
+        "title": "Trade a day that already happened",
+        "sub": "Pick a past market day. Candles arrive one at a time, and the future stays hidden until you've decided.",
+        "points": [
+          "Real past prices, virtual money",
+          "Pause, think, then show the next candle",
+          "See what your plan did, not what you wish you'd done"
+        ],
+        "note": "A good replay score is practice. It says nothing about tomorrow."
+      },
+      "faq": null
+    },
+    {
+      "feature": "weeklyReview",
+      "after": "Trade journal",
+      "row": [
+        "Weekly review",
+        "No",
+        "One page from your own trades, with one thing to fix"
+      ],
+      "free": null,
+      "pro": "Weekly review: your most expensive mistake, and one fix",
+      "section": {
+        "title": "Sunday. One page. No excuses.",
+        "sub": "Made from your own journal: what worked, the mistake that cost you most, and one thing to fix next week.",
+        "points": [
+          "What worked",
+          "Your most expensive mistake",
+          "One fix for next week"
+        ],
+        "note": "Simple sums on the trades you logged. No AI, no guessing.",
+        "tooFew": "Only {count} closed trades so far. We need 10 before this page can say anything fair. Keep logging."
+      },
+      "faq": null
+    },
+    {
+      "feature": "assistant",
+      "after": "Saved risk settings",
+      "row": [
+        "AI assistant",
+        "{freeQuestions} questions a day",
+        "{proQuestions} a day. Also explains open signals and your journal"
+      ],
+      "free": "AI assistant: {freeQuestions} questions a day",
+      "pro": "AI assistant: {proQuestions} questions a day, and it can read your journal with you",
+      "section": {
+        "title": "Ask the question you'd be shy to ask in a group",
+        "sub": "It explains lessons, words, patterns and the page you're on. For PRO members it can also explain open signals and their own journal.",
+        "points": [
+          "Answers link to the lesson they came from",
+          "Sums come from our calculators, not from the AI",
+          "It won't tell you what to buy. Nobody honest should"
+        ],
+        "note": "It's AI and can be wrong. For education, not financial advice."
+      },
+      "faq": {
+        "id": "assistant",
+        "q": "Will the assistant tell me what to buy?",
+        "a": "No. It explains a setup, the risk and the words. The decision is yours, on every plan."
+      }
+    }
+  ]
 }

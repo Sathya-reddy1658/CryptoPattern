@@ -425,7 +425,7 @@
   "scene11Pro": {
     "eyebrow": "PRO",
     "title": "The board, with nothing covered up.",
-    "sub": "Every live signal. Two more levels of the course. A journal that shows which mistake costs you most.",
+    "sub": "Free teaches you to trade safely. PRO is your trading desk: every live signal, and tools that study your own trading.",
     "compare": {
       "free": "Free",
       "pro": "PRO",
@@ -442,13 +442,33 @@
         },
         {
           "name": "Trade journal",
-          "free": "20 trades",
-          "pro": "Unlimited, with statistics"
+          "free": "20 real trades",
+          "pro": "No limit, with statistics"
         },
         {
           "name": "Email alerts",
           "free": "No",
           "pro": "Yes"
+        }
+      ],
+      "whenReady": [
+        {
+          "feature": "marketReplay",
+          "name": "Market replay",
+          "free": "No",
+          "pro": "Practise on past days"
+        },
+        {
+          "feature": "weeklyReview",
+          "name": "Weekly review",
+          "free": "No",
+          "pro": "Your costliest mistake, and one fix"
+        },
+        {
+          "feature": "assistant",
+          "name": "AI assistant",
+          "free": "{freeQuestions} questions a day",
+          "pro": "{proQuestions} a day"
         }
       ]
     },

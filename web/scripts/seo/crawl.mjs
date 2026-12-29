@@ -193,7 +193,7 @@ async function lockedNumbers(base) {
   const lockedIds = new Set((list.signals ?? list.items ?? []).filter((s) => s.locked).map((s) => s.id));
   // Short numbers such as 1.5 are on many pages by chance.
   const lockedNumbers = rows.filter((r) => lockedIds.has(r.id)).map(({ id, payload: p }) => ({
-    signal: id, numbers: [p.entry, p.stop, ...p.targets].map((n) => (n.includes(".") ? n.replace(/\.?0+$/, "") : n)).filter((n) => n.replace(/[.0]/g, "").length >= 4),
+    signal: id, numbers: [p.entry, p.stop, ...p.targets].map((n) => (n.includes(".") ? n.replace(/\.?0+$/, "") : n)).filter((n) => n.replace(/^[0.]+|\.|0+$/g, "").length >= 4),
   }));
   return { lockedNumbers, lockedNote: `compared with ${lockedNumbers.reduce((n, l) => n + l.numbers.length, 0)} hidden numbers of ${lockedNumbers.length} locked signals`, signalsAnswer: body };
 }

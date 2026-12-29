@@ -75,7 +75,7 @@ const en = {
   fromEntry: "price move for this trade, before fees",
   if: {
     calm: "Nothing happens here. The plan waits.",
-    out: "Wrong this time. The trade ends here, with a loss that was decided before it began.",
+    out: "Wrong this time. The trade ends here with a loss. The exit was chosen before it began.",
     outLater: "The rest ends here, and the trade is over.",
     targets: ["First profit. Half of the trade ends here, and the exit moves to where it began.", "Second profit. Another quarter ends here, and the exit moves to the first profit.", "The rest ends here with a profit, and the trade is over."],
     notIn: "The trade has not started, so nothing happens.",
@@ -126,8 +126,8 @@ const en = {
   follow: { title: "Learn to follow a signal", text: "The lesson on reading a plan like this one.", name: "Follow a signal" },
   lessons: {
     tp3: "Nobody had to guess the top, because the places to take profit were written first.",
-    stopped: "The exit did its job. The size of this loss was decided before the trade, not in the middle of it.",
-    breakeven: "Half ended at the first profit, then the exit moved to where the trade began. When the price turned, the rest ended there and not at the first way out, with a loss.",
+    stopped: "The exit did its job. The place to get out was chosen before the trade, not in the middle of it. In a very fast market the real loss can be a little bigger.",
+    breakeven: "Half ended at the first profit, then the exit moved to where the trade began. When the price turned, the rest ended there and not at the first exit, with a loss.",
     trailing: "The exit had already moved to the first profit, so the rest ended there when the price turned.",
     early: "The reason is in the record, so you can judge the decision and not only the result.",
     never: "No start, no trade. A plan that never starts has no result, and nobody chased the price.",
@@ -203,7 +203,7 @@ const hinglish: typeof en = {
   fromEntry: "is trade ke liye price ki chaal, fees se pehle",
   if: {
     calm: "Yahan kuch nahi hota. Plan wait karta hai.",
-    out: "Is baar galat. Trade yahan khatam, aur loss utna hi jo pehle se tay tha.",
+    out: "Is baar galat. Trade yahan loss ke saath khatam. Bahar nikalne ki jagah pehle se chuni gayi thi.",
     outLater: "Baaki yahan khatam, aur trade bhi.",
     targets: ["Pehla profit. Aadha trade yahan khatam, aur bahar nikalne ki jagah wahan aati hai jahan shuru hua tha.", "Doosra profit. Ek chauthai aur khatam, aur bahar nikalne ki jagah pehle profit par aati hai.", "Baaki yahan profit ke saath khatam, aur trade bhi."],
     notIn: "Trade shuru nahi hua, to kuch nahi hota.",
@@ -254,7 +254,7 @@ const hinglish: typeof en = {
   follow: { title: "Signal follow karna seekho", text: "Aisa plan kaise padhte hain, uska lesson.", name: "Signal follow karna" },
   lessons: {
     tp3: "Top guess nahi karna pada, kyunki profit lene ki jagah pehle se likhi thi.",
-    stopped: "Bahar nikalne wali line ne apna kaam kiya. Kitna loss hoga, yeh trade se pehle tay tha, beech mein nahi.",
+    stopped: "Exit ne apna kaam kiya. Bahar nikalne ki jagah trade se pehle chuni gayi thi, beech mein nahi. Bahut tez market mein asli loss thoda bada ho sakta hai.",
     breakeven: "Pehle profit par aadha khatam hua, phir bahar nikalne ki jagah shuruaat par aa gayi. Price palta to baaki wahin khatam hua, pehle wali jagah par loss ke saath nahi.",
     trailing: "Bahar nikalne ki jagah pehle hi pehle profit par aa chuki thi, isliye price palta to baaki wahin khatam hua.",
     early: "Wajah record mein hai, to sirf result nahi, faisla bhi parkho.",

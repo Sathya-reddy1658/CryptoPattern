@@ -1,6 +1,6 @@
 # Backend handover, version 2
 
-Branch `backend`, in the worktree `.worktrees/backend/`. Committed on this computer only. **Not pushed**, because the GitHub repo is public. Nothing was deployed or bought.
+Branch `backend`, in the worktree `.worktrees/backend/`. Pushed to GitHub on 29 December 2026. The repo stays public, as the owner decided. Not merged into `main`. Nothing was deployed or bought.
 
 ## Your prompt, item by item
 
@@ -65,10 +65,10 @@ A signal posted at the live price can show "waiting" for about a minute before i
 
 Ask me before any of these if you want help. Each needs your decision or your account.
 
-1. **Make the GitHub repo private**, or tell me pushing to a public repo is fine.
+1. **Public repo (decided).** Everyone can read the code and these documents, so never commit keys, passwords or people's details.
 2. **Neon** (database). The project `crypto-pattern` was created on 29 December 2026 on your free plan: Singapore (Neon has no region in India), Postgres 16. Its tables are ready. Next: put its *pooled* connection string in Vercel's settings, with `sslmode=require` changed to `sslmode=verify-full`. Reset the database password in Neon first, because the first one was shown in a chat session on this Mac.
 3. **Email.** Approve a Resend account, or name another company. It needs a domain you own. Until then nobody can receive a sign-in code or waiting list email on the live site.
-4. **Vercel plan.** I believe the free plan is for non-commercial use only. I did not confirm this, so read their terms before launch.
+4. **Vercel plan.** The free plan is only for personal or non-commercial use, says https://vercel.com/legal/terms. This site plans to sell PRO, so expect to need the paid plan, or ask Vercel support first.
 5. **Binance data terms.** Their bulk data site rules out commercial use without a licence. I found no clear rule for the public prices we use. Ask Binance or your lawyer. Changing exchange means rewriting one file, `server/market/exchange.ts`.
 6. **Lawyer.** Show them `docs/data-map.md`, the signals pages before you switch them on, and the results page. Ask in particular about showing results for periods under 12 months, which Indian advertising rules may restrict.
 7. **Google sign-in on the live site** needs the return address `https://YOUR-SITE/api/auth/callback/google` in the Google client.

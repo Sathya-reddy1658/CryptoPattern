@@ -35,7 +35,7 @@
 }
 @media (max-width: 899px) {
   .gate-shade {
-    background: linear-gradient(rgb(5 4 3 / 0.86), rgb(5 4 3 / 0.7) 48%, rgb(5 4 3 / 0.2) 70%, rgb(5 4 3 / 0.85));
+    background: linear-gradient(rgb(5 4 3 / 0.88), rgb(5 4 3 / 0.8) 62%, rgb(5 4 3 / 0.2) 80%, rgb(5 4 3 / 0.85));
   }
 }
 .gate-text {
@@ -44,6 +44,9 @@
   align-content: center;
   gap: 1.5rem;
   padding-block: 5.5rem 5.5rem;
+}
+.gate-text h1 {
+  font-size: clamp(3.3rem, 1.7rem + 5.2vw, 6.6rem);
 }
 .gate-hall {
   display: none;
@@ -92,8 +95,8 @@
     display: none;
   }
 }
-/* A very short screen: the facts matter more than the card. Scrolling opens the gate as well. */
-@media (max-width: 899px) and (max-height: 740px) {
+/* A phone: the facts matter more than the card. Scrolling opens the gate as well. */
+@media (max-width: 899px) and (max-height: 960px) {
   .gate-text .gate-reader {
     display: none;
   }
@@ -105,7 +108,7 @@
   background: radial-gradient(44rem 30rem at 12% 30%, rgb(255 197 61 / 0.1), transparent 70%), #0c0a07;
 }
 .pro-week {
-  background: linear-gradient(160deg, #4a2c0a, #1f1205 60%);
+  background: radial-gradient(50rem 32rem at 20% 30%, rgb(255 172 50 / 0.12), transparent 70%), #0b0906;
 }
 .gate-skip {
   display: none;
@@ -290,7 +293,7 @@
   position: absolute;
   left: 50%;
   top: 48%;
-  width: min(84vw, 62rem);
+  width: min(72vw, 60rem);
   text-align: center;
   text-wrap: balance;
   visibility: hidden;
@@ -685,15 +688,15 @@
 .fold {
   position: relative;
   padding: clamp(1.4rem, 0.8rem + 2.2vw, 2.6rem);
-  background: linear-gradient(#f8f4ea, #ece4d2);
-  color: #17130c;
+  background: linear-gradient(#1d160c, #141009);
+  box-shadow: inset 2px 0 0 rgb(255 197 61 / 0.7);
   transform-origin: top;
 }
 .fold + .fold {
-  border-top: 1px dashed #b9a67e;
+  border-top: 1px solid rgb(255 214 160 / 0.2);
 }
 .fold:nth-child(2) {
-  background: linear-gradient(#e6dcc6, #f5f0e3);
+  background: linear-gradient(#141009, #1a140b);
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

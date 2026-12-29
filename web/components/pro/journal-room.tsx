@@ -37,8 +37,8 @@ const names: Record<Locale, Record<View, Record<string, string>>> = {
   },
 };
 const own = {
-  en: { costs: "This one costs you most", each: "{n} trades, {v} on average", total: "{n} trades. Added up: {v}", stop: "Stop this one: {m}", why: "It cost you more than any other habit. Write it on paper and read it before each trade next week.", hold: "Tap a block to see the trade" },
-  hinglish: { costs: "Sabse mehngi yahi hai", each: "{n} trade, average {v}", total: "{n} trade. Total: {v}", stop: "Bas yeh ek band karo: {m}", why: "Is aadat ne sabse zyada paisa khaya. Kaagaz par likho aur agle hafte har trade se pehle padho.", hold: "Block chhuo, trade dikhega" },
+  en: { costs: "This one costs you most", each: "{n} trades, {v} on average", total: "{n} trades. Added up: {v}", stop: "Stop this one: {m}", why: "It cost you more than any other habit. Write it on paper and read it before each trade next week.", hold: "One bar is one trade. Tap it to see what happened" },
+  hinglish: { costs: "Sabse mehngi yahi hai", each: "{n} trade, average {v}", total: "{n} trade. Total: {v}", stop: "Bas yeh ek band karo: {m}", why: "Is aadat ne sabse zyada paisa khaya. Kaagaz par likho aur agle hafte har trade se pehle padho.", hold: "Ek patti matlab ek trade. Chhuo, dekho kya hua" },
 };
 const sum = (l: Trade[]) => l.reduce((s, t) => s + t.result, 0);
 const groupsOf = (view: View) => KEYS[view].map((key) => ({ key, trades: TRADES.filter((t) => t[view] === key) }));
@@ -136,15 +136,15 @@ export function WeekSheet({ points, note, example, locale }: { points: string[];
   const t = own[locale];
   const n = names[locale];
   const folds = [
-    { big: n.setup[best.key], small: fill(t.each, { n: best.trades.length, v: signedPercent(sum(best.trades) / best.trades.length, 1) }), tone: "text-[#0b7a45]" },
-    { big: n.mistake[costly.key], small: fill(t.total, { n: costly.trades.length, v: signedPercent(sum(costly.trades), 1) }), tone: "text-[#b3122f]" },
+    { big: n.setup[best.key], small: fill(t.each, { n: best.trades.length, v: signedPercent(sum(best.trades) / best.trades.length, 1) }), tone: "text-up" },
+    { big: n.mistake[costly.key], small: fill(t.total, { n: costly.trades.length, v: signedPercent(sum(costly.trades), 1) }), tone: "text-[var(--down-text)]" },
     { big: fill(t.stop, { m: n.mistake[costly.key] }), small: t.why, tone: "" },
   ];
   return (
     <div className="folder">
       {folds.map((f, i) => (
         <div key={i} className="fold" style={{ "--i": i } as CSSProperties}>
-          <p className="flex flex-wrap items-center justify-between gap-2 text-base font-semibold text-[#5a4a2c]">
+          <p className="flex flex-wrap items-center justify-between gap-2 text-base font-semibold text-[#e2cfa6]">
             {points[i]}
             {i === 0 && <span className="tag tag-example">{example}</span>}
           </p>

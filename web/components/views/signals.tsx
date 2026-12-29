@@ -50,8 +50,8 @@ export function SignalView({ locale }: { locale: Locale }) {
 }
 
 const key = {
-  en: { one: "One bar is one finished trade. Each fine line is 1%.", up: "Above the line: it made money.", down: "Under the line: it lost money." },
-  hinglish: { one: "Ek patti matlab ek khatam trade. Har patli line 1% hai.", up: "Line ke upar: paisa bana.", down: "Line ke neeche: paisa gaya." },
+  en: { sub: "How our signals ended, win or lose, after fees. A signal is our plan for one trade: when to buy a coin and when to sell.", one: "One bar is one trade. DOGE and BNB are coins.", up: "Above the line: it made money.", down: "Under the line: it lost money." },
+  hinglish: { sub: "Yahan dikhta hai ki hamare signal kaise khatam hue, fees kaat ke. Signal matlab ek trade ka plan: coin kab kharidna hai, kab bechna hai.", one: "Ek patti, ek trade. DOGE aur BNB coin hain.", up: "Line ke upar: paisa bana.", down: "Line ke neeche: paisa gaya." },
 };
 /** What the picture shows, readable before anything moves. */
 function Key({ locale }: { locale: Locale }) {
@@ -85,7 +85,7 @@ export function ResultsView({ locale }: { locale: Locale }) {
         }
       >
         <h1 className="big">{c.hero}</h1>
-        <p className="lead mt-5 max-w-[42ch]">{c.sub}</p>
+        <p className="lead mt-5 max-w-[42ch]">{key[locale].sub}</p>
         <Key locale={locale} />
       </Results>
       <div className="shell grid gap-x-16 gap-y-8 pb-28 pt-4 lg:grid-cols-2">

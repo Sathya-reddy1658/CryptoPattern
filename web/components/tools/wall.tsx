@@ -37,8 +37,8 @@ export function Wall({ gap, falls, sign, children }: { gap: number | null; falls
         (i, x, y, seen) => {
           const el = spots[i] as HTMLElement | undefined;
           if (!el) return;
-          // On a phone the slider sits over the near end of the road.
-          const covered = window.innerWidth < 900 && y > (spots[i].closest(".brink")?.querySelector<HTMLElement>(".brink-hold")?.offsetTop ?? 1e9) - 14;
+          // The slider sits over the near end of the road.
+          const covered = y > (spots[i].closest(".brink")?.querySelector<HTMLElement>(".brink-hold")?.offsetTop ?? 1e9) - 14;
           el.style.opacity = covered ? "0" : String(seen);
           el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
         },

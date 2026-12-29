@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BigTitle } from "@/components/home/lower/big-title";
 import type { Locale } from "@/lib/contracts";
 import { fill } from "@/lib/ui/fill";
@@ -36,7 +36,7 @@ const KEEP = 240;
 const headsOf = (round: boolean[]) => round.filter(Boolean).length;
 
 /** A fair coin, tossed as often as there are finished trades. It shows why a short list proves nothing. */
-export function Coin({ count, children, locale }: { count: number; children: ReactNode; locale: Locale }) {
+export function Coin({ count, locale }: { count: number; locale: Locale }) {
   const t = own[locale];
   const n = Math.max(1, Math.min(40, count));
   // A dozen rounds are already played, so the picture makes its point before anyone touches it.
@@ -103,7 +103,6 @@ export function Coin({ count, children, locale }: { count: number; children: Rea
         <p className="say num mt-6 min-h-[2.5em] max-w-[34ch] md:max-w-[50ch]" aria-live="polite">
           {text}
         </p>
-        {children}
       </div>
     </section>
   );

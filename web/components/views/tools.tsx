@@ -10,21 +10,10 @@ const falls = Object.entries(facts.BTCUSDT.dayFellFromOpenBy).map(([name, v]) =>
 
 export function ToolsView({ locale }: { locale: Locale }) {
   const c = toolsCopy[locale];
-  const jump = { liquidation: c.items.liquidation.name, "position-size": c.items.positionSize.name, "profit-loss": c.items.profitLoss.name, tax: c.items.tax.name };
   return (
     <div className="tools-page">
       <Calculators items={c.items} locale={locale} falls={falls}>
-        <h1 className="big">{c.hero}</h1>
-        <p className="lead mt-4 max-w-[40ch]">{c.note}</p>
-        <ul className="brink-jump">
-          {Object.entries(jump).map(([id, name]) => (
-            <li key={id}>
-              <a href={`#${id}`} className="chip inline-flex items-center">
-                {name}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p className="ask-note">{c.note}</p>
       </Calculators>
     </div>
   );

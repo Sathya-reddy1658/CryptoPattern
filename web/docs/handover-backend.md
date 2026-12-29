@@ -20,7 +20,7 @@ Branch `backend`, in the worktree `.worktrees/backend/`. Pushed to GitHub on 29 
 | | Quality and tests | **Done.** See below |
 | | Migrations on a new and an existing database | **Done.** Your local database was upgraded, not reset. Your account and all 108,533 saved candles are unchanged |
 | | Neon | **Done.** Tables created in the live database, which has no accounts or signals yet. The site and the account and signal tests ran against a separate Neon test database, since deleted |
-| | Vercel | **Not tested.** It is not set up |
+| | Vercel | **Not tested.** An empty project, `crypto-pattern`, exists in the owner's account: folder `web`, Singapore, Node 22. Nothing is deployed, and it is not linked to GitHub, because linking publishes on every push |
 
 ## What was checked
 
@@ -76,6 +76,8 @@ Ask me before any of these if you want help. Each needs your decision or your ac
 ## First run on the live site
 
 Set these names in Vercel's project settings, with the root directory set to `web`:
+
+Most are ready in the private file `web/.env.vercel.local` in this worktree, which git ignores. Fill in the lines that say PASTE, then import the file under Settings, Environment Variables, for Production only. Delete it afterwards.
 
 | Name | Value |
 |---|---|

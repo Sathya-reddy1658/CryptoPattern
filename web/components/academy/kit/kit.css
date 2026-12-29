@@ -59,6 +59,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Two names do not fit beside each other on a phone. */
+@media (max-width: 599px) {
+  .track p span + span {
+    display: none;
+  }
+}
 .track p span:last-child {
   color: var(--muted);
   text-align: right;

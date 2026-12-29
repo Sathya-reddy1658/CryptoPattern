@@ -73,7 +73,7 @@ export function Order({ w }: { w: StoryWords["order"] }) {
           );
         })}
       </div>
-      <div className="order-hand">
+      <div className="needs-hand order-hand">
         {done ? (
           <button type="button" ref={takeFocus} onKeyDown={stillHeld} className="hold hold-again" onClick={reset}>
             {w.again}

@@ -50,7 +50,7 @@ export function Fall({ w }: { w: StoryWords["fall"] }) {
         <p className="fall-sum shell" role="img" aria-label={w.alt}>
           <b ref={sum} className="num" aria-hidden>₹{LEFT.toLocaleString("en-IN")}</b> <span aria-hidden>{w.left}</span>
         </p>
-        <p className="fall-go shell" aria-hidden>{w.go} ↓</p>
+        <p className="needs-hand fall-go shell" aria-hidden>{w.go} ↓</p>
         <div className="fall-end shell">
           <p>{w.when}</p>
           <p>{w.after}</p>

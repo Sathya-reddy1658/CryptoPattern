@@ -1,108 +1,65 @@
-import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { Mdx } from "@/components/content/mdx";
-import type { Section } from "@/lib/ui/sections";
-import type { StoryWords } from "@/lib/ui/stories/first-buy";
+import type { Locale } from "@/lib/contracts";
+import { firstBuy, type StoryWords } from "@/lib/ui/stories/first-buy";
 import { walkThrough } from "@/lib/ui/walk";
-import { SaveCard } from "../kit/keep";
 import { candlePath } from "../kit/frame";
 import { Again } from "./again";
 import { Both } from "./both";
 import { Fall } from "./fall";
 import { List } from "./list";
+import again from "./looks/again";
+import both from "./looks/both";
+import dots from "./looks/dots";
+import fall from "./looks/fall";
+import list from "./looks/list";
+import order from "./looks/order";
+import people from "./looks/people";
+import quotes from "./looks/quotes";
+import seller from "./looks/seller";
+import tape from "./looks/tape";
 import { Open } from "./open";
 import { Order } from "./order";
-import "../kit/kit.css";
-import "./story.css";
-
-/** The complete words of a part, folded under its scene. */
-function Words({ label, name, children }: { label: string; name?: string; children: ReactNode }) {
-  return (
-    <details className="part-words">
-      <summary className="shell">
-        {label}
-        {name && <span className="sr-only">: {name}</span>}
-      </summary>
-      <div className="shell">{children}</div>
-    </details>
-  );
-}
-
-function Scene({ part, w, set, className = "", children }: { part: Section; w: StoryWords; set?: string; className?: string; children: ReactNode }) {
-  return (
-    <section className={`scene ${className}`}>
-      <div className="scene-head shell">
-        <h2 id={part.id}>{part.heading}</h2>
-        {set && <p>{set}</p>}
-      </div>
-      {children}
-      <Words label={w.words} name={part.heading}>
-        <Mdx source={part.md} designed />
-      </Words>
-    </section>
-  );
-}
+import { Answer, Look, Receipt, Scene, Words, type Story, type StoryProps } from "./parts";
 
 /** Lesson 1. A purchase in real time, then the search for what was bought, then the same moment again. */
-export function FirstBuy({ w, name, title, intro, parts }: { w: StoryWords; name: string; title: ReactNode; intro: string; parts: Section[] }) {
-  const [what, who, order, people, both, fall] = parts;
+function FirstBuy({ w, name, title, intro, parts }: StoryProps & { w: StoryWords }) {
+  const [p1, p2, p3, p4, p5, p6] = parts;
   return (
     <>
+      {Object.entries({ tape, list, seller, order, people, both, fall, again, dots, quotes }).map(([name, css]) => (
+        <Look key={name} name={name} css={css} />
+      ))}
       <Open w={w.open} name={name} example={w.example} />
-      <section className="scene receipt" id="what">
-        <div className="shell">
-          {title}
-          <div className="receipt-slip">
-            <p>
-              {w.receipt.out} <b className="num">−₹10,000</b>
-            </p>
-            <p>
-              {w.receipt.in} <b className="num">+0.00125 BTC</b>
-            </p>
-            <p>{w.receipt.none}</p>
-          </div>
-        </div>
+      <Receipt title={title} slip={[[w.receipt.out, "−₹10,000"], [w.receipt.in, "+0.00125 BTC"], [w.receipt.none]]}>
         <Words label={w.wordsFirst}>
           <Mdx source={intro} />
         </Words>
-      </section>
-      <Scene part={what} w={w} set={w.list.do}>
+      </Receipt>
+      <Scene part={p1} words={w.words} set={w.list.do}>
         <List w={w.list} />
       </Scene>
-      <Scene part={who} w={w} className="scene-who">
+      <Scene part={p2} words={w.words} className="scene-who">
         <Seller w={w.seller} />
       </Scene>
-      <Scene part={order} w={w} set={w.order.set}>
+      <Scene part={p3} words={w.words} set={w.order.set}>
         <div className="shell">
           <Order w={w.order} />
         </div>
       </Scene>
-      <Scene part={people} w={w} set={w.people.line}>
+      <Scene part={p4} words={w.words} set={w.people.line}>
         <People w={w.people} />
       </Scene>
-      <Scene part={both} w={w} set={w.both.set}>
+      <Scene part={p5} words={w.words} set={w.both.set}>
         <div className="shell">
           <Both w={w.both} />
         </div>
       </Scene>
-      <Scene part={fall} w={w} set={w.fall.set} className="scene-fall">
+      <Scene part={p6} words={w.words} set={w.fall.set} className="scene-fall">
         <Fall w={w.fall} />
       </Scene>
       <Again w={w.again} coin={w.open.coin} />
-      <section className="answer">
-        <div className="shell">
-          <p className="answer-line">{w.again.answer}</p>
-          <div className="receipt-slip">
-            <p>
-              {w.receipt.inNow} <b className="num">₹2,000</b>
-            </p>
-            <p>
-              {w.receipt.stays} <b className="num">₹8,000</b>
-            </p>
-            <p>{w.again.carry}</p>
-          </div>
-        </div>
-      </section>
+      <Answer line={w.again.answer} slip={[[w.receipt.inNow, "₹2,000"], [w.receipt.stays, "₹8,000"], [w.again.carry]]} />
     </>
   );
 }
@@ -182,26 +139,8 @@ function People({ w }: { w: StoryWords["people"] }) {
   );
 }
 
-/** One sentence to keep. The two others stay smaller, and all three go into the picture. */
-export function KeepOne({ w, slug, title, lines, note, glow, save }: { w: StoryWords; slug: string; title: string; lines: string[]; note: string; glow: string; save: { save: string; saved: string } }) {
-  return (
-    <section aria-labelledby="keep" className="keep-one">
-      <div className="shell">
-        <h2 id="keep">{w.keep}</h2>
-        <p className="keep-first keep-line">{lines[0]}</p>
-        <ul>
-          {lines.slice(1).map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-        </ul>
-        <SaveCard slug={slug} title={title} lines={lines} note={note} glow={glow} words={save} />
-      </div>
-    </section>
-  );
-}
-
 /** Where the three numbers of the task stand on a real screen. Prices as in the lesson about costs. */
-export function TaskPicture({ w }: { w: StoryWords["task"] }) {
+function TaskPicture({ w }: { w: StoryWords["task"] }) {
   return (
     <figure className="task-look">
       <figcaption>{w.look}</figcaption>
@@ -226,23 +165,13 @@ export function TaskPicture({ w }: { w: StoryWords["task"] }) {
   );
 }
 
-/** The next problem, already on the screen: 16,000 dots, one for every coin that ₹8,000 would buy. */
-export function Cliff({ w, eyebrow, title, to, children }: { w: StoryWords["next"]; eyebrow: string; title: string; to: string; children?: ReactNode }) {
-  return (
-    <section className="cliff">
-      <div className="cliff-dots" role="img" aria-label={w.alt} />
-      <div className="shell">
-        <p className="cliff-set">
-          <span>{w.left}</span> <span>{w.coin}</span> <b>{w.many}</b> <em>{w.ask}</em>
-        </p>
-        <p className="cliff-next">{eyebrow}</p>
-        <h2>
-          <Link href={to}>{title}</Link>
-        </h2>
-        {children}
-        <span aria-hidden className="btn btn-solid cliff-go">{w.go} →</span>
-      </div>
-    </section>
-  );
+export default function story(locale: Locale, p: StoryProps): Story {
+  const w = firstBuy(locale);
+  return {
+    body: <FirstBuy w={w} {...p} />,
+    keep: w.keep,
+    task: <TaskPicture w={w.task} />,
+    // 16,000 dots, one for every coin that ₹8,000 would buy.
+    next: { art: <div className="cliff-dots" role="img" aria-label={w.next.alt} />, lines: [w.next.left, w.next.coin], big: w.next.many, ask: w.next.ask, go: w.next.go },
+  };
 }
-

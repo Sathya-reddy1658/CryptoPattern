@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import { BoardHook, BoardParts, boardWords, Keepsake } from "@/components/academy/board-lesson";
 import { Door, Related } from "@/components/academy/door";
-import { Cliff, FirstBuy, KeepOne, TaskPicture } from "@/components/academy/story/story";
+import { getStory } from "@/components/academy/story";
+import { Cliff, KeepOne } from "@/components/academy/story/parts";
 import { Track } from "@/components/academy/kit/track";
 import { MatchingSignal, TaskDone } from "@/components/academy/task";
 import { cardWords, extra } from "@/components/academy/words";
@@ -19,7 +20,6 @@ import { getDoc } from "@/lib/ui/content";
 import { academyCopy } from "@/lib/ui/copy";
 import { lessonHref, lessons, levels } from "@/lib/ui/course";
 import { fill } from "@/lib/ui/fill";
-import { firstBuy } from "@/lib/ui/stories/first-buy";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href } from "@/lib/ui/i18n";
 import { lessonGlyph } from "@/lib/ui/openings";
@@ -58,8 +58,7 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
   const board = getBoard(slug, locale)!;
   const titleBlock = <LessonTitle locale={locale} level={level} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} />;
   const w = boardWords[locale];
-  // Lesson 1 is the first one told as a story. The others follow when this form is approved.
-  const story = slug === "what-is-crypto-trading" ? firstBuy(locale) : null;
+  const story = getStory(slug, locale, { name: lesson.title[locale], title: titleBlock, intro, parts });
 
   const keep = { slug, title: lesson.title[locale], lines: doc.meta.summary ?? [], note: homeCopy[locale].common.educationLine, glow: skyOf(lesson.level).room };
 
@@ -67,20 +66,20 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
     <article data-room="academy" className="academy lesson film-lesson" style={skyVars(lesson.level)}>
       {page && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd([articleData(page), breadcrumbData(page)]) }} />}
       <Track label={w.track} next={w.next} stops={[{ id: "top", name: story ? fill(academyCopy[locale].lesson.number, { n: lesson.order }) : w.start }, ...parts.map((s) => ({ id: s.id, name: s.heading })), { id: "keep", name: w.keep }, ...(task ? [{ id: task.id, name: task.heading }] : [])]} />
-      {story ? <FirstBuy w={story} name={lesson.title[locale]} title={titleBlock} intro={intro} parts={parts} /> : <BoardHook hook={board.hook} name={lesson.title[locale]} title={titleBlock} lead={intro} />}
+      {story ? story.body : <BoardHook hook={board.hook} name={lesson.title[locale]} title={titleBlock} lead={intro} />}
       {doc.meta.videoUrl && (
         <div className="shell max-w-4xl py-16">
           <LessonVideo url={doc.meta.videoUrl} title={lesson.title[locale]} locale={locale} />
         </div>
       )}
       {!story && <BoardParts board={board} parts={parts} locale={locale} />}
-      {story ? <KeepOne w={story} save={w} {...keep} /> : <Keepsake {...keep} locale={locale} />}
+      {story ? <KeepOne head={story.keep} save={w} {...keep} /> : <Keepsake {...keep} locale={locale} />}
       {task && end && (
         <section id={task.id} className={story ? "task task-story" : "task"}>
           <div className="shell">
             <h2>{task.heading}</h2>
             <Mdx source={end.body} designed className="lead-prose mt-7" />
-            {story && <TaskPicture w={story.task} />}
+            {story?.task}
             <TaskDone
               slug={slug}
               locale={locale}

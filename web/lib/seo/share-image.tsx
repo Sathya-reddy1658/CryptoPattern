@@ -7,11 +7,15 @@ import disclaimer from "@/content/disclaimer.json";
 import type { SharePage } from "./share";
 
 const root = process.cwd();
-const FONTS = [
-  { name: "Anek", data: readFileSync(join(root, "lib/seo/fonts/AnekLatin-Bold.ttf")), weight: 700 as const },
-  { name: "Figtree", data: readFileSync(join(root, "lib/seo/fonts/Figtree-SemiBold.ttf")), weight: 600 as const },
-];
-const examples = readdirSync(join(root, "study/examples")).filter((f) => f.endsWith(".json")).sort();
+/** Read on first use, so that an unknown address costs nothing. */
+let files: { fonts: { name: string; data: Buffer; weight: 600 | 700 }[]; examples: string[] } | undefined;
+const load = () => (files ??= {
+  fonts: [
+    { name: "Anek", data: readFileSync(join(root, "lib/seo/fonts/AnekLatin-Bold.ttf")), weight: 700 },
+    { name: "Figtree", data: readFileSync(join(root, "lib/seo/fonts/Figtree-SemiBold.ttf")), weight: 600 },
+  ],
+  examples: readdirSync(join(root, "study/examples")).filter((f) => f.endsWith(".json")).sort(),
+});
 
 interface Candle { open: number; high: number; low: number; close: number }
 interface Art { candles: Candle[]; lines: { from: [number, number]; to: [number, number] }[]; label: string }
@@ -24,6 +28,7 @@ function artFor(page: SharePage): Art {
     const candles = shape.candles.map((k: { o: number; h: number; l: number; c: number }) => ({ open: k.o, high: k.h, low: k.l, close: k.c }));
     return { candles, lines: shape.lines, label: en ? "Clean model, not real prices" : "Saaf model, asli prices nahi" };
   }
+  const { examples } = load();
   const file = JSON.parse(readFileSync(join(root, "study/examples", examples[(page.seed * 7) % examples.length]), "utf8"));
   const real = file.failed ?? file.worked;
   const coin = real.symbol === "BTCUSDT" ? "Bitcoin" : "Ethereum";
@@ -88,6 +93,6 @@ export function drawShareImage(page: SharePage): ImageResponse {
       </div>
     ),
     // One day, not Next.js's default of forever: a title can change.
-    { width: 1200, height: 630, fonts: FONTS, headers: { "Cache-Control": "public, max-age=86400" } },
+    { width: 1200, height: 630, fonts: load().fonts, headers: { "Cache-Control": "public, max-age=86400" } },
   );
 }

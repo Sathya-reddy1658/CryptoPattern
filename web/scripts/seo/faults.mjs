@@ -95,7 +95,7 @@ export function runFaults(site, check) {
   whole("sitemap date that differs from the page", "sitemap-date", LESSON, map([...others, { ...inMap, lastmod: "2020-01-01" }]));
   whole("sitemap made on every visit", "sitemap", "/sitemap.xml", map([first, ...rest], { isStatic: false }));
   whole("robots.txt blocks the account page", "robots-blocks-page", "/account", { ...site, robotsTxt: `User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /admin\nDisallow: /api/\n` });
-  whole("robots.txt blocks a search bot", "robots", "/robots.txt", { ...site, robotsTxt: `${site.robotsTxt}\nUser-agent: OAI-SearchBot\nDisallow: /\n` });
+  whole("robots.txt blocks a search bot", "robots", "/robots.txt", { ...site, robotsTxt: `User-agent: OAI-SearchBot\nDisallow: /\n\n${site.robotsTxt.replace(/^User-Agent: OAI-SearchBot\n/im, "")}` });
   whole("robots.txt opens the admin", "robots", "/robots.txt", { ...site, robotsTxt: `User-agent: *\nAllow: /\n` });
 
   const image = site.pages.get(LESSON).social["og:image"];
@@ -104,8 +104,12 @@ export function runFaults(site, check) {
     const withImage = (change) => ({ ...site, images: new Map(site.images).set(image, { ...good, ...change }) });
     whole("share image of 400 KB", "share-image", LESSON, withImage({ bytes: 400 * 1024 }));
     whole("share image with the wrong size", "share-image", LESSON, withImage({ width: 600 }));
+    whole("share image closed to other websites", "share-image", LESSON, withImage({ policy: "same-origin" }));
+    const moved = `${S.SITE}/share/en.png`;
+    planted.push("share image at an address that is not exempt");
+    expect("share image at an address that is not exempt", "share-image", LESSON, { ...withPage(LESSON, { ...site.pages.get(LESSON), social: { ...site.pages.get(LESSON).social, "og:image": moved } }), images: new Map(site.images).set(moved, good) });
     whole("share image not found", "share-image", LESSON, withImage({ status: 404 }));
-  } else skipped.push("three share image faults: there is no share image yet");
+  } else skipped.push("the share image faults: there is no share image yet");
 
   const [lesson, sentences] = site.proSentences[0] ?? [];
   if (lesson) {

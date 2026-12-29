@@ -37,7 +37,7 @@ export const REQUIRED_FIELDS = {
 };
 
 export const SHARE_TAGS = ["og:title", "og:description", "og:url", "og:site_name", "og:locale", "og:type", "og:image", "og:image:alt", "twitter:card", "twitter:title", "twitter:description", "twitter:image"];
-export const IMAGE = { width: 1200, height: 630, maxBytes: 300 * 1024 };
+export const IMAGE = { width: 1200, height: 630, maxBytes: 300 * 1024, address: /^\/og\/|opengraph-image|twitter-image/ };
 export const WARN = { title: [15, 65], description: [70, 165], htmlBytes: 200 * 1024 };
 
 export const { searchBots: SEARCH_BOTS, trainingBots: TRAINING_BOTS, closed: CLOSED } = JSON.parse(readFileSync(new URL("../../lib/seo/crawlers.json", import.meta.url), "utf8"));

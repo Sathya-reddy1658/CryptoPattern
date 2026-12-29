@@ -109,7 +109,7 @@ async function crawl(base) {
   const manifest = json(path.join(WEB, DIST, "prerender-manifest.json"));
   const moved = json(path.join(WEB, DIST, "routes-manifest.json")).redirects.map((r) => r.source).filter((s) => !/[:(]/.test(s));
   const addresses = json(ADDRESSES);
-  const isPage = (p) => !/^\/(api|admin|_|share\/)|\.[a-z]+$/.test(p);
+  const isPage = (p) => !/^\/(api|admin|_|og\/)|\.[a-z]+$/.test(p);
   const pages = new Map();
   const redirects = new Map();
   const images = new Map();
@@ -155,7 +155,7 @@ async function crawl(base) {
   await inParallel(pictures, async (url) => {
     const r = await fetch(base + url.slice(SITE.length), { headers: HEADERS });
     const bytes = Buffer.from(await r.arrayBuffer());
-    images.set(url, { status: r.status, type: r.headers.get("content-type") ?? "", bytes: bytes.length, ...sizeOf(bytes) });
+    images.set(url, { status: r.status, type: r.headers.get("content-type") ?? "", policy: r.headers.get("cross-origin-resource-policy"), bytes: bytes.length, ...sizeOf(bytes) });
   });
 
   return {

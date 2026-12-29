@@ -5,8 +5,15 @@ import { contentPath, draftsAsReviewed, LOCALES, type PageType } from "./site";
 
 type AnyFrontmatter = PatternFrontmatter | (Omit<ArticleFrontmatter, "type"> & { type: Exclude<PageType, "patterns"> });
 
+/** Written by the owner when a page is approved, next to `status: "reviewed"`. content/check.mjs refuses one without the other. */
+interface Review {
+  reviewedBy?: string;
+  /** YYYY-MM-DD */
+  reviewedOn?: string;
+}
+
 export interface ContentPage {
-  frontmatter: AnyFrontmatter;
+  frontmatter: AnyFrontmatter & Review;
   /** Address on the site, for example /hinglish/patterns/hammer */
   path: string;
 }
@@ -14,7 +21,7 @@ export interface ContentPage {
 export const PAGE_TYPES: PageType[] = ["lessons", "patterns", "guides", "glossary", "safety", "pages"];
 
 /** Our frontmatter is one `key: JSON value` per line, which is also valid YAML. content/check.mjs enforces it. */
-export function parseFrontmatter(source: string, file: string): AnyFrontmatter {
+export function parseFrontmatter(source: string, file: string): AnyFrontmatter & Review {
   const block = source.match(/^---\n([\s\S]*?)\n---\n/);
   if (!block) throw new Error(`No frontmatter in ${file}`);
   const entries = block[1].split("\n").map((line) => {
@@ -25,7 +32,7 @@ export function parseFrontmatter(source: string, file: string): AnyFrontmatter {
       throw new Error(`Cannot read "${line}" in ${file}`);
     }
   });
-  return Object.fromEntries(entries) as AnyFrontmatter;
+  return Object.fromEntries(entries) as AnyFrontmatter & Review;
 }
 
 let cache: ContentPage[] | undefined;

@@ -24,6 +24,9 @@ export const isHome = (path) => plain(path) === "/";
 /** One address of each kind that is made on demand, so the build does not list it. */
 export const EXTRA_PATHS = ["/signals/seo-check", "/hinglish/signals/seo-check"];
 
+/** Nothing is here, so each must answer 404. A 200 is a "soft 404", which search engines count against a site. */
+export const MADE_UP_PATHS = ["", "/academy", "/academy/patterns", "/academy/guides", "/academy/glossary"].flatMap((p) => [`${p}/seo-check-nothing-here`, `/hinglish${p}/seo-check-nothing-here`]);
+
 export const ALLOWED_TYPES = new Set(["Organization", "WebSite", "WebPage", "Article", "BreadcrumbList", "ListItem", "ProfilePage", "Person", "VideoObject", "Dataset", "DataDownload", "ImageObject", "ContactPoint"]);
 export const REQUIRED_FIELDS = {
   Organization: ["name", "url"],
@@ -37,7 +40,7 @@ export const REQUIRED_FIELDS = {
 };
 
 export const SHARE_TAGS = ["og:title", "og:description", "og:url", "og:site_name", "og:locale", "og:type", "og:image", "og:image:alt", "twitter:card", "twitter:title", "twitter:description", "twitter:image"];
-export const IMAGE = { width: 1200, height: 630, maxBytes: 300 * 1024 };
+export const IMAGE = { width: 1200, height: 630, maxBytes: 300 * 1024, address: /^\/og\/|opengraph-image|twitter-image/ };
 export const WARN = { title: [15, 65], description: [70, 165], htmlBytes: 200 * 1024 };
 
 export const { searchBots: SEARCH_BOTS, trainingBots: TRAINING_BOTS, closed: CLOSED } = JSON.parse(readFileSync(new URL("../../lib/seo/crawlers.json", import.meta.url), "utf8"));

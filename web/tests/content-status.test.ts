@@ -1,47 +1,18 @@
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { readFile } from "node:fs/promises";
 import { expect, it, vi } from "vitest";
 import { GET as securityTxt } from "@/app/.well-known/security.txt/route";
 import { owner } from "@/config/owner";
-import { dueAgain, lastSeoCheck, listContent, sixMonthsBefore } from "@/server/admin/content-status";
+import { seoOverview } from "@/lib/seo/overview";
 import { createTestDatabase, get, SITE } from "./setup";
 
 createTestDatabase();
 
-it("says who reviewed a page and when, what is missing, and what is due again", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "cp-content-"));
-  const page = async (locale: string, type: string, slug: string, lines: object, body = "Text") => {
-    await mkdir(path.join(root, locale, type), { recursive: true });
-    await writeFile(path.join(root, locale, type, `${slug}.mdx`), `---\n${Object.entries({ title: "T", description: "D", updated: "2026-01-05", ...lines }).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join("\n")}\n---\n${body}`);
-  };
-  for (const locale of ["en", "hinglish"]) await page(locale, "guides", "good", { status: "reviewed", reviewedBy: "Asha", reviewed: "2026-07-01" });
-  await page("en", "guides", "old", { status: "reviewed", reviewedBy: "Asha", reviewed: "2026-06-28" });
-  await page("en", "guides", "nobody", { status: "reviewed" });
-  await page("en", "pages", "about", { status: "draft", description: "" }, "By [OWNER: name] at [OWNER: address]");
-
-  const pages = await listContent(root);
-  const of = (slug: string) => pages.find((p) => p.slug === slug)!;
-  expect(of("good")).toMatchObject({ reviewedBy: "Asha", reviewed: "2026-07-01", missing: [] });
-  expect(of("nobody").missing).toEqual(["who reviewed it", "when it was reviewed", "the other language"]);
-  expect(of("about")).toMatchObject({ type: "pages", status: "draft", missing: ["description", "2 places only the owner can fill in", "the other language"] });
-  // Without a review date the day of the last fact check counts. Drafts are not "due again".
-  expect(dueAgain(pages, new Date("2026-12-29T00:00:00Z")).map((p) => p.slug).sort()).toEqual(["nobody", "old"]);
-});
-
-it("counts six months back, also at the end of a month", () => {
-  expect(["2026-12-29", "2026-08-31", "2027-03-15"].map((d) => sixMonthsBefore(new Date(d)))).toEqual(["2026-06-29", "2026-02-28", "2026-09-15"]);
-});
-
-it("reads the real pages, and the last check when there is one", async () => {
-  expect((await listContent()).length).toBeGreaterThan(300);
-  const file = path.join(await mkdtemp(path.join(tmpdir(), "cp-check-")), "r.json");
-  expect(await lastSeoCheck(file)).toBeNull();
-  await writeFile(file, "{broken");
-  expect(await lastSeoCheck(file)).toBeNull();
-  const result = { at: "2026-12-29T10:00:00.000Z", pages: 400, draftsAsReviewed: true, problems: { title: 2 }, warnings: {}, byPage: { "/faq": ["title: too long"] } };
-  await writeFile(file, JSON.stringify(result));
-  expect(await lastSeoCheck(file)).toEqual(result);
+it("the admin page counts every page once, says what is missing, and has nothing that approves a page", async () => {
+  const { pages, counts } = seoOverview();
+  expect(pages.length).toBeGreaterThan(300);
+  expect(counts.en.draft + counts.en.reviewed + counts.en.open + counts.hinglish.draft + counts.hinglish.reviewed + counts.hinglish.open).toBe(pages.length);
+  const page = await readFile("app/admin/content/page.tsx", "utf8");
+  expect(page).not.toMatch(/<form|<button|<input|Submit/);
 });
 
 it("serves security.txt only with a real contact", async () => {

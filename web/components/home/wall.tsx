@@ -9,8 +9,10 @@ import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
 import type { Locale } from "@/lib/contracts";
 import { motionAllowed } from "@/lib/ui/motion";
+import { useNear } from "@/lib/ui/near";
 
 const ROWS = 3;
+const NOT_YET = { up: "", down: "", lines: "" };
 type Filter = keyof HomeCopy["scene8Patterns"]["filters"];
 
 /** All 45 on the inside of a drum, with the visitor in the middle. Drag to spin it, tap one to build it. */
@@ -21,6 +23,8 @@ export function Wall({ copy, words: w, patterns, locale }: { copy: HomeCopy["sce
   const box = useRef<HTMLDivElement>(null);
   const spin = useRef({ at: 0, pace: 0, goal: null as number | null, held: false, x: 0, begun: 0, touched: false });
   const [picked, setPicked] = useState(patterns.find((p) => p.slug === "bull-flag") ?? patterns[0]);
+  // 45 drawings are most of a page. They are drawn in the browser on the way down, not sent as markup.
+  const near = useNear(box);
   const [filter, setFilter] = useState<Filter>("all");
 
   useEffect(() => {
@@ -115,7 +119,7 @@ export function Wall({ copy, words: w, patterns, locale }: { copy: HomeCopy["sce
                   face(column, shift);
                 }}
               >
-                <Shape p={p} className="h-[calc(100%-2.25rem)] w-full" />
+                <Shape p={near ? p : NOT_YET} className="h-[calc(100%-2.25rem)] w-full" />
                 <span className="block truncate px-2.5 text-left text-base font-semibold leading-9">{p.name}</span>
               </button>
             );

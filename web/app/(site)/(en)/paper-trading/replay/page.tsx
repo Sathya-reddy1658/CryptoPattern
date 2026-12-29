@@ -1,6 +1,7 @@
-import { ReplayView, replayMeta } from "@/components/views/paper-replay";
+import { privateMetadata } from "@/lib/seo";
+import { ReplayView } from "@/components/views/paper-replay";
 
-export const metadata = replayMeta("en");
+export const metadata = privateMetadata("en", "paper-trading/replay");
 
 export default function Page() {
   return <ReplayView locale="en" />;

@@ -19,6 +19,7 @@ import { MemberCard } from "@/components/pro/member-card";
 import { climbWords } from "@/components/views/academy";
 import { brand } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
+import { homeData, toJsonLd } from "@/lib/seo";
 import { boardCopy } from "@/lib/ui/board-copy";
 import { proCopy, resultsCopy } from "@/lib/ui/copy";
 import { courseCards } from "@/lib/ui/course";
@@ -54,6 +55,7 @@ export function HomeView({ locale }: { locale: Locale }) {
   const lines = hero.headlineOptions.find((o) => o.id === HEADLINE)?.lines ?? hero.headlineOptions[0].lines;
   return (
     <StageHost>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(homeData(locale)) }} />
       <Loader status={copy.scene1Loader.status} skip={copy.scene1Loader.skip} />
       <section className="relative z-10 flex min-h-svh flex-col justify-center pb-6 pt-20">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_44rem_at_8%_45%,rgb(5_6_10/0.92),rgb(5_6_10/0.6)_45%,transparent_78%)]" />

@@ -36,9 +36,12 @@ export const dateProblem = (value, now) => {
  * `site` is everything the crawl collected:
  *   pages      Map path -> { status, robotsHeader, html, ...readPage(html) }
  *   redirects  Map path -> { status, to }           addresses that answered with a redirect
+ *   built      Set of the pages made by the build; madeUp: Map path -> status, for addresses that do not exist
  *   images     Map url -> { status, type, bytes, width, height }
  *   sitemap    { status, entries: [{ url, lastmod, languages }] }, robotsTxt, addresses, planted secrets to look for
  */
+const read = new WeakMap();
+
 export function check(site, now = Date.now()) {
   const problems = [];
   const warnings = [];
@@ -53,6 +56,7 @@ export function check(site, now = Date.now()) {
   // Answers, redirects and links
   for (const [path, page] of pages) if (page.status !== 200) fail("not-200", path, `answers ${page.status}`);
   for (const [path, { to }] of redirects) if (redirects.has(to)) fail("redirect-chain", path, `goes to ${to}, which redirects again to ${redirects.get(to).to}`);
+  for (const [path, status] of site.madeUp) if (status !== 404) fail("soft-404", path, `nothing is there, but it answers ${status}`);
   const linked = new Set();
   for (const [path, page] of good) {
     const seen = new Set();
@@ -77,6 +81,7 @@ export function check(site, now = Date.now()) {
       if (target !== path) linked.add(target);
       const to = pages.get(target);
       if (!to || to.status !== 200) fail("broken-link", path, `${href} answers ${to?.status ?? "nothing"}`);
+      else if (S.isContentPage(target) && !site.built.has(target)) fail("broken-link", path, `${href}: there is no such page, although it answers 200`);
       else if (url.hash.length > 1 && !to.ids.has(decodeURIComponent(url.hash.slice(1)))) fail("broken-anchor", path, `${href}: no such place on that page`);
     }
   }
@@ -90,6 +95,31 @@ export function check(site, now = Date.now()) {
   const proStarts = new Map();
   for (const [lesson, sentences] of site.proSentences)
     for (const s of sentences) proStarts.set(s.slice(0, START), [...(proStarts.get(s.slice(0, START)) ?? []), [s, lesson]]);
+
+  /** Text that must never be public. Reading a page for this is slow, so an unchanged page is read once. */
+  function secretsIn(page) {
+    const known = read.get(page);
+    if (known) return known;
+    const found = [];
+    if (/PLACEHOLDER|\[OWNER/.test(page.html)) found.push(["placeholder", /PLACEHOLDER|\[OWNER/.test(page.text) ? "visible on the page" : "in the page's data, not visible"]);
+    // Page data is text inside a script, with its own escapes (\\n, \\", \\u003c), so both forms are searched.
+    if (proStarts.size) {
+      const text = `${normal(page.text)} | ${normal(page.html.replace(/\\+(u003[ce]|[n"])/g, " "))}`;
+      const hits = new Map();
+      for (let at = 0; at >= 0; at = text.indexOf(" ", at + 1)) {
+        const from = at && at + 1;
+        for (const [sentence, lesson] of proStarts.get(text.slice(from, from + START)) ?? [])
+          if (text.startsWith(sentence, from)) hits.set(lesson, (hits.get(lesson) ?? new Set()).add(sentence));
+      }
+      for (const [lesson, sentences] of hits) found.push(["pro-text", `${sentences.size} sentences from the PRO lesson "${lesson}"`]);
+    }
+    for (const { signal, numbers } of site.lockedNumbers) {
+      const shown = numbers.filter((n) => new RegExp(`(?<![\\d.])${n.replace(".", "\\.")}(?![\\d]|\\.\\d)`).test(page.html.replace(/(\d),(?=\d)/g, "$1")));
+      if (shown.length) found.push(["locked-signal", `shows ${shown.length} hidden numbers of signal ${signal}`]);
+    }
+    read.set(page, found);
+    return found;
+  }
 
   // Tags on each page
   const same = { title: new Map(), description: new Map() };
@@ -135,6 +165,8 @@ export function check(site, now = Date.now()) {
       const image = images.get(url);
       const wrong = !toPath(url) ? "is not an absolute address on this site"
         : !image || image.status !== 200 ? `answers ${image?.status ?? "nothing"}`
+        : !S.IMAGE.address.test(toPath(url)) ? "is at an address that other websites may not show (use /og/, opengraph-image or twitter-image)"
+        : image.policy === "same-origin" || image.policy === "same-site" ? `answers with Cross-Origin-Resource-Policy: ${image.policy}, so WhatsApp and others cannot show it`
         : !/^image\/(png|jpeg)/.test(image.type) ? `is ${image.type}, not PNG or JPEG`
         : image.width !== S.IMAGE.width || image.height !== S.IMAGE.height ? `is ${image.width} x ${image.height}`
         : image.bytes > S.IMAGE.maxBytes ? `is ${Math.round(image.bytes / 1024)} KB`
@@ -144,23 +176,7 @@ export function check(site, now = Date.now()) {
 
     structuredData(path, page);
 
-    // Text that must never be public
-    if (/PLACEHOLDER|\[OWNER/.test(page.html)) fail("placeholder", path, /PLACEHOLDER|\[OWNER/.test(page.text) ? "visible on the page" : "in the page's data, not visible");
-    // Page data is text inside a script, with its own escapes (\\n, \\", \\u003c), so both forms are searched.
-    if (proStarts.size) {
-      const text = `${normal(page.text)} | ${normal(page.html.replace(/\\+(u003[ce]|[n"])/g, " "))}`;
-      const found = new Map();
-      for (let at = 0; at >= 0; at = text.indexOf(" ", at + 1)) {
-        const from = at && at + 1;
-        for (const [sentence, lesson] of proStarts.get(text.slice(from, from + START)) ?? [])
-          if (text.startsWith(sentence, from)) found.set(lesson, (found.get(lesson) ?? new Set()).add(sentence));
-      }
-      for (const [lesson, sentences] of found) fail("pro-text", path, `${sentences.size} sentences from the PRO lesson "${lesson}"`);
-    }
-    for (const { signal, numbers } of site.lockedNumbers) {
-      const found = numbers.filter((n) => new RegExp(`(?<![\\d.])${n.replace(".", "\\.")}(?![\\d]|\\.\\d)`).test(page.html.replace(/(\d),(?=\d)/g, "$1")));
-      if (found.length) fail("locked-signal", path, `shows ${found.length} hidden numbers of signal ${signal}`);
-    }
+    for (const [rule, detail] of secretsIn(page)) fail(rule, path, detail);
     if (page.html.length > S.WARN.htmlBytes && index) warn("page-weight", path, `${Math.round(page.html.length / 1024)} KB of HTML`);
   }
   for (const [name, map] of Object.entries(same)) for (const [, paths] of map) if (paths.length > 1) for (const path of paths) fail(`${name}-duplicate`, path, `same ${name} as ${paths.filter((p) => p !== path).slice(0, 3).join(", ")}`);

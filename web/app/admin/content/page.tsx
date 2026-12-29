@@ -1,4 +1,4 @@
-import { dueAgain, lastSeoCheck, listContent, type ContentPage } from "@/server/admin/content-status";
+import { seoOverview, type SeoPageRow } from "@/lib/seo/overview";
 import { adminPage } from "@/server/admin/page";
 import { AdminHeader, Table, Time } from "../ui";
 
@@ -8,20 +8,20 @@ export const instant = false;
 const LANGUAGE = { en: "English", hinglish: "Hinglish" };
 const total = (counts: Record<string, number>) => Object.values(counts).reduce((a, b) => a + b, 0);
 
-function Pages({ pages }: { pages: ContentPage[] }) {
+function Pages({ pages }: { pages: SeoPageRow[] }) {
   return (
     <Table head={["Page", "Reviewed by", "Reviewed on", "Facts checked", "Missing"]}>
       {pages.map((p) => (
-        <tr key={`${p.type}/${p.slug}`}>
+        <tr key={p.path}>
           <td>
             {p.title || "No title"}
             <span className="block text-sm text-neutral-600">
-              {p.type}/{p.slug}
+              {p.path}
             </span>
           </td>
           <td>{p.reviewedBy || "Not written down"}</td>
-          <td>{p.reviewed || "Not written down"}</td>
-          <td>{p.updated || "Unknown"}</td>
+          <td>{p.reviewedOn || "Not written down"}</td>
+          <td>{p.updated || "No date"}</td>
           <td>{p.missing.join(", ") || "Nothing"}</td>
         </tr>
       ))}
@@ -31,28 +31,24 @@ function Pages({ pages }: { pages: ContentPage[] }) {
 
 export default async function ContentStatusPage() {
   await adminPage("/admin/content");
-  const [pages, check] = await Promise.all([listContent(), lastSeoCheck()]);
-  const due = dueAgain(pages);
+  const { pages, counts, lastCheck: check } = seoOverview();
+  const due = pages.filter((p) => p.reviewAgain);
   return (
     <>
       <AdminHeader title="Pages and search" />
       <main className="space-y-8">
         <p className="max-w-prose">
-          A draft is not offered to Google. You review a page by reading it and changing its file: status &quot;reviewed&quot;, plus the lines reviewedBy and reviewed (the date). There is no button for it on purpose.
+          A draft is not offered to Google. &quot;No review step&quot; are pages without a text file of their own, such as the signals list. You review a page by reading it and changing its file: status &quot;reviewed&quot;, plus the lines reviewedBy and reviewedOn (the date). There is no button for it on purpose.
         </p>
-        <Table head={["Language", "Reviewed", "Draft", "Status missing", "Something missing"]}>
-          {(["en", "hinglish"] as const).map((locale) => {
-            const own = pages.filter((p) => p.locale === locale);
-            return (
-              <tr key={locale}>
-                <td>{LANGUAGE[locale]}</td>
-                {(["reviewed", "draft", "unknown"] as const).map((status) => (
-                  <td key={status}>{own.filter((p) => p.status === status).length}</td>
-                ))}
-                <td>{own.filter((p) => p.missing.length > 0).length}</td>
-              </tr>
-            );
-          })}
+        <Table head={["Language", "Reviewed", "Draft", "No review step", "Something missing"]}>
+          {(["en", "hinglish"] as const).map((locale) => (
+            <tr key={locale}>
+              <td>{LANGUAGE[locale]}</td>
+              {(["reviewed", "draft", "open", "withSomethingMissing"] as const).map((what) => (
+                <td key={what}>{counts[locale][what]}</td>
+              ))}
+            </tr>
+          ))}
         </Table>
 
         <section>
@@ -75,18 +71,7 @@ export default async function ContentStatusPage() {
                   ))}
                 </Table>
               )}
-              {Object.keys(check.byPage).length > 0 && (
-                <details className="mt-4">
-                  <summary className="cursor-pointer">Pages with problems ({Object.keys(check.byPage).length})</summary>
-                  <ul className="list-disc pl-6">
-                    {Object.entries(check.byPage).map(([page, problems]) => (
-                      <li key={page} className="break-all">
-                        {page}: {problems.join("; ")}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
+              <p className="mt-2">The problems of each page are in the lists below, under &quot;Missing&quot;.</p>
             </>
           )}
         </section>
@@ -108,12 +93,12 @@ export default async function ContentStatusPage() {
         <section>
           <h2 className="mb-2 text-xl font-bold">All pages</h2>
           {(["en", "hinglish"] as const).flatMap((locale) =>
-            (["reviewed", "draft", "unknown"] as const).map((status) => {
+            (["reviewed", "draft", "open"] as const).map((status) => {
               const own = pages.filter((p) => p.locale === locale && p.status === status);
               return own.length > 0 && (
                 <details key={`${locale} ${status}`} className="mb-4">
                   <summary className="cursor-pointer">
-                    {LANGUAGE[locale]}, {status === "unknown" ? "status missing" : status} ({own.length})
+                    {LANGUAGE[locale]}, {status === "open" ? "no review step" : status} ({own.length})
                   </summary>
                   <Pages pages={own} />
                 </details>

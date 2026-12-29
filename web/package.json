@@ -13,6 +13,7 @@
     "lint": "eslint",
     "security:check": "node scripts/security/check.mjs",
     "security:hook": "node scripts/security/check.mjs --install-hook",
+    "indexnow": "node scripts/seo/indexnow.mjs",
     "seo:check": "node scripts/seo/check.mjs",
     "signals:sample": "tsx --env-file-if-exists=.env.local server/cli/sample-signals.ts",
     "start": "next start",

@@ -59,6 +59,7 @@ for (const [key, p] of pages) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fm.updated)) err(id, "bad date");
   if (!["draft", "reviewed"].includes(fm.status)) err(id, "bad status");
   if (fm.status === "reviewed" && /\[OWNER/.test(body)) err(id, "marked reviewed but still has an [OWNER ...] placeholder");
+  if (fm.status === "reviewed" && !(fm.reviewedBy?.trim() && /^\d{4}-\d{2}-\d{2}$/.test(fm.reviewedOn ?? ""))) err(id, 'marked reviewed without reviewedBy: "name" and reviewedOn: "YYYY-MM-DD"');
   banned(id, `${fm.title}\n${fm.description}\n${body}\n${fm.chart ?? ""}\n${JSON.stringify(fm.animations ?? "")}`);
   if (/guarantee/i.test(body.replace(/"[^"]*guaranteed[^"]*"/gi, "")) && !/not a guarantee|guarantee nahi|cannot|nahi|no guarantee|not a promise|does not guarantee/i.test(body)) err(id, "guarantee wording");
   if (/^# /m.test(body)) err(id, "has an H1 in the body; the page title is the H1");

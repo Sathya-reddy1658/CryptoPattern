@@ -39,8 +39,8 @@ describe("browser rules", () => {
 
   it("lets other sites show the share pictures only", () => {
     const covers = (path: string) => new RegExp(`^${OWN_SITE_ONLY.source}$`).test(path);
-    for (const path of ["/", "/academy/what-is-crypto", "/api/plan", "/admin", "/ogre", "/shared", "/academy/share/x.png"]) expect(covers(path), path).toBe(true);
-    for (const path of ["/opengraph-image", "/academy/x/opengraph-image-1abc", "/hinglish/twitter-image.png", "/og/home.png", "/share/en.png", "/share/hinglish/academy/patterns/hammer.png"]) expect(covers(path), path).toBe(false);
+    for (const path of ["/", "/academy/what-is-crypto", "/api/plan", "/admin", "/ogre", "/academy/og/x.png"]) expect(covers(path), path).toBe(true);
+    for (const path of ["/opengraph-image", "/academy/x/opengraph-image-1abc", "/hinglish/twitter-image.png", "/og/home.png", "/og/hinglish/academy/patterns/hammer.png"]) expect(covers(path), path).toBe(false);
   });
 });
 

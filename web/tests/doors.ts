@@ -115,7 +115,7 @@ export const DOORS: Record<string, Door> = {
   "GET /api/risk-settings": get("signed-in"),
   "POST /api/risk-settings": json("signed-in", { proInput: { settings: { accountSize: 1000, riskPerTrade: 0.01, feesRate: 0.001, leverage: 1 } } }),
   "POST /api/security/csp-report": { access: "open", takes: "report" },
-  "GET /share/[...path]": get("open", { picture: true }),
+  "GET /og/[...path]": get("open", { picture: true }),
   "GET /api/signals": get("open"),
   "GET /api/signals/[id]": get("open"),
   "POST /api/waitlist": json("open"),

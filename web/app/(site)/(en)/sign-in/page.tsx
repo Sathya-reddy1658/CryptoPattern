@@ -1,7 +1,7 @@
+import { privateMetadata } from "@/lib/seo";
 import { SignInView } from "@/components/views/plain";
-import { metaFor } from "@/lib/ui/page-meta";
 
-export const metadata = metaFor("sign-in", "en");
+export const metadata = privateMetadata("en", "sign-in");
 
 export default function Page() {
   return <SignInView locale="en" />;

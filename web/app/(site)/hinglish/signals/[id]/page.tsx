@@ -1,6 +1,7 @@
+import { privateMetadata } from "@/lib/seo";
 import { SignalView } from "@/components/views/signals";
 
-export const metadata = { title: "Signal", robots: { index: false } };
+export const metadata = privateMetadata("hinglish", "signal");
 
 /** The signal is read in the browser, because what it shows depends on who is looking. */
 export default function Page() {

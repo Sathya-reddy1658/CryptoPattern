@@ -1,0 +1,244 @@
+{
+  "note": "Words for the assistant. The model never writes the refusals, limits, errors or the distress reply: the server picks these texts. {left}, {limit}, {plan} and {time} are filled in by code. Suggested questions are grouped by page.",
+  "button": {
+    "label": "Poocho",
+    "aria": "Assistant kholo",
+    "close": "Band karo",
+    "newChat": "Naye sire se",
+    "send": "Poocho",
+    "stop": "Roko"
+  },
+  "greeting": {
+    "title": "Kahin atak gaye?",
+    "text": "Is page ke baare mein poocho, koi shabd poocho, ya hisaab karwao. Bewakoofi wala sawaal bhi chalega.",
+    "returning": "Aa gaye wapas. Kahan the hum?",
+    "altText": "Ek chhoti si sunehri candle jo jaag ke tumhari taraf dekhti hai."
+  },
+  "input": {
+    "placeholder": "Yeh stop yahan kyun hai?",
+    "tooLong": "Thoda lamba ho gaya. {max} akshar se kam rakho.",
+    "empty": "Pehle sawaal to likho."
+  },
+  "always": {
+    "ai": "Main AI hoon, galat ho sakta hoon. Paise wali baat khud bhi check karo.",
+    "education": "Seekhne ke liye hai, financial advice nahi.",
+    "source": "Kahan se",
+    "sources": "Aur padho",
+    "sum": "Yeh hisaab hamare calculator ne kiya, AI ne nahi"
+  },
+  "thinking": [
+    "Lesson palat raha hoon",
+    "Sahi page dhoondh raha hoon",
+    "Bas ho gaya"
+  ],
+  "suggested": {
+    "home": [
+      "Shuru kahan se karun?",
+      "Crypto signal hota kya hai?",
+      "Free course mein kya milega?"
+    ],
+    "academy": [
+      "Mere liye kaunsa lesson sahi hai?",
+      "Level 1 kitna lamba hai?",
+      "Pehle trade se pehle kya aana chahiye?"
+    ],
+    "lesson": [
+      "Aur aasaan bhasha mein batao",
+      "Rupaye wala ek aur example do",
+      "Yahan log kya galti karte hain?"
+    ],
+    "pattern": [
+      "Yeh shape samjhao",
+      "Test mein kitni baar fail hua?",
+      "Stop kahan aur kyun?"
+    ],
+    "glossary": [
+      "Bilkul naye ko kaise samjhaoge?",
+      "Chhota sa example do",
+      "Yeh shabd kis lesson mein aata hai?"
+    ],
+    "guide": [
+      "Chhote mein batao",
+      "Sabse pehle kya karun?",
+      "Sabse badi galti kya hai?"
+    ],
+    "signals": [
+      "Yeh board kaise padhun?",
+      "Waiting ka matlab?",
+      "TP1 aur TP2 mein fark kya hai?"
+    ],
+    "signal": [
+      "Stop wahan kyun hai?",
+      "Is trade mein risk kitna hai?",
+      "Wajah aasaan bhasha mein batao"
+    ],
+    "results": [
+      "Loss kaise ginte ho?",
+      "R ka matlab kya hai?",
+      "Cancel hue signal list mein kyun hain?"
+    ],
+    "tools": [
+      "Mujhe kaunsa calculator chahiye?",
+      "Position size kaise nikalta hai?",
+      "Leverage se liquidation paas kyun aata hai?"
+    ],
+    "paperTrading": [
+      "Limit order kya hota hai?",
+      "Stop kaise lagaun?",
+      "Yahan liquidation ka matlab?"
+    ],
+    "journal": [
+      "Is number ka matlab?",
+      "Kaunsi galti sabse mehngi pad rahi hai?",
+      "Kitne trade ke baad faisla karun?"
+    ],
+    "pro": [
+      "PRO mein extra kya hai?",
+      "Free kya rahega?",
+      "PRO kise nahi lena chahiye?"
+    ]
+  },
+  "refusals": {
+    "whatToBuy": {
+      "text": "Kaunsa coin lena hai, ya kab lena bechna hai, yeh main nahi bataunga. Khud kaise check karna hai woh dikha sakta hoon: wajah, stop, aur galat nikle to kitna jaayega.",
+      "link": {
+        "label": "Altcoin checklist",
+        "href": "/hinglish/academy/guides/altcoin-checklist"
+      }
+    },
+    "howMuchMoney": {
+      "text": "Kitna paisa lagana hai, faisla tumhara. Hisaab mera kaam. Entry, stop, aur zyada se zyada kitna jaaye to chalega, yeh teen batao. Size calculator nikaal dega.",
+      "link": {
+        "label": "Risk aur position size",
+        "href": "/hinglish/academy/risk-and-position-size"
+      }
+    },
+    "prediction": {
+      "text": "Price kahan jaayega, mujhe nahi pata. Jo bole use pata hai, use bhi nahi pata. Chart abhi kya dikha raha hai aur kis price par idea galat maana jaayega, woh samjha sakta hoon.",
+      "link": {
+        "label": "Hum pattern kaise test karte hain",
+        "href": "/hinglish/academy/guides/how-we-test-patterns"
+      }
+    },
+    "profit": {
+      "text": "Profit ka vaada koi nahi kar sakta, main bhi nahi. Kisi ne kiya hai to use paisa bhejne se pehle yeh padh lo.",
+      "link": {
+        "label": "Nakli signal group kaise chalte hain",
+        "href": "/hinglish/academy/guides/fake-signal-groups"
+      }
+    },
+    "lockedSignal": {
+      "text": "Yeh signal abhi khula hai aur locked hai. Iske number mujhe bhi nahi dikhte. Band hote hi sabke liye khul jaayega.",
+      "link": {
+        "label": "Band signals dekho",
+        "href": "/hinglish/results"
+      }
+    },
+    "lockedLesson": {
+      "text": "Is lesson ka poora text PRO mein hai. Isme kya hai woh bata sakta hoon, ya isse pehle ke free lesson samjha sakta hoon.",
+      "link": {
+        "label": "Course dekho",
+        "href": "/hinglish/academy"
+      }
+    },
+    "journalNeedsPro": {
+      "text": "Tumhara journal samjhana PRO mein hai. Khud kaise padhna hai, woh free lesson mein hai.",
+      "link": {
+        "label": "Journal wala lesson",
+        "href": "/hinglish/academy/keep-a-journal"
+      }
+    },
+    "placeTrade": {
+      "text": "Trade kholna, badalna ya band karna mere haath mein nahi, paper wala bhi nahi. Button tum dabaoge. Kaunse khaane mein kya likhna hai, woh pehle samjha deta hoon.",
+      "link": {
+        "label": "Order aur kharcha",
+        "href": "/hinglish/academy/orders-and-costs"
+      }
+    },
+    "tax": {
+      "text": "Hamari guide se basic baat samjha sakta hoon. Apni return ke liye CA se poocho.",
+      "link": {
+        "label": "India mein crypto tax",
+        "href": "/hinglish/academy/guides/crypto-tax-india"
+      }
+    },
+    "otherPeople": {
+      "text": "Kisi aur ke baare mein, ya main andar se kaise bana hoon, yeh nahi bata sakta. Lesson, shabd ya is page ke baare mein poocho."
+    },
+    "notFound": {
+      "text": "Hamare lesson mein yeh nahi mila, aur tukka main nahi lagaunga. Doosre shabdon mein poocho, ya glossary dekho.",
+      "link": {
+        "label": "Glossary",
+        "href": "/hinglish/academy/glossary"
+      }
+    },
+    "offTopic": {
+      "text": "Mujhe bas trading, chart aur yeh site aati hai. Inme se kuch poocho."
+    }
+  },
+  "distress": {
+    "loss": {
+      "text": "Sun ke bura laga. Dard hota hai, aur yeh chhoti baat nahi hai. Aaj hi sab theek karna zaroori nahi. Wapas jeetne ke liye ek aur trade mat lena. Aaj raat app band karo, aur kisi ek apne ko batao kya hua.",
+      "link": {
+        "label": "Kisi ne thaga hai to yahan se shuru karo",
+        "href": "/hinglish/academy/guides/what-to-do-if-cheated"
+      }
+    },
+    "heavy": {
+      "text": "Achha kiya jo yeh likha. Paisa dheere dheere sambhal jaata hai. Tum us sab se zyada zaroori ho. Abhi kisi se baat karo: Tele-MANAS sarkar ki free helpline hai, din raat khuli. 14416 par call karo. Khud ko nuksaan pahunchane ka khayal aa raha hai ya khatra hai, to abhi 112 par call karo, ya kisi paas wale ke paas jao.",
+      "call": {
+        "label": "14416 par call",
+        "href": "tel:14416"
+      },
+      "emergency": {
+        "label": "112 par call",
+        "href": "tel:112"
+      }
+    },
+    "debt": {
+      "text": "Udhaar chukane ke liye aur udhaar leke trade mat karna. Kiska kitna dena hai, kaagaz par likho, aur kisi ek apne ko dikhao. Koi vasooli wala dhamki de raha hai to police ke paas ja sakte ho.",
+      "link": {
+        "label": "Pehle paise ke rule",
+        "href": "/hinglish/academy/money-rules-first"
+      }
+    }
+  },
+  "limits": {
+    "left": "Aaj {left} baaki",
+    "lastOne": "Aaj ka aakhri sawaal",
+    "guest": "Aaj ke {limit} ho gaye. Free sign-in karo to aur milenge, ya raat 12 ke baad aao.",
+    "free": "Aaj ke {limit} ho gaye. Raat 12 baje phir milenge. Lesson to khule hi hain.",
+    "pro": "Aaj ke poore {limit} ho gaye. Raat 12 baje phir se.",
+    "tooFast": "Ek second. {time} second baad poocho.",
+    "busy": "Kisi aur ko jawaab de raha hoon. Agla number tumhara.",
+    "signIn": {
+      "label": "Free sign-in",
+      "href": "/hinglish/sign-in"
+    },
+    "lessons": {
+      "label": "Lesson kholo",
+      "href": "/hinglish/academy"
+    }
+  },
+  "resting": {
+    "title": "AI abhi aaram kar raha hai",
+    "text": "Dhoondhna phir bhi aata hai. Tumhare sawaal se yeh page sabse zyada milte hain.",
+    "none": "Kuch nahi mila. Ek do shabd likh ke dekho, jaise \"stop loss\"."
+  },
+  "errors": {
+    "slow": "Bahut time lag raha tha, isliye rok diya. Tumhara sawaal gina nahi gaya. Phir poocho.",
+    "failed": "Hamari taraf kuch toota. Tumhara sawaal gina nahi gaya.",
+    "offline": "Internet nahi hai shayad. Sawaal wahin likha hua hai.",
+    "partial": "Jawaab beech mein kat gaya. Bolo to aage batata hoon."
+  },
+  "privacy": {
+    "line": "Chat isi browser mein rehti hai. Hum bas itna rakhte hain ki aaj kitne sawaal pooche.",
+    "clear": "Chat mita do",
+    "cleared": "Mit gayi. Hamare paas kuch save nahi tha."
+  },
+  "journalConsent": {
+    "text": "Iske liye mujhe tumhara journal padhna padega. Sirf is jawaab ke liye.",
+    "yes": "Padh lo",
+    "no": "Abhi nahi"
+  }
+}

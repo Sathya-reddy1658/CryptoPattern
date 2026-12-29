@@ -4,7 +4,8 @@ Owned by the Content and SEO session (branch `content-seo`).
 
 | Path | What it is |
 |---|---|
-| `<locale>/lessons/` | The 20 episodes of "Zero to Pro", at `/academy/<slug>` |
+| `course.json` | The course map: 8 levels, 40 lessons, titles, promises and who can read each one. Lesson files must match it |
+| `<locale>/lessons/` | The 40 lessons of "Zero to Pro", at `/academy/<slug>`. The 8 with `access: "pro"` hold a short preview only |
 | `<locale>/patterns/` | 45 patterns, at `/academy/patterns/<slug>` |
 | `<locale>/glossary/` | 65 terms, at `/academy/glossary/<slug>` |
 | `<locale>/guides/`, `<locale>/safety/` | 16 guides and 3 scam pages. **Both** live at `/academy/guides/<slug>` |

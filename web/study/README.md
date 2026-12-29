@@ -7,6 +7,7 @@ node study/fetch.mjs            # download candles into study/data (not committe
 node study/run.mjs              # write results, examples, trades and summary.json
 node study/lesson-facts.mjs     # small facts used in lessons
 node study/gap-facts.mjs        # how often fair value gaps get filled
+node study/course-facts.mjs     # coins falling together, averages, big moves
 node study/shapes.mjs           # model candles for the 3D scenes, into content/shapes
 node --test study/test.mjs      # check the detectors and the maths
 python3 study/crosscheck.py     # second implementation of five patterns and one setup
@@ -21,6 +22,7 @@ node study/verify.mjs           # download again, rerun everything, compare ever
 | `trades/<pattern>-<timeframe>.csv` | Every test trade |
 | `summary.json` | One line per result, plus data checksums |
 | `lesson-facts.json` | How often price moves 5%, busiest hours, and so on |
+| `course-facts.json` | How coins move together, how often price crosses its average, and the biggest candles |
 
 ## Result fields
 

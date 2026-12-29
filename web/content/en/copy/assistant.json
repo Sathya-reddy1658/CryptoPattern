@@ -1,0 +1,244 @@
+{
+  "note": "Words for the assistant. The model never writes the refusals, limits, errors or the distress reply: the server picks these texts. {left}, {limit}, {plan} and {time} are filled in by code. Suggested questions are grouped by page.",
+  "button": {
+    "label": "Ask",
+    "aria": "Open the assistant",
+    "close": "Close",
+    "newChat": "Start again",
+    "send": "Ask",
+    "stop": "Stop"
+  },
+  "greeting": {
+    "title": "Stuck on something?",
+    "text": "Ask me about this page, a trading word or a sum. Short questions are fine. Silly ones too.",
+    "returning": "Back again. Where were we?",
+    "altText": "A small gold candle that wakes up and looks at you."
+  },
+  "input": {
+    "placeholder": "What does this stop mean?",
+    "tooLong": "That's a long one. Keep it under {max} characters.",
+    "empty": "Type a question first."
+  },
+  "always": {
+    "ai": "I'm AI and I can be wrong. Check anything that touches your money.",
+    "education": "For education, not financial advice.",
+    "source": "From",
+    "sources": "Read more",
+    "sum": "Worked out by our calculator, not by the AI"
+  },
+  "thinking": [
+    "Looking through the lessons",
+    "Finding the right page",
+    "Nearly there"
+  ],
+  "suggested": {
+    "home": [
+      "Where should I start?",
+      "What is a crypto signal?",
+      "What does the free course cover?"
+    ],
+    "academy": [
+      "Which lesson is right for me?",
+      "How long is level 1?",
+      "What do I need before my first trade?"
+    ],
+    "lesson": [
+      "Explain this in simpler words",
+      "Give me another rupee example",
+      "What do people get wrong here?"
+    ],
+    "pattern": [
+      "Explain this shape",
+      "How often did it fail in your tests?",
+      "Where does the stop go, and why?"
+    ],
+    "glossary": [
+      "Explain this like I'm new",
+      "Show me a small example",
+      "Which lesson uses this word?"
+    ],
+    "guide": [
+      "Give me the short version",
+      "What should I do first?",
+      "What is the biggest mistake here?"
+    ],
+    "signals": [
+      "How do I read this board?",
+      "What does Waiting mean?",
+      "How is TP1 different from TP2?"
+    ],
+    "signal": [
+      "Why is the stop there?",
+      "What does this trade risk?",
+      "Explain the reason in simple words"
+    ],
+    "results": [
+      "How do you count a loss?",
+      "What does R mean?",
+      "Why are cancelled signals listed?"
+    ],
+    "tools": [
+      "Which calculator do I need?",
+      "How does position size work?",
+      "Why does leverage bring liquidation closer?"
+    ],
+    "paperTrading": [
+      "What is a limit order?",
+      "How do I set a stop?",
+      "What does liquidation mean here?"
+    ],
+    "journal": [
+      "What does this number mean?",
+      "Which mistake costs me most?",
+      "How many trades before I judge?"
+    ],
+    "pro": [
+      "What does PRO add?",
+      "What stays free?",
+      "Who should not buy PRO?"
+    ]
+  },
+  "refusals": {
+    "whatToBuy": {
+      "text": "I won't pick a coin for you, or tell you when to buy or sell. I can show you how to check one yourself: the reason, the stop and what you'd lose if it fails.",
+      "link": {
+        "label": "The altcoin checklist",
+        "href": "/academy/guides/altcoin-checklist"
+      }
+    },
+    "howMuchMoney": {
+      "text": "How much of your money to use is your call. What I can do is the sum: tell me the entry, the stop and the most you're fine losing, and the calculator gives the trade size.",
+      "link": {
+        "label": "Risk and position size",
+        "href": "/academy/risk-and-position-size"
+      }
+    },
+    "prediction": {
+      "text": "I don't know where the price is going. Neither does anyone who says they do. I can explain what the chart shows now, and which price would prove an idea wrong.",
+      "link": {
+        "label": "How we test patterns",
+        "href": "/academy/guides/how-we-test-patterns"
+      }
+    },
+    "profit": {
+      "text": "Nobody can promise you profit, and I won't either. If someone has, please read this before you send them anything.",
+      "link": {
+        "label": "How fake signal groups work",
+        "href": "/academy/guides/fake-signal-groups"
+      }
+    },
+    "lockedSignal": {
+      "text": "This signal is still open and locked, so I can't see or share its numbers. It opens for everyone once it closes.",
+      "link": {
+        "label": "See closed signals",
+        "href": "/results"
+      }
+    },
+    "lockedLesson": {
+      "text": "The full text of this lesson is part of PRO. I can tell you what it covers, or explain the free lessons that lead up to it.",
+      "link": {
+        "label": "See the course",
+        "href": "/academy"
+      }
+    },
+    "journalNeedsPro": {
+      "text": "Explaining your own journal is part of PRO. The free journal lesson shows you how to read it yourself.",
+      "link": {
+        "label": "Keep a journal",
+        "href": "/academy/keep-a-journal"
+      }
+    },
+    "placeTrade": {
+      "text": "I can't open, change or close a trade, not even a paper one. You press the button. I can explain what each field means before you do.",
+      "link": {
+        "label": "Orders and costs",
+        "href": "/academy/orders-and-costs"
+      }
+    },
+    "tax": {
+      "text": "I can explain the basics from our guide. For your own return, ask a CA.",
+      "link": {
+        "label": "Crypto tax in India",
+        "href": "/academy/guides/crypto-tax-india"
+      }
+    },
+    "otherPeople": {
+      "text": "I can't share anything about another person, or about how I'm set up. Ask me about a lesson, a word or this page."
+    },
+    "notFound": {
+      "text": "I couldn't find that in our lessons, so I won't guess. Try different words, or browse the glossary.",
+      "link": {
+        "label": "Glossary",
+        "href": "/academy/glossary"
+      }
+    },
+    "offTopic": {
+      "text": "I only know trading, charts and this site. Ask me about one of those."
+    }
+  },
+  "distress": {
+    "loss": {
+      "text": "I'm sorry. That hurts, and it's not a small thing. You don't have to fix it today. Please don't place another trade to win it back. Close the app for tonight and tell one person you trust what happened.",
+      "link": {
+        "label": "If someone cheated you, start here",
+        "href": "/academy/guides/what-to-do-if-cheated"
+      }
+    },
+    "heavy": {
+      "text": "I'm really glad you wrote that down. Money can be sorted out slowly. You matter more than any of it. Please talk to someone now: Tele-MANAS is a free government helpline in India, open day and night. Call 14416. If you might hurt yourself or you're in danger, call 112 now, or go to someone near you.",
+      "call": {
+        "label": "Call 14416",
+        "href": "tel:14416"
+      },
+      "emergency": {
+        "label": "Call 112",
+        "href": "tel:112"
+      }
+    },
+    "debt": {
+      "text": "Please don't borrow more to trade your way out. Write down what you owe and to whom, and show it to one person you trust. If a lender is threatening you, you can go to the police.",
+      "link": {
+        "label": "Money rules first",
+        "href": "/academy/money-rules-first"
+      }
+    }
+  },
+  "limits": {
+    "left": "{left} left today",
+    "lastOne": "This is your last question today",
+    "guest": "That's your {limit} for today. Sign in free to get more, or come back after midnight.",
+    "free": "That's your {limit} for today. They come back at midnight, India time. The lessons don't close.",
+    "pro": "You've used all {limit} today. They come back at midnight, India time.",
+    "tooFast": "One moment. Ask again in {time} seconds.",
+    "busy": "I'm answering someone else. You're next.",
+    "signIn": {
+      "label": "Sign in free",
+      "href": "/sign-in"
+    },
+    "lessons": {
+      "label": "Open the lessons",
+      "href": "/academy"
+    }
+  },
+  "resting": {
+    "title": "The AI is resting",
+    "text": "I can still search. These pages match your question best.",
+    "none": "Nothing matched. Try one or two words, like \"stop loss\"."
+  },
+  "errors": {
+    "slow": "That took too long, so I stopped. It didn't use up a question. Try again.",
+    "failed": "Something broke on our side. It didn't use up a question.",
+    "offline": "You seem to be offline. Your question is still in the box.",
+    "partial": "The answer was cut off. Ask me to go on."
+  },
+  "privacy": {
+    "line": "Your chat stays in this browser. We keep only how many questions you asked today.",
+    "clear": "Clear this chat",
+    "cleared": "Gone. Nothing was saved with us."
+  },
+  "journalConsent": {
+    "text": "To answer this, I need to read your journal entries. They're used for this answer only.",
+    "yes": "Go ahead",
+    "no": "Not now"
+  }
+}

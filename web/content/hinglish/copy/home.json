@@ -425,7 +425,7 @@
   "scene11Pro": {
     "eyebrow": "PRO",
     "title": "Poora board, kuch dhaka hua nahi.",
-    "sub": "Har live signal. Course ke do aur level. Aur journal jo bataye kaunsi galti sabse mehngi pad rahi hai.",
+    "sub": "Free mein sambhal ke trade karna seekho. PRO tumhari trading desk hai: har live signal, aur tools jo tumhare hi trade ki padhaai karte hain.",
     "compare": {
       "free": "Free",
       "pro": "PRO",
@@ -442,13 +442,33 @@
         },
         {
           "name": "Trade journal",
-          "free": "20 trade",
-          "pro": "Jitne chaho, statistics ke saath"
+          "free": "20 asli trade",
+          "pro": "Limit nahi, statistics ke saath"
         },
         {
           "name": "Email alert",
           "free": "Nahi",
           "pro": "Haan"
+        }
+      ],
+      "whenReady": [
+        {
+          "feature": "marketReplay",
+          "name": "Market replay",
+          "free": "Nahi",
+          "pro": "Purane din par practice"
+        },
+        {
+          "feature": "weeklyReview",
+          "name": "Hafte ka review",
+          "free": "Nahi",
+          "pro": "Sabse mehngi galti, ek sudhaar"
+        },
+        {
+          "feature": "assistant",
+          "name": "AI assistant",
+          "free": "Din mein {freeQuestions} sawaal",
+          "pro": "Din mein {proQuestions}"
         }
       ]
     },

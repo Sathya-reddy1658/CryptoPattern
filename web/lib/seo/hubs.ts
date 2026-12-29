@@ -6,18 +6,18 @@ type Text = { title: string; description: string };
 export const HOME: Record<Locale, Text> = {
   en: {
     title: "Crypto signals and a free trading course",
-    description: "Crypto signals with an entry, a stop, three targets and the reason, plus a free 20-episode course and 45 chart patterns in 3D. In English and Hinglish.",
+    description: "Crypto signals with an entry, a stop, three targets and the reason, plus 32 free lessons and 45 chart patterns in 3D. In English and Hinglish.",
   },
   hinglish: {
     title: "Crypto signals aur free trading course, Hinglish mein",
-    description: "Entry, stop, teen target aur wajah wale crypto signals. Saath mein 20 episode ka free course aur 45 chart pattern 3D mein. Seedhi Hinglish, India ke liye.",
+    description: "Entry, stop, teen target aur wajah wale crypto signals. Saath mein 32 free lesson aur 45 chart pattern 3D mein. Seedhi Hinglish, India ke liye.",
   },
 };
 
 export const HUBS: Record<ContentType, Record<Locale, Text>> = {
   lessons: {
-    en: { title: "Zero to Pro: free crypto trading course", description: "20 free episodes that go from your first candle to your own trading plan: levels, trends, liquidity, order blocks, risk and nerves. No sign-up to watch." },
-    hinglish: { title: "Zero to Pro: free crypto trading course Hinglish mein", description: "20 free episode, pehli candle se apne trading plan tak: level, trend, liquidity, order block, risk aur dimaag ka khel. Dekhne ke liye sign-up nahi." },
+    en: { title: "Zero to Pro: free crypto trading course", description: "40 lessons in 8 levels, from your first coin to your own playbook. The first 32 are free with no sign-up. The last 8 are part of PRO." },
+    hinglish: { title: "Zero to Pro: free crypto trading course Hinglish mein", description: "40 lesson, 8 level, pehle coin se apni playbook tak. Pehle 32 free hain, sign-up bhi nahi chahiye. Aakhri 8 PRO mein hain." },
   },
   patterns: {
     en: { title: "45 crypto chart patterns in 3D, all tested", description: "Spin 45 candlestick and chart patterns in 3D, see the entry, stop and target idea, and how often each one failed on nine years of Bitcoin and Ethereum." },
@@ -50,8 +50,8 @@ export const SITE_PAGES: Record<SitePage, Record<Locale, Text>> = {
     hinglish: { title: "Signal results: har band trade ki list", description: "Khatam hue saare signals, fees kaat ke. Haare aur cancel hue bhi list mein. Ginti ke rules padho aur koi bhi trade phir se chala ke dekho." },
   },
   pro: {
-    en: { title: "PRO: see every open signal in full", description: "Compare Free and PRO side by side. The course, tools and results stay free. PRO opens every live signal. Not on sale yet, so join the waitlist." },
-    hinglish: { title: "PRO: har open signal poora dekho", description: "Free aur PRO aamne saamne. Course, tools aur results free hi rahenge. PRO mein har live signal khula. Abhi bikta nahi, waitlist mein aa jao." },
+    en: { title: "PRO: see every open signal in full", description: "Compare Free and PRO side by side. 32 lessons, the tools and all results stay free. PRO adds every live signal and 8 lessons. Join the waitlist." },
+    hinglish: { title: "PRO: har open signal poora dekho", description: "Free aur PRO aamne saamne. 32 lesson, tools aur results free hi rahenge. PRO mein har live signal aur 8 lesson aur. Waitlist mein aa jao." },
   },
   tools: {
     en: { title: "Crypto calculators in rupees: size, risk, tax", description: "Work out your trade size, profit after fees, liquidation price and crypto tax in rupees. Free calculators, no sign-up, with the maths explained." },

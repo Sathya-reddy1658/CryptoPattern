@@ -1,4 +1,4 @@
-Episode 7. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 9. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "5,400 rupees. That's your bill before you're right or wrong about a single trade." [SHOW: the number on a calculator]
 
@@ -18,4 +18,4 @@ Episode 7. Talk to one person, not to a crowd. Change any word you would not say
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "But price can put on a show with nobody in the theatre. How do you check whether the crowd is real? Next episode."
+**Last line** "But price can put on a show with nobody in the theatre. How do you check whether the crowd is real? Next lesson."

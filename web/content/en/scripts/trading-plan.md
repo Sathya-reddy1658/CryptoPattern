@@ -1,4 +1,4 @@
-Episode 20. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 31. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "It's 11 at night, the trade is going wrong, and you're about to do something stupid. This paper stops you." [SHOW: hold up one handwritten page]
 
@@ -16,8 +16,8 @@ Episode 20. Talk to one person, not to a crowd. Change any word you would not sa
 
 **4:40 When to change it** "On a weekend. One line at a time. Never during a trade."
 
-**5:10 You did it** "Twenty episodes ago a candle was a coloured box. Now you can read it, plan it, size it and walk away from it. Post a photo of your page. I want to see your handwriting."
+**5:10 You did it** "When we started, a candle was a coloured box. Now you can read it, plan it, size it and walk away from it. Post a photo of your page. I want to see your handwriting."
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Next, open a live signal on the site and don't follow it. Judge it. Five prices, one reason, your page in your hand. See you on the board."
+**Last line** "Writing the page is the easy half. Next lesson: thirty days, zero rupees, and we find out if you can follow your own handwriting."

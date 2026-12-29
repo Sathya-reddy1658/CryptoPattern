@@ -1,4 +1,4 @@
-Episode 9. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 22. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "It broke out! Buy? If you just said yes, that thumb cost you double." [SHOW: price jumping through a level, finger over a buy button]
 
@@ -18,4 +18,4 @@ Episode 9. Talk to one person, not to a crowd. Change any word you would not say
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Flags, triangles, heads, shoulders, cups. Twenty-two names, and you only need three questions. Next episode I throw the flashcards away."
+**Last line** "RSI is under thirty. The whole internet is screaming buy. We tested that 993 times, and the result is ugly. Next lesson."

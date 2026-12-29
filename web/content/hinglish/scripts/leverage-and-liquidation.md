@@ -1,4 +1,4 @@
-Episode 17. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 18. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "2017 se koi bhi din utha lo. Subah Bitcoin par 20x long. Aath mein se ek din, raat tak zero." [SHOW: table par aath card, ek palto, laal]
 
@@ -20,4 +20,4 @@ Episode 17. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Ab tumhe saare rule pata hain. Aur kisi shaam das minute mein tum sab todoge. Agla episode unhi das minute par hai."
+**Aakhri line** "Ab tumhe saare rule pata hain. Aur kisi shaam das minute mein tum sab todoge. Agla lesson unhi das minute par hai."

@@ -1,4 +1,4 @@
-Episode 6. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 14. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Na indicator, na line. Batao kaun jeet raha hai?" [SHOW: saaf chart, sirf choti aur ghaati par bindu]
 
@@ -18,4 +18,4 @@ Episode 6. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Tumhara dost bole gir raha hai. Tum bolo chadh raha hai. Ek hi coin, ek hi minute, aur dono sahi. Kaise? Agla episode."
+**Aakhri line** "Ek line aadha kaam kar degi. Bas ek buri aadat hai uski, hamesha late aati hai. Agla lesson."

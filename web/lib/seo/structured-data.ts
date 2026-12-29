@@ -8,7 +8,7 @@ import { absoluteUrl, LANGUAGE_TAG, localePath } from "./site";
 /*
  * Only types in Google's structured data gallery on 29 December 2026.
  * Left out on purpose: FAQ (stopped 7 May 2026), HowTo, Course info and Practice problems (no longer in the gallery),
- * Course list (needs instructors leading a class) and Education Q&A (flashcards only; our quizzes are multiple choice).
+ * Course list (needs instructors leading a class) and Education Q&A (flashcards only).
  */
 
 type Json = Record<string, unknown>;
@@ -53,6 +53,7 @@ export function articleData(page: ContentPage, author?: Author, imageUrl?: strin
     inLanguage: LANGUAGE_TAG[f.locale],
     mainEntityOfPage: absoluteUrl(page.path),
     publisher: organization(),
+    isAccessibleForFree: !("access" in f && f.access === "pro"),
     ...(author && { author: person(author) }),
     ...(imageUrl && { image: imageUrl }),
   };

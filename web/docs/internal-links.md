@@ -9,28 +9,33 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 
 ## The course and what it connects to
 
-| Episode | Patterns | Glossary |
+| Lesson | Patterns | Glossary |
 |---|---|---|
-| 1. reading-candles | doji, hammer | candle-body-and-wick, candlestick |
-| 2. candlestick-patterns | bullish-engulfing, bullish-harami, bullish-marubozu, doji, hammer, hanging-man, inverted-hammer, morning-star, shooting-star, spinning-top | candlestick |
-| 3. support-and-resistance | bearish-marubozu, bullish-engulfing, descending-triangle, double-bottom, double-top, hammer, rectangle, shooting-star | atr, confluence, fibonacci-retracement, resistance-level, risk-reward-ratio, role-reversal, support-level, top-down-analysis |
-| 4. trends | bear-flag, bearish-harami, hanging-man | bull-and-bear-market, higher-high-and-higher-low, lower-high-and-lower-low, moving-average, pullback, sideways-market, top-down-analysis, trendline, uptrend-and-downtrend |
-| 5. trendlines | ascending-triangle, falling-wedge, rising-wedge | trendline |
-| 6. market-structure | evening-star, head-and-shoulders, symmetrical-triangle | break-of-structure, change-of-character, higher-high-and-higher-low, lower-high-and-lower-low, swing-high-and-swing-low |
-| 7. timeframes | bearish-engulfing, dragonfly-doji, rounding-bottom | break-of-structure, timeframe, top-down-analysis |
-| 8. volume | bull-flag | breakout, slippage, volume, volume-spike, vwap |
-| 9. breakouts-and-retests | ascending-triangle, bullish-marubozu, rectangle, symmetrical-triangle | breakout, fake-breakout, retest |
-| 10. chart-patterns | bear-flag, bull-flag, bullish-pennant, cup-and-handle, dark-cloud-cover, double-bottom, head-and-shoulders, rectangle, symmetrical-triangle | none |
-| 11. liquidity | broadening-formation, double-bottom, tweezer-top | atr, equal-highs-and-lows, liquidity, liquidity-sweep, stop-loss, swing-high-and-swing-low |
-| 12. order-blocks | none | break-of-structure, order-block, smart-money-concepts, swing-high-and-swing-low |
-| 13. fair-value-gaps | none | fair-value-gap, smart-money-concepts |
-| 14. indicators | none | atr, bollinger-bands, divergence, fibonacci-retracement, macd, moving-average, overbought-and-oversold, rsi |
-| 15. entries-stops-targets | bearish-marubozu, bullish-pennant, piercing-line, spinning-top | breakeven-stop, confluence, entry, fibonacci-retracement, market-order-vs-limit-order, risk-reward-ratio, stop-loss, take-profit, win-rate |
-| 16. risk-and-position-size | doji, hammer, three-white-soldiers | atr, drawdown, leverage, position-size, stop-loss, volatility |
-| 17. leverage-and-liquidation | bearish-engulfing | funding-rate, leverage, liquidation, margin, perpetual-futures |
-| 18. trading-psychology | double-top, evening-star | bull-and-bear-market, drawdown |
-| 19. backtest-and-practice | bullish-engulfing | backtesting, win-rate |
-| 20. trading-plan | gravestone-doji, symmetrical-triangle, tweezer-top | confluence, liquidation, position-size |
+| 1. what-is-crypto-trading | none | long-and-short, market-cap, order-book, spot-trading |
+| 2. coins-tokens-and-stablecoins | none | liquidity, market-cap, stablecoin-usdt |
+| 3. exchanges-wallets-and-keys | none | private-key-and-seed-phrase |
+| 4. orders-and-costs | none | bid-ask-spread, market-order-vs-limit-order, slippage, stop-loss, tds-on-crypto |
+| 5. money-rules-first | none | drawdown |
+| 7. reading-candles | doji, hammer | candle-body-and-wick, candlestick |
+| 8. candlestick-patterns | bullish-engulfing, bullish-harami, bullish-marubozu, doji, hammer, hanging-man, inverted-hammer, morning-star, shooting-star, spinning-top | candlestick |
+| 9. timeframes | bearish-engulfing, dragonfly-doji, rounding-bottom | break-of-structure, timeframe, top-down-analysis |
+| 10. volume | bull-flag | breakout, slippage, volume, volume-spike, vwap |
+| 11. support-and-resistance | bearish-marubozu, bullish-engulfing, descending-triangle, double-bottom, double-top, hammer, rectangle, shooting-star | atr, confluence, fibonacci-retracement, resistance-level, risk-reward-ratio, role-reversal, support-level, top-down-analysis |
+| 12. trends | bear-flag, bearish-harami, hanging-man | bull-and-bear-market, higher-high-and-higher-low, lower-high-and-lower-low, moving-average, pullback, sideways-market, top-down-analysis, trendline, uptrend-and-downtrend |
+| 13. trendlines | ascending-triangle, falling-wedge, rising-wedge | trendline |
+| 14. market-structure | evening-star, head-and-shoulders, symmetrical-triangle | break-of-structure, change-of-character, higher-high-and-higher-low, lower-high-and-lower-low, swing-high-and-swing-low |
+| 16. entries-stops-targets | bearish-marubozu, bullish-pennant, piercing-line, spinning-top | breakeven-stop, confluence, entry, fibonacci-retracement, market-order-vs-limit-order, risk-reward-ratio, stop-loss, take-profit, win-rate |
+| 17. risk-and-position-size | doji, hammer, three-white-soldiers | atr, drawdown, leverage, position-size, stop-loss, volatility |
+| 18. leverage-and-liquidation | bearish-engulfing | funding-rate, leverage, liquidation, margin, perpetual-futures |
+| 19. trading-psychology | double-top, evening-star | bull-and-bear-market, drawdown |
+| 21. chart-patterns | bear-flag, bull-flag, bullish-pennant, cup-and-handle, dark-cloud-cover, double-bottom, head-and-shoulders, rectangle, symmetrical-triangle | none |
+| 22. breakouts-and-retests | ascending-triangle, bullish-marubozu, rectangle, symmetrical-triangle | breakout, fake-breakout, retest |
+| 23. indicators | none | atr, bollinger-bands, divergence, fibonacci-retracement, macd, moving-average, overbought-and-oversold, rsi |
+| 24. liquidity | broadening-formation, double-bottom, tweezer-top | atr, equal-highs-and-lows, liquidity, liquidity-sweep, stop-loss, swing-high-and-swing-low |
+| 25. order-blocks | none | break-of-structure, order-block, smart-money-concepts, swing-high-and-swing-low |
+| 26. fair-value-gaps | none | fair-value-gap, smart-money-concepts |
+| 29. backtest-and-practice | bullish-engulfing | backtesting, win-rate |
+| 31. trading-plan | gravestone-doji, symmetrical-triangle, tweezer-top | confluence, liquidation, position-size |
 
 ## Every page
 
@@ -38,7 +43,7 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 |---|---|---|
 | glossary/atr | 5 | 49 |
 | glossary/backtesting | 5 | 10 |
-| glossary/bid-ask-spread | 4 | 4 |
+| glossary/bid-ask-spread | 4 | 5 |
 | glossary/bollinger-bands | 5 | 5 |
 | glossary/break-of-structure | 6 | 7 |
 | glossary/breakeven-stop | 6 | 5 |
@@ -49,7 +54,7 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 | glossary/change-of-character | 5 | 7 |
 | glossary/confluence | 6 | 7 |
 | glossary/divergence | 5 | 4 |
-| glossary/drawdown | 5 | 5 |
+| glossary/drawdown | 5 | 6 |
 | glossary/entry | 5 | 2 |
 | glossary/equal-highs-and-lows | 5 | 4 |
 | glossary/fair-value-gap | 5 | 3 |
@@ -59,22 +64,22 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 | glossary/higher-high-and-higher-low | 6 | 8 |
 | glossary/leverage | 6 | 10 |
 | glossary/liquidation | 6 | 10 |
-| glossary/liquidity | 5 | 7 |
+| glossary/liquidity | 5 | 8 |
 | glossary/liquidity-sweep | 5 | 9 |
-| glossary/long-and-short | 5 | 8 |
+| glossary/long-and-short | 5 | 9 |
 | glossary/lower-high-and-lower-low | 5 | 4 |
 | glossary/macd | 6 | 4 |
 | glossary/margin | 5 | 4 |
-| glossary/market-cap | 5 | 1 |
-| glossary/market-order-vs-limit-order | 5 | 5 |
+| glossary/market-cap | 5 | 3 |
+| glossary/market-order-vs-limit-order | 5 | 6 |
 | glossary/moving-average | 5 | 8 |
 | glossary/open-interest | 5 | 2 |
 | glossary/order-block | 5 | 3 |
-| glossary/order-book | 5 | 3 |
+| glossary/order-book | 5 | 4 |
 | glossary/overbought-and-oversold | 5 | 3 |
 | glossary/perpetual-futures | 6 | 8 |
 | glossary/position-size | 5 | 10 |
-| glossary/private-key-and-seed-phrase | 4 | 4 |
+| glossary/private-key-and-seed-phrase | 4 | 5 |
 | glossary/pullback | 6 | 6 |
 | glossary/resistance-level | 5 | 11 |
 | glossary/retest | 5 | 12 |
@@ -82,15 +87,15 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 | glossary/role-reversal | 5 | 4 |
 | glossary/rsi | 5 | 4 |
 | glossary/sideways-market | 6 | 8 |
-| glossary/slippage | 6 | 13 |
+| glossary/slippage | 6 | 14 |
 | glossary/smart-money-concepts | 5 | 5 |
-| glossary/spot-trading | 8 | 3 |
-| glossary/stablecoin-usdt | 4 | 3 |
-| glossary/stop-loss | 6 | 18 |
+| glossary/spot-trading | 8 | 4 |
+| glossary/stablecoin-usdt | 4 | 4 |
+| glossary/stop-loss | 6 | 19 |
 | glossary/support-level | 5 | 12 |
 | glossary/swing-high-and-swing-low | 5 | 9 |
 | glossary/take-profit | 6 | 8 |
-| glossary/tds-on-crypto | 4 | 2 |
+| glossary/tds-on-crypto | 4 | 3 |
 | glossary/timeframe | 5 | 4 |
 | glossary/top-down-analysis | 5 | 3 |
 | glossary/trailing-stop | 6 | 5 |
@@ -101,7 +106,7 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 | glossary/volume-spike | 6 | 2 |
 | glossary/vwap | 5 | 1 |
 | glossary/win-rate | 5 | 14 |
-| guides/start-crypto-trading-india | 13 | 2 |
+| guides/start-crypto-trading-india | 13 | 4 |
 | guides/how-to-read-a-signal | 6 | 5 |
 | guides/managing-an-open-trade | 5 | 7 |
 | guides/candlestick-cheat-sheet | 26 | 3 |
@@ -110,32 +115,37 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 | guides/how-we-test-patterns | 5 | 19 |
 | guides/day-trading-vs-swing-trading | 5 | 5 |
 | guides/trade-with-a-day-job | 4 | 3 |
-| guides/altcoin-checklist | 5 | 3 |
-| guides/trading-costs | 6 | 12 |
+| guides/altcoin-checklist | 5 | 4 |
+| guides/trading-costs | 6 | 13 |
 | guides/when-not-to-trade | 5 | 8 |
 | guides/trading-journal | 6 | 10 |
-| guides/beginner-mistakes | 9 | 5 |
-| guides/choosing-a-crypto-exchange | 6 | 11 |
-| guides/crypto-tax-india | 5 | 13 |
+| guides/beginner-mistakes | 9 | 6 |
+| guides/choosing-a-crypto-exchange | 6 | 12 |
+| guides/crypto-tax-india | 5 | 15 |
+| lessons/what-is-crypto-trading | 8 | 0 |
+| lessons/coins-tokens-and-stablecoins | 7 | 1 |
+| lessons/exchanges-wallets-and-keys | 6 | 2 |
+| lessons/orders-and-costs | 7 | 1 |
+| lessons/money-rules-first | 6 | 1 |
 | lessons/reading-candles | 5 | 4 |
-| lessons/candlestick-patterns | 11 | 9 |
-| lessons/support-and-resistance | 7 | 18 |
+| lessons/candlestick-patterns | 12 | 9 |
+| lessons/timeframes | 5 | 12 |
+| lessons/volume | 7 | 7 |
+| lessons/support-and-resistance | 7 | 19 |
 | lessons/trends | 6 | 16 |
 | lessons/trendlines | 5 | 4 |
 | lessons/market-structure | 6 | 8 |
-| lessons/timeframes | 5 | 11 |
-| lessons/volume | 6 | 7 |
-| lessons/breakouts-and-retests | 6 | 10 |
+| lessons/entries-stops-targets | 9 | 15 |
+| lessons/risk-and-position-size | 7 | 16 |
+| lessons/leverage-and-liquidation | 8 | 11 |
+| lessons/trading-psychology | 5 | 11 |
 | lessons/chart-patterns | 11 | 4 |
+| lessons/breakouts-and-retests | 7 | 11 |
+| lessons/indicators | 9 | 10 |
 | lessons/liquidity | 8 | 8 |
 | lessons/order-blocks | 6 | 4 |
 | lessons/fair-value-gaps | 5 | 2 |
-| lessons/indicators | 8 | 9 |
-| lessons/entries-stops-targets | 9 | 15 |
-| lessons/risk-and-position-size | 7 | 15 |
-| lessons/leverage-and-liquidation | 8 | 11 |
-| lessons/trading-psychology | 6 | 11 |
-| lessons/backtest-and-practice | 6 | 4 |
+| lessons/backtest-and-practice | 6 | 3 |
 | lessons/trading-plan | 6 | 10 |
 | pages/how-to-use | 5 | 3 |
 | pages/about | 3 | 1 |
@@ -187,6 +197,6 @@ Made by `node content/link-map.mjs` from the English pages. Do not edit by hand.
 | patterns/rounding-top | 7 | 4 |
 | patterns/broadening-formation | 7 | 3 |
 | patterns/diamond-top | 6 | 3 |
-| safety/fake-signal-groups | 5 | 11 |
-| safety/check-a-crypto-app | 5 | 6 |
-| safety/what-to-do-if-cheated | 5 | 5 |
+| safety/fake-signal-groups | 5 | 13 |
+| safety/check-a-crypto-app | 5 | 8 |
+| safety/what-to-do-if-cheated | 5 | 7 |

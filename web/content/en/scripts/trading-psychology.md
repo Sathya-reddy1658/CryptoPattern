@@ -1,4 +1,4 @@
-Episode 18. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 19. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "You already know the rules. So why did you break them last time?" [SHOW: look straight into the camera, no music, hold for two seconds]
 
@@ -18,4 +18,4 @@ Episode 18. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Your setup looks brilliant on old charts. So does everyone's. Next episode, I'll show you how your own eyes are cheating you, and how to catch them."
+**Last line** "Your phone buzzes. It's a signal. Everything you've learned gets tested in the next five minutes. That's the next lesson."

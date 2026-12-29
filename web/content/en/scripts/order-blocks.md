@@ -1,4 +1,4 @@
-Episode 12. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 25. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Everyone's looking at this rocket. Look at this ugly little red candle instead." [SHOW: a big push, then a circle around the last red candle before it]
 
@@ -20,4 +20,4 @@ Episode 12. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Sometimes price moves so fast that it rips a hole in the chart. And everybody swears the hole always gets filled. We counted 2,242 of them. Next episode."
+**Last line** "Sometimes price moves so fast that it rips a hole in the chart. And everybody swears the hole always gets filled. We counted 2,242 of them. Next lesson."

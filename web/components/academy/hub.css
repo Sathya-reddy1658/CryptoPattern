@@ -89,7 +89,18 @@
   height: 2.8rem;
   border: 1.5px solid var(--gold);
   border-radius: 50%;
-  background: linear-gradient(90deg, transparent 38%, var(--gold) 38% 42%, transparent 42% 58%, var(--gold) 58% 62%, transparent 62%) center / 100% 34% no-repeat #0a0b10;
+  background: #0a0b10;
+}
+.ba-line i::before {
+  content: "‹ ›";
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding-bottom: 0.25rem;
+  color: var(--gold);
+  font-size: 1.5rem;
+  font-style: normal;
+  line-height: 1;
 }
 :is(.ba-plan, .ba-noise, .ba-name) {
   position: absolute;

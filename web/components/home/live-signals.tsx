@@ -2,7 +2,7 @@
 
 import gsap from "gsap";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { BoardCard, SignalHead, StatusLine, type BoardCopy } from "@/components/signals/board-card";
 import { Distances, Ladder } from "@/components/signals/ladder";
 import { SignalChart } from "@/components/signals/signal-chart";
@@ -15,6 +15,8 @@ import { usePrices } from "@/lib/ui/prices";
 import { isOpen } from "@/lib/ui/signals";
 import { clamp01, mix, ramp, smooth } from "@/lib/ui/trade";
 import { isWide } from "@/lib/ui/wide";
+import { BigTitle } from "./lower/big-title";
+import { useMoving, useScrub } from "./lower/scrub";
 import { Scramble } from "./scramble";
 import { useStage } from "./stage-host";
 
@@ -34,6 +36,8 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
   const slot = useRef<HTMLLIElement>(null);
   const header = useRef<HTMLDivElement>(null);
   const shock = useRef<HTMLSpanElement>(null);
+  const hand = useRef<HTMLUListElement>(null);
+  const ghost = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     let gone = false;
@@ -57,7 +61,6 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
     const h = window.innerHeight;
     const wide = isWide();
     const at = home.getBoundingClientRect();
-    const others = [...(home.parentElement?.children ?? [])].slice(1) as HTMLElement[];
     const appear = smooth(ramp(stage.story, 0.945, 0.985));
     if (box.getBoundingClientRect().top > h * 1.02 && appear === 0) {
       card.style.opacity = "0";
@@ -65,19 +68,6 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
     }
     // Progress follows the slot, so the card drops first and then slides in under the heading.
     const e = clamp01((h * (wide ? 1.3 : 1.45) - at.top) / (h * (wide ? 0.72 : 0.7)));
-    const deal = smooth(ramp((h * 0.72 - at.top) / h, 0, 0.3));
-    others.forEach((li, i) => {
-      const inner = li.firstElementChild as HTMLElement | null;
-      if (!inner) return;
-      if (deal === 1 || !wide) {
-        inner.style.transform = inner.style.opacity = "";
-        return;
-      }
-      const own = smooth(clamp01(deal * 1.6 - i * 0.15));
-      const box = li.getBoundingClientRect();
-      inner.style.opacity = Math.min(1, own * 3).toFixed(3);
-      inner.style.transform = `translate3d(${((at.left - box.left) * (1 - own)).toFixed(1)}px, ${((at.top - box.top) * (1 - own)).toFixed(1)}px, 0) rotateZ(${((1 - own) * (i % 2 ? -14 : 14)).toFixed(2)}deg)`;
-    });
     const hit = ramp((h * 0.58 - at.top) / h, 0, 0.22);
     if (shock.current) {
       shock.current.style.opacity = (hit > 0 && hit < 1 ? 1 - hit : 0).toFixed(3);
@@ -110,9 +100,17 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
     return () => {
       gsap.ticker.remove(land);
       words?.removeAttribute("style");
-      for (const li of home?.parentElement?.children ?? []) li.firstElementChild?.removeAttribute("style");
+      home?.firstElementChild?.removeAttribute("style");
     };
   }, [live, filter, land]);
+
+  const moving = useMoving();
+  useScrub(section, moving, ({ pass }) => {
+    // The four cards lie on one pile, then fan out as they come up the screen.
+    const at = hand.current?.getBoundingClientRect().top;
+    if (at !== undefined) hand.current!.style.setProperty("--deal", smooth(ramp((window.innerHeight * 0.98 - at) / window.innerHeight, 0, 0.42)).toFixed(3));
+    if (ghost.current) ghost.current.style.transform = `translate3d(${(18 - pass * 60).toFixed(2)}vw, 0, 0)`;
+  });
 
   const signals = data?.signals ?? [];
   const price = (symbol: string) => (prices.fresh ? (prices.of[symbol] ?? null) : null);
@@ -120,20 +118,27 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
   const lead = shown.find(isOpen) ?? shown[0];
   const rest = signals.filter((s) => s !== lead).slice(0, 4);
   return (
-    <section ref={section} id="signals" data-room="signals" aria-labelledby="signals-title" className="relative z-20 overflow-x-clip pb-20 pt-16 md:pb-28 md:pt-24">
+    <section ref={section} id="signals" data-room="signals" aria-labelledby="signals-title" className="relative z-20 overflow-x-clip pb-24 pt-16 md:pb-36 md:pt-24">
+      {lead && (
+        <p ref={ghost} aria-hidden className="ghost-coin">
+          {lead.coin} {lead.coin} {lead.coin}
+        </p>
+      )}
       <div className="shell">
-        <div ref={header}>
-          <Scramble text={copy.eyebrow} />
-          <h2 id="signals-title" className="mt-3 max-w-[14ch]">
-            {copy.title}
-          </h2>
-          <p className="lead mt-4 max-w-[48ch]">{copy.sub}</p>
-          <div role="group" aria-label={copy.eyebrow} className="mt-7 flex flex-wrap gap-2">
-            {filters.map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="chip">
-                {copy.filters[f]}
-              </button>
-            ))}
+        <div ref={header} className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.7fr_1fr]">
+          <div>
+            <Scramble text={copy.eyebrow} />
+            <BigTitle id="signals-title" text={copy.title} className="mt-3 max-w-[9ch]" />
+          </div>
+          <div>
+            <p className="lead">{copy.sub}</p>
+            <div role="group" aria-label={copy.eyebrow} className="mt-5 flex flex-wrap gap-2">
+              {filters.map((f) => (
+                <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="chip">
+                  {copy.filters[f]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         {failed ? (
@@ -145,19 +150,23 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
             </button>
           </div>
         ) : (
-          <ul className="signal-deck mt-8">
-            {lead && (
-              <li ref={slot} className="signal-lead relative">
-                <Lead key={lead.id} signal={lead} price={price(lead.symbol)} copy={copy} board={board} locale={locale} />
-                <span ref={shock} aria-hidden className="shock" />
-              </li>
-            )}
-            {rest.map((s) => (
-              <li key={s.id} className="signal-back max-md:nth-[n+4]:hidden">
-                <BoardCard as="div" signal={s} price={price(s.symbol)} copy={board} locale={locale} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mt-10">
+              {lead && (
+                <li ref={slot} className="relative">
+                  <Lead key={lead.id} signal={lead} price={price(lead.symbol)} copy={copy} board={board} locale={locale} />
+                  <span ref={shock} aria-hidden className="shock" />
+                </li>
+              )}
+            </ul>
+            <ul ref={hand} className="hand" style={{ "--n": rest.length } as CSSProperties}>
+              {rest.map((s, i) => (
+                <li key={s.id} style={{ "--i": i - (rest.length - 1) / 2 } as CSSProperties}>
+                  <BoardCard as="div" signal={s} price={price(s.symbol)} copy={board} locale={locale} />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         {data && !failed && signals.length === 0 && (
           <div className="mt-8 max-w-xl border-l-4 border-gold pl-5">
@@ -165,9 +174,11 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
             <p className="mt-1">{copy.empty.text.split(". ")[0].replace(/\.?$/, ".")}</p>
           </div>
         )}
-        <Link href={href(locale, "/signals")} className="btn btn-line mt-10">
-          {copy.allButton}
-        </Link>
+        <div className="mt-12 flex justify-center">
+          <Link href={href(locale, "/signals")} className="btn btn-solid">
+            {copy.allButton}
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -175,43 +186,53 @@ export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["sc
 
 /** The newest open signal, large, with its real candles moving. */
 function Lead({ signal: s, price, copy, board, locale }: { signal: FullSignal; price: number | null; copy: HomeCopy["scene5Signals"]; board: BoardCopy; locale: Locale }) {
+  const light = (e: PointerEvent<HTMLDivElement>) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--sx", `${(((e.clientX - b.left) / b.width) * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--sy", `${(((e.clientY - b.top) / b.height) * 100).toFixed(1)}%`);
+  };
   return (
-    <div className="h-full bg-[linear-gradient(165deg,color-mix(in_oklab,var(--room)_26%,var(--night-2)),var(--night-2)_55%)] p-5 shadow-[inset_0_3px_0_var(--room-2),0_40px_90px_rgb(0_0_0/0.6)] md:p-8">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <div>
-          <p className="eyebrow mb-2">{isOpen(s) ? board.words.lead : board.words.was}</p>
-          <SignalHead signal={s} copy={board} big />
+    <div className="console" onPointerMove={light}>
+      <div className="console-in">
+        <span aria-hidden className="console-light" />
+        <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div>
+            <p className="eyebrow mb-2">{isOpen(s) ? board.words.lead : board.words.was}</p>
+            <SignalHead signal={s} copy={board} big />
+          </div>
+          <StatusLine signal={s} copy={board} />
         </div>
-        <StatusLine signal={s} copy={board} />
-      </div>
-      <div className="mt-6 grid gap-x-9 gap-y-7 lg:grid-cols-[1.7fr_1fr]">
-        <div className="min-w-0">
-          <SignalChart signal={s} words={board.words} names={board.names} events={board.events} example={board.example} replay={board.replay} size="h-64 md:h-[23rem]" />
-        </div>
-        <div>
-          <Ladder signal={s} price={price} names={board.names} words={board.words} size="h-64" />
-          <div className="mt-3">
-            <Distances signal={s} price={price} words={board.words} />
+        <div className="relative mt-6 grid gap-x-9 gap-y-7 lg:grid-cols-[2fr_1fr]">
+          <div className="min-w-0">
+            <SignalChart signal={s} words={board.words} names={board.names} events={board.events} example={board.example} replay={board.replay} size="h-64 md:h-[25rem]" />
+          </div>
+          <div>
+            <Ladder signal={s} price={price} names={board.names} words={board.words} size="h-64 md:h-72" />
+            <div className="mt-3">
+              <Distances signal={s} price={price} words={board.words} />
+            </div>
           </div>
         </div>
-      </div>
-      <p className="mt-5 max-w-[70ch]">
-        <strong>{board.why}:</strong> {s.reason} <span className="text-muted">{board.education}.</span>
-      </p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
-        <Link href={href(locale, `/signals/${s.id}`)} className="btn btn-solid">
-          {board.words.full}
-        </Link>
-        {isOpen(s) && (
-          <Link href={`${href(locale, "/paper-trading")}?signal=${s.id}`} className="link inline-flex min-h-11 items-center">
-            {board.words.paper}
-          </Link>
-        )}
-        {s.pattern && (
-          <Link href={href(locale, `/academy/patterns/${s.pattern}`)} className="link inline-flex min-h-11 items-center">
-            {copy.lead.lesson}
-          </Link>
-        )}
+        <div className="relative mt-6 grid items-end gap-x-10 gap-y-5 lg:grid-cols-[1fr_auto]">
+          <p className="max-w-[64ch]">
+            <strong>{board.why}:</strong> {s.reason} <span className="text-muted">{board.education}.</span>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+            <Link href={href(locale, `/signals/${s.id}`)} className="btn btn-solid">
+              {board.words.full}
+            </Link>
+            {isOpen(s) && (
+              <Link href={`${href(locale, "/paper-trading")}?signal=${s.id}`} className="link inline-flex min-h-11 items-center">
+                {board.words.paper}
+              </Link>
+            )}
+            {s.pattern && (
+              <Link href={href(locale, `/academy/patterns/${s.pattern}`)} className="link inline-flex min-h-11 items-center">
+                {copy.lead.lesson}
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

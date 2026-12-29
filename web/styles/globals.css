@@ -55,7 +55,7 @@
   --color-room: var(--room);
   --color-room-2: var(--room-2);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-display: var(--font-anek), var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-figtree), system-ui, sans-serif;
 }
 
 @layer base {
@@ -80,20 +80,22 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 750;
+    font-weight: 800;
     text-wrap: balance;
   }
   h1 {
     font-size: clamp(2.9rem, 1.7rem + 5vw, 6.2rem);
-    font-stretch: 108%;
-    line-height: 0.96;
-    letter-spacing: -0.015em;
+    font-stretch: 100%;
+    line-height: 0.94;
+    letter-spacing: -0.024em;
+    word-spacing: 0.06em;
   }
   h2 {
     font-size: clamp(2.2rem, 1.5rem + 2.9vw, 4.2rem);
-    font-stretch: 106%;
-    line-height: 1;
-    letter-spacing: -0.012em;
+    font-stretch: 100%;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    word-spacing: 0.06em;
   }
   h3 {
     font-size: clamp(1.4rem, 1.25rem + 0.5vw, 1.75rem);
@@ -138,9 +140,9 @@
   }
   .display {
     font-family: var(--font-display);
-    font-weight: 750;
-    font-stretch: 106%;
-    letter-spacing: -0.012em;
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: -0.022em;
     line-height: 1;
   }
   .lead {
@@ -1100,6 +1102,70 @@ a:is(:hover, :focus-visible) > .mini-chart g {
   }
 }
 
+/* The assistant: a candle with its name under it, or a slim tab in the page margin where there is no room. */
+.ask-button {
+  position: fixed;
+  right: 12px;
+  bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  width: 76px;
+  height: 84px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: linear-gradient(160deg, #2c1f08, #120d06 70%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 197 61 / 0.75),
+    0 10px 34px #000;
+  color: #ffe9b8;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+}
+.ask-face {
+  width: 2rem;
+  height: 2.75rem;
+}
+.ask-button.ask-tab {
+  right: 0;
+  width: 19px;
+  height: 92px;
+}
+.ask-tab .ask-face {
+  display: none;
+}
+.ask-tab > span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+.ask-tab::before {
+  /* A finger needs a little more than the tab. */
+  content: "";
+  position: absolute;
+  inset: -8px 0 -8px -5px;
+}
+.ask-none {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .ask-button {
+    bottom: 20px;
+  }
+  .ask-button.ask-tab {
+    width: 38px;
+    height: 116px;
+  }
+  .ask-tab > span {
+    font-size: 1rem;
+  }
+}
+
 /* The assistant's candle. */
 .candle-open {
   opacity: 0;
@@ -1350,175 +1416,6 @@ a:is(:hover, :focus-visible) > .mini-chart g {
 }
 .vault {
   cursor: pointer;
-}
-
-/* The lead signal in front, the others a step behind it. */
-.signal-deck {
-  display: grid;
-  gap: 1.25rem;
-  perspective: 1600px;
-}
-@media (min-width: 768px) {
-  .signal-deck {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .signal-lead {
-    grid-column: 1 / -1;
-  }
-  .signal-back:has([data-open]) {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 1280px) {
-  .signal-deck {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.signal-back {
-  transition: transform 0.35s ease-out;
-}
-@media (min-width: 1280px) and (hover: hover) {
-  .signal-back:not(:has([data-open])) {
-    transform: rotateX(9deg) translateZ(-60px);
-    transform-origin: 50% 0;
-  }
-  .signal-back:is(:hover, :focus-within) {
-    transform: none;
-  }
-}
-
-/* One road, three stops. */
-.road {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.road-line {
-  position: absolute;
-  inset: 0.8rem 0 auto;
-  height: 4px;
-  background: rgb(255 255 255 / 0.16);
-}
-.road-line > span {
-  display: block;
-  height: 100%;
-  background: var(--fire);
-  transform-origin: left;
-  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-.road-stop {
-  position: relative;
-  display: grid;
-  gap: 0.9rem;
-  justify-items: start;
-  align-content: start;
-  padding-right: 0.75rem;
-  min-height: 5rem;
-  text-align: left;
-}
-.road-dot {
-  width: 1.85rem;
-  height: 1.85rem;
-  background: var(--night-3);
-  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.35);
-  transition: background 0.4s 0.2s;
-}
-.road-lit {
-  background: var(--gold);
-  box-shadow: 0 0 26px var(--ember);
-}
-.step-in {
-  animation: step-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-@keyframes step-in {
-  from {
-    transform: translateX(2.5rem);
-    opacity: 0;
-  }
-}
-
-/* 45 patterns on a drum. */
-.wall {
-  --r: 41rem;
-  --w: 15.5rem;
-  --h: 11rem;
-  height: calc(var(--h) * 3 + 6.5rem);
-  perspective: 1300px;
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
-}
-@media (max-width: 767px) {
-  .wall {
-    --r: 27rem;
-    --w: 10.2rem;
-    --h: 8.4rem;
-    perspective: 900px;
-  }
-}
-.wall-drum {
-  position: absolute;
-  left: 50%;
-  top: 2.35rem;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-.wall-card {
-  position: absolute;
-  left: calc(var(--w) / -2);
-  top: calc(var(--row) * (var(--h) + 0.9rem));
-  width: var(--w);
-  height: var(--h);
-  background: var(--night-2);
-  box-shadow: inset 0 0 0 1px rgb(195 179 255 / 0.28);
-  backface-visibility: hidden;
-  transform: rotateY(var(--turn)) translateZ(calc(var(--r) * -1));
-  transition: opacity 0.3s;
-}
-.wall-card:hover {
-  box-shadow: inset 0 0 0 2px var(--room-2);
-}
-.wall-card[aria-pressed="true"] {
-  background: #2a1f5c;
-  box-shadow: inset 0 0 0 3px var(--gold);
-}
-.wall-dim {
-  opacity: 0.16;
-}
-.wall-build path {
-  animation: draw-in 1.3s cubic-bezier(0.3, 0.2, 0.2, 1);
-}
-
-/* A scam message, thrown out. */
-.fake {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 1.25rem 1.4rem;
-  text-align: left;
-  color: #17120a;
-  background: #f4efe4;
-  transition: transform 0.3s;
-}
-.fake:hover {
-  transform: rotate(0deg) translateY(0);
-}
-.fake-stamp {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 2.6rem;
-  font-weight: 800;
-  color: #b3122f;
-  rotate: -9deg;
-  animation: stamp 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-@keyframes stamp {
-  from {
-    scale: 2.4;
-    opacity: 0;
-  }
 }
 
 /* The end: the same canyon, with the sun up. */

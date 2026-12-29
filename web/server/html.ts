@@ -1,5 +1,5 @@
 import { brand } from "@/config/brand";
-import { toHttpError } from "./http";
+import { sealed, toHttpError } from "./http";
 
 export function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -30,5 +30,5 @@ export function htmlError(error: unknown): Response {
 }
 
 export function seeOther(path: string): Response {
-  return new Response(null, { status: 303, headers: { location: path, "cache-control": "no-store" } });
+  return sealed(new Response(null, { status: 303, headers: { location: path } }));
 }

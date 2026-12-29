@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { redirects } from "./lib/seo/redirects";
-import { BASE_HEADERS, SITE_CSP } from "./server/security-headers";
+import { BASE_HEADERS, OWN_SITE_ONLY, SITE_CSP } from "./server/security-headers";
 
 const nextConfig: NextConfig = {
   // The stylesheet is small. Sending it inside the page saves slow phones a whole round trip.
@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
   redirects: async () => redirects,
   headers: async () => [
     { source: "/:path*", headers: BASE_HEADERS },
+    OWN_SITE_ONLY,
     // /api and /admin set their own policy.
     { source: "/((?!api/|admin$|admin/).*)", headers: [{ key: "Content-Security-Policy", value: SITE_CSP }] },
   ],

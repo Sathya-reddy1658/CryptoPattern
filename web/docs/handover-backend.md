@@ -1,5 +1,34 @@
 # Backend handover
 
+## Security layer (29 December 2026)
+
+On branch `backend`, on this Mac only. **Not pushed, not merged into `main`.**
+
+| Item | What protects the site now |
+|---|---|
+| Who may come in | `tests/doors.ts` lists every API route and admin page with who may use it. The test tries each one as seven kinds of visitor. A new route that is not on the list fails the test |
+| Browser rules | Scripts, frames and forms from other websites are blocked on every page. Admin pages run no scripts, except "new signal" |
+| Security log | Admin panel, Security. Scrambled accounts and addresses, 365 days |
+| Emails to you | Admin sign-in, locked admin codes, and a sharp rise in refused tries. At most one of each per hour |
+| Accounts | Sign out on all devices. On https, cookies are tied to exactly this website |
+| Admin | A code from the last hour for giving PRO, the waiting list file and settings |
+| Safe start | A real site does not start with weak, missing or repeated secrets, test settings, or without https |
+| Off switches | New accounts, assistant, signals, paper trading. Under Settings |
+| GitHub | `.github/workflows/ci.yml`, `.github/dependabot.yml` and `SECURITY.md` are written, but do nothing until you push |
+| Before each push | `npm run security:check` looks for keys and PRO lesson text. As a git hook it stops the push, for every branch in this repo. Already installed on this Mac. On another computer: `npm run security:hook` |
+| Packages | They cannot run programs while being installed (`.npmrc`) |
+| If something goes wrong | `docs/incident-plan.md` |
+| Backups | Both databases every day at 13:30, the newest 14 of each |
+
+### For developers
+
+- `SITE_URL` must be exactly the address in the browser. `127.0.0.1` and `localhost` are not the same.
+- New route: add it to `tests/doors.ts`. Wrap it in `route()` or `adminForm()`, answer with `json()`.
+- To log a refusal, give `HttpError` a `note`. To log anything else, call `record()`. Never put an email, code, token, question or address in `detail`.
+- An action that needs a fresh code: `adminForm(..., { freshCodeFor: "/admin/..." })`.
+- `security.txt` appears by itself once `contactEmail` in `config/owner.ts` is real.
+- Changing `AUTH_SECRET` signs everyone out, and admins must set up their phone again (`npm run admin -- reset-mfa`).
+
 ## Version 4: AI assistant and Weekly review (29 December 2026)
 
 On branch `backend`, on this Mac only. **Not pushed, not merged into `main`, not switched on for visitors.**

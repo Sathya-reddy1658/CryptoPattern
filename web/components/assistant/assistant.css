@@ -91,7 +91,6 @@
 /* The candle itself. */
 .candle-eyes {
   transform-origin: 22px 31px;
-  animation: candle-blink 6.5s infinite;
 }
 .candle-wick {
   transform-origin: 24px 15px;
@@ -106,16 +105,6 @@
 }
 .candle-thinking {
   animation: candle-think 0.9s ease-in-out infinite alternate;
-}
-@keyframes candle-blink {
-  0%,
-  95%,
-  100% {
-    transform: none;
-  }
-  97.5% {
-    transform: scaleY(0.08);
-  }
 }
 @keyframes candle-think {
   from {

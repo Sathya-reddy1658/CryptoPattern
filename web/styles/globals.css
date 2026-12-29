@@ -1028,6 +1028,18 @@ a:is(:hover, :focus-visible) > .mini-chart g {
   z-index: 55;
   pointer-events: none;
 }
+/* The desktop previews slide out from under the bar. */
+.menu-desk {
+  animation: menu-desk 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@keyframes menu-desk {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -6rem 0);
+  }
+}
 /* The phone menu opens like the drawers of a trading desk. */
 .desk {
   animation: desk 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);

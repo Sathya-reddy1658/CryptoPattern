@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useSignInLink } from "@/components/account/account-menu";
 import type { Locale } from "@/lib/contracts";
 import { accountStore } from "@/lib/ui/store";
-import { useRef, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { NavItem } from "@/lib/ui/nav";
 
 /** The longest matching address wins, so a pattern page lights up Patterns and not Academy. */
@@ -16,23 +17,81 @@ function useCurrent(items: NavItem[]) {
     .sort((a, b) => b.href.length - a.href.length)[0]?.id;
 }
 
-export function DesktopNav({ items, label }: { items: NavItem[]; label: string }) {
+// The previews are only fetched when somebody opens one.
+const MenuPanel = dynamic(() => import("./menu-panel").then((m) => m.MenuPanel), { ssr: false });
+const RICH = ["signals", "academy", "paper"] as const;
+type Rich = (typeof RICH)[number];
+const isRich = (id: string): id is Rich => (RICH as readonly string[]).includes(id);
+
+/** Signals, Academy and Paper trading open a live preview: on hover with a mouse, or with the small arrow on any device. */
+export function DesktopNav({ items, label, locale }: { items: NavItem[]; label: string; locale: Locale }) {
   const current = useCurrent(items);
+  const path = usePathname();
+  const [open, setOpen] = useState<{ id: Rich; path: string; byKey?: boolean } | null>(null);
+  const box = useRef<HTMLElement>(null);
+  const timer = useRef(0);
+  // Going to another page closes it.
+  const shown = open?.path === path ? open.id : null;
+  const soon = (id: Rich | null, wait: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(id && { id, path }), wait);
+  };
+  useEffect(() => {
+    if (!shown) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(null);
+      box.current?.querySelector<HTMLElement>(`[data-opens="${shown}"]`)?.focus();
+    };
+    const away = (e: Event) => !box.current?.contains(e.target as Node) && setOpen(null);
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("focusin", away);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("focusin", away);
+    };
+  }, [shown]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   return (
-    <nav aria-label={label} className="hidden lg:block">
-      <ul className="flex gap-6 xl:gap-8">
+    <nav ref={box} aria-label={label} className="hidden lg:block" onPointerLeave={(e) => e.pointerType === "mouse" && soon(null, 220)}>
+      <ul className="flex gap-2.5 min-[1150px]:gap-5 xl:gap-7">
         {items.map((i) => (
-          <li key={i.id}>
+          <li key={i.id} className="flex items-center" onPointerEnter={(e) => e.pointerType === "mouse" && soon(isRich(i.id) ? i.id : null, shown ? 60 : 140)}>
             <Link
               href={i.href}
+              onClick={() => setOpen(null)}
               aria-current={current === i.id ? "page" : undefined}
               className={`flex min-h-11 items-center whitespace-nowrap font-semibold decoration-ember decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline ${i.id === "pro" ? "text-gold" : ""}`}
             >
               {i.label}
             </Link>
+            {isRich(i.id) && (
+              <button
+                type="button"
+                data-opens={i.id}
+                aria-expanded={shown === i.id}
+                aria-label={`${i.label}: ${locale === "en" ? "preview" : "jhalak"}`}
+                onClick={(e) => {
+                  window.clearTimeout(timer.current);
+                  setOpen(shown === i.id ? null : { id: i.id as Rich, path, byKey: e.detail === 0 });
+                }}
+                className="grid min-h-11 w-5 place-items-center"
+              >
+                <svg viewBox="0 0 10 6" aria-hidden className={`w-2.5 transition-transform ${shown === i.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path d="m1 1 4 4 4-4" />
+                </svg>
+              </button>
+            )}
           </li>
         ))}
       </ul>
+      {shown && (
+        <div className="menu-desk fixed inset-x-0 top-17 border-b border-gold/40 bg-[#0b0d14] shadow-[0_40px_80px_#000]">
+          <MenuPanel key={shown} id={shown} locale={locale} takeFocus={open?.byKey === true} onLeave={() => setOpen(null)} />
+        </div>
+      )}
     </nav>
   );
 }

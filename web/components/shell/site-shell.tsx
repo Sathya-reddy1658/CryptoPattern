@@ -36,7 +36,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
             <span className="max-[345px]:sr-only">{brand.name}</span>
           </Link>
           <Suspense fallback={null}>
-            <DesktopNav items={items.desktop} label={en ? "Main" : "Main menu"} />
+            <DesktopNav items={items.desktop} label={en ? "Main" : "Main menu"} locale={locale} />
           </Suspense>
           <div className="flex items-center gap-2">
             <Suspense fallback={null}>

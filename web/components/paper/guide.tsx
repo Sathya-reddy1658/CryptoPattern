@@ -41,7 +41,9 @@ export function Guide({ step, onNext, onStop, words: w }: { step: GuideStep; onN
       Object.assign(ring.current.style, { left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
       // Beside it if there is room, otherwise above it, otherwise below.
       const beside = r.left > bw + 24;
-      const left = beside ? r.left - bw - 16 : Math.min(innerWidth - bw - 12, Math.max(12, r.left + r.width / 2 - bw / 2));
+      // Never on top of the shape it talks about.
+      const shape = beside ? document.querySelector(".paper-pull")?.getBoundingClientRect() : undefined;
+      const left = beside ? Math.max(12, Math.min(r.left, shape?.left || r.left) - bw - 16) : Math.min(innerWidth - bw - 12, Math.max(12, r.left + r.width / 2 - bw / 2));
       const above = r.top - bh - 14;
       // On a phone the stop step talks about the red line, so the box leaves the lower half of the chart free.
       const high = !beside && step === "stop";

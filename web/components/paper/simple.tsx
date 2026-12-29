@@ -178,7 +178,8 @@ export function SimplePanel({ order, market, balance, riskPercent, busy, opening
                   </div>
                 </div>
                 {plan.capped && <p className="paper-info">{w.capped}</p>}
-                <p className="paper-hint !mt-0">{aim === null ? `${w.aimOwn} ${w.feesIn}` : w.feesIn}</p>
+                <p className="paper-hint !mt-0">{w.aimMeans} {aim === null && `${w.aimOwn} `}
+                  {w.feesIn}</p>
                 <details>
                   <summary className="flex min-h-11 items-center justify-between font-semibold">
                     {w.behindSimple} <Icon name="down" className="paper-fold size-4" />

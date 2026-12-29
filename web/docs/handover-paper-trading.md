@@ -35,6 +35,13 @@ The screen was rebuilt on branch `claude/paper-trading-redesign-e2b196`, see "Th
 
 ## The screen
 
+- **The trade is a shape on the chart** (`lib/paper/shape.ts`, drawn in `draw.ts`). Red is what can be lost, green what can be made. The height is how far the price may go and the width is the number of coins, so the area is the money. The same risk with a closer stop makes the red block wider, never larger. Several targets make stairs. Very small and very large trades are drawn at the smallest or largest width, so there the comparison of areas between two trades ends. Red against green always stays right.
+- **People pull the edges:** top and bottom for target and stop, the left side for the size (mouse, finger or arrow keys). The panel and the order follow. The size goes in whole USDT, from 50 on in fives, up to 10% of the balance. Typing allows more.
+- **The areas are before fees, the figures on them are after fees.** The figures are the same ones as in the panel and the engine.
+- **One line under the chart** always says what to do next. Entry, stop and target say in a few plain words what they do.
+- **A closed trade plays again** (`film.tsx`): the smallest candles with which it fits on one screen, asked from Binance when needed, about four seconds, then the result and one honest sentence. It starts by itself when one trade has ended and nobody is planning another one. Later it is in the history under "Watch it again". With reduced motion the finished picture shows at once.
+- **Keys** (`keys.ts`): L, S, Enter, Esc, 1 to 7, plus, minus and N. Never while typing. They are listed in the toolbar and can be switched off there.
+- **One filled button** in the order: the one that places. In Market replay "Next candle" steps back while a trade is planned. Green and red only show direction and result.
 - **Simple is the default.** Up or down, where am I wrong, how much may I lose. Then two lines, "If you are wrong, you lose 100" and "If you are right, you make 200", then the button. Leverage and target are worked out in `lib/paper/simple.ts`. The normal plan and engine run after that, so both figures include fees and equal the result to the cent.
 - **Full** shows every control: order types, amount in three ways, leverage, several targets. Without a stop, the main button adds one instead of being grey. The choice is remembered on the device (`cp.paper.view`).
 - **Computer:** market bar, coins, chart with tools, order panel, and a dock with open trades, waiting orders, history and statistics. The edges can be dragged or moved with the arrow keys. Sizes are kept in `cp.paper.layout`.
@@ -61,6 +68,7 @@ The screen was rebuilt on branch `claude/paper-trading-redesign-e2b196`, see "Th
 
 The first point is for the redesign. Test totals and the last build are in the commit message of the redesign's last commit.
 
+- **The shape** (second round): edges pulled with mouse, arrow keys and emulated touch, in live and replay; the panel, the shape and the placed trade show the same figures. A trade planned and placed with keys alone, `L` then `Enter`. Keys do nothing while typing or when switched off. The replayed trade after closing by hand and after a stop, live, in Market replay and with reduced motion. `tests/paper-shape.test.ts` checks the areas against the engine's own results.
 - **By hand in a real browser**, as a guest and signed in, English and Hinglish: placed, stop and target dragged, partly closed, closed, two trades closed at once, limit and stop orders placed and cancelled, reset, guest trades brought along, a signal practised (finished, locked, and active with PRO), added to the journal, the guided first trade from start to end. Market replay up to a stop at exactly −100.00.
 - **Sizes:** 1440, 1280, 1024, 768, 390 and 360 wide, and 1440 at 200% zoom: nothing cut off, no sideways scrolling, no text under 13 px.
 - **Keyboard only and reduced motion:** a trade placed and half closed, the panels made larger. 41 Tabs from the top of the page to the order panel.
@@ -72,7 +80,7 @@ One test of the journal limit (`tests/pro.test.ts`, not paper trading) failed on
 
 ## Not checked
 
-- A real phone or a finger. The phone layout ran in a phone-sized window with a mouse.
+- A real phone or a finger. The phone layout ran in a phone-sized window with a mouse and emulated touch.
 - Safari, Firefox and screen readers.
 - Turning off the network of the whole computer: only the browser was cut off.
 - Other Indian networks, slow mobile data, and many visitors at once.

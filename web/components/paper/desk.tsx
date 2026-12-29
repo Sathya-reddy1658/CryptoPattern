@@ -20,6 +20,8 @@ interface Props {
   tab: DeskTab;
   onTab: (tab: DeskTab) => void;
   onShow: (t: PaperTrade) => void;
+  /** Plays a finished trade again on the chart. */
+  onWatch: (t: PaperTrade) => void;
   /** Folded on a wide screen: only the tabs are left. */
   folded: boolean;
   onFold: () => void;
@@ -223,7 +225,7 @@ export function JournalButton({ t, state, locale, words: w, className }: { t: Pa
 /** The one honest sentence about a finished trade. */
 export const verdictText = (t: PaperTrade, w: PaperWords) => put(w.verdict[verdictOf(t)], { result: Number(t.realised) < 0 ? usdt(Math.abs(Number(t.realised))) : signed(t.realised), plan: usdt(plannedLoss(t) ?? 0) });
 
-function Past({ t, state, locale, words: w }: { t: PaperTrade; state: PaperState; locale: Locale; words: PaperWords }) {
+function Past({ t, state, locale, onWatch, words: w }: { t: PaperTrade; state: PaperState; locale: Locale; onWatch: (t: PaperTrade) => void; words: PaperWords }) {
   const { replay } = usePaperHost();
   const done = t.status === "closed";
   const last = t.fills.at(-1);
@@ -259,7 +261,14 @@ function Past({ t, state, locale, words: w }: { t: PaperTrade; state: PaperState
                 </tbody>
               </table>
             </div>
-            {done && !replay && <JournalButton t={t} state={state} locale={locale} words={w} className="paper-quiet mt-3 inline-flex items-center" />}
+            {done && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="paper-quiet" onClick={() => onWatch(t)}>
+                  {w.film.watch}
+                </button>
+                {!replay && <JournalButton t={t} state={state} locale={locale} words={w} className="paper-quiet" />}
+              </div>
+            )}
           </div>
         )}
       </details>
@@ -267,7 +276,7 @@ function Past({ t, state, locale, words: w }: { t: PaperTrade; state: PaperState
   );
 }
 
-function History({ state, account, locale, words: w }: Pick<Props, "state" | "account" | "locale" | "words">) {
+function History({ state, account, locale, onWatch, words: w }: Pick<Props, "state" | "account" | "locale" | "onWatch" | "words">) {
   const { replay } = usePaperHost();
   const [older, setOlder] = useState<{ trades: PaperTrade[]; cursor: string | null; busy: boolean; done: boolean }>({ trades: [], cursor: null, busy: false, done: false });
   const known = new Set(account.recent.map((t) => t.id));
@@ -289,7 +298,7 @@ function History({ state, account, locale, words: w }: Pick<Props, "state" | "ac
     <>
       <ul>
         {[...account.recent, ...older.trades.filter((t) => !known.has(t.id))].map((t) => (
-          <Past key={t.id} t={t} state={state} locale={locale} words={w} />
+          <Past key={t.id} t={t} state={state} locale={locale} onWatch={onWatch} words={w} />
         ))}
       </ul>
       {!replay && account.recent.length >= 50 && !older.done && (
@@ -431,7 +440,7 @@ function useKeptFocus() {
   });
 }
 
-export function Desk({ state, account, tab, onTab, onShow, shown, folded, onFold, locale, words: w }: Props & { shown: string | null }) {
+export function Desk({ state, account, tab, onTab, onShow, onWatch, shown, folded, onFold, locale, words: w }: Props & { shown: string | null }) {
   const { act } = usePaperHost();
   const [sure, setSure] = useState(false);
   useKeptFocus();
@@ -503,7 +512,7 @@ export function Desk({ state, account, tab, onTab, onShow, shown, folded, onFold
             </ul>
           </>
         )}
-        {tab === "past" && !isEmpty && <History state={state} account={account} locale={locale} words={w} />}
+        {tab === "past" && !isEmpty && <History state={state} account={account} locale={locale} onWatch={onWatch} words={w} />}
         {tab === "record" && !isEmpty && <Record state={state} account={account} words={w} />}
         {tab !== "record" && state.guest && (
           <p className="px-4 py-3 text-sm text-muted">

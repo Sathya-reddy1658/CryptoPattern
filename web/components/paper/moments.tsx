@@ -11,7 +11,7 @@ import { Icon } from "./parts";
 import { put, type PaperWords } from "./words";
 
 /** The last fill of a finished trade is the end of its story. */
-const ends = ({ trade: t, fill: f }: Moment) => t.status === "closed" && f.number === t.fills.length;
+export const ends = ({ trade: t, fill: f }: Moment) => t.status === "closed" && f.number === t.fills.length;
 
 function sentence({ trade: t, fill: f }: Moment, w: PaperWords): string {
   const price = showPrice(Number(f.price));
@@ -32,7 +32,7 @@ const TONE = (m: Moment) => (m.fill.kind === "entry" ? "gold" : Number(ends(m) ?
  * What just happened, in a corner of the chart. A trade that ended stays until it is read, with one honest sentence and
  * one way on: the journal.
  */
-export function MomentBox({ moments, state, locale, words: w }: { moments: Moment[]; state: PaperState; locale: Locale; words: PaperWords }) {
+export function MomentBox({ moments, state, locale, onWatch, words: w }: { moments: Moment[]; state: PaperState; locale: Locale; onWatch: (t: PaperTrade) => void; words: PaperWords }) {
   const { dismissMoment, replay } = usePaperHost();
   const ended = moments.filter(ends);
   const finished = ended.at(-1);
@@ -60,7 +60,14 @@ export function MomentBox({ moments, state, locale, words: w }: { moments: Momen
         </button>
       </div>
       <p>{several ? put(w.severalText, { result: signed(ended.reduce((sum, x) => sum + Number(x.trade.realised), 0)) }) : ends(m) ? verdictText(trade, w) : sentence(m, w)}</p>
-      {!several && ends(m) && !replay && <JournalButton t={trade} state={state} locale={locale} words={w} className="paper-quiet mt-3 inline-flex items-center" />}
+      {!several && ends(m) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="paper-quiet" onClick={() => onWatch(trade)}>
+            {w.film.watch}
+          </button>
+          {!replay && <JournalButton t={trade} state={state} locale={locale} words={w} className="paper-quiet" />}
+        </div>
+      )}
     </div>
   );
 }

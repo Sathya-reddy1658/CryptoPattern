@@ -10,19 +10,21 @@ import { draftFromLink, readPaperLink } from "@/lib/paper/link";
 import { draftFromSignal, suggest } from "@/lib/paper/plan";
 import { START_BALANCE } from "@/lib/paper/rules";
 import { usualMove } from "@/lib/paper/simple";
-import { act, bringGuest, declineGuest, dismissBrought, dismissProblem, retry, start, usePaper, type PaperState } from "@/lib/paper/session";
+import { act, bringGuest, declineGuest, dismissBrought, dismissMoment, dismissProblem, retry, start, usePaper, type PaperState } from "@/lib/paper/session";
 import { href } from "@/lib/ui/i18n";
 import { OPEN_ASSISTANT } from "@/lib/ui/store";
 import { PaperChart, type ChartControls } from "./chart";
 import { CoinList, NAMES, useMoves } from "./coins";
-import { Desk, OpenResult, TradeBar, type DeskTab } from "./desk";
+import { Desk, JournalButton, OpenResult, TradeBar, type DeskTab } from "./desk";
 import type { Studies } from "./draw";
 import { coinOf, share, showPrice, toneOf, usdt } from "./format";
+import { TradeFilm } from "./film";
 import { Guide, GUIDE, GuideOffer, type GuideStep } from "./guide";
-import { linesOf, marksOf, zonesOf, type Moving } from "./lines";
-import { Away, MomentBox, MovedNote } from "./moments";
+import { linesOf, marksOf, shapeOnChart, type Moving } from "./lines";
+import { useDeskKeys } from "./keys";
+import { Away, ends, MomentBox, MovedNote } from "./moments";
 import { useOrder } from "./order";
-import { Figure, Icon, Pop, Rules, SheetTop, Splitter, Thumb, Toolbar, Virtual } from "./parts";
+import { Figure, Icon, NextStep, Pop, Rules, SheetTop, Splitter, Thumb, Toolbar, Virtual } from "./parts";
 import { guideStore, LAYOUT, layout, prefs, type Mode, type Panel } from "./prefs";
 import { SimplePanel, type PanelProps, type SimpleStep } from "./simple";
 import { Ticket } from "./ticket";
@@ -193,6 +195,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
     if (guided) setGuided("trade");
   };
 
+  const shape = shapeOnChart({ draft, plan, shown, moving, unit: Number(data?.account.balance ?? START_BALANCE) / 100, pull: order.pull, words: w });
   const handles = linesOf({ draft, setDraft: order.setDraft, plan, shown, market, moving, setMoving, act, simple: order.mode === "simple", onMoved: (what, id) => setMoved({ what, id }), words: w });
   const recent = data?.account.recent ?? NO_TRADES;
   const marks = useMemo(() => marksOf([...here, ...recent.filter((t) => t.symbol === symbol).slice(0, 10)]), [here, recent, symbol]);
@@ -226,6 +229,28 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
   );
 
   const stale = status !== "live";
+
+  /* ---------- A finished trade, played again ---------- */
+
+  const [picked, setPicked] = useState<PaperTrade | null>(null);
+  // A new plan needs the chart, so an old trade makes way for good.
+  if (picked && (order.chosen || sheet !== "none")) setPicked(null);
+  const finished = state.moments.filter(ends);
+  // It starts by itself when one trade has ended and nobody is busy with another one.
+  const calm = sheet === "none" && !order.chosen && guided === null && here.length === 0;
+  const film = picked ?? (calm && finished.length === 1 ? finished[0].trade : null);
+  const closeFilm = useCallback(() => {
+    setPicked(null);
+    // With them goes what was said about the same trade before.
+    const over = new Set(state.moments.filter(ends).map((m) => m.trade.id));
+    state.moments.filter((m) => over.has(m.trade.id)).forEach((m) => dismissMoment(m.key));
+  }, [state.moments]);
+  const watch = (t: PaperTrade) => {
+    setPicked(t);
+    top.current?.scrollIntoView({ block: "start" });
+  };
+
+  useDeskKeys({ order, ready: !stale && state.busy === null && state.status === "ready", onPlace: () => void place(), chart, times: TIMES, onInterval: chooseInterval, off: film !== null || sheet !== "none" });
   const toggle = (key: keyof Studies) => prefs.set({ ...view, studies: { ...view.studies, [key]: !view.studies[key] } });
   const panel: PanelProps = {
     order,
@@ -344,7 +369,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
               studies={view.studies}
               handles={handles}
               marks={marks}
-              zones={zonesOf(draft, plan, shown, moving)}
+              shape={shape}
               words={w}
             />
           ) : (
@@ -352,13 +377,21 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
           )}
           <div className="paper-corner">
             {moved && movedTrade && <MovedNote key={`${moved.id}${moved.what}`} what={movedTrade.status === "pending" ? "order" : moved.what} trade={movedTrade} onDone={doneMoving} words={w} />}
-            {sheet !== "ticket" && guided !== "trade" && <MomentBox moments={state.moments} state={state} locale={locale} words={w} />}
+            {sheet !== "ticket" && guided !== "trade" && !film && <MomentBox moments={state.moments} state={state} locale={locale} onWatch={watch} words={w} />}
           </div>
+          {film && (
+            <TradeFilm key={film.id} trade={film} unit={Number(data?.account.balance ?? START_BALANCE) / 100} onClose={closeFilm} words={w}>
+              <JournalButton t={film} state={state} locale={locale} words={w} className="paper-quiet" />
+            </TradeFilm>
+          )}
         </div>
-        <p className="paper-source">
-          {feed && put(w.source, { name: feed.name })}
-          {backup && feed && <b className="ml-2 text-gold">{put(w.backup, { name: feed.name, main: FEEDS[0].name })}</b>}
-        </p>
+        <div className="paper-under">
+          <NextStep>{order.chosen || (order.mode === "full" && draft.stop !== "") ? w.nextStep.shape : shown ? (shown.status === "open" ? w.nextStep.run : w.nextStep.wait) : order.mode === "full" ? w.nextStep.stop : w.nextStep.pick}</NextStep>
+          <p className="paper-source">
+            {feed && put(w.source, { name: feed.name })}
+            {backup && feed && <b className="ml-2 text-gold">{put(w.backup, { name: feed.name, main: FEEDS[0].name })}</b>}
+          </p>
+        </div>
       </section>
 
       <OrderPanel panel={panel} coin={coinOf(symbol)} step={step} onStep={setStep} onClose={() => setSheet("none")} />
@@ -372,6 +405,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
             tab={tab}
             onTab={setTab}
             onShow={showTrade}
+            onWatch={watch}
             shown={shown?.id ?? null}
             folded={!deskOpen}
             onFold={() => layout.set({ ...layout.get(), deskOpen: !deskOpen })}

@@ -7,7 +7,7 @@ import type { Studies } from "./draw";
 export type Mode = "simple" | "full";
 
 /** What this device remembers about how someone likes to work. No trades. */
-export const prefs = createStore<{ interval: LiveInterval; studies: Studies; leverage: number; sizing: Sizing; amount: string; mode: Mode; aim: number }>("cp.paper.view", {
+export const prefs = createStore<{ interval: LiveInterval; studies: Studies; leverage: number; sizing: Sizing; amount: string; mode: Mode; aim: number; keys: boolean }>("cp.paper.view", {
   interval: "15m",
   studies: { ema: false, bands: false, rsi: false, volume: true },
   leverage: 5,
@@ -15,6 +15,7 @@ export const prefs = createStore<{ interval: LiveInterval; studies: Studies; lev
   amount: "1",
   mode: "simple",
   aim: DEFAULT_AIM,
+  keys: true,
 });
 export const savedAim = () => (AIMS as readonly number[]).find((n) => n === prefs.get().aim) ?? DEFAULT_AIM;
 

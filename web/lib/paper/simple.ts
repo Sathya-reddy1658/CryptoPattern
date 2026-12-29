@@ -65,6 +65,24 @@ export function simplify(d: Draft, aim: number | null, market: number | null, mo
 /** An amount in USDT as the share of the balance that a draft holds. */
 export const riskShare = (usdt: number, balance: string) => plain(Number(((usdt / Number(balance)) * 100).toFixed(6)));
 
+/** The most that pulling the size can put at risk, as a share of the balance. Typing allows more. */
+const MOST_PULLED = 10;
+/**
+ * The amount after the size was pulled to `factor` times its width. Risk goes in steps people would choose themselves:
+ * whole USDT, from 50 on in fives. `way` makes sure that a key press always changes something.
+ */
+export function resized(d: Draft, factor: number, balance: string, way: 1 | -1 | 0 = 0): string {
+  const old = Number(d.amount);
+  if (!(old > 0) || !(factor > 0)) return d.amount;
+  const round = way > 0 ? Math.ceil : way < 0 ? Math.floor : Math.round;
+  if (d.sizing !== "risk") return plain(Math.min(d.sizing === "percent" ? 100 : Infinity, Math.max(1, round(old * factor))));
+  const money = Number(balance);
+  // Two decimals first: 1.1 times 50 is a hair more than 55 to a computer.
+  const wish = Number((((old * money) / 100) * factor).toFixed(2));
+  const step = wish >= 50 ? 5 : 1;
+  return riskShare(Math.min((money * MOST_PULLED) / 100, Math.max(1, round(wish / step) * step)), balance);
+}
+
 /** True when the price has moved so close to the stop, or past it, that the trade would end at once. */
 export function stopTooClose(d: Draft, plan: Plan): boolean {
   if (d.stop === "" || plan.entry === null) return false;

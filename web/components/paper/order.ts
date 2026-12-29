@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useState, type Dispatch, type SetSt
 import type { PaperTrade } from "@/lib/contracts";
 import { orderOf, planOf, type Draft, type Plan } from "@/lib/paper/plan";
 import { MAX_LEVERAGE } from "@/lib/paper/rules";
-import { simplify, stopFor, type Room } from "@/lib/paper/simple";
+import { resized, simplify, stopFor, type Room } from "@/lib/paper/simple";
 import type { PaperHost } from "./host";
 import { prefs, savedAim, type Mode } from "./prefs";
 
@@ -34,6 +34,8 @@ export interface Order {
   setRoom: (room: Room) => void;
   /** The stop stands at the smallest distance until the candles are here. Then it moves to the right one. */
   rough: boolean;
+  /** Starts pulling the size on the chart. The answer takes the new width as a multiple of the first one. */
+  pull: () => (factor: number, way?: 1 | -1) => void;
   /** Up or down has been chosen, so there is something to plan. */
   chosen: boolean;
   choose: (side: Draft["side"]) => void;
@@ -112,6 +114,17 @@ export function useOrder({ symbol, market, money, swing, act }: Input): Order {
     setRaw({ ...fresh, stop: stopFor(fresh, market, move, next) });
     setChosen(true);
   };
+  const pull: Order["pull"] = () => {
+    const first = used;
+    let last = first.amount;
+    return (factor, way) => {
+      const amount = resized(first, factor, money.balance, way);
+      // Most movements of a finger do not reach the next step, and then there is nothing to work out.
+      if (amount === last) return;
+      last = amount;
+      setDraft((old) => ({ ...old, amount }));
+    };
+  };
   const clear = () => {
     setRaw({ ...asked, type: "market", price: "", stop: "", targets: [], signalId: null, setup: null });
     setRoomRaw("normal");
@@ -127,7 +140,7 @@ export function useOrder({ symbol, market, money, swing, act }: Input): Order {
   };
 
   return {
-    mode, setMode, draft: used, setDraft, plan, aim, setAim: setAimRaw, room, setRoom, rough, chosen, choose, clear, place,
+    mode, setMode, draft: used, setDraft, plan, aim, setAim: setAimRaw, room, setRoom, rough, pull, chosen, choose, clear, place,
     fill: (make) => {
       const next = make(asked);
       setRaw(next);

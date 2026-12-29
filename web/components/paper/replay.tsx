@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import type { Locale, ReplayResponse } from "@/lib/contracts";
+import type { Locale, PaperTrade, ReplayResponse } from "@/lib/contracts";
 import { openProfit } from "@/lib/paper/account";
 import { PaperFailure } from "@/lib/paper/client";
 import { larger, REPLAY_STEPS, type ReplayInterval } from "@/lib/paper/day";
 import { askReplay, createRun, savedDay } from "@/lib/paper/day-run";
 import { suggest } from "@/lib/paper/plan";
+import { FILM_STEPS } from "@/lib/paper/shape";
 import { REPLAY_BEFORE } from "@/lib/paper/rules";
 import { usualMove } from "@/lib/paper/simple";
 import type { PaperState } from "@/lib/paper/session";
@@ -17,10 +18,12 @@ import { ChartView, type ChartControls } from "./chart";
 import { Desk, TradeBar, type DeskTab } from "./desk";
 import { coinOf, share, showPrice, signed, toneOf, usdt, when } from "./format";
 import { PaperHostProvider, type PaperHost } from "./host";
-import { linesOf, marksOf, zonesOf, type Moving } from "./lines";
+import { TradeFilm } from "./film";
+import { linesOf, marksOf, shapeOnChart, type Moving } from "./lines";
 import { MomentBox, MovedNote } from "./moments";
 import { useOrder } from "./order";
-import { Figure, Icon, Rules, Thumb, Toolbar, Virtual } from "./parts";
+import { useDeskKeys } from "./keys";
+import { Figure, Icon, NextStep, Rules, Thumb, Toolbar, Virtual } from "./parts";
 import { layout, prefs } from "./prefs";
 import { replayPaperWords, replayWords } from "./replay-words";
 import { Frame, OrderPanel, Split, useSavedRisk, type Sheet } from "./screen";
@@ -218,7 +221,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
     const timer = setInterval(() => void run.next(step), 1000 / speed);
     return () => clearInterval(timer);
   }, [run, playing, speed, step]);
-  const host = useMemo<PaperHost>(() => ({ act: run.act, reset: run.reset, dismissMoment: run.dismissMoment, replay: { price: market } }), [run, market]);
+  const host = useMemo<PaperHost>(() => ({ act: run.act, reset: run.reset, dismissMoment: run.dismissMoment, candles: async (_, step, start, end) => larger(run.get().shown, FILM_STEPS[step]).filter((c) => c.openTime >= start && c.openTime <= end), replay: { price: market } }), [run, market]);
 
   /* ---------- The order ---------- */
 
@@ -258,6 +261,17 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
     setSheet("ticket");
     top.current?.scrollIntoView({ block: "start" });
   };
+
+  // Here it only plays when asked, because the day itself is being played.
+  const [film, setFilm] = useState<PaperTrade | null>(null);
+  if (film && (order.chosen || sheet !== "none")) setFilm(null);
+  const watch = (t: PaperTrade) => {
+    run.play(false);
+    setFilm(t);
+    top.current?.scrollIntoView({ block: "start" });
+  };
+
+  useDeskKeys({ order, ready: !over, onPlace: () => void place(), chart, times: STEPS, onInterval: setSize, off: film !== null || leaving || sheet !== "none" });
 
   /* ---------- The chart ---------- */
 
@@ -369,11 +383,15 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             </p>
           </Toolbar>
           <div className="paper-stage">
-            <ChartView ref={chart} symbol={symbol} coin={coin} interval={interval} studies={view.studies} handles={handles} marks={marks} zones={over ? [] : zonesOf(draft, plan, shown, moving)} words={w} live={!over} empty={null} />
+            <ChartView ref={chart} symbol={symbol} coin={coin} interval={interval} studies={view.studies} handles={handles} marks={marks} shape={over ? null : shapeOnChart({ draft, plan, shown, moving, unit: Number(account.balance) / 100, pull: order.pull, words: w })} words={w} live={!over} empty={null} />
             <div className="paper-corner">
               {moved && movedTrade && <MovedNote key={`${moved.id}${moved.what}`} what={movedTrade.status === "pending" ? "order" : moved.what} trade={movedTrade} onDone={doneMoving} words={w} />}
-              {!over && sheet !== "ticket" && <MomentBox moments={moments} state={state} locale={locale} words={w} />}
+              {!over && !film && sheet !== "ticket" && <MomentBox moments={moments} state={state} locale={locale} onWatch={watch} words={w} />}
             </div>
+            {film && <TradeFilm key={film.id} trade={film} unit={Number(account.balance) / 100} onClose={() => setFilm(null)} words={w} />}
+          </div>
+          <div className="paper-under">
+            <NextStep>{over ? r.over : order.chosen || (order.mode === "full" && draft.stop !== "") ? w.nextStep.shape : shown ? (shown.status === "open" ? r.nextRun : r.nextWait) : order.mode === "full" ? w.nextStep.stop : r.nextPick}</NextStep>
           </div>
           {!over && (
             <div role="group" aria-label={r.controls} className="paper-player">
@@ -386,7 +404,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
                   run.play(false);
                   void run.next(step);
                 }}
-                className="paper-accent"
+                className={order.chosen ? "paper-quiet" : "paper-accent"}
               >
                 <Icon name="step" className="size-4" /> {r.next}
               </button>
@@ -410,6 +428,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             account={account}
             tab={tab}
             onTab={setTab}
+            onWatch={watch}
             onShow={(t) => {
               setFocus(t.id);
               top.current?.scrollIntoView({ block: "start" });

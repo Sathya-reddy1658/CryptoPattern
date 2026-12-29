@@ -1,6 +1,7 @@
 import type { Candle } from "@/lib/contracts";
 import { bollinger, ema, rsi } from "@/lib/paper/indicators";
 import { priceDigits } from "@/lib/paper/plan";
+import { widthOf, type Shape } from "@/lib/paper/shape";
 
 /*
  * Draws the live chart on a canvas. It knows nothing about React or trading: it gets candles, lines and a view.
@@ -20,11 +21,20 @@ export interface ChartMark {
   /** Bought (points up) or sold. */
   buy: boolean;
 }
-/** A soft area between two prices: what can be lost, or made. */
-export interface ChartZone {
-  from: number;
-  to: number;
-  up: boolean;
+/** The trade as red and green areas at the right edge of the chart. Areas are money: see lib/paper/shape.ts. */
+export interface ChartShape extends Shape {
+  /** Open: the part between the entry and the price now is filled. */
+  running: boolean;
+  /** Finished: all of it is filled, whatever the last candle says. */
+  over?: boolean;
+  /** 1% of the balance takes the same area on every coin and at every zoom. */
+  unit: number;
+  loss: { text: string; note: string } | null;
+  gain: { text: string; note: string } | null;
+  /** Leave out when the size cannot change any more. */
+  pull?: () => (factor: number, way?: 1 | -1) => void;
+  /** Said for the handle that changes the size. */
+  size?: string;
 }
 export interface Studies {
   ema: boolean;
@@ -42,7 +52,11 @@ export interface Scene {
   candles: Candle[];
   lines: ChartLine[];
   marks: ChartMark[];
-  zones: ChartZone[];
+  shape: ChartShape | null;
+  /** Pixels kept free at the right for the shape. It grows softly to what the frame asks for. */
+  room: number;
+  /** The person has moved the chart, so the shape no longer pushes the candles. */
+  free: boolean;
   studies: Studies;
   view: View;
   cross: { x: number; y: number } | null;
@@ -59,6 +73,12 @@ export interface Frame {
   y(price: number): number;
   price(y: number): number;
   index(x: number): number;
+  /** Candles between the newest one and the right edge, as drawn. */
+  gap: number;
+  /** Pixels the shape would like to have at the right. */
+  wants: number;
+  /** Where the shape stands. The loss lies between entry and floor, the gain between entry and the last target. */
+  block: { left: number; width: number; entry: number; floor: number | null; top: number | null } | null;
 }
 
 export const DEFAULT_VIEW: View = { span: 90, gap: 6 };
@@ -102,10 +122,36 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 function timeText(at: number, step: number, long: boolean) {
   const d = new Date(at);
   const day = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-  const clock = `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const clock = `${two(d.getHours())}:${two(d.getMinutes())}${step < 60_000 ? `:${two(d.getSeconds())}` : ""}`;
   if (long) return step >= 86_400_000 ? `${day} ${d.getFullYear()}` : `${day} ${clock}`;
   if (step >= 86_400_000) return d.getDate() <= 7 && d.getMonth() === 0 ? String(d.getFullYear()) : day;
-  return d.getHours() === 0 && d.getMinutes() < step / 60_000 ? day : clock;
+  return step >= 60_000 && d.getHours() === 0 && d.getMinutes() < step / 60_000 ? day : clock;
+}
+
+/** Red for what can be lost, green for what can be made. While a trade runs, the part reached so far is filled. */
+function drawShape(ctx: CanvasRenderingContext2D, shape: ChartShape, block: NonNullable<Frame["block"]>, y: (p: number) => number, plot: Frame["plot"], now: number) {
+  const parts: { from: number; to: number; width: number; up: boolean }[] = [];
+  if (shape.floor !== null) parts.push({ from: shape.entry, to: shape.floor, width: block.width, up: false });
+  shape.steps.forEach((s, i) => parts.push({ from: i ? shape.steps[i - 1].to : shape.entry, to: s.to, width: (block.width * s.qty) / shape.qty, up: true }));
+  const fill = (from: number, to: number, width: number, colour: string) => {
+    const [a, b] = [y(from), y(to)];
+    ctx.fillStyle = colour;
+    ctx.fillRect(plot.width - width, Math.min(a, b), width, Math.abs(a - b));
+  };
+  for (const p of parts) {
+    // Candles behind it, when someone looks at the past, stay behind it.
+    fill(p.from, p.to, p.width, "rgb(7 8 12 / 0.82)");
+    fill(p.from, p.to, p.width, p.up ? "rgb(25 245 140 / 0.17)" : `rgb(255 74 104 / ${shape.bare ? 0.12 : 0.22})`);
+    if (shape.running) {
+      const way = Math.sign(p.to - p.from);
+      const reached = shape.over ? p.to : way > 0 ? Math.min(p.to, Math.max(p.from, now)) : Math.max(p.to, Math.min(p.from, now));
+      if (reached !== p.from) fill(p.from, reached, p.width, p.up ? "rgb(25 245 140 / 0.62)" : "rgb(255 74 104 / 0.68)");
+    }
+    // The left side is the size, so it gets an edge of its own.
+    const [a, b] = [y(p.from), y(p.to)];
+    ctx.fillStyle = p.up ? COLOUR.up : COLOUR.down;
+    ctx.fillRect(plot.width - p.width, Math.min(a, b), 2, Math.abs(a - b));
+  }
 }
 
 export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null {
@@ -120,7 +166,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   if (!ctx) return null;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const { candles, lines, marks, zones, studies, view, cross, step } = scene;
+  const { candles, lines, marks, shape, studies, view, cross, step } = scene;
   const small = w < 560;
   const family = getComputedStyle(canvas).fontFamily;
   const font = (size: number, weight = 600) => `${weight} ${size}px ${family}`;
@@ -132,7 +178,8 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   const lower = studies.rsi ? Math.round(Math.min(110, h * 0.2)) : 0;
   const plot = { width: w - axis, height: h - foot - lower };
   const bar = plot.width / view.span;
-  const right = candles.length - 1 + view.gap;
+  const gap = scene.free ? view.gap : Math.max(view.gap, scene.room / bar);
+  const right = candles.length - 1 + gap;
   const x = (i: number) => plot.width - (right - i + 0.5) * bar;
   const index = (px: number) => right + 0.5 - (plot.width - px) / bar;
   const from = Math.max(0, Math.floor(index(0)));
@@ -161,7 +208,18 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   const [low, high] = range;
   const y = (p: number) => ((high - p) / (high - low)) * plot.height;
   const price = (py: number) => high - (py / plot.height) * (high - low);
-  const frame: Frame = { plot, axis, range, y, price, index };
+  let block: Frame["block"] = null;
+  let wants = 0;
+  if (shape) {
+    // 1% of the balance covers this share of the chart. A phone needs a larger one to stay easy to take hold of.
+    const area = (plot.width * plot.height * (small ? 0.075 : 0.045)) / Math.max(shape.unit, 1e-9);
+    const width = Math.round(Math.min(plot.width * 0.55, Math.max(28, widthOf(shape.qty, (high - low) / plot.height, area))));
+    const far = shape.steps.at(-1);
+    block = { left: plot.width - width, width, entry: y(shape.entry), floor: shape.floor === null ? null : y(shape.floor), top: far ? y(far.to) : null };
+    // The words need their room too, also beside a narrow shape.
+    wants = Math.max(width, small ? 118 : 176) + 14;
+  }
+  const frame: Frame = { plot, axis, range, y, price, index, gap, wants, block };
 
   // Scale and grid.
   ctx.textBaseline = "middle";
@@ -199,11 +257,6 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   ctx.beginPath();
   ctx.rect(0, 0, plot.width, plot.height);
   ctx.clip();
-  for (const z of zones) {
-    const [top, bottom] = [y(Math.max(z.from, z.to)), y(Math.min(z.from, z.to))];
-    ctx.fillStyle = z.up ? "rgb(25 245 140 / 0.07)" : "rgb(255 74 104 / 0.1)";
-    ctx.fillRect(0, top, plot.width, bottom - top);
-  }
   // Volume, behind everything.
   if (studies.volume) {
     let most = 0;
@@ -271,15 +324,26 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     ctx.stroke();
     ctx.fill();
   }
-  // Trade lines.
+  if (shape && block) drawShape(ctx, shape, block, y, plot, last.close);
+  // Trade lines: thin across the past, strong at the shape.
   for (const l of lines) {
     const py = Math.round(y(l.price)) + 0.5;
     ctx.strokeStyle = COLOUR[l.tone];
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash(l.dashed ? [6, 5] : []);
+    const from = block ? block.left : 0;
+    ctx.globalAlpha = block ? 0.5 : 1;
+    ctx.lineWidth = 1;
+    ctx.setLineDash(l.dashed || block ? [2, 5] : []);
     ctx.beginPath();
     ctx.moveTo(0, py);
-    ctx.lineTo(plot.width, py);
+    ctx.lineTo(block ? from : plot.width, py);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (!block) continue;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(from, py - 0.5);
+    ctx.lineTo(plot.width, py - 0.5);
     ctx.stroke();
   }
   ctx.setLineDash([]);

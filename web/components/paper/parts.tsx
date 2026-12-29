@@ -8,7 +8,7 @@ import { href } from "@/lib/ui/i18n";
 import type { ChartControls } from "./chart";
 import type { Studies } from "./draw";
 import { usdt } from "./format";
-import { LAYOUT, layout, LIMITS, type Panel } from "./prefs";
+import { LAYOUT, layout, LIMITS, prefs, type Panel } from "./prefs";
 import { put, type PaperWords } from "./words";
 
 /* Small parts that live paper trading and Market replay share. */
@@ -27,6 +27,7 @@ const ICONS = {
   play: "M8 5l11 7-11 7z",
   pause: "M8 5v14M16 5v14",
   step: "M6 5l9 7-9 7zM19 5v14",
+  keyboard: "M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M8 14h8",
 } as const;
 export type IconName = keyof typeof ICONS;
 export const Icon = ({ name, className = "size-5" }: { name: IconName; className?: string }) => (
@@ -163,6 +164,9 @@ export function Toolbar<T extends LiveInterval>({ times, chart, interval, studie
           ))}
         </div>
       </Pop>
+      <Pop keep label={w.keys.title} className="paper-tool paper-only-wide" button={<Icon name="keyboard" />}>
+        <KeyList words={w} />
+      </Pop>
       <div role="group" aria-label={w.zoom} className="paper-only-wide ml-auto flex items-center">
         <span aria-hidden className="paper-tool-name px-2 text-sm text-muted">
           {w.zoom}
@@ -179,6 +183,36 @@ export function Toolbar<T extends LiveInterval>({ times, chart, interval, studie
         </button>
       </div>
       {children}
+    </div>
+  );
+}
+
+/** One line under the chart that always says what to do now, and what the shape means. */
+export const NextStep = ({ children }: { children: ReactNode }) => (
+  <p className="paper-next">
+    <i aria-hidden />
+    <span>{children}</span>
+  </p>
+);
+
+export function KeyList({ words: w }: { words: PaperWords }) {
+  const view = prefs.use();
+  return (
+    <div className="grid gap-3 px-4 py-3">
+      <dl className="paper-keys">
+        {w.keys.list.map(([key, what]) => (
+          <div key={key}>
+            <dt>
+              <kbd>{key}</kbd>
+            </dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+      <label className="flex min-h-11 cursor-pointer items-center gap-3">
+        <input type="checkbox" checked={view.keys !== false} onChange={() => prefs.set({ ...view, keys: view.keys === false })} className="size-5 accent-[var(--gold)]" />
+        {w.keys.on}
+      </label>
     </div>
   );
 }

@@ -61,6 +61,7 @@ export function Ticket({ order, market, swing, riskPercent, busy, opening, refus
             </b>
           </button>
         ))}
+        <p className="paper-hint col-span-2 !mt-0">{d.side === "long" ? w.longHint : w.shortHint}.</p>
       </div>
 
       <div className="grid gap-2">

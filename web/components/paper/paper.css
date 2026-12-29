@@ -182,8 +182,8 @@
     text-align: center;
   }
   .paper-accent {
-    background: var(--gold);
-    color: #1d1000;
+    background: var(--fire);
+    color: #1a0800;
   }
   .paper-accent:hover {
     filter: brightness(1.1);
@@ -469,10 +469,107 @@
     flex: 1;
     min-height: 0;
   }
+  .paper-under {
+    display: flex;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--s1);
+    padding-inline: 0.875rem;
+  }
+  .paper-next {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .paper-next i {
+    width: 0;
+    height: 0;
+    flex-shrink: 0;
+    border-block: 0.3rem solid transparent;
+    border-left: 0.45rem solid var(--gold);
+  }
   .paper-source {
-    padding: 0.2rem 0.75rem;
     font-size: 0.8125rem;
     color: var(--muted);
+    white-space: nowrap;
+  }
+  .paper-source:has(b) {
+    white-space: normal;
+  }
+  .paper-keys > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.25rem;
+  }
+  .paper-keys dt {
+    min-width: 5rem;
+  }
+  .paper-keys kbd {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: var(--s0);
+    padding: 0.1rem 0.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  /* ---------- A trade, played again ---------- */
+  .paper-film {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    background: var(--s0);
+    outline: none;
+  }
+  .paper-film-top {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--s2);
+    padding-left: 0.875rem;
+  }
+  .paper-film-stage {
+    min-height: 0;
+    flex: 1;
+  }
+  .paper-film-end {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 4rem;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--s2);
+    padding: 0.5rem 0.875rem;
+  }
+  .paper-film-end .display {
+    min-width: 6.5rem;
+    font-size: 1.75rem;
+    font-stretch: 75%;
+  }
+  .paper-film-end .display[data-tone="up"] {
+    color: var(--up);
+  }
+  .paper-film-end .display[data-tone="down"] {
+    color: var(--down-text);
+  }
+  @container chart (max-width: 900px) {
+    .paper-film-end {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .paper-film-end > div {
+      grid-column: 1 / -1;
+    }
   }
   .paper-chart {
     position: relative;
@@ -484,12 +581,13 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  /* The name on a line. It is what a finger takes hold of. */
+  /* The name on a line, at the shape. It is what a finger takes hold of. */
   .paper-chip {
     --tone: var(--fg);
     position: absolute;
+    z-index: 2;
     top: 0;
-    left: 0.5rem;
+    right: 0;
     display: flex;
     align-items: center;
     max-width: calc(100% - 6rem);
@@ -515,15 +613,83 @@
     align-items: center;
     gap: 0.5rem;
     min-height: 1.75rem;
-    border: 1px solid var(--tone);
-    border-left-width: 4px;
+    border: 1px solid color-mix(in oklab, var(--tone) 70%, transparent);
     background: var(--s1);
-    padding: 0 0.6rem;
+    padding: 0 0.55rem;
     font-weight: 600;
     touch-action: none;
   }
   .paper-chip-grab b {
     color: color-mix(in oklab, var(--tone) 75%, white);
+  }
+  .paper-chip-hint {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  /* The amount stands in the shape already. */
+  .paper-chip[data-said="true"] .paper-chip-money {
+    display: none;
+  }
+  .paper-chip[data-tone="gold"] .paper-chip-hint + .paper-chip-money {
+    display: none;
+  }
+  /* Money inside its own area. */
+  .paper-money {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    gap: 0.2rem;
+    justify-items: end;
+    pointer-events: none;
+    text-align: right;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-shadow: 0 1px 6px #05060a, 0 0 2px #05060a;
+  }
+  .paper-money b {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 1;
+  }
+  .paper-money span {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .paper-money[data-tone="up"] b {
+    color: color-mix(in oklab, var(--up) 60%, white);
+  }
+  .paper-money[data-tone="down"] b {
+    color: color-mix(in oklab, var(--down) 50%, white);
+  }
+  .paper-money[data-fit="short"] span,
+  .paper-money[data-fit="none"] {
+    display: none;
+  }
+  /* The left side of the shape: pull it for the size. */
+  .paper-pull {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 1.5rem;
+    place-items: center;
+    visibility: hidden;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .paper-pull i {
+    width: 0.875rem;
+    height: 2.25rem;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background: linear-gradient(90deg, transparent 4px, rgb(255 255 255 / 0.8) 4px 5px, transparent 5px 7px, rgb(255 255 255 / 0.8) 7px 8px, transparent 8px) var(--s1);
+  }
+  .paper-pull:is(:hover, :active, :focus-visible) i {
+    border-color: var(--gold);
+    background-color: var(--s3);
   }
   .paper-chip:not([data-fixed]) .paper-chip-grab {
     cursor: ns-resize;
@@ -553,6 +719,9 @@
   @media (pointer: coarse) {
     .paper-chip-grab {
       min-height: 2.25rem;
+    }
+    .paper-pull {
+      width: 2.75rem;
     }
     .paper-chip button {
       width: 2.5rem;
@@ -661,20 +830,27 @@
   .paper-side:hover:not(:disabled) {
     background: var(--s3);
   }
-  .paper-side[data-side="long"][aria-pressed="true"],
-  .paper-go[data-side="long"] {
-    background: var(--up);
-    color: #00170b;
-    box-shadow: none;
+  /* Direction is shown, not shouted: one filled button on the screen, and that is the one that places. */
+  .paper-side[data-side="long"],
+  .paper-thumb .paper-go[data-side="long"] {
+    --tone: var(--up);
   }
-  .paper-side[data-side="short"][aria-pressed="true"],
-  .paper-go[data-side="short"] {
-    background: var(--down);
-    color: #21000a;
-    box-shadow: none;
+  .paper-side[data-side="short"],
+  .paper-thumb .paper-go[data-side="short"] {
+    --tone: var(--down);
   }
-  .paper-side[aria-pressed="true"] svg {
-    color: inherit !important;
+  .paper-side[aria-pressed="true"],
+  .paper-thumb .paper-go {
+    background: color-mix(in oklab, var(--tone) 20%, var(--s1));
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1.5px var(--tone);
+  }
+  .paper-side[aria-pressed="true"] b,
+  .paper-thumb .paper-go {
+    color: color-mix(in oklab, var(--tone) 55%, white);
+  }
+  .paper-thumb .paper-go svg {
+    color: var(--tone);
   }
   .paper-price,
   .paper-box {
@@ -738,10 +914,13 @@
     gap: 0.75rem;
     font-weight: 600;
   }
-  .paper-ends b {
-    font-size: 1.375rem;
-    font-weight: 750;
-    line-height: 1.1;
+  .paper-ends b,
+  .paper-brief b {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 1;
   }
   /* What can be lost beside what can be made, in their true proportion. */
   .paper-odds {
@@ -812,8 +991,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    background: var(--gold);
-    color: #1d1000;
+    background: var(--fire);
+    color: #1a0800;
     padding: 0.4rem 1rem;
     font-size: 1.0625rem;
     font-weight: 700;
@@ -1096,7 +1275,7 @@
   .paper-corner {
     position: absolute;
     top: 2rem;
-    right: 5.75rem;
+    left: 0.75rem;
     z-index: 6;
     display: grid;
     gap: 0.5rem;
@@ -1242,7 +1421,7 @@
       padding-bottom: 0.5rem;
     }
     .paper-brief b {
-      font-size: 1.125rem;
+      font-size: 1.375rem;
     }
     .paper-place {
       padding-block: 0.5rem 0.75rem;
@@ -1338,6 +1517,24 @@
     }
     .paper-grid:has(.paper-tradebar) .paper-stage {
       height: max(15rem, calc(100svh - var(--top) - 20.4rem - env(safe-area-inset-bottom)));
+    }
+    .paper-source:not(:has(b)) {
+      display: none;
+    }
+    .paper-chip-hint {
+      display: none;
+    }
+    .paper-money b {
+      font-size: 1.375rem;
+    }
+    .paper-film {
+      position: fixed;
+      top: var(--top);
+      bottom: calc(3.8rem + env(safe-area-inset-bottom));
+      z-index: 45;
+    }
+    .paper-film-top > span {
+      display: none;
     }
     /* Fixed, so the message is seen wherever the page has been scrolled to. */
     .paper-corner {
@@ -1496,7 +1693,7 @@
       min-width: 6rem;
     }
     /* The chart makes room, so the lines can be dragged while the order is open. */
-    .paper-grid[data-sheet="ticket"] :is(.paper-notes, .paper-tools, .paper-player, .paper-source) {
+    .paper-grid[data-sheet="ticket"] :is(.paper-notes, .paper-tools, .paper-player, .paper-under) {
       display: none;
     }
     .paper-grid[data-sheet="ticket"] .paper-stage.paper-stage {

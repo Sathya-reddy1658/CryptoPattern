@@ -191,6 +191,31 @@
   }
 }
 
+/* Two ways out of an opening. */
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+.duo button {
+  min-height: 4rem;
+  padding-inline: 0.6rem;
+  border: 1.5px solid var(--gold);
+  font-size: 1.1rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.duo button:active {
+  background: rgb(255 197 61 / 0.25);
+}
+@media (hover: hover) {
+  .duo button:hover {
+    background: rgb(255 197 61 / 0.16);
+  }
+}
+
 /* The first moment. */
 .open {
   position: relative;

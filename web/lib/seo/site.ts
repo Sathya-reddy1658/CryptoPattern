@@ -20,6 +20,20 @@ export function siteUrl(): string {
   return url.replace(/\/+$/, "");
 }
 
+/** The made-up address of a check build. ".invalid" is reserved, so it can never be a real site. */
+const CHECK_SITE = "https://seo-check.invalid";
+
+/**
+ * True only in a build made by `npm run seo:check`, which has to see drafts as they will look once reviewed.
+ * It changes no page: `status` stays "draft" in every file. Any other place stops the build.
+ */
+export function draftsAsReviewed(): boolean {
+  if (process.env.SEO_CHECK_DRAFTS !== "1") return false;
+  if (process.env.VERCEL || process.env.VERCEL_ENV || siteUrl() !== CHECK_SITE)
+    throw new Error("SEO_CHECK_DRAFTS shows drafts as reviewed. It only works in a local seo:check build, never on Vercel or with a real address.");
+  return true;
+}
+
 /** Search engines may only index the real site: not previews, not a build without an address. */
 export function isPublicSite(): boolean {
   const env = process.env.VERCEL_ENV;

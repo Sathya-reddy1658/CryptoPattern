@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ArticleFrontmatter, Locale, PatternFrontmatter } from "@/lib/contracts";
-import { contentPath, LOCALES, type PageType } from "./site";
+import { contentPath, draftsAsReviewed, LOCALES, type PageType } from "./site";
 
 type AnyFrontmatter = PatternFrontmatter | (Omit<ArticleFrontmatter, "type"> & { type: Exclude<PageType, "patterns"> });
 
@@ -55,7 +55,7 @@ export function getPage(locale: Locale, type: PageType, slug: string): ContentPa
 
 /** Drafts are never offered to search engines. Only the owner changes a page to "reviewed". */
 export function isIndexable(page: ContentPage): boolean {
-  return page.frontmatter.status === "reviewed";
+  return page.frontmatter.status === "reviewed" || draftsAsReviewed();
 }
 
 /** The same page in the other languages, itself included. */

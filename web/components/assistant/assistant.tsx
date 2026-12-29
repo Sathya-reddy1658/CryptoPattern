@@ -86,10 +86,12 @@ export function Assistant({ locale, words }: { locale: Locale; words: { label: s
             setUsed(true);
             setOpen(true);
           }}
-          className={`fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] left-3 z-40 flex min-h-14 items-center gap-2 border border-gold/60 bg-[#14100a] py-1 pl-2.5 pr-4 text-base font-semibold shadow-[0_10px_34px_#000] transition-[translate,opacity] duration-300 lg:bottom-5 ${aside && !near ? "pointer-events-none -translate-x-[130%] opacity-0" : ""}`}
+          className={`fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] left-3 z-40 flex min-h-14 items-center border border-gold/60 bg-[#14100a] px-2.5 py-1 text-base font-semibold shadow-[0_10px_34px_#000] transition-[translate,opacity] duration-300 lg:bottom-5 ${aside && !near ? "pointer-events-none -translate-x-[130%] opacity-0" : ""}`}
         >
           <CandleFace awake={near} className="h-11 w-8" />
-          {words.label}
+          <span aria-hidden className={`overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-300 ${near ? "max-w-24 pl-2 pr-1.5" : "max-w-0"}`}>
+            {words.label}
+          </span>
         </button>
       )}
       {used && (

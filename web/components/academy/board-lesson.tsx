@@ -36,13 +36,14 @@ export const boardWords = {
 } as const;
 
 /** The opening: one striking picture beside the title, the promise and the first lines. */
-export function BoardHook({ hook, name, title, lead }: { hook: Board["hook"]; /** Short name of the picture. */ name: string; title: ReactNode; lead: string }) {
+export function BoardHook({ hook, name, title, lead, className = "", children }: { hook: Board["hook"]; /** Short name of the picture. */ name: string; title: ReactNode; lead?: string; className?: string; children?: ReactNode }) {
   return (
-    <header className="hook" data-flood={hook.flood ?? "night"} id="top">
+    <header className={`hook ${className}`} data-flood={hook.flood ?? "night"} id="top">
       <div className="panel-pin shell">
         <div className="hook-title">{title}</div>
         <HookArt art={hook.art} name={name} alt={hook.alt} hand={hook.hand} tag={hook.tag} />
         {lead && <Mdx source={lead} className="hook-lead" />}
+        {children}
       </div>
     </header>
   );

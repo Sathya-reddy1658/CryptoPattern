@@ -27,12 +27,13 @@ export default function Count({ d, beat, alt }: ArtProps<"count">) {
       const [w, h] = [c.clientWidth, c.clientHeight];
       const dpr = Math.min(2, devicePixelRatio);
       if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) [c.width, c.height] = [Math.round(w * dpr), Math.round(h * dpr)];
+      c.style.background = "none";
       pen.setTransform(dpr, 0, 0, dpr, 0, 0);
       pen.clearRect(0, 0, w, h);
       const rows = few ? 1 : Math.max(1, Math.round(Math.sqrt((d.total * h) / w)));
       const cols = Math.ceil(d.total / rows);
       const [sw, sh] = [w / cols, h / rows];
-      const gap = few ? sw * 0.42 : Math.max(0.6, sw * 0.28);
+      const gap = few ? Math.max(sw * 0.42, sw - 9) : Math.max(0.6, sw * 0.28);
       const t = still || !live ? (live || still ? 9 : 0) : (now - from) / 1100;
       for (let i = 0; i < d.total; i++) {
         const col = Math.floor(i / rows);
@@ -46,6 +47,10 @@ export default function Count({ d, beat, alt }: ArtProps<"count">) {
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
   }, [chosen, d.total, live, few]);
+  // The same shares as plain colour under a grid: complete before any script runs, and without scripts.
+  const ends = chosen.parts.map((_, i) => (chosen.parts.slice(0, i + 1).reduce((sum, p) => sum + p.n, 0) / d.total) * 100);
+  const shares = [...chosen.parts.map((p, i) => `${p.ink === "grey" ? "#5a5e6b" : INK[p.ink]} ${i ? ends[i - 1] : 0}% ${ends[i]}%`), `#23262f ${ends[ends.length - 1]}% 100%`];
+  const gaps = few ? `linear-gradient(90deg, transparent 58%, #0a0b11 58%) 0 0 / ${100 / d.total}% 100%` : "linear-gradient(90deg, transparent 72%, #0a0b11 72%) 0 0 / 9px 9px, linear-gradient(transparent 72%, #0a0b11 72%) 0 0 / 9px 9px";
   return (
     <div className="k-count">
       {d.sets.length > 1 && (
@@ -61,7 +66,7 @@ export default function Count({ d, beat, alt }: ArtProps<"count">) {
         <b>{d.total.toLocaleString("en-IN")}</b> {d.unit}
       </p>
       <div className="relative">
-        <canvas ref={canvas} data-few={few} role="img" aria-label={alt} />
+        <canvas ref={canvas} data-few={few} style={{ background: `${gaps}, linear-gradient(90deg, ${shares.join(", ")})` }} role="img" aria-label={alt} />
         {d.chance && <span aria-hidden className="k-chance" style={{ left: `${d.chance.at * 100}%` }} />}
       </div>
       {d.chance && (

@@ -1,7 +1,8 @@
-/* The words: one on the big screen, all of them below, group by group under the eight skies. */
+/* The words: one on the big screen, all of them below, group by group in one quiet list. */
 .deck {
   position: relative;
-  background: radial-gradient(70% 60% at 70% 90%, var(--sky-low), transparent 78%), linear-gradient(var(--sky-top), var(--sky-mid));
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  background: radial-gradient(58rem 40rem at 74% 46%, color-mix(in oklab, var(--room) 17%, transparent), transparent 74%), #07080d;
 }
 .deck-in {
   display: grid;
@@ -19,6 +20,8 @@
   min-height: 21rem;
 }
 .deck-art {
+  /* A sheet of chart paper behind the drawing. */
+  background: linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 100% 25%, linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 12.5% 100%;
   width: 100%;
   height: 11rem;
 }
@@ -67,7 +70,8 @@
 }
 .word-floor {
   padding-block: clamp(3.5rem, 10svh, 6.5rem);
-  background: linear-gradient(var(--sky-top), var(--sky-mid) 70%, var(--sky-top));
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  background: #07080d;
 }
 .word-floor h2 {
   font-size: clamp(2.6rem, 1.6rem + 4.4vw, 5.6rem);
@@ -85,9 +89,9 @@
   flex-direction: column;
   gap: 0.35rem;
   padding: 0.95rem;
-  background: linear-gradient(200deg, color-mix(in oklab, var(--room) 34%, #07080f), color-mix(in oklab, var(--room) 9%, #07080f) 70%);
-  box-shadow: inset 0 2px 0 var(--room);
-  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+  border: 1px solid rgb(255 255 255 / 0.11);
+  background: #0b0d14;
+  transition: border-color 0.2s, background 0.2s;
 }
 .word-tile .drawing {
   width: 100%;
@@ -109,8 +113,8 @@
   -webkit-line-clamp: 3;
 }
 .word-tile:is(:hover, :focus-visible) {
-  background: linear-gradient(200deg, color-mix(in oklab, var(--room) 70%, #07080f), color-mix(in oklab, var(--room) 24%, #07080f) 80%);
-  transform: translateY(-6px);
+  border-color: var(--room-2);
+  background: color-mix(in oklab, var(--room) 10%, #0b0d14);
 }
 /* A last tile never stands alone: the first one grows. */
 @media (max-width: 767px) {
@@ -160,80 +164,75 @@
   }
 }
 
-/* One word. */
-.film-word .lesson-title {
-  font-size: clamp(2.7rem, 1.6rem + 4.4vw, 5.4rem);
-  line-height: 0.94;
+/* One word, one guide: a longer title than a lesson has. */
+:is(.hook-word, .hook-guide).hook .lesson-title {
+  font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5.2rem);
+  line-height: 0.93;
 }
-.film-word .lesson-title span {
+.hook-word .lesson-title span {
   display: block;
-  margin-top: 0.35em;
-  font-size: 0.38em;
-  line-height: 1.15;
+  margin-top: 0.3em;
+  font-size: 0.42em;
+  font-weight: 800;
+  font-stretch: 76%;
+  line-height: 1.12;
+  letter-spacing: 0;
   color: var(--room-2);
 }
-.film-word .film-hook {
-  font-size: clamp(1.08rem, 1rem + 0.4vw, 1.35rem);
-  font-weight: 500;
+@media (min-width: 1024px) {
+  :is(.hook-word, .hook-shelf).hook .panel-pin {
+    padding-top: 7rem;
+  }
+}
+.hook-lead > p + p {
+  margin-top: 0.9rem;
 }
 .word-body {
-  display: grid;
-  gap: 3.5rem;
-  padding-block: 5rem 6rem;
+  padding-block: clamp(4.5rem, 3rem + 6vw, 8rem);
 }
-@media (max-width: 1023px) {
-  .word-body .reel-stage {
-    order: -1;
-  }
+.lesson-body {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: clamp(4.5rem, 3rem + 6vw, 7.5rem) 1.25rem 6rem;
 }
-@media (min-width: 1024px) {
-  .word-body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 5rem;
-    padding-block: 8rem 9rem;
-  }
-  .word-body[data-with="false"] {
-    grid-template-columns: minmax(0, 52rem);
-  }
+.first-part {
+  max-width: 62rem;
 }
-
+.first-part > p {
+  max-width: 40rem;
+}
 /* Guides: warnings first, then a shelf where no two rows are alike. */
 .notices {
-  padding-block: clamp(5rem, 14svh, 9rem);
-  background: radial-gradient(60% 80% at 80% 100%, var(--sky-low), transparent 75%), linear-gradient(var(--sky-top), var(--sky-mid));
+  padding-block: clamp(4.5rem, 3rem + 6vw, 7.5rem);
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  background: radial-gradient(58rem 34rem at 70% 108%, rgb(192 31 69 / 0.17), transparent 74%), #07080d;
 }
 .notices ul {
-  display: grid;
-  gap: 1.2rem;
-  margin-top: 2.8rem;
+  margin-top: 2.2rem;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
 }
 .notices a {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  gap: 1.2rem;
-  padding: clamp(1.4rem, 1rem + 1.6vw, 2.4rem);
-  background: #f6f1e4;
-  color: #1a1710;
-  box-shadow: 0 30px 70px rgb(0 0 0 / 0.45), inset 0 8px 0 var(--room);
-  rotate: calc((var(--i) - 1) * 1.6deg);
-  transition: rotate 0.35s, translate 0.35s;
+  display: grid;
+  gap: 0.7rem;
+  padding-block: 1.8rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  transition: background 0.2s;
 }
 .notices a:is(:hover, :focus-visible) {
-  rotate: 0deg;
-  translate: 0 -8px;
+  background: rgb(227 76 102 / 0.09);
 }
 .notices .display {
-  font-size: clamp(1.8rem, 1.3rem + 1.7vw, 2.9rem);
+  font-size: clamp(1.9rem, 1.3rem + 1.9vw, 3.2rem);
   line-height: 1;
+  color: var(--down-text);
 }
 @media (min-width: 900px) {
-  .notices ul {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.6rem;
-  }
-  .notices li:nth-child(2) {
-    margin-top: 3.5rem;
+  .notices a {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: 2.2rem 1rem;
   }
 }
 .shelf {
@@ -250,7 +249,9 @@
   gap: 0.8rem;
   overflow: hidden;
   padding: 11rem 1.4rem 1.8rem;
-  background: radial-gradient(90% 70% at 70% 0%, color-mix(in oklab, var(--room) 60%, transparent), transparent 78%), linear-gradient(var(--sky-mid), var(--sky-top));
+  border: solid rgb(255 255 255 / 0.1);
+  border-width: 0 1px 1px 0;
+  background: radial-gradient(90% 60% at 60% 0%, color-mix(in oklab, var(--room) 13%, transparent), transparent 78%), #07080d;
 }
 .shelf .drawing {
   position: absolute;
@@ -258,7 +259,6 @@
   inset: 1.8rem 1.4rem auto;
   width: calc(100% - 2.8rem);
   height: 8rem;
-  transition: scale 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 .shelf .display {
   max-width: 17ch;
@@ -270,10 +270,7 @@
   max-width: 50ch;
 }
 .shelf a:is(:hover, :focus-visible) {
-  background: radial-gradient(110% 90% at 70% 0%, var(--room), transparent 80%), linear-gradient(var(--sky-mid), var(--sky-top));
-}
-.shelf a:is(:hover, :focus-visible) .drawing {
-  scale: 1.05;
+  background: radial-gradient(100% 80% at 60% 0%, color-mix(in oklab, var(--room) 24%, transparent), transparent 80%), #0a0c13;
 }
 @media (min-width: 768px) {
   .shelf {

@@ -54,14 +54,15 @@ export function glyphOf(scene: Scene | null | undefined, seed: number): Glyph {
       const slot = 150 / scene.rows.length;
       scene.rows.forEach((r, i) => {
         const h = Math.max(2, (Math.abs(r.value) / top) * 78);
-        g[paint[r.tone]] += box(5 + i * slot + slot * 0.14, 86 - h, slot * 0.72, h);
+        const w = Math.min(9, slot * 0.6);
+        g[paint[r.tone]] += box(5 + (i + 0.5) * slot - w / 2, 86 - h, w, h);
       });
       return g;
     }
     case "size":
-      return { ...g, gold: box(22, 12, 50, 74), down: box(90, 70, 50, 16) };
+      return { ...g, gold: box(8, 24, 128, 6), down: box(8, 60, 42, 6) };
     case "build":
-      return { ...g, up: box(78, 6, 4, 78) + box(56, 12, 48, 12), line: "M112 12H150M112 24H150M90 84H150" };
+      return { ...g, up: box(79, 6, 2, 78) + box(66, 12, 28, 14), line: "M102 12H150M102 26H150M88 84H150" };
     case "dots":
     case "days":
     case "toss": {

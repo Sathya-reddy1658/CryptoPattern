@@ -6,10 +6,10 @@ import { GripBar } from "./grip";
 import { Frame, Grid, spread, T } from "./frame";
 
 const STEPS = 40;
-/** The same day for all: a few turns, then the full move. */
+/** A plain curve on purpose: only the start and the end are measured, not the way between. */
 const shape = Array.from({ length: STEPS + 1 }, (_, i) => {
   const t = i / STEPS;
-  return t * t * (3 - 2 * t) + Math.sin(t * 19) * 0.07 * (1 - t) + Math.sin(t * 43) * 0.03 * (1 - t);
+  return t * t * (3 - 2 * t);
 });
 
 /** One big coin and the rest. All leave from the same point; each ends as far as its own strength takes it. */

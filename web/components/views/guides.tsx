@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { BoardHook, boardWords } from "@/components/academy/board-lesson";
 import { Related } from "@/components/academy/door";
 import { Drawing } from "@/components/academy/drawing";
-import { Film } from "@/components/academy/film";
+import { Track } from "@/components/academy/kit/track";
 import { libraryWords, more } from "@/components/academy/library-words";
-import { Rail } from "@/components/academy/rail";
 import { Mdx } from "@/components/content/mdx";
 import { JsonLd, TrustBox } from "@/components/content/trust-box";
 import { StudyBoard } from "@/components/patterns/study-board";
@@ -16,26 +15,17 @@ import { getDoc, listDocs } from "@/lib/ui/content";
 import { academyCopy } from "@/lib/ui/copy";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href, shortDate } from "@/lib/ui/i18n";
-import { glyphFor, guideScene } from "@/lib/ui/openings";
+import { guideHook } from "@/lib/ui/library-art";
+import { glyphFor } from "@/lib/ui/openings";
 import { boardRows } from "@/lib/ui/pattern-solids";
-import type { Scene } from "@/lib/ui/scene-types";
 import { splitBody } from "@/lib/ui/sections";
-import { skyOf, skyVars } from "@/lib/ui/sky";
+import { skyVars } from "@/lib/ui/sky";
 import "@/components/academy/base.css";
 import "@/components/academy/lesson.css";
 import "@/components/academy/blocks.css";
-import "@/components/academy/film.css";
 import "@/components/academy/shelf.css";
 
 const STUDY = "we-tested-45-patterns";
-/** The result of the whole study as a skyline: one tower for each pattern, as high as its share that worked. Green beat chance. */
-const skyline = (locale: Locale): Scene => ({
-  kind: "bars",
-  rows: boardRows(locale)
-    .filter((c) => c.worked !== null)
-    .sort((a, b) => a.worked! - b.worked!)
-    .map((c) => ({ label: "", show: "", value: c.worked!, tone: c.few ? "plain" : c.worked! > (c.chance ?? 0) ? "up" : "down" })),
-});
 /** Each guide has the light of one of the eight skies. */
 const skyFor = (i: number) => ((i * 3) % 8) + 1;
 const SAFETY_SKY = 5;
@@ -49,25 +39,31 @@ export function GuidesView({ locale }: { locale: Locale }) {
   return (
     <div data-room="academy" className="academy" style={skyVars(6)}>
       <JsonLd data={hubBreadcrumbData(locale, "guides")} />
-      <Film scene={skyline(locale)} sky={skyOf(6)} art={glyphFor(to(STUDY), locale)} tag={m.study}>
-        <div className="film-title">
-          <h1>{g.hero}</h1>
-          <p className="film-promise">{g.sub}</p>
-        </div>
+      <BoardHook
+        hook={guideHook(STUDY, locale)}
+        name={lead?.meta.title ?? g.hero}
+        className="hook-shelf"
+        title={
+          <>
+            <h1 className="lesson-title">{g.hero}</h1>
+            <p className="film-promise">{g.sub}</p>
+          </>
+        }
+      >
         {lead && (
-          <p className="film-hook">
-            <Link href={to(STUDY)} className="underline decoration-2 underline-offset-4 hover:text-room-2">
+          <p className="hook-lead">
+            <Link href={to(STUDY)} className="link font-semibold">
               {lead.meta.title}
             </Link>
           </p>
         )}
-      </Film>
+      </BoardHook>
       <section className="notices" style={skyVars(SAFETY_SKY)}>
         <div className="shell">
           <h2>{g.safetyTitle}</h2>
           <ul>
-            {listDocs("safety", locale).map((d, i) => (
-              <li key={d.meta.slug} style={{ "--i": i } as CSSProperties}>
+            {listDocs("safety", locale).map((d) => (
+              <li key={d.meta.slug}>
                 <Link href={to(d.meta.slug)}>
                   <span className="display">{d.meta.title}</span>
                   <span>{d.meta.description}</span>
@@ -108,30 +104,31 @@ export function GuideView({ slug, locale }: { slug: string; locale: Locale }) {
   let tables = 0;
   const order = listDocs("guides", locale).filter((d) => d.meta.slug !== STUDY).findIndex((d) => d.meta.slug === slug);
   const level = type === "safety" ? SAFETY_SKY : isStudy ? 6 : skyFor(Math.max(0, order));
-  const scene = isStudy ? skyline(locale) : guideScene(slug, locale);
-  const tag = isStudy ? m.study : scene.kind === "chart" || scene.kind === "hide" ? (scene.chart.tag ?? "Example") : scene.kind === "pair" ? scene.charts[0].chart.tag : undefined;
-  const longest = Math.max(...sections.map((s) => s.md.length), 1);
   const [first, ...others] = intro.split(/\n\s*\n/);
   const plain = !/^(\||[-*>#]\s|\d+\.)/.test(first);
   const rest = plain ? others.join("\n\n") : intro;
   return (
     <article data-room="academy" className="academy lesson" style={skyVars(level)}>
       {page && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd([articleData(page), breadcrumbData(page)]) }} />}
-      <div aria-hidden className="read-line" />
-      <Film scene={scene} sky={skyOf(level)} art={glyphFor(`/academy/guides/${slug}`, locale)} tag={tag}>
-        <div className="film-title">
-          <Link href={href(locale, "/academy/guides")} className="eyebrow inline-flex min-h-11 items-center underline decoration-1 underline-offset-4">
-            {m.guides}
-          </Link>
-          <h1 className="lesson-title">{doc.meta.title}</h1>
-          <p className="num film-promise">
-            {m.updated} {shortDate(doc.meta.updated)}
-          </p>
-        </div>
-        {plain && <Mdx source={first} className="film-hook" />}
-      </Film>
+      <Track label={m.inside} next={boardWords[locale].next} stops={[{ id: "top", name: boardWords[locale].start }, ...sections.map((x) => ({ id: x.id, name: x.heading }))]} />
+      <BoardHook
+        hook={guideHook(slug, locale)}
+        name={doc.meta.title}
+        className="hook-guide"
+        lead={plain ? first : ""}
+        title={
+          <>
+            <Link href={href(locale, "/academy/guides")} className="eyebrow inline-flex min-h-11 items-center underline decoration-1 underline-offset-4">
+              {m.guides}
+            </Link>
+            <h1 className="lesson-title">{doc.meta.title}</h1>
+            <p className="num film-promise">
+              {m.updated} {shortDate(doc.meta.updated)}
+            </p>
+          </>
+        }
+      />
       <div className="lesson-body">
-        <Rail label={m.inside} stops={sections.map((s) => ({ id: s.id, name: s.heading, size: Math.min(1, s.md.length / longest) }))} />
         {rest && <Mdx source={rest} designed className="lead-prose first-part" />}
         <div className="guide-parts">
           {sections.map((s) => {

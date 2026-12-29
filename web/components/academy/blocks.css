@@ -132,10 +132,12 @@
 .blocks ul[data-form="fork"] > li {
   margin: 0;
   padding: 1.25rem 1.3rem 1.4rem;
-  background: color-mix(in oklab, var(--room) 20%, #080a12);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-top-color: var(--room-2);
+  background: #0b0d14;
 }
 .blocks ul[data-form="fork"] > li:last-child {
-  background: color-mix(in oklab, var(--room-2) 14%, #14151d);
+  border-top-color: var(--gold);
 }
 /* Steps on a line. */
 .blocks ol[data-form="steps"] {
@@ -160,10 +162,11 @@
   width: 2.9rem;
   height: 2.9rem;
   place-items: center;
-  background: var(--room);
-  color: #080510;
+  border: 1px solid color-mix(in oklab, var(--room-2) 60%, transparent);
+  background: #0b0d14;
+  color: var(--room-2);
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -283,26 +286,25 @@
 .blocks table[data-form="meter"] td[data-bar] {
   position: relative;
   isolation: isolate;
-  padding: 0.55rem 0.8rem;
-  background: rgb(255 255 255 / 0.07);
+  padding: 0.3rem 0 0.7rem;
   font-family: var(--font-sans);
   font-size: 1.2em;
   font-weight: 800;
   line-height: 1.2;
-  text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 2px #000;
   color: #fff !important;
 }
 .blocks table[data-form="meter"] td[data-bar]::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
   z-index: -1;
-  background: var(--room);
+  height: 3px;
+  background: var(--room-2);
   transform: scaleX(var(--v));
   transform-origin: left;
 }
 .blocks table[data-form="meter"] td[data-bar="down"]::before {
-  background: #b3203f;
+  background: var(--down);
 }
 /* Side by side. */
 .blocks table:is([data-form="versus"], [data-form="ledger"]) {
@@ -398,7 +400,7 @@
     }
 @media (min-width: 1024px) {
 .blocks {
-        --slide-x: 2.4rem;
+        --slide-x: 0;
       }
 }
 .blocks table[data-form="meter"] td[data-bar]::before {

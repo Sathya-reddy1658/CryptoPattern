@@ -30,5 +30,10 @@ export async function exportAccount(user: CurrentUser): Promise<AccountExportRes
     })),
     waitlists: waiting.map((w) => ({ list: w.list, joinedAt: w.createdAt.toISOString() })),
     consents: given.map((c) => ({ kind: c.kind, version: c.version, givenAt: c.givenAt.toISOString() })),
+    // Filled in by the next commit, together with the tables.
+    journal: [],
+    alerts: null,
+    signalEmails: [],
+    riskSettings: null,
   };
 }

@@ -1,4 +1,6 @@
 import type { Locale } from "./content";
+import type { AlertSettings, JournalTrade, RiskSettings } from "./pro";
+import type { SignalEventKind } from "./signals";
 import type { WaitlistName } from "./waitlist";
 
 /*
@@ -16,6 +18,8 @@ export type ApiErrorCode =
   | "BAD_REQUEST"
   | "UNAUTHENTICATED"
   | "FORBIDDEN"
+  /** Signed in, but this needs PRO. */
+  | "PRO_REQUIRED"
   | "NOT_FOUND"
   | "INVALID_CODE"
   /** New account without the 18+ and privacy confirmations. */
@@ -97,9 +101,20 @@ export interface LearningStreak {
   freezeDaysLeft: number;
 }
 
+/** One level of content/course.json. */
+export interface LevelProgress {
+  level: number;
+  completedLessons: number;
+  totalLessons: number;
+  /** When every lesson in it was first finished. It stays, even if lessons are added later. Null until then. */
+  completedAt: string | null;
+}
+
 export interface ProgressResponse {
   lessons: LessonProgress[];
   streak: LearningStreak;
+  /** Always sent by the server. Optional so that progress kept on the device still fits this type. */
+  levels?: LevelProgress[];
 }
 
 export interface ProgressUpdateRequest {
@@ -141,4 +156,9 @@ export interface AccountExportResponse {
   plans: { plan: string; startsAt: string; endsAt: string | null }[];
   waitlists: { list: WaitlistName; joinedAt: string }[];
   consents: ConsentRecord[];
+  journal: JournalTrade[];
+  alerts: AlertSettings | null;
+  /** Signal emails sent, or tried, in the last 30 days. */
+  signalEmails: { signalId: string; event: SignalEventKind; sentAt: string | null }[];
+  riskSettings: RiskSettings | null;
 }

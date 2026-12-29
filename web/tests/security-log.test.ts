@@ -81,7 +81,10 @@ describe("the security log", () => {
   });
 
   it("notes a limit once per person and period, not every try", async () => {
-    for (let i = 0; i < 70; i++) await adminSendCode(postForm("/", { email: `p${i}@example.com` }));
+    // One request makes the counters. Then the one for this address is set to its limit of 60.
+    await adminSendCode(postForm("/", { email: "first@example.com" }));
+    await getDb().update(rateLimits).set({ count: 60 });
+    for (let i = 0; i < 4; i++) expect((await adminSendCode(postForm("/", { email: `p${i}@example.com` }))).status).toBe(429);
     const [one] = await wait("limit-hit");
     expect(one.detail).toEqual({ limit: "send-code-ip" });
     expect(one.address).toBeNull();

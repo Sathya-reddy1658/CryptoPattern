@@ -70,7 +70,7 @@ describe("a real site", () => {
 it("the server program stops instead of starting", async () => {
   const run = (change: Partial<typeof GOOD>) =>
     new Promise<{ code: unknown; text: string }>((done) =>
-      execFile("npx", ["tsx", "-e", 'import("./instrumentation.ts").then((m) => m.register()).then(() => console.log("STARTED"))'], { env: { ...process.env, ...GOOD, NEXT_RUNTIME: "nodejs", ...change } as NodeJS.ProcessEnv }, (error, out, err) => done({ code: error?.code ?? 0, text: out + err })),
+      execFile("node_modules/.bin/tsx", ["-e", 'import("./instrumentation.ts").then((m) => m.register()).then(() => console.log("STARTED"))'], { env: { ...process.env, ...GOOD, NEXT_RUNTIME: "nodejs", ...change } as NodeJS.ProcessEnv }, (error, out, err) => done({ code: error?.code ?? 0, text: out + err })),
     );
   const [good, bad] = await Promise.all([run({}), run({ EMAIL_TRANSPORT: "console" })]);
   expect(good.text).toContain("STARTED");

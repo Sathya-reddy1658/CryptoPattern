@@ -51,8 +51,8 @@ export const ramp = (v: number, a: number, b: number) => clamp01((v - a) / (b - 
 export const smooth = (t: number) => t * t * (3 - 2 * t);
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Scroll positions where each of the ten captions begins, in the order of `scene4Story.beats`. */
-export const BEATS = [0.045, 0.115, 0.195, 0.3, 0.475, 0.595, 0.69, 0.755, 0.865, 0.93] as const;
+/** Scroll positions where each of the seven captions begins, in the order of `scene4Story.beatsShort`. */
+export const BEATS = [0.045, 0.15, 0.3, 0.475, 0.6, 0.757, 0.93] as const;
 
 export interface StoryState {
   /** 0: loose particles. 1: particles sit on the candles. */

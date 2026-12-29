@@ -299,6 +299,7 @@ export class StoryScene {
   /** Moves the price tags in the page onto the beams. */
   private placeLabels(s: ReturnType<typeof storyAt>, place: Record<Label, number>, camera: PerspectiveCamera, width: number, height: number, gone: number) {
     const right = width > height ? 0.93 : 0.97;
+    const tags: { el: HTMLElement; y: number }[] = [];
     LABELS.forEach((k, i) => {
       const el = stage.labels[k];
       if (!el) return;
@@ -318,8 +319,14 @@ export class StoryScene {
       const b = this.spot.set(9, place[k], 0.45).project(camera);
       const slope = Math.abs(b.x - ax) < 1e-4 ? 0 : (b.y - ay) / (b.x - ax);
       const y = ay + (right * 2 - 1 - ax) * slope;
-      el.style.transform = `translate3d(0, ${(((1 - y) / 2) * height).toFixed(1)}px, 0) translateY(-50%)`;
+      if (shown > 0.05) tags.push({ el, y: ((1 - y) / 2) * height });
       el.dataset.hit = String(k !== "entry" && (k === "stop" ? s.struck > 0 : s.win >= HITS[k]));
+    });
+    // Two lines seen from the side can cross at the edge of the screen. Their tags never sit on each other.
+    tags.sort((a, b) => a.y - b.y);
+    tags.forEach((t, i) => {
+      if (i) t.y = Math.max(t.y, tags[i - 1].y + 34);
+      t.el.style.transform = `translate3d(0, ${t.y.toFixed(1)}px, 0) translateY(-50%)`;
     });
     for (const k of PARTS) {
       const el = stage.parts[k];

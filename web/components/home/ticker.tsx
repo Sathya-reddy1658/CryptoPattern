@@ -1,10 +1,12 @@
 "use client";
 
 import gsap from "gsap";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { TickersResponse } from "@/lib/contracts";
+import type { Locale, TickersResponse } from "@/lib/contracts";
 import { getTickers } from "@/lib/ui/api";
 import type { HomeCopy } from "@/lib/ui/home-copy";
+import { href } from "@/lib/ui/i18n";
 import { motionAllowed } from "@/lib/ui/motion";
 
 const EVERY = 15_000;
@@ -13,8 +15,8 @@ const COPIES = 4;
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: n < 10 ? 4 : 2, maximumFractionDigits: n < 10 ? 4 : 2 })}`;
 const clock = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
-/** Scene 3: real prices on two crossing bands. Scroll speeds them up; drag to throw them. */
-export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
+/** Scene 3: real prices on two crossing bands. Scroll speeds them up, a drag throws them, and a tap opens the coin in paper trading. */
+export function TickerBar({ copy, locale }: { copy: HomeCopy["scene3Ticker"]; locale: Locale }) {
   const [data, setData] = useState<TickersResponse | null>(null);
   const [failed, setFailed] = useState(false);
   const before = useRef(new Map<string, number>());
@@ -56,7 +58,7 @@ export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
     const el = band.current;
     if (!el || !motionAllowed()) return;
     let [at, pace, lean, last] = [0, 0, 0, window.scrollY];
-    let [held, over, grab] = [false, false, 0];
+    let [held, over, grab, begun] = [false, false, 0, 0];
     const widths = { front: 0, back: 0 };
     const measure = () => {
       widths.front = (front.current?.scrollWidth ?? 0) / COPIES;
@@ -79,19 +81,24 @@ export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
       if (back.current) back.current.style.transform = `translate3d(${wrap(-at * 0.6, widths.back).toFixed(1)}px, 0, 0) skewX(${(lean * 2.4).toFixed(2)}deg)`;
     };
     const down = (e: PointerEvent) => {
-      [held, grab, pace] = [true, e.clientX, 0];
-      el.setPointerCapture(e.pointerId);
+      [held, grab, begun, pace] = [true, e.clientX, e.clientX, 0];
     };
     const move = (e: PointerEvent) => {
       if (!held) return;
+      // Only a real drag takes over the pointer, so a tap still reaches the link.
+      if (Math.abs(e.clientX - begun) > 6 && !el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
       pace = grab - e.clientX;
       at += pace;
       grab = e.clientX;
     };
     const up = () => void (held = false);
     const enter = (e: PointerEvent) => void (over = e.pointerType === "mouse");
-    const leave = () => void (over = false);
-    const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, pointerenter: enter, pointerleave: leave } as const;
+    const leave = () => void ([over, held] = [false, false]);
+    const click = (e: MouseEvent) => {
+      if (Math.abs(e.clientX - begun) > 6 && e.detail > 0) e.preventDefault();
+    };
+    const focus = () => void (over = true);
+    const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, pointerenter: enter, pointerleave: leave, focusin: focus, focusout: leave, click } as const;
     for (const [name, fn] of Object.entries(events)) el.addEventListener(name, fn as EventListener);
     gsap.ticker.add(tick);
     return () => {
@@ -132,7 +139,8 @@ export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
                 {items.map((t) => {
                   const move = moves[t.symbol];
                   return (
-                    <li key={t.symbol} className="flex items-center gap-4 border-r border-gold/25 px-6 py-4 md:px-9 md:py-6">
+                    <li key={t.symbol} className="border-r border-gold/25">
+                      <Link href={`${href(locale, "/paper-trading")}?symbol=${t.symbol}`} prefetch={false} draggable={false} tabIndex={r ? -1 : undefined} className="flex items-center gap-4 px-6 py-4 hover:bg-gold/10 md:px-9 md:py-6">
                       <span className="text-3xl font-black md:text-5xl">{t.coin}</span>
                       <span className="grid">
                         <span key={t.price} className={`num px-1 text-xl font-semibold leading-tight md:text-2xl ${move ? `flash-${move}` : ""}`}>
@@ -142,6 +150,7 @@ export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
                           {t.change24h >= 0 ? "▲" : "▼"} {Math.abs(t.change24h * 100).toFixed(2)}%
                         </span>
                       </span>
+                      </Link>
                     </li>
                   );
                 })}

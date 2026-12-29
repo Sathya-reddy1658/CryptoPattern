@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { fill } from "@/lib/ui/fill";
 import type { HomeCopy } from "@/lib/ui/home-copy";
 import { useMotionAllowed } from "@/lib/ui/motion";
 import { seeded } from "@/lib/ui/random";
-import { breakout, clamp01, HITS, LEVELS, mix, priceText, setup, winning, type Bar } from "@/lib/ui/trade";
+import { breakout, clamp01, HITS, LEVELS, mix, priceOf, priceText, setup, winning, type Bar } from "@/lib/ui/trade";
 
 const bars: Bar[] = [...setup.slice(4), breakout, ...winning];
 const ENTRY_AT = setup.length - 4 + 0.75;
@@ -37,7 +38,14 @@ const stageAt = (head: number) => {
   const won = head - FIRST - 1;
   return won >= HITS.tp3 ? 4 : won >= HITS.tp2 ? 3 : won >= HITS.tp1 ? 2 : 1;
 };
-const stopFor = [LEVELS.stop, LEVELS.stop, LEVELS.entry, LEVELS.tp1, LEVELS.tp1];
+/** Where the stop stands in each stage. The visitor can move the first one. */
+const stopFor = (step: number, first: number) => [first, first, LEVELS.entry, LEVELS.tp1, LEVELS.tp1][step];
+/** Seconds into the loop with the plan drawn and nothing filled yet: the moment to choose a stop. */
+const PLANNING = 2.5;
+const RUN = 10;
+const RISK = 500;
+const FEES = 0.002;
+const yOf = (v: number, h: number) => ((TOP - v) / (TOP - BOTTOM)) * h;
 
 const rand = seeded(5);
 const sparks = Array.from({ length: 46 }, () => ({ angle: rand() * Math.PI * 2, speed: 30 + rand() * 130, size: 0.8 + rand() * 2 }));
@@ -56,7 +64,7 @@ function draw(canvas: HTMLCanvasElement, head: number, stop: number, sinceHit: n
   const plot = w - 74;
   const slot = plot / (bars.length + 1);
   const x = (i: number) => (i + 0.8) * slot;
-  const y = (v: number) => ((TOP - v) / (TOP - BOTTOM)) * h;
+  const y = (v: number) => yOf(v, h);
 
   ctx.strokeStyle = "rgb(255 200 130 / 0.07)";
   ctx.lineWidth = 1;
@@ -133,12 +141,27 @@ function draw(canvas: HTMLCanvasElement, head: number, stop: number, sinceHit: n
   }
 }
 
-/** The glass terminal: one example trade from waiting to TP3, on repeat. */
-export function Terminal({ copy, example, note }: { copy: HomeCopy["scene2Hero"]["terminal"]; example: string; note: string }) {
+interface Words {
+  scrub: string;
+  stop: string;
+  /** {away} and {size} */
+  risk: string;
+  grab: string;
+}
+
+/** The glass terminal: one example trade. It plays by itself until someone takes the price or the stop in hand. */
+export function Terminal({ copy, words, example, note }: { copy: HomeCopy["scene2Hero"]["terminal"]; words: Words; example: string; note: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const price = useRef<HTMLSpanElement>(null);
+  const scrub = useRef<HTMLInputElement>(null);
   const start = useRef<number | null>(null);
+  /** Seconds into the trade, once the visitor has taken over. */
+  const held = useRef<number | null>(null);
+  const first = useRef<number>(LEVELS.stop);
+  const repaint = useRef(() => {});
+  const drag = useRef<{ what: "time" | "stop"; x: number; from: number } | null>(null);
   const [step, setStep] = useState(4);
+  const [stopAt, setStopAt] = useState<number>(LEVELS.stop);
   const moving = useMotionAllowed();
 
   useEffect(() => {
@@ -147,31 +170,34 @@ export function Terminal({ copy, example, note }: { copy: HomeCopy["scene2Hero"]
     let frame = 0;
     let shown = -1;
     let hitAt = 0;
-    let stop: number = LEVELS.stop;
+    let stop: number = first.current;
     let last = 0;
     const paint = (time: number, still: boolean) => {
       start.current ??= time + 1400;
-      const t = still ? LENGTH : (((time - start.current) / 1000) % LENGTH + LENGTH) % LENGTH;
-      const head = headAt(time < start.current && !still ? 0 : t);
+      const t = held.current ?? (still ? LENGTH : (((time - start.current) / 1000) % LENGTH + LENGTH) % LENGTH);
+      const head = headAt(held.current === null && time < start.current && !still ? 0 : t);
       const now = stageAt(head);
       if (now !== shown) {
-        if (now < shown) stop = LEVELS.stop;
+        if (now < shown) stop = stopFor(now, first.current);
         shown = now;
         hitAt = time;
         setStep(now);
       }
-      stop = still ? stopFor[4] : mix(stop, stopFor[now], 1 - Math.exp((-(time - last) / 1000) * 5));
+      const goal = stopFor(now, first.current);
+      stop = still || now < 2 ? goal : mix(stop, goal, 1 - Math.exp((-(time - last) / 1000) * 5));
       last = time;
       draw(node, head, stop, still ? 9 : (time - hitAt) / 1000, 0.5 + 0.5 * Math.sin(time / 160));
       const i = Math.min(bars.length, Math.ceil(head)) - 1;
       if (price.current) price.current.textContent = priceText(mix(bars[i].open, bars[i].close, clamp01(head - i)));
+      if (scrub.current && held.current === null) scrub.current.value = String(Math.min(RUN, t));
     };
     if (!moving) {
-      paint(0, true);
+      repaint.current = () => paint(0, true);
       const redraw = new ResizeObserver(() => paint(0, true));
       redraw.observe(node);
       return () => redraw.disconnect();
     }
+    repaint.current = () => {};
     const loop = (time: number) => {
       paint(time, false);
       frame = requestAnimationFrame(loop);
@@ -187,33 +213,82 @@ export function Terminal({ copy, example, note }: { copy: HomeCopy["scene2Hero"]
     };
   }, [moving]);
 
+  const go = (t: number) => {
+    held.current = Math.min(RUN, Math.max(0, t));
+    if (scrub.current) scrub.current.value = String(held.current);
+    repaint.current();
+  };
+  const moveStop = (v: number) => {
+    first.current = Math.min(8.9, Math.max(4.6, v));
+    setStopAt(first.current);
+    // Before the entry is the only time a stop is chosen, so the trade goes back to that moment.
+    go(PLANNING);
+  };
+  const down = (e: PointerEvent<HTMLCanvasElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const near = step < 2 && Math.abs(e.clientY - box.top - yOf(first.current, box.height)) < 16;
+    const now = held.current ?? Number(scrub.current?.value ?? 0);
+    drag.current = { what: near && e.pointerType === "mouse" ? "stop" : "time", x: e.clientX, from: now };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent<HTMLCanvasElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const d = drag.current;
+    if (!d) {
+      const near = step < 2 && Math.abs(e.clientY - box.top - yOf(first.current, box.height)) < 16;
+      e.currentTarget.style.cursor = near ? "ns-resize" : "ew-resize";
+      return;
+    }
+    if (d.what === "stop") moveStop(TOP - ((e.clientY - box.top) / box.height) * (TOP - BOTTOM));
+    else if (Math.abs(e.clientX - d.x) > 3) go(d.from + ((e.clientX - d.x) / (box.width - 74)) * RUN * 1.2);
+  };
+  const drop = () => void (drag.current = null);
+
+  const away = (priceOf(LEVELS.entry) - priceOf(stopAt)) / priceOf(LEVELS.entry);
+  const size = Math.round(RISK / (away + FEES) / 100) * 100;
   return (
     <div className="terminal-in" style={{ filter: "drop-shadow(0 30px 70px rgb(255 107 26 / 0.28))" }}>
       <div className="glass overflow-hidden p-4 md:p-5" style={{ clipPath: "polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px)" }}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-3">
           <span className="num font-bold">{copy.title}</span>
           <span className="tag tag-up">{copy.direction}</span>
+          <span className="text-muted">{copy.pattern}</span>
           <span className="tag tag-example ml-auto">{example}</span>
         </div>
-        <p className="mt-1 flex items-baseline justify-between gap-3 pl-3">
-          <span className="text-muted">{copy.pattern}</span>
-          <span className="num text-2xl font-bold">
+        <p className="num mt-1 flex items-baseline justify-between gap-3 pl-3">
+          <span className="text-gold" role="status">
+            {copy.log[step].text.replace(priceText(LEVELS.stop), priceText(stopAt))}
+          </span>
+          <span className="text-2xl font-bold">
             <span className="sr-only">{copy.labels.price} </span>
             <span ref={price}>{priceText(LEVELS.tp3)}</span>
           </span>
         </p>
-        <canvas ref={canvas} role="img" aria-label={copy.altText} className="num mt-2 block h-52 w-full md:h-[19rem]" />
-        <ol className="num mt-3 grid gap-1 text-sm">
-          {copy.log.map((l, i) => (
-            <li key={l.at} className={`flex gap-2 transition-all duration-300 max-md:data-[off=true]:hidden ${i === step ? "text-gold" : i < step ? "text-fg" : "text-muted/60"}`} data-off={Math.abs(i - step) > 1 && !(step === 0 && i < 3) && !(step === 4 && i > 1)}>
-              <span aria-hidden>{i < step ? "✓" : i === step ? "▸" : "·"}</span>
-              {l.text}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="text-sm text-muted">{note}</p>
-          <button type="button" className="link min-h-11 shrink-0 pr-3 text-sm" onClick={() => (start.current = performance.now())}>
+        <canvas ref={canvas} role="img" aria-label={copy.altText} onPointerDown={down} onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} className="num mt-2 block h-48 w-full touch-pan-y select-none md:h-[17rem]" />
+        <label className="mt-2 grid grid-cols-[4.5rem_1fr] items-center gap-3 font-semibold">
+          {words.scrub}
+          <input ref={scrub} type="range" min={0} max={RUN} step={0.05} defaultValue={RUN} onChange={(e) => go(Number(e.target.value))} className="slider w-full" />
+        </label>
+        <label className="grid grid-cols-[4.5rem_1fr] items-center gap-3 font-semibold text-[var(--down-text)]">
+          {words.stop}
+          <input type="range" min={4.6} max={8.9} step={0.1} value={stopAt} aria-valuetext={priceText(stopAt)} onChange={(e) => moveStop(Number(e.target.value))} className="slider w-full" />
+        </label>
+        <p className="num mt-1">
+          {fill(words.risk, { stop: priceText(stopAt), away: `${(away * 100).toFixed(1)}%`, size: `₹${size.toLocaleString("en-IN")}` })}
+        </p>
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <p className="text-sm text-muted">
+            {words.grab} {note}.
+          </p>
+          <button
+            type="button"
+            className="link min-h-11 shrink-0 pr-3"
+            onClick={() => {
+              held.current = null;
+              start.current = performance.now();
+              repaint.current();
+            }}
+          >
             {copy.replay}
           </button>
         </div>

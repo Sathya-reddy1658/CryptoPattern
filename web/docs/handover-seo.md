@@ -4,21 +4,23 @@
 
 ## Numbers
 
-| | First run | With the page changes applied |
+| | First run | Last run |
 |---|---|---|
-| Pages read | 380 | FINAL_PAGES |
-| Problems | 1,010 | FINAL_PROBLEMS |
-| Pages with a share image | 0 | FINAL_SHARE |
+| Pages read | 380 | 390 |
+| Problems | 1,010 | 0 |
+| Pages with a share image | 0 | All 390. 370 images, because personal pages share one |
 | Unknown academy addresses that answered 200 | 8 of 8 tried (found later) | 0 |
 
 - The first run was made on `frontend-v2` a57bc68, with drafts shown as reviewed.
-- FINAL_NOTE
+- The last run was made on `frontend-v2` 7ad3c20 merged into `seo-layer`. It compared every page with 603 sentences of the 16 PRO lessons and 29 hidden numbers of 6 locked example signals, and found none.
+- In between: 337 after the shared page tags, 237 and then 42 as Frontend changed the pages.
+- HTML size: the median page was over 360 KB and is now about 68 KB (Frontend's work). Six pages are over the 200 KB warning: both homepages (287 and 290 KB), both pattern lists (222 and 225 KB), and `inverse-cup-and-handle` in both languages (201 KB).
 - With drafts left as drafts, 12 pages may be indexed: home, signals, results, PRO, tools and paper trading, in both languages. The sitemap lists the same 12.
-- Reading the whole site took 9 to 29 seconds on this Mac, depending on what else was running. A build took about a minute, much of it for the share images.
+- Reading the whole site took 8 to 29 seconds on this Mac, depending on what else was running. A build took about a minute, much of it for the share images.
 
 ## Planted faults
 
-- **In what the crawler read:** 50 planted, 50 caught. `npm run seo:check -- --faults` repeats this.
+- **In what the crawler read:** 52 planted, 52 caught. `npm run seo:check -- --faults` repeats this.
 - **In real files, then rebuilt:** a duplicate title, a future date, a missing #anchor, a paragraph of a PRO lesson and a PLACEHOLDER were caught. A link to a missing lesson was **not**, because the site answered 200 for it. Site and check are both fixed.
 
 ## Line by line
@@ -30,7 +32,7 @@
 | A5 `seo:check` | Done | Added to the list: real 404s, `[OWNER` notes, robots.txt rules |
 | A6 Data for the admin page | Done | `seoOverview()`. Backend builds the page |
 | A7 AI robots | Done | `crawlers.json`. No llms.txt |
-| A8 Trust box, contact page | Words and functions done | Frontend builds the layout. Only 6 of the 164 English pages link to an outside source; the others show our own test, or no sources |
+| A8 Trust box, contact page | Done | Frontend built the layout. `/contact` answers 404 until your details are in. Only 6 of the 164 English pages link to an outside source; the others show our own test, or no sources |
 | A9 IndexNow, launch list | Done, never sent | The dry run and the refusals are tested. A real send is not: it needs the public site |
 
 ## Decisions I made
@@ -45,7 +47,7 @@
 ## Not done
 
 - Nothing was tested with Google's Rich Results Test or Search Console: both need a public address.
-- Speed and page weight (A4) are Frontend's. The check only warns.
+- Loading speed on a slow phone (A4) is Frontend's to measure. The check only looks at HTML size.
 - The Hinglish lines on the contact page and in the new titles have not been read by a second person.
 
 ## For the owner

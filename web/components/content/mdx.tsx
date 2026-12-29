@@ -1,9 +1,10 @@
 import { evaluate } from "@mdx-js/mdx";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import * as runtime from "react/jsx-runtime";
 import remarkGfm from "remark-gfm";
 import { getDoc } from "@/lib/ui/content";
+import { designBlocks } from "@/lib/ui/blocks";
 import { slugify } from "@/lib/ui/sections";
 import { Term } from "./term";
 
@@ -23,22 +24,25 @@ const components = {
       );
     return href.startsWith("/") ? <Link href={href}>{children}</Link> : <a href={href}>{children}</a>;
   },
-  table: ({ children }: { children?: ReactNode }) => (
-    // Wide tables scroll inside their own box, also by keyboard.
-    <div className="table-wrap" tabIndex={0} role="group">
-      <table>{children}</table>
-    </div>
-  ),
+  table: ({ children, ...rest }: ComponentProps<"table"> & { "data-form"?: string }) =>
+    rest["data-form"] ? (
+      <table {...rest}>{children}</table>
+    ) : (
+      // Wide tables scroll inside their own box, also by keyboard.
+      <div className="table-wrap" tabIndex={0} role="group">
+        <table>{children}</table>
+      </div>
+    ),
 };
 
-/** Turns Markdown into elements on the server, without caching. */
-export async function render(source: string) {
-  const { default: Content } = await evaluate(source, { ...runtime, remarkPlugins: [remarkGfm] });
+/** Turns Markdown into elements on the server, without caching. `designed` gives every block its Academy form. */
+export async function render(source: string, designed = false) {
+  const { default: Content } = await evaluate(source, { ...runtime, remarkPlugins: [remarkGfm], rehypePlugins: designed ? [designBlocks] : [] });
   return <Content components={components} />;
 }
 
 /** Renders Markdown from the repo on the server. None of it reaches the phone as code. */
-export async function Mdx({ source, className = "" }: { source: string; className?: string }) {
+export async function Mdx({ source, className = "", designed = false }: { source: string; className?: string; designed?: boolean }) {
   "use cache";
-  return <div className={`prose ${className}`}>{await render(source)}</div>;
+  return <div className={`prose ${designed ? "blocks" : ""} ${className}`}>{await render(source, designed)}</div>;
 }

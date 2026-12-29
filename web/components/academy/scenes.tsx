@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type PointerEvent } from "react";
 import { LiveChart, type Tone } from "@/components/chart/live-chart";
 import { useProgress } from "@/components/chart/use-progress";
 import { percent, rupees } from "@/lib/ui/i18n";
@@ -11,12 +11,12 @@ const bg: Record<Tone, string> = { up: "bg-up", down: "bg-down", gold: "bg-gold"
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /** The picture beside a lesson. Each kind is something to watch or to touch. */
-export function SceneView({ scene, replay }: { scene: Scene; replay: string }) {
+export function SceneView({ scene, replay, size }: { scene: Scene; replay: string; size?: string }) {
   return (
     <div className="scene">
       {scene.title && <p className="mb-4 text-lg font-semibold">{scene.title}</p>}
-      {scene.kind === "chart" && <LiveChart {...scene.chart} replay={replay} />}
-      {scene.kind === "pair" && <Pair scene={scene} replay={replay} />}
+      {scene.kind === "chart" && <LiveChart {...scene.chart} replay={replay} size={size} />}
+      {scene.kind === "pair" && <Pair scene={scene} replay={replay} size={size} />}
       {scene.kind === "bars" && <Bars scene={scene} />}
       {scene.kind === "dots" && <CaseField {...scene} />}
       {scene.kind === "lines" && <Lines scene={scene} />}
@@ -31,7 +31,7 @@ export function SceneView({ scene, replay }: { scene: Scene; replay: string }) {
 }
 
 /** Two charts to compare. On a phone, tabs swap them so neither is tiny. */
-function Pair({ scene, replay }: { scene: SceneOf<"pair">; replay: string }) {
+function Pair({ scene, replay, size }: { scene: SceneOf<"pair">; replay: string; size?: string }) {
   const [on, setOn] = useState(0);
   return (
     <div>
@@ -42,7 +42,7 @@ function Pair({ scene, replay }: { scene: SceneOf<"pair">; replay: string }) {
           </button>
         ))}
       </div>
-      <LiveChart key={on} {...scene.charts[on].chart} replay={replay} />
+      <LiveChart key={on} {...scene.charts[on].chart} replay={replay} size={size} />
     </div>
   );
 }
@@ -234,34 +234,73 @@ function SizeSlider({ scene }: { scene: SceneOf<"size"> }) {
   );
 }
 
-/** Four sliders, one candle. */
+const PARTS = ["high", "open", "close", "low"] as const;
+/** One solid candle with four handles. Drag a price on the candle, or use the sliders below it. */
 function CandleBuilder({ scene }: { scene: SceneOf<"build"> }) {
   const [v, setV] = useState(scene.start);
-  const { low, high } = scene;
-  const top = Math.max(v.high, v.open, v.close);
-  const bottom = Math.min(v.low, v.open, v.close);
-  const y = (p: number) => ((high - p) / (high - low)) * 100;
+  const board = useRef<SVGSVGElement>(null);
+  const held = useRef<(typeof PARTS)[number] | null>(null);
+  const { low, high, words } = scene;
+  const now = { ...v, high: Math.max(v.high, v.open, v.close), low: Math.min(v.low, v.open, v.close) };
+  const y = (p: number) => 24 + ((high - p) / (high - low)) * 332;
   const up = v.close >= v.open;
   const tone = up ? "var(--up)" : "var(--down)";
+  const [top, bottom] = [y(Math.max(v.open, v.close)), Math.max(y(Math.min(v.open, v.close)), y(Math.max(v.open, v.close)) + 4)];
+  const drag = (e: PointerEvent) => {
+    const box = board.current?.getBoundingClientRect();
+    if (!held.current || !box) return;
+    const p = high - (((e.clientY - box.top) / box.height) * 380 - 24) * ((high - low) / 332);
+    setV({ ...now, [held.current]: Math.round(Math.min(high, Math.max(low, p))) });
+  };
+  // Tags that would sit on each other step apart.
+  const tags = { right: [] as number[], left: [] as number[] };
+  const free = (at: number, side: "left" | "right") => {
+    let to = at;
+    for (const other of tags[side]) if (Math.abs(other - to) < 42) to = other + (to >= other ? 42 : -42);
+    tags[side].push(to);
+    return Math.min(362, Math.max(18, to));
+  };
   return (
-    <div className="grid grid-cols-[1fr_1.4fr] gap-6">
-      <div className="relative h-72">
-        <span aria-hidden className="absolute left-1/2 w-1 -translate-x-1/2" style={{ top: `${y(top)}%`, height: `${y(bottom) - y(top)}%`, background: tone }} />
-        <span aria-hidden className="absolute left-1/2 w-20 -translate-x-1/2" style={{ top: `${y(Math.max(v.open, v.close))}%`, height: `${Math.max(1, Math.abs(y(v.open) - y(v.close)))}%`, background: tone }} />
-      </div>
-      <div className="grid content-center gap-3">
-        {(["high", "open", "close", "low"] as const).map((k) => (
-          <label key={k} className="block">
-            <span className="num flex justify-between text-base">
-              {scene.words[k]}
-              <strong>${(k === "high" ? top : k === "low" ? bottom : v[k]).toLocaleString("en-US")}</strong>
-            </span>
-            <input type="range" min={low} max={high} value={k === "high" ? top : k === "low" ? bottom : v[k]} onChange={(e) => setV({ ...v, [k]: +e.target.value })} className={slider} />
+    <div>
+      <svg ref={board} viewBox="0 0 420 380" role="img" aria-label={PARTS.map((k) => `${words[k]} $${Math.round(now[k]).toLocaleString("en-US")}`).join(", ")} className="builder" onPointerMove={drag} onPointerUp={() => (held.current = null)} onPointerCancel={() => (held.current = null)}>
+        <g style={{ filter: `drop-shadow(0 0 26px color-mix(in oklab, ${tone} 55%, transparent))` }}>
+          <rect x={205} y={y(now.high)} width={10} height={y(now.low) - y(now.high)} fill={tone} />
+          <path d={`M265 ${top} 293 ${top - 18}V${bottom - 18}L265 ${bottom}z`} fill={`color-mix(in oklab, ${tone} 50%, #000)`} />
+          <path d={`M155 ${top} 183 ${top - 18}H293L265 ${top}z`} fill={`color-mix(in oklab, ${tone} 72%, #fff)`} />
+          <rect x={155} y={top} width={110} height={bottom - top} fill={tone} />
+        </g>
+        {PARTS.map((k) => {
+          const side = k === "open" || k === "low" ? "left" : "right";
+          const at = y(now[k]);
+          const tag = free(at, side);
+          const [from, to] = side === "left" ? [k === "low" ? 205 : 155, 104] : [k === "high" ? 215 : 293, 316];
+          return (
+            <g key={k} className="num builder-part" onPointerDown={(e) => {
+              held.current = k;
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}>
+              <path d={`M${from} ${at}L${to} ${tag}`} stroke="#fff" strokeWidth={1.6} strokeDasharray="4 4" />
+              <rect x={side === "left" ? 0 : 316} y={tag - 20} width={104} height={40} fill="#05060a" stroke="var(--room-2)" strokeWidth={1.5} />
+              <text x={side === "left" ? 10 : 326} y={tag - 4} fill="var(--room-2)" fontSize={13} fontWeight={650}>
+                {words[k]} ↕
+              </text>
+              <text x={side === "left" ? 10 : 326} y={tag + 14} fill="#fff" fontSize={18} fontWeight={750}>
+                ${Math.round(now[k]).toLocaleString("en-US")}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <p aria-live="polite" className="display mt-4 text-center text-2xl" style={{ color: up ? "var(--up)" : "var(--down-text)" }}>
+        {up ? words.green : words.red}
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-x-6">
+        {PARTS.map((k) => (
+          <label key={k} className="block font-semibold">
+            {words[k]}
+            <input type="range" min={low} max={high} value={now[k]} onChange={(e) => setV({ ...now, [k]: +e.target.value })} className="slider w-full" />
           </label>
         ))}
-        <p aria-live="polite" className="font-semibold" style={{ color: up ? "var(--up)" : "var(--down-text)" }}>
-          {up ? scene.words.green : scene.words.red}
-        </p>
       </div>
     </div>
   );

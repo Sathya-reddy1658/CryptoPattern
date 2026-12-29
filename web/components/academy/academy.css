@@ -1,0 +1,1572 @@
+/* The Academy: one climb, from night to sunrise. --room, --room-2 and --sky-* come from lib/ui/sky.ts. */
+.academy {
+  --sky-1: #5a74ff;
+  --sky-2: #2ba6ff;
+  --sky-3: #8f63ff;
+  --sky-4: #dc55d2;
+  --sky-5: #ff7a5c;
+  --sky-6: #ff8a1f;
+  --sky-7: #e3a51f;
+  --sky-8: #ffd25e;
+}
+
+/* Small drawings. */
+.drawing {
+  display: block;
+  overflow: visible;
+}
+.d-plain {
+  fill: color-mix(in oklab, var(--room-2) 45%, #4b5068);
+}
+.d-line {
+  fill: none;
+  stroke: var(--room-2);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+@keyframes redraw {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+  to {
+    clip-path: inset(-10px 0 -10px 0);
+  }
+}
+a:is(:hover, :focus-visible) > .drawing path,
+.drawing-on path {
+  animation: redraw 1s cubic-bezier(0.3, 0.2, 0.2, 1);
+}
+
+/* ---------- The climb ---------- */
+.journey {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.journey[data-named="true"] {
+  cursor: pointer;
+}
+.journey-stage {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  opacity: 0;
+}
+.journey[data-ready="true"] .journey-stage {
+  opacity: 1;
+  transition: opacity 0.7s;
+}
+.journey-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.journey-name {
+  position: absolute;
+  max-width: 18rem;
+  translate: 1.1rem 0.6rem;
+  padding: 0.4rem 0.8rem;
+  background: rgb(5 6 10 / 0.88);
+  font-weight: 650;
+  line-height: 1.3;
+}
+.journey-start,
+.floor {
+  position: relative;
+  z-index: 1;
+}
+.journey-start {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 7rem 4rem;
+}
+.journey::before {
+  /* The night over the first screen, for the moment before the 3D is there. */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 110svh;
+  background: radial-gradient(90% 60% at 75% 105%, #1c2a78, transparent 75%), linear-gradient(#04050b, #090d24);
+}
+.journey-start h1 {
+  text-shadow: 0 0 40px rgb(4 5 11 / 0.9);
+}
+.forty {
+  display: flex;
+  max-width: 34rem;
+  height: 3.4rem;
+  align-items: flex-end;
+  gap: 3px;
+  margin-top: 2.4rem;
+}
+.forty span {
+  flex: 1;
+  height: calc(24% + var(--i) * 1.9%);
+  opacity: 0.75;
+  transform-origin: bottom;
+  animation: grow-up 0.6s calc(var(--i) * 22ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+.forty span[data-done="true"] {
+  background: #fff;
+  opacity: 1;
+  box-shadow: 0 0 14px var(--gold);
+}
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.floor {
+  padding-block: clamp(6rem, 16svh, 11rem);
+  background: linear-gradient(var(--sky-top), var(--sky-mid) 55%, color-mix(in oklab, var(--sky-low) 55%, var(--sky-mid)));
+}
+/* The 3D brings its own sky. */
+.journey[data-ready="true"] .floor {
+  background: none;
+}
+/* A quiet side for the words, whatever is behind them. */
+.journey-start::before,
+.floor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(4 5 11 / 0.8), rgb(4 5 11 / 0.5) 42%, transparent 62%);
+  pointer-events: none;
+}
+.journey-start::before {
+  inset-inline: calc(50% - 50vw);
+}
+.floor[data-side="right"]::before {
+  transform: scaleX(-1);
+}
+.floor::before {
+  opacity: 0.8;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.floor-head {
+  position: relative;
+}
+.floor-number {
+  position: absolute;
+  left: -0.06em;
+  top: -0.62em;
+  z-index: -1;
+  font-size: clamp(11rem, 26vw, 24rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in oklab, var(--room) 70%, transparent);
+  opacity: 0.55;
+}
+.floor-head h2 {
+  max-width: 11ch;
+  margin-top: 0.4rem;
+  font-size: clamp(2.9rem, 1.8rem + 4.4vw, 5.6rem);
+  text-shadow: 0 0 30px var(--sky-top), 0 0 8px var(--sky-top);
+}
+.floor-can {
+  max-width: 30ch;
+  margin-top: 1.1rem;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  text-shadow: 0 0 14px var(--sky-top), 0 0 4px var(--sky-top);
+}
+.floor-can span {
+  color: var(--room-2);
+}
+.slabs {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 2.5rem;
+  perspective: 1500px;
+}
+.slab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.6rem 1fr;
+  align-items: center;
+  gap: 1.1rem;
+  height: 100%;
+  padding: 1rem 1.15rem;
+  background: linear-gradient(105deg, color-mix(in oklab, var(--room) 34%, #080a12), color-mix(in oklab, var(--room) 9%, #080a12) 70%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--room-2) 60%, transparent),
+    inset 5px 0 0 var(--room),
+    0 24px 50px rgb(0 0 0 / 0.45);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1),
+    box-shadow 0.3s;
+}
+.slab .drawing {
+  width: 100%;
+  height: 4.4rem;
+}
+.slab-words,
+.slab-title,
+.slab-promise {
+  display: block;
+}
+.slab-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--room-2);
+}
+.slab-title {
+  margin-top: 0.15rem;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+  line-height: 1.1;
+}
+.slab-promise {
+  margin-top: 0.35rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #d6d3cc;
+}
+a.slab:is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 1px 0 var(--room-2),
+    inset 9px 0 0 var(--room-2),
+    0 0 70px color-mix(in oklab, var(--room) 55%, transparent);
+}
+.slab[data-now="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    inset 7px 0 0 var(--gold),
+    0 0 60px rgb(255 197 61 / 0.3);
+}
+.slab-pro {
+  background: linear-gradient(115deg, #57390a, #171005 65%);
+}
+@media (max-width: 1023px) {
+  .floor-head {
+    display: flex;
+    min-height: 62svh;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .floor {
+    padding-block: 0 5rem;
+  }
+  .floor-number {
+    left: auto;
+    right: -0.05em;
+    top: 0.1em;
+  }
+  .journey:not([data-ready="true"]) .floor-head {
+    min-height: 40svh;
+  }
+}
+@media (max-width: 1023px) {
+  .journey-start::before {
+    background: linear-gradient(rgb(4 5 11 / 0.72), rgb(4 5 11 / 0.55) 55%, transparent 78%);
+  }
+  .floor::before {
+    background: linear-gradient(transparent 10svh, rgb(4 5 11 / 0.82) 58svh, rgb(4 5 11 / 0.5) 80svh, transparent);
+    mask-image: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 639px) {
+  .slab {
+    grid-template-columns: 4.6rem 1fr;
+    gap: 0.9rem;
+    padding: 0.9rem 0.95rem;
+  }
+  .slab .drawing {
+    height: 3.6rem;
+  }
+  .journey-start {
+    justify-content: flex-start;
+    padding-top: 6.2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .floor > .shell {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .floor > .shell > * {
+    grid-column: 1 / 8;
+  }
+  .floor[data-side="right"] > .shell > * {
+    grid-column: 6 / 13;
+  }
+  .slabs {
+    gap: 1.1rem;
+    margin-top: 3.2rem;
+  }
+  .slab {
+    grid-template-columns: 9.5rem 1fr;
+    padding: 1.25rem 1.5rem;
+  }
+  .slab .drawing {
+    height: 5.6rem;
+  }
+  /* Each step of the stair stands a little further along. */
+  .floor[data-side="left"] .slabs li {
+    padding-left: calc(var(--i) * 1.6rem);
+    padding-right: calc((5 - var(--i)) * 1.6rem);
+  }
+  .floor[data-side="right"] .slabs li {
+    padding-right: calc(var(--i) * 1.6rem);
+    padding-left: calc((5 - var(--i)) * 1.6rem);
+  }
+  .floor[data-side="left"] .slab {
+    transform: rotateY(13deg);
+    transform-origin: 0 50%;
+  }
+  .floor[data-side="right"] .slab {
+    transform: rotateY(-13deg);
+    transform-origin: 100% 50%;
+  }
+  .floor a.slab:is(:hover, :focus-visible) {
+    transform: rotateY(0) translateZ(40px);
+  }
+  /* The vault and the shapes stand in two columns, so the climb has a change of step. */
+  :is(#level-4, #level-6) .slabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  :is(#level-4, #level-6) .slabs li {
+    padding: 0 !important;
+  }
+  :is(#level-4, #level-6) .slab {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  :is(#level-4, #level-6) .slab .drawing {
+    height: 6.5rem;
+  }
+  #level-4 .slabs li:first-child {
+    grid-column: 1 / -1;
+  }
+  #level-4 .slabs li:first-child .slab {
+    grid-template-columns: 13rem 1fr;
+    align-content: center;
+  }
+}
+@media (min-width: 1280px) {
+  .floor[data-side="right"] > .shell > * {
+    grid-column: 6 / 13;
+  }
+}
+
+.altimeter {
+  display: none;
+}
+@media (min-width: 1360px) {
+  .altimeter {
+    position: sticky;
+    top: 50svh;
+    z-index: 3;
+    display: block;
+    height: 0;
+  }
+  .altimeter ol {
+    position: absolute;
+    right: 0.9rem;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    translate: 0 -50%;
+  }
+  .altimeter a {
+    display: grid;
+    width: 2rem;
+    height: 2.6rem;
+    place-items: center end;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .altimeter a::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 4px;
+    height: 2.2rem;
+    background: var(--room);
+    opacity: 0.55;
+    transition: width 0.3s;
+  }
+  .altimeter span {
+    margin-right: 0.85rem;
+    opacity: 0.85;
+  }
+  .altimeter li[data-here="true"] a::after {
+    width: 10px;
+    opacity: 1;
+    box-shadow: 0 0 20px var(--room);
+  }
+}
+
+/* Three ways out of the course. */
+.ways {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  background: var(--night);
+}
+@media (min-width: 900px) {
+  .ways {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+}
+.way {
+  position: relative;
+  display: flex;
+  min-height: 21rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 1.6rem;
+  background: radial-gradient(90% 80% at 50% 0%, color-mix(in oklab, var(--room) 46%, transparent), transparent 75%), linear-gradient(color-mix(in oklab, var(--room) 14%, #07080d), #07080d);
+}
+@media (min-width: 900px) {
+  .way {
+    min-height: 32rem;
+    padding: 2.5rem;
+  }
+}
+.way-name {
+  position: relative;
+  max-width: 9ch;
+  font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.6rem);
+  text-shadow: 0 0 24px #07080d, 0 0 8px #07080d;
+}
+.way:hover .way-name {
+  color: var(--room-2);
+}
+.way > [aria-hidden] {
+  position: absolute;
+  inset: 0;
+}
+.way-solids {
+  perspective: 900px;
+}
+.way-solids > span {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 21rem;
+  height: 10.5rem;
+  margin: -5.25rem -10.5rem;
+  transform-style: preserve-3d;
+  animation: carousel 18s calc(var(--i) * -6s) linear infinite;
+}
+.way-solids .pattern-shape {
+  width: 100%;
+  height: 100%;
+  background: color-mix(in oklab, var(--room) 24%, #0a0a18);
+}
+@keyframes carousel {
+  from {
+    transform: rotateX(-8deg) rotateY(0deg) translateZ(11rem);
+  }
+  to {
+    transform: rotateX(-8deg) rotateY(-360deg) translateZ(11rem);
+  }
+}
+.way-stream {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 2rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--room-2);
+}
+.way-stream > span {
+  display: flex;
+  width: max-content;
+  white-space: pre;
+  opacity: calc(1 - var(--i) * 0.25);
+  animation: stream calc(40s + var(--i) * 14s) linear infinite;
+}
+@keyframes stream {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.way-notes {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  padding: 2rem 1.6rem;
+}
+.way-notes > span {
+  padding: 0.8rem 1rem;
+  background: #f4efe4;
+  color: #17120a;
+  font-weight: 650;
+  line-height: 1.3;
+  rotate: calc((var(--i) - 1) * 2.5deg);
+  translate: calc((var(--i) - 1) * 0.9rem) 0;
+  transition: rotate 0.35s, translate 0.35s;
+}
+.way:hover .way-notes > span {
+  rotate: 0deg;
+  translate: 0;
+}
+
+/* ---------- The opening film ---------- */
+.film {
+  position: relative;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .film {
+    height: 165svh;
+  }
+}
+.film-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 38rem;
+  overflow: hidden;
+  background: radial-gradient(80% 55% at 65% 78%, var(--sky-low), transparent 80%), linear-gradient(var(--sky-top), var(--sky-mid) 70%, color-mix(in oklab, var(--sky-low) 40%, var(--sky-top)));
+}
+.film-canvas,
+.film-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.film-canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+[data-ready="true"] > .film-canvas {
+  opacity: 1;
+}
+.film-still {
+  position: absolute;
+  inset: 38% 6% 34%;
+  width: 88%;
+  height: 28%;
+  transition: opacity 0.3s;
+}
+[data-ready="true"] > .film-still {
+  opacity: 0;
+}
+.film-pins span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 17rem;
+  padding: 0.25rem 0.6rem;
+  background: rgb(5 6 10 / 0.72);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  opacity: 0;
+}
+.film-pins b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.film-words {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 5.4rem 5.6rem;
+  pointer-events: none;
+}
+.film-words a {
+  pointer-events: auto;
+}
+.film-title,
+.film-hook {
+  text-shadow: 0 0 26px var(--sky-top), 0 0 8px var(--sky-top), 0 0 3px var(--sky-top);
+}
+.film-promise {
+  max-width: 34ch;
+  margin-top: 0.9rem;
+  font-size: clamp(1.1rem, 1.02rem + 0.4vw, 1.35rem);
+  line-height: 1.4;
+}
+.film-promise span {
+  color: var(--room-2);
+}
+.film-hook {
+  max-width: 34ch;
+  font-size: clamp(1.25rem, 1.08rem + 0.85vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.32;
+}
+.film-tag {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.4rem;
+}
+@media (max-width: 1023px) {
+  .film-tag {
+    top: 5.2rem;
+    bottom: auto;
+  }
+  .film-words::before {
+    /* A quiet floor under the words on a phone. */
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 36%;
+    background: linear-gradient(transparent, var(--sky-top) 45%);
+  }
+}
+@media (min-width: 1024px) {
+  .film-words {
+    justify-content: center;
+    gap: 3rem;
+    padding-block: 5rem 3rem;
+  }
+  .film-words::before {
+    content: "";
+    position: absolute;
+    inset: 0 45% 0 -30%;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--sky-top), transparent);
+    opacity: 0.85;
+  }
+  .film-title,
+  .film-hook {
+    max-width: 38rem;
+  }
+  .film-hook {
+    padding-left: 1.4rem;
+    border-left: 4px solid var(--room);
+  }
+}
+
+/* ---------- The lesson ---------- */
+.lesson {
+  overflow-x: clip;
+  background: linear-gradient(var(--sky-top), var(--sky-mid) 30%, var(--sky-top) 62%, var(--sky-mid));
+}
+.lesson-body {
+  position: relative;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 5rem 1.25rem 6rem;
+}
+@media (min-width: 1024px) {
+  .lesson-body {
+    padding: 7.5rem 3rem 6rem 8.5rem;
+  }
+}
+.first-part {
+  max-width: 62rem;
+}
+.first-part > p {
+  max-width: 40rem;
+}
+.part-title {
+  text-wrap: balance;
+}
+.lesson .part-title {
+  font-size: clamp(2.1rem, 1.5rem + 2.1vw, 3.5rem);
+  line-height: 1;
+}
+.part + .part {
+  margin-top: clamp(4.5rem, 12svh, 8rem);
+}
+.reel,
+.reel-open {
+  margin-top: clamp(5.5rem, 16svh, 10rem);
+}
+.reel {
+  display: grid;
+  gap: 2.5rem;
+}
+.reel-words {
+  min-width: 0;
+}
+@media (max-width: 1023px) {
+  .reel-stage {
+    margin-inline: -1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  .reel {
+    grid-template-columns: minmax(0, 33rem) minmax(0, 1fr);
+    column-gap: clamp(3rem, 5vw, 5.5rem);
+    row-gap: clamp(4.5rem, 12svh, 8rem);
+  }
+  .reel-stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-right: calc(50% - 50vw);
+    margin-right: max(-3rem, calc((90rem - 100vw) / 2 - 3rem));
+  }
+  .reel-stage > .screen {
+    position: sticky;
+    top: 5.6rem;
+  }
+  /* Every other picture changes side. */
+  .reel[data-flip="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 33rem);
+  }
+  .reel[data-flip="true"] .reel-stage {
+    grid-column: 1;
+    margin-right: 0;
+  }
+  .reel[data-flip="true"] .reel-words {
+    grid-column: 2;
+  }
+  .reel-words:only-of-type {
+    grid-row: 1 / span 2;
+  }
+  .reel-open {
+    max-width: 58rem;
+  }
+}
+.screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  padding: 2rem 1.25rem 1.5rem;
+  background:
+    radial-gradient(90% 70% at 50% 108%, color-mix(in oklab, var(--room) 48%, transparent), transparent 78%),
+    linear-gradient(color-mix(in oklab, var(--room) 9%, #05060a), color-mix(in oklab, var(--room) 17%, #05060a));
+  box-shadow: inset 0 2px 0 var(--room);
+}
+.screen::before {
+  /* A floor that runs away from the reader. */
+  content: "";
+  position: absolute;
+  inset: 62% 0 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(90deg, color-mix(in oklab, var(--room-2) 30%, transparent) 0 1px, transparent 1px 3.4rem), repeating-linear-gradient(color-mix(in oklab, var(--room-2) 30%, transparent) 0 1px, transparent 1px 2.6rem);
+  transform: perspective(300px) rotateX(52deg) scale(1.8);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(transparent, #000);
+  opacity: 0.4;
+}
+.reel-stage {
+  overflow: clip;
+  overflow-clip-margin: 0;
+}
+.screen {
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .screen {
+    min-height: min(42rem, calc(100svh - 7rem));
+    padding: 2.5rem clamp(2rem, 3.4vw, 3.6rem);
+  }
+  .reel-stage {
+    overflow: visible;
+  }
+}
+.scene > p:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.builder {
+  display: block;
+  width: 100%;
+  max-height: min(27rem, 50svh);
+  margin-top: 1rem;
+  overflow: visible;
+}
+.builder-part {
+  cursor: ns-resize;
+  touch-action: none;
+}
+.builder-part:hover rect {
+  fill: color-mix(in oklab, var(--room) 45%, #05060a);
+}
+
+/* The chart down the side. */
+.rail {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .rail {
+    position: absolute;
+    inset: 7.5rem auto 6rem 2.4rem;
+    z-index: 2;
+    display: block;
+    width: 3rem;
+  }
+  .rail ol {
+    position: sticky;
+    top: 50svh;
+    display: grid;
+    gap: 0.9rem;
+    translate: 0 -50%;
+    justify-items: center;
+  }
+  .rail li {
+    position: relative;
+    width: 1.05rem;
+  }
+  .rail li::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 1px);
+    top: -0.45rem;
+    bottom: -0.45rem;
+    width: 2px;
+    background: color-mix(in oklab, var(--room-2) 45%, transparent);
+  }
+  .rail a {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: linear-gradient(var(--room-2) 0 0) top / 100% calc(var(--read, 0) * 100%) no-repeat, color-mix(in oklab, var(--room) 38%, #0b0d18);
+  }
+  .rail a::before {
+    /* A larger place to press. */
+    content: "";
+    position: absolute;
+    inset: -0.4rem -0.9rem;
+  }
+  .rail li[data-here="true"] a {
+    box-shadow: 0 0 22px var(--room);
+  }
+  .rail span {
+    position: absolute;
+    left: 2rem;
+    top: 50%;
+    width: max-content;
+    max-width: 16rem;
+    padding: 0.4rem 0.8rem;
+    background: #05060a;
+    box-shadow: inset 3px 0 0 var(--room);
+    font-weight: 650;
+    line-height: 1.25;
+    translate: -0.6rem -50%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, translate 0.2s;
+  }
+  .rail a:is(:hover, :focus-visible) span {
+    translate: 0 -50%;
+    opacity: 1;
+  }
+}
+
+/* ---------- Reading blocks ---------- */
+.blocks {
+  max-width: none;
+}
+.blocks > :is(p, ul[data-form="dots"], h3) {
+  max-width: 40rem;
+}
+.blocks > [data-form] {
+  margin-block: 1.7em;
+}
+.blocks > [data-form]:first-child {
+  margin-top: 0;
+}
+.blocks > [data-form]:last-child {
+  margin-bottom: 0;
+}
+.blocks [data-tone="up"] {
+  color: var(--up);
+}
+.blocks [data-tone="down"] {
+  color: var(--down-text);
+}
+.blocks [data-tone] strong {
+  color: inherit;
+}
+
+/* A short sentence that lands. */
+.blocks > p[data-form="beat"] {
+  margin-block: 1em;
+  font-size: 1.28em;
+  font-weight: 650;
+  line-height: 1.35;
+}
+/* A rule: the bold sentence is the loudest thing around it. */
+.blocks > p[data-form="rule"] {
+  max-width: 44rem;
+  margin-block: 2em;
+  padding: 0.35em 0 0.35em 1.4rem;
+  border-left: 5px solid var(--room);
+}
+.blocks > p[data-form="rule"] strong {
+  display: block;
+  margin-block: 0.25em;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.35rem + 1.3vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--room-2);
+}
+
+/* Bullets are small candles. */
+.blocks ul[data-form="dots"] {
+  padding: 0;
+  list-style: none;
+}
+.blocks ul[data-form="dots"] > li {
+  position: relative;
+  padding-left: 1.7rem;
+}
+.blocks ul[data-form="dots"] > li + li {
+  margin-top: 0.8em;
+}
+.blocks ul[data-form="dots"] > li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.32em;
+  width: 0.6rem;
+  height: 1.05em;
+  background: linear-gradient(var(--room-2), var(--room-2)) center / 2px 100% no-repeat, linear-gradient(var(--room), var(--room)) center / 100% 58% no-repeat;
+}
+
+/* Price tickets. */
+.blocks ul[data-form="tickets"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.blocks ul[data-form="tickets"] > li {
+  margin: 0;
+  padding: 0.8rem 1.1rem 0.75rem;
+  background: linear-gradient(120deg, color-mix(in oklab, var(--room) 40%, #080a12), color-mix(in oklab, var(--room) 14%, #080a12));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+.t-name,
+.t-value {
+  display: block;
+}
+.t-name {
+  font-weight: 650;
+  color: var(--room-2);
+}
+.t-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* Cases: the name is large, the words sit under it. */
+.blocks ul:is([data-form="cases"], [data-form="fork"]) {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.blocks ul[data-form="cases"] > li {
+  margin: 0;
+  padding: 1.1rem 0 1.2rem;
+  border-top: 1px solid color-mix(in oklab, var(--room-2) 34%, transparent);
+}
+.blocks ul[data-form="cases"] > li:last-child {
+  border-bottom: 1px solid color-mix(in oklab, var(--room-2) 34%, transparent);
+}
+.blocks ul:is([data-form="cases"], [data-form="fork"]) > li > strong:first-child,
+.blocks ul:is([data-form="cases"], [data-form="fork"]) > li > p:first-child > strong:first-child {
+  display: block;
+  margin-bottom: 0.25em;
+  font-family: var(--font-display);
+  font-size: 1.5em;
+  line-height: 1.1;
+}
+.blocks ul[data-form="fork"] {
+  gap: 0.7rem;
+}
+@media (min-width: 640px) {
+  .blocks ul[data-form="fork"] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.blocks ul[data-form="fork"] > li {
+  margin: 0;
+  padding: 1.25rem 1.3rem 1.4rem;
+  background: color-mix(in oklab, var(--room) 20%, #080a12);
+}
+.blocks ul[data-form="fork"] > li:last-child {
+  background: color-mix(in oklab, var(--room-2) 14%, #14151d);
+}
+
+/* Steps on a line. */
+.blocks ol[data-form="steps"] {
+  counter-reset: step var(--start, 0);
+  padding: 0;
+  list-style: none;
+}
+.blocks ol[data-form="steps"] > li {
+  position: relative;
+  max-width: 42rem;
+  margin: 0;
+  padding: 0.35rem 0 1.7rem 4.4rem;
+  counter-increment: step;
+}
+.blocks ol[data-form="steps"] > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  place-items: center;
+  background: var(--room);
+  color: #080510;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.blocks ol[data-form="steps"] > li::after {
+  content: "";
+  position: absolute;
+  left: calc(1.45rem - 1.5px);
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(var(--room), var(--room-2));
+}
+.blocks ol[data-form="steps"] > li:last-child {
+  padding-bottom: 0.35rem;
+}
+.blocks ol[data-form="steps"] > li:last-child::after {
+  display: none;
+}
+
+/* A message on a phone. */
+.blocks blockquote[data-form="message"] {
+  position: relative;
+  max-width: 36rem;
+  padding: 1.2rem 1.4rem;
+  background: #f4efe4;
+  color: #17120a;
+  border-radius: 1.2rem 1.2rem 1.2rem 0.2rem;
+  box-shadow: 0 24px 60px color-mix(in oklab, var(--room) 35%, transparent);
+}
+.blocks blockquote p + p {
+  margin-top: 0.7em;
+}
+.blocks blockquote[data-form] :is(strong, a) {
+  color: inherit;
+}
+/* A sheet of paper to copy from. */
+.blocks blockquote[data-form="sheet"] {
+  max-width: 44rem;
+  padding: clamp(1.4rem, 1rem + 2vw, 2.6rem);
+  background: repeating-linear-gradient(transparent 0 2.2rem, rgb(60 70 130 / 0.13) 2.2rem calc(2.2rem + 1px)), #f6f1e4;
+  color: #1a1710;
+  box-shadow: 0 34px 80px rgb(0 0 0 / 0.55);
+  rotate: -0.7deg;
+}
+.blocks blockquote[data-form="sheet"] ol[data-form="steps"] > li {
+  padding: 0.2rem 0 1rem 2.6rem;
+}
+.blocks blockquote[data-form="sheet"] ol[data-form="steps"] > li::before {
+  width: auto;
+  height: auto;
+  background: none;
+  color: #a3401c;
+}
+.blocks blockquote[data-form="sheet"] ol[data-form="steps"] > li::after {
+  display: none;
+}
+
+/* Tables. */
+.blocks table[data-form] {
+  display: block;
+  font-size: 1em;
+}
+.blocks table[data-form] :is(thead, tbody, tr, td, th) {
+  display: block;
+  border: 0;
+  padding: 0;
+}
+.blocks table[data-form] th {
+  color: var(--room-2);
+}
+/* Fact tiles. */
+.blocks table[data-form="facts"] thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.blocks table[data-form="facts"] tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.6rem;
+}
+.blocks table[data-form="facts"] tr {
+  display: flex;
+  min-height: 7.4rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1.1rem 1.25rem 1.15rem;
+  background: linear-gradient(200deg, color-mix(in oklab, var(--room) 46%, #080a12), color-mix(in oklab, var(--room) 12%, #080a12) 65%);
+}
+.blocks table[data-form="facts"] td:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.9rem);
+  font-weight: 750;
+  line-height: 1.08;
+}
+.blocks table[data-form="facts"] td:last-child {
+  line-height: 1.4;
+}
+/* Rows with a bar, true to size. */
+.blocks table[data-form="meter"] {
+  max-width: 48rem;
+}
+.blocks table[data-form="meter"] tr {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 0.9fr) repeat(auto-fit, minmax(0, 1.4fr));
+  align-items: center;
+  gap: 0.3rem 1.1rem;
+  padding: 0.5rem 0;
+}
+.blocks table[data-form="meter"] tbody tr {
+  min-height: 3.5rem;
+}
+.blocks table[data-form="meter"] tbody td:first-child {
+  font-weight: 650;
+}
+.blocks table[data-form="meter"] td[data-bar] {
+  position: relative;
+  isolation: isolate;
+  padding: 0.55rem 0.8rem;
+  background: rgb(255 255 255 / 0.07);
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  font-weight: 750;
+  line-height: 1.2;
+  text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 2px #000;
+}
+.blocks table[data-form="meter"] td[data-bar]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--room);
+  transform: scaleX(var(--v));
+  transform-origin: left;
+}
+.blocks table[data-form="meter"] td[data-bar="down"] {
+  color: #fff;
+}
+.blocks table[data-form="meter"] td[data-bar="down"]::before {
+  background: #b3203f;
+}
+/* Side by side. */
+.blocks table:is([data-form="versus"], [data-form="ledger"]) {
+  max-width: 62rem;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) tbody {
+  display: grid;
+  gap: 0.6rem;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) tbody tr {
+  padding: 1.05rem 1.2rem 1.15rem;
+  background: linear-gradient(110deg, color-mix(in oklab, var(--room) 26%, #080a12), color-mix(in oklab, var(--room) 8%, #080a12));
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) td:first-child {
+  font-family: var(--font-display);
+  font-size: 1.28em;
+  font-weight: 750;
+  line-height: 1.12;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) td:not(:first-child) {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.55fr) 1fr;
+  gap: 0.9rem;
+  margin-top: 0.55rem;
+  line-height: 1.42;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) td:not(:first-child)::before {
+  content: attr(data-label);
+  font-weight: 650;
+  color: var(--room-2);
+}
+@container words (min-width: 40rem) {
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) {
+    display: table;
+    border-collapse: separate;
+    border-spacing: 0 0.45rem;
+  }
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) thead {
+    display: table-header-group;
+  }
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) tbody {
+    display: table-row-group;
+  }
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) tr {
+    display: table-row;
+  }
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) :is(td, td:not(:first-child), th) {
+    display: table-cell;
+    padding: 0.95rem 1.2rem;
+    vertical-align: middle;
+  }
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) th {
+    padding-block: 0 0.2rem;
+  }
+  .blocks table:is([data-form="versus"], [data-form="ledger"]) td:not(:first-child)::before {
+    display: none;
+  }
+  .blocks table[data-form="versus"] td:not(:first-child) {
+    border-left: 3px solid var(--sky-top);
+  }
+}
+.blocks {
+  container: words / inline-size;
+}
+.blocks tr {
+  transition: filter 0.2s;
+}
+.blocks table[data-form] tbody tr:hover {
+  filter: brightness(1.25);
+}
+
+/* Three lines to keep: plates that pile up like a rising candle. */
+.keep {
+  padding: 5rem 1.25rem 4rem;
+  background: var(--sky-top);
+}
+.keep > * {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+}
+.keep ol {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.keep li {
+  position: sticky;
+  top: calc(6rem + var(--i) * 1.4rem);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(1.2rem, 4vw, 4rem);
+  min-height: clamp(10rem, 26svh, 15rem);
+  padding: 1.5rem clamp(1.3rem, 4vw, 3.5rem);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--room) calc(34% + var(--i) * 22%), #06070d), color-mix(in oklab, var(--room) calc(12% + var(--i) * 14%), #06070d));
+  box-shadow: 0 -18px 50px rgb(0 0 0 / 0.5), inset 0 2px 0 var(--room-2);
+}
+.keep li > span {
+  font-size: clamp(4.5rem, 12vw, 10rem);
+  color: transparent;
+  -webkit-text-stroke: 2px var(--room-2);
+}
+.keep li > p {
+  max-width: 24ch;
+  font-size: clamp(1.6rem, 1.1rem + 2.4vw, 3.2rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+/* Do this now. */
+.task {
+  position: relative;
+  padding-block: clamp(5rem, 14svh, 8rem);
+  overflow: hidden;
+  background: radial-gradient(75% 90% at 72% 118%, var(--room), transparent 72%), linear-gradient(var(--sky-top), var(--sky-mid) 60%, var(--sky-low));
+}
+.task h2 {
+  font-size: clamp(3.4rem, 1.8rem + 7.5vw, 8.5rem);
+  line-height: 0.9;
+}
+.task .blocks > p:not([data-form]) {
+  max-width: 44rem;
+  text-shadow: 0 0 10px var(--sky-top);
+}
+
+/* The door to the next lesson. */
+.next {
+  background: var(--sky-top);
+}
+.next-door {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: min(44rem, 88svh);
+  align-items: end;
+  overflow: hidden;
+  padding-block: 5rem;
+}
+.next-door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(70% 80% at 72% 40%, var(--sky-low), transparent 75%), linear-gradient(120deg, var(--sky-top), var(--sky-mid));
+}
+.next-door > .drawing {
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  top: 14%;
+  width: min(54rem, 78%);
+  height: 62%;
+  opacity: 0.75;
+}
+.next-door h2 {
+  max-width: 14ch;
+  margin-top: 0.4rem;
+  font-size: clamp(2.9rem, 1.6rem + 5.4vw, 6.6rem);
+  line-height: 0.95;
+  text-shadow: 0 0 34px var(--sky-top), 0 0 8px var(--sky-top);
+}
+.next-door h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.next-tease {
+  max-width: 40ch;
+  margin-top: 1.2rem;
+  font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  line-height: 1.42;
+  text-shadow: 0 0 14px var(--sky-top), 0 0 4px var(--sky-top);
+}
+.next-tease a {
+  position: relative;
+}
+.next-arrow {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--room-2);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.next-door:hover .next-arrow {
+  transform: translateX(2.2rem);
+}
+.word-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+.word-chip {
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 1.2rem 0.6rem 0.8rem;
+  background: color-mix(in oklab, var(--room) 20%, #080a12);
+  font-weight: 650;
+}
+.word-chip .drawing {
+  width: 4.2rem;
+  height: 2.5rem;
+}
+.word-chip:hover {
+  background: color-mix(in oklab, var(--room) 42%, #080a12);
+}
+
+/* PRO. */
+.pro-body {
+  padding-block: 6rem 7rem;
+}
+.pro-gate {
+  display: grid;
+  gap: 3rem;
+}
+@media (min-width: 1024px) {
+  .pro-gate {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 5rem;
+  }
+  .pro-pass {
+    position: sticky;
+    top: 7rem;
+  }
+}
+.pro-inside {
+  margin-top: 2rem;
+}
+.pro-inside li {
+  padding: 1.15rem 0 1.15rem calc(1.2rem + var(--i) * 1.1rem);
+  border-bottom: 1px solid rgb(255 224 138 / 0.28);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.pro-pass {
+  align-self: start;
+  padding: clamp(1.6rem, 1rem + 2vw, 2.8rem);
+  background: linear-gradient(115deg, transparent 38%, rgb(255 236 180 / 0.3) 50%, transparent 62%) 0 0 / 240% 100%, radial-gradient(120% 140% at 0 0, #5a3f0a, #171005 60%);
+  box-shadow: inset 0 0 0 1.5px #e9c063, 0 30px 90px rgb(255 190 60 / 0.2);
+  animation: foil 7s ease-in-out infinite;
+}
+@keyframes foil {
+  0%,
+  45% {
+    background-position: 130% 0, 0 0;
+  }
+  100% {
+    background-position: -60% 0, 0 0;
+  }
+}
+
+/* ---------- Motion tied to the scroll. Without support, everything is simply there. ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .slabs li {
+      animation: slab-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    @keyframes slab-in {
+      from {
+        transform: perspective(1100px) translate3d(0, 7rem, -14rem) rotateX(-38deg);
+      }
+    }
+    .floor-number {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes drift {
+      from {
+        transform: translateY(6rem);
+      }
+      to {
+        transform: translateY(-6rem);
+      }
+    }
+    .blocks > [data-form]:not([data-form="beat"], [data-form="rule"], [data-form="sheet"]) > li,
+    .blocks table[data-form] tbody tr {
+      animation: line-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    @media (min-width: 1024px) {
+      .blocks {
+        --slide-x: 2.4rem;
+      }
+    }
+    @keyframes line-in {
+      from {
+        transform: translate(var(--slide-x, 0), 1.6rem);
+        opacity: 0.6;
+      }
+    }
+    .blocks table[data-form="meter"] td[data-bar]::before {
+      animation: fill-up linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 38%;
+    }
+    @keyframes fill-up {
+      from {
+        transform: scaleX(0);
+      }
+    }
+    .part-title,
+    .task h2 {
+      animation: title-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+    @keyframes title-in {
+      from {
+        transform: translateY(3.5rem) skewY(2.5deg);
+        letter-spacing: 0.02em;
+      }
+    }
+    .blocks > p[data-form="rule"] strong {
+      animation: rule-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+      transform-origin: left;
+    }
+    @keyframes rule-in {
+      from {
+        transform: scale(0.72);
+      }
+    }
+    .blocks blockquote[data-form] {
+      animation: paper-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    @keyframes paper-in {
+      from {
+        transform: translateY(5rem) rotate(5deg);
+      }
+    }
+    .next-door::before {
+      animation: door linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    @keyframes door {
+      from {
+        clip-path: inset(0 14% 0 72%);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+    .next-door > .drawing {
+      animation: redraw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+  }
+}
+[data-motion="off"] .academy * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .floor .slab {
+    transform: none !important;
+  }
+  .way-solids > span {
+    transform: rotateY(calc((var(--i) - 1) * -24deg)) translate3d(calc((var(--i) - 1) * 4rem), calc((var(--i) - 1) * 2.5rem), 0);
+  }
+}

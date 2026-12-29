@@ -17,7 +17,7 @@ import { academyCopy } from "@/lib/ui/copy";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href, percent, rupees, shortDate } from "@/lib/ui/i18n";
 import { patternCards } from "@/lib/ui/pattern-cards";
-import { splitBody } from "@/lib/ui/sections";
+import { splitBody, wordName } from "@/lib/ui/sections";
 import { getStudy } from "@/lib/ui/study";
 import { wordScene } from "@/lib/ui/word-scenes";
 
@@ -292,7 +292,6 @@ export function GlossaryView({ locale }: { locale: Locale }) {
     </div>
   );
 }
-const wordName = (title: string) => title.split(/[:?]/)[0].replace(/ (explained|ka matlab|kya hai|kya hota hai)$/i, "");
 
 export function WordView({ slug, locale }: { slug: string; locale: Locale }) {
   const doc = getDoc("glossary", locale, slug);

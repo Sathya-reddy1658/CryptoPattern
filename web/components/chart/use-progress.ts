@@ -8,6 +8,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /**
  * Runs `paint(0..1)` as the element moves up the screen, so scrolling back plays it in reverse.
  * With `once` it plays by itself the first time it is seen, for charts that people come to read, not to scroll through.
+ * Inside a `[data-reel]`, on a wide screen, it follows the words beside it (`[data-track]`) from their first line to their last.
  * `replay` plays it once by the clock. With animation off it paints the finished picture and stops.
  */
 export function useProgress(el: RefObject<Element | null>, paint: (t: number) => void, { from = 0.88, to = 0.32, ms = 2600, once = false } = {}) {
@@ -21,6 +22,7 @@ export function useProgress(el: RefObject<Element | null>, paint: (t: number) =>
     const node = el.current;
     if (!node) return;
     if (!moving) return latest.current(1);
+    const words = node.closest("[data-reel]")?.querySelector("[data-track]");
     let frame = 0;
     let last = -1;
     const loop = (now: number) => {
@@ -34,6 +36,11 @@ export function useProgress(el: RefObject<Element | null>, paint: (t: number) =>
         if (node.getBoundingClientRect().top > window.innerHeight * 0.9) return;
         started.current = now;
         t = 0;
+      } else if (words && window.innerWidth >= 1024) {
+        const box = words.getBoundingClientRect();
+        const h = window.innerHeight;
+        t = clamp((h * 0.8 - box.top) / Math.max(h * 0.4, box.height * 0.85));
+        if (last === 1 && t > 0.5) t = 1;
       } else {
         const box = node.getBoundingClientRect();
         const h = window.innerHeight;

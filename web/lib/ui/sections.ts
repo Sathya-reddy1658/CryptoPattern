@@ -42,3 +42,6 @@ export function splitBody(body: string): { intro: string; sections: Section[] } 
       .filter((s) => s.md),
   };
 }
+
+/** "Stop loss: the exit you choose first" is the word "Stop loss". */
+export const wordName = (title: string) => title.split(/[:?]/)[0].replace(/ (explained|ka matlab|kya hai|kya hota hai)$/i, "");

@@ -82,7 +82,7 @@ export function List({ w }: { w: StoryWords["list"] }) {
           </p>
         </div>
       </div>
-      <div className="list-hand">
+      <div className="needs-hand list-hand">
         <span>{w.hand}</span>
         <button type="button" className="link min-h-11" onClick={() => { held.current = true; setFound(true); }}>
           {w.show}

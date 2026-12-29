@@ -1,7 +1,9 @@
 import type { Locale } from "@/lib/contracts";
 import candle from "./candle";
 import coins from "./coins";
+import crowd from "./crowd";
 import first from "./first";
+import frames from "./frames";
 import keys from "./keys";
 import leverage from "./leverage";
 import money from "./money";
@@ -20,6 +22,8 @@ const stories: Record<string, (locale: Locale, p: StoryProps) => Story> = {
   "set-up-your-chart": setup,
   "reading-candles": candle,
   "candlestick-patterns": shapes,
+  timeframes: frames,
+  volume: crowd,
   "leverage-and-liquidation": leverage,
 };
 

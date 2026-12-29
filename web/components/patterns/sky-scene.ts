@@ -16,8 +16,13 @@ export interface Target extends Berth {
   turn: number;
   /** It may grow when chosen. */
   big: boolean;
+  /** A place in the round wall: it sits there exactly, at these angles, and follows the wall without delay. */
+  wall?: { ry: number; rx: number; lean: number } | null;
 }
-interface Body extends Target {
+interface Body extends Omit<Target, "wall"> {
+  /** 1 when it has settled in the wall. */
+  hold: number;
+  lean: number;
   build: number;
   goal: number;
   rx: number;
@@ -27,7 +32,8 @@ interface Body extends Target {
   lift: number;
 }
 
-const FOV = 30;
+/** Calm for the pages of drawings, wide inside the round wall, where near and far should feel different. */
+const [CALM, WIDE_EYE] = [30, 54];
 /** Drawings are 160 by 90, like their flat versions. */
 const [WIDE, TALL] = [160, 90];
 /** The canvas reaches past the screen, so quick scrolling never shows its edge. */
@@ -38,6 +44,7 @@ const vertex = (count: number) => /* glsl */ `
   attribute vec3 aWho; // pattern, order 0..1, tilt
   uniform vec4 uPlace[${count}];
   uniform vec4 uPose[${count}];
+  uniform float uLean[${count}];
   varying vec3 vUnit, vSpan, vFace, vNormalW, vTint;
   varying float vHeat, vSeen, vShine;
   mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
@@ -54,6 +61,8 @@ const vertex = (count: number) => /* glsl */ `
     vec3 n = normal;
     p.yz = rot(pose.y) * p.yz; n.yz = rot(pose.y) * n.yz;
     p.xz = rot(pose.x) * p.xz; n.xz = rot(pose.x) * n.xz;
+    mat2 lean = rot(uLean[who]);
+    p.yz = lean * p.yz; n.yz = lean * n.yz;
     vec4 world = vec4(place.xyz + p * place.w, 1.0);
     vUnit = position; vSpan = size * place.w; vFace = abs(normal); vNormalW = n; vTint = aTint;
     vHeat = grown > 0.0 && grown < 1.0 ? 1.0 - grown : 0.0;
@@ -67,10 +76,11 @@ const vertex = (count: number) => /* glsl */ `
 export class SkyScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(FOV, 1, 10, 9000);
+  private readonly camera = new PerspectiveCamera(CALM, 1, 10, 9000);
   private readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
   private readonly places: Vector4[];
   private readonly poses: Vector4[];
+  private readonly leans: number[];
   readonly bodies: Body[];
   private width = 1;
   private height = 1;
@@ -126,11 +136,12 @@ export class SkyScene {
     for (const [name, list] of Object.entries({ aAt: at, aSize: size, aTint: tint, aWho: who })) geometry.setAttribute(name, new InstancedBufferAttribute(new Float32Array(list), 3));
     this.places = shapes.map(() => new Vector4());
     this.poses = shapes.map(() => new Vector4());
-    const material = new ShaderMaterial({ uniforms: { uPlace: { value: this.places }, uPose: { value: this.poses } }, vertexShader: vertex(shapes.length), fragmentShader: GLASS_FRAGMENT });
+    this.leans = shapes.map(() => 0);
+    const material = new ShaderMaterial({ uniforms: { uPlace: { value: this.places }, uPose: { value: this.poses }, uLean: { value: this.leans } }, vertexShader: vertex(shapes.length), fragmentShader: GLASS_FRAGMENT });
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
-    this.bodies = shapes.map((_, i) => ({ x: 0, y: 0, z: -2600, w: 60, h: 40, seen: 0, turn: 0, big: false, lift: 0, build: 0, goal: 1, rx: 0, ry: 2.4, delay: (i * 7919) % 45 / 45, spin: 0 }));
+    this.bodies = shapes.map((_, i) => ({ x: 0, y: 0, z: -2600, w: 60, h: 40, seen: 0, turn: 0, big: false, hold: 0, lean: 0, lift: 0, build: 0, goal: 1, rx: 0, ry: 2.4, delay: (i * 7919) % 45 / 45, spin: 0 }));
   }
 
   resize(width: number, height: number) {
@@ -139,14 +150,37 @@ export class SkyScene {
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(this.width, this.height);
     this.camera.aspect = this.width / this.height;
-    // One unit is one pixel at depth zero.
-    this.camera.position.z = this.height / 2 / Math.tan((FOV * Math.PI) / 360);
+    this.eye(this.camera.fov);
+  }
+
+  /** One unit stays one pixel at depth zero, however wide the view is. */
+  private eye(fov: number) {
+    this.camera.fov = fov;
+    this.camera.position.z = this.height / 2 / Math.tan((fov * Math.PI) / 360);
     this.camera.updateProjectionMatrix();
+  }
+
+  /** From where the page is seen: how far away, and where the middle is, in pixels of the space. */
+  view(top: number, limit: number) {
+    return { far: this.camera.position.z, x: this.width / 2, y: this.shift(top, limit) + this.height / 2 };
+  }
+  private shift(top: number, limit: number) {
+    return Math.max(0, Math.min(top - (this.height - this.height / (1 + SPARE * 2)) / 2, Math.max(0, limit - this.height)));
+  }
+  /** `inside` is 1 in the round wall and 0 below it. */
+  look(inside: number, delta: number) {
+    const want = CALM + (WIDE_EYE - CALM) * inside;
+    const now = this.camera.fov;
+    if (Math.abs(want - now) > 0.02) this.eye(delta ? now + (want - now) * (1 - Math.exp(-delta * 4)) : want);
   }
 
   /** Puts everything where it belongs at once, for a page opened half-way down. */
   start(targets: Target[]) {
-    this.bodies.forEach((b, i) => Object.assign(b, { x: targets[i].x, y: targets[i].y }));
+    this.bodies.forEach((b, i) => {
+      const { wall, ...t } = targets[i];
+      // In the wall the solid shape takes over from its flat drawing without a gap.
+      Object.assign(b, wall ? { ...t, ...wall, hold: 1, build: 1, delay: 0 } : { x: t.x, y: t.y });
+    });
   }
 
   rebuild(i: number) {
@@ -161,13 +195,15 @@ export class SkyScene {
   draw(targets: Target[], top: number, limit: number, now: number, delta: number) {
     this.born ||= now;
     const age = (now - this.born) / 1000;
-    const shift = Math.max(0, Math.min(top - (this.height - this.height / (1 + SPARE * 2)) / 2, Math.max(0, limit - this.height)));
+    const shift = this.shift(top, limit);
     const [cx, cy] = [this.width / 2, shift + this.height / 2];
     const screen = this.height / (1 + SPARE * 2);
     this.bodies.forEach((b, i) => {
       const t = targets[i];
       if (age < b.delay * 0.7) return;
-      const pull = 1 - Math.exp(-delta * (5 + b.delay * 3));
+      b.hold = t.wall ? b.hold + (1 - b.hold) * Math.min(1, delta * 2.2) : 0;
+      if (b.hold > 0.97) b.hold = 1;
+      const pull = Math.max(b.hold ** 3, 1 - Math.exp(-delta * (5 + b.delay * 3)));
       const far = Math.hypot(t.x - b.x, t.y - b.y);
       b.x += (t.x - b.x) * pull;
       b.y += (t.y - b.y) * pull;
@@ -176,18 +212,21 @@ export class SkyScene {
       b.seen += (t.seen - b.seen) * pull;
       b.turn += (t.turn - b.turn) * pull;
       // A long flight swings out towards the viewer.
-      b.z += (t.z + Math.min(far * 0.5, 320) - b.z) * pull;
+      b.z += (t.z + (t.wall ? 0 : Math.min(far * 0.5, 320)) - b.z) * pull;
       b.build = Math.min(b.goal, b.build + delta * 1.05);
       const p = this.pointer;
       const sway = Math.sin(now / 1900 + i * 1.7);
       const wantY = (p ? Math.max(-1, Math.min(1, (p.x - b.x) / 420)) * b.turn : 0) + sway * 0.42 + Math.min(1.6, far / 340);
       const wantX = (p ? Math.max(-1, Math.min(1, (p.y - b.y) / 420)) * b.turn * 0.6 : 0) + Math.max(-0.5, Math.min(0.5, ((b.y - top) / screen - 0.45) * 0.55)) + 0.1;
-      b.ry += (wantY - b.ry) * Math.min(1, delta * 6);
-      b.rx += (wantX - b.rx) * Math.min(1, delta * 6);
+      const quick = Math.max(b.hold ** 3, Math.min(1, delta * 6));
+      b.ry += ((t.wall ? t.wall.ry : wantY) - b.ry) * quick;
+      b.rx += ((t.wall ? t.wall.rx : wantX) - b.rx) * quick;
+      b.lean += ((t.wall?.lean ?? 0) - b.lean) * quick;
+      this.leans[i] = b.lean;
       const lead = i === this.chosen && t.big ? 1 : 0;
       b.lift += (lead - b.lift) * pull;
       const scale = Math.min(b.w / WIDE, b.h / TALL) * (1 + b.lift * 0.75);
-      const drift = Math.sin(now / 1500 + i * 2.3) * Math.min(5, b.w * 0.02);
+      const drift = Math.sin(now / 1500 + i * 2.3) * Math.min(5, b.w * 0.02) * (1 - b.hold);
       this.places[i].set(b.x - cx, cy - b.y + drift, b.z + b.lift * 60, scale);
       this.poses[i].set(b.ry + b.spin, b.rx, b.build, b.seen);
     });

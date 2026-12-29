@@ -6,12 +6,15 @@ import { getShape } from "./cases";
 import { listPatterns } from "./content";
 import { href } from "./i18n";
 import { patternCards } from "./pattern-cards";
+import { patternWhat } from "./pattern-what";
 import { swarm } from "./swarm";
 
 /** One pattern in the gallery: what it is called, how it scored, and where it floats. */
 export interface Star {
   slug: string;
   name: string;
+  /** What the shape is, in one plain sentence. */
+  what: string;
   href: string;
   direction: "bullish" | "bearish" | "neutral";
   kind: "candlestick" | "chart";
@@ -50,7 +53,7 @@ export function patternStars(locale: Locale): Star[] {
     if (p.worked === null || p.failed === null || p.chance === null || p.average === null) return [];
     const study = readResult(ids.get(p.slug) ?? "");
     const [low, high] = study?.successRate95 ?? [p.worked, p.worked];
-    return [{ slug: p.slug, name: p.name, href: href(locale, `/academy/patterns/${p.slug}`), direction: p.direction, kind: p.kind, cases: p.cases, worked: p.worked, failed: p.failed, chance: p.chance, average: p.average, low, high, few: p.few, verdict: study?.verdict ?? "too-few" }];
+    return [{ slug: p.slug, name: p.name, what: patternWhat[p.slug][locale], href: href(locale, `/academy/patterns/${p.slug}`), direction: p.direction, kind: p.kind, cases: p.cases, worked: p.worked, failed: p.failed, chance: p.chance, average: p.average, low, high, few: p.few, verdict: study?.verdict ?? "too-few" }];
   });
   const spots = swarm(tested.map((p) => (p.worked - p.chance) * 100));
   const stars = tested.map((p, i) => ({ ...p, ...spots[i] }));

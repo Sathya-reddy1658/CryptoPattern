@@ -63,7 +63,8 @@ const caseVertex = /* glsl */ `
   void main() {
     float t = clamp(uBurst * 1.7 - aRand.x * 0.7, 0.0, 1.0);
     float e = t * t * (3.0 - 2.0 * t);
-    float size = mix(uSmall, uCell * 0.86, e);
+    // Each case ends as a thin lit bar, like one line of an order book.
+    vec3 size = mix(vec3(uSmall), uCell * vec3(0.9, 0.34, 0.1), e);
     vec3 p = position * size, n = normal;
     float turn = (1.0 - e) * (4.0 + aRand.y * 5.0) * step(0.001, t);
     p.xy = rot(turn) * p.xy; n.xy = rot(turn) * n.xy;
@@ -72,7 +73,7 @@ const caseVertex = /* glsl */ `
     vec3 at = mix(aFrom, aTo, e) + out3;
     vec4 view = viewMatrix * modelMatrix * vec4(p + at, 1.0);
     vUnit = position; vFace = abs(normal); vTint = mix(aTint, aTintTo, e);
-    vSpan = vec3(size) * uPixels / max(1.0, -view.z);
+    vSpan = size * uPixels / max(1.0, -view.z);
     vNormalW = normalize(mat3(modelMatrix) * n);
     vHeat = sin(e * 3.14159) * 0.55; vSeen = step(0.001, uBurst);
     vShine = (at.x + at.y) * 0.045;
@@ -80,6 +81,8 @@ const caseVertex = /* glsl */ `
     if (uBurst < 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`;
 
+/** Share of the picture kept below the price for buying and selling. */
+const FLOOR = 0.42;
 const cubeGeometry = (count: number) => {
   const cube = new BoxGeometry(1, 1, 1);
   const g = new InstancedBufferGeometry();
@@ -146,8 +149,8 @@ export class StageScene {
     this.unit = Math.max(6.5, n * 0.52) / (high - low);
 
     const random = seeded(data.cases + n);
-    this.sparks = Array.from({ length: light ? 70 : 170 }, () => ({ x: (random() - 0.5) * 9, y: random(), z: -2 - random() * 8, pace: 0.4 + random(), size: 0.04 + random() * 0.08 }));
-    const count = (n + this.good.length + this.bad.length) * 2 + data.lines.length + 4 + this.sparks.length;
+    this.sparks = Array.from({ length: light ? 24 : 60 }, () => ({ x: (random() - 0.5) * 9, y: random(), z: -2 - random() * 8, pace: 0.4 + random(), size: 0.025 + random() * 0.03 }));
+    const count = (n + this.good.length + this.bad.length) * 2 + n * 2 + data.lines.length + 4 + this.sparks.length;
     const geometry = cubeGeometry(count);
     const column = (name: string) => {
       const a = new InstancedBufferAttribute(new Float32Array(count * 3), 3);
@@ -220,7 +223,8 @@ export class StageScene {
       const right = clamp(at + reach * 0.3, reach - 0.6, n + 0.5);
       const left = right - reach;
       const [a, b] = tops(Math.floor(left), Math.ceil(at) + 1);
-      return [left, right, a, b];
+      // Room below the price for what was bought and sold in each candle.
+      return [left, right, a - (b - a) * FLOOR, b];
     };
     const { stop, target } = data.levels;
     const road = data.start;
@@ -304,6 +308,18 @@ export class StageScene {
         tide = tide * 0.45 + ((price - c.open) / typical) * 0.55;
       }
     });
+    // Buying and selling inside each candle, on the floor: the taller, the more price moved; the split is where it closed.
+    const floor = now("tide") * whole;
+    const [ground, roof] = [four("view")[2], four("view")[3]];
+    const most = Math.max(...candles.map((c) => c.high - c.low));
+    candles.forEach((c, i) => {
+      const range = c.high - c.low || 1e-6;
+      const tall = ((roof - ground) * FLOOR * 0.62 * (0.25 + (0.75 * range) / most) * soft(clamp(head - i))) / (1 + FLOOR);
+      const bought = clamp((c.close - c.low) / range, 0.04, 0.96);
+      const seen = floor > 0.02 && head > i ? floor * 0.95 : 0;
+      this.put(i, ground + (tall * bought) / 2, 0, 0.72, tall * bought, 0.5, TONES.up, 0, seen);
+      this.put(i, ground + tall * (bought + (1 - bought) / 2), 0, 0.72, tall * (1 - bought), 0.5, TONES.down, 0, seen);
+    });
     for (const [x1, p1, x2, p2] of data.lines) {
       const shown = clamp((head - x1) / Math.max(1, x2 - x1));
       const [ya, yb] = [this.y(p1), this.y(p2)];
@@ -350,7 +366,7 @@ export class StageScene {
     for (const s of this.sparks) {
       s.y = (s.y + delta * s.pace * this.tide * 1.3 + 1) % 1;
       const fade = Math.sin(s.y * Math.PI) * clamp(force * 1.6);
-      this.put(tip.x + s.x, tip.y + (s.y - 0.5) * 11, s.z, s.size, s.size * (1.5 + force * 9), s.size, tint, 0.2, flow > 0.05 ? fade * 0.55 : 0);
+      this.put(tip.x + s.x, tip.y + (s.y - 0.5) * 11, s.z, s.size, s.size * (1.5 + force * 9), s.size, tint, 0.2, flow > 0.05 ? fade * 0.35 : 0);
     }
     for (const c of Object.values(this.columns)) c.needsUpdate = true;
     this.cases.material.uniforms.uBurst.value = burst;
@@ -374,9 +390,15 @@ export class StageScene {
       }
     }
     const far = n - 1 + long;
-    this.pin(this.pins.target, far, this.y(data.levels.target), 0, clamp(levels * 2 - 0.6));
-    this.pin(this.pins.entry, far, this.y(data.levels.entry), 0, clamp(levels * 2 - 0.8));
-    this.pin(this.pins.stop, far, this.y(data.levels.stop), 0, clamp(levels * 2 - 1));
+    // Prices that lie close together would write over each other, so their names keep apart.
+    const names = (["target", "entry", "stop"] as const).map((name, i) => ({ el: this.pins[name], box: this.pin(this.pins[name], far, this.y(data.levels[name]), 0, clamp(levels * 2 - 0.6 - i * 0.2)) })).filter((x) => x.box !== null);
+    names.sort((a, b) => a.box![1] - b.box![1]);
+    const middle = names.findIndex((x) => x.el === this.pins.entry);
+    names.forEach(({ el, box }, i) => {
+      const gap = i === middle || middle < 0 ? 0 : box![1] - names[middle].box![1];
+      const tall = box![3] - box![1];
+      el.style.translate = Math.abs(gap) < tall && gap ? `0 ${(Math.sign(gap) * (tall - Math.abs(gap))).toFixed(1)}px` : "";
+    });
     const settled = clamp((burst - 0.8) * 6);
     const [side, foot] = [tower.x + tower.width / 2, tower.y - tower.height / 2];
     this.pin(this.pins.worked, side, foot + (data.worked / data.cases) * tower.height * 0.5, 0, settled, 1);

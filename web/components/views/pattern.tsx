@@ -6,6 +6,7 @@ import { LiveChart } from "@/components/chart/live-chart";
 import { Mdx } from "@/components/content/mdx";
 import { TrustBox } from "@/components/content/trust-box";
 import { pointsText } from "@/components/patterns/gauge";
+import "@/styles/big.css";
 import "@/components/patterns/page.css";
 import { Stage } from "@/components/patterns/stage";
 import type { Locale } from "@/lib/contracts";
@@ -85,6 +86,11 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
     failed: Math.round(star.cases * star.failed),
     chance: star.chance,
   };
+  // What price did on its way into the pattern, from the drawing itself.
+  const before = shape.candles.slice(from, shape.patternCandles[0]);
+  const moved = before.length ? before[before.length - 1].close - before[0].open : 0;
+  const usual = before.reduce((sum, c) => sum + c.high - c.low, 0) / Math.max(1, before.length);
+  const road = moved > usual * 1.5 ? "climb" : moved < -usual * 1.5 ? "fall" : "quiet";
   const other = Math.max(0, 1 - star.worked - star.failed);
   const apart = star.low > star.chance || star.high < star.chance;
   const cases = star.cases.toLocaleString("en-IN");
@@ -110,10 +116,11 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           <>
             <Crumb to={href(locale, "/academy/patterns")}>{w.back}</Crumb>
             <ViewTransition name={`pattern-${slug}`} share="morph" default="none">
-              <h1 className="stage-title" style={{ "--letters": Math.max(9, ...star.name.split(/[\s-]/).map((x) => x.length)) } as CSSProperties}>{star.name}</h1>
+              <h1 className="stage-title big" style={{ "--letters": Math.max(9, ...star.name.split(/[\s-]/).map((x) => x.length)) } as CSSProperties}>{star.name}</h1>
             </ViewTransition>
             <div className="stage-facts">
-              <p className="text-lg">{patternWhat[slug][locale]}</p>
+              <h2 className="ask-small">{w.ask.look}</h2>
+              <p className="text-xl font-semibold">{patternWhat[slug][locale]}</p>
               <Direction direction={star.direction} words={m} />
               <p className="num font-semibold">
                 <span className="text-gold">{pointsText(star, w)}</span>. {star.few ? p.tooFew : m.verdict[star.verdict as keyof typeof m.verdict]}
@@ -127,12 +134,13 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
         }
         chapters={[
           <div key="road">
-            <p className="display text-3xl md:text-4xl">{subtitle(doc.meta.title)}</p>
-            <Mdx source={intro} className="mt-4" />
+            <h2 className="chapter-name">{w.ask.who}</h2>
+            <h3 className="step-name mt-5">{w.road[road][0]}</h3>
+            <p className="mt-2 text-lg">{w.road[road][1]}</p>
+            <p className="mt-3 text-muted">{w.flow}</p>
           </div>,
-          ...[...steps].map(([i, x], n) => (
+          ...[...steps].map(([i, x]) => (
             <div key={i}>
-              {n === 0 && <h2 className="mb-2 text-lg text-room-2">{w.build}</h2>}
               <h3 className="chapter-name">{x.labels.map((l) => l.text).join(" + ")}</h3>
               {x.notes.map((note) => (
                 <p key={note} className="mt-3 text-lg">
@@ -162,8 +170,10 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
         ]}
         fork={
           <>
-            <h2 className="chapter-name">{w.forkTitle}</h2>
-            <p className="mt-3 text-lg">{w.forkText}</p>
+            <h2 className="chapter-name">{w.ask.fail}</h2>
+            <p className="mt-4 text-lg">{w.fails[star.direction]}</p>
+            <p className="num mt-3 text-lg font-semibold text-[var(--down-text)]">{fill(w.failRate, { failed: data.failed.toLocaleString("en-IN"), cases })}</p>
+            <h3 className="step-name fork-name mt-5">{w.forkTitle}</h3>
           </>
         }
         cases={
@@ -213,7 +223,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               <div className="shell proof-grid">
                 <div>
                   <p className="num text-lg font-semibold">{fill(x.of, { n: x.count.toLocaleString("en-IN") })}</p>
-                  <h2 className="mt-1">{x.title}</h2>
+                  <h2 className="big-3 mt-2">{x.title}</h2>
                   <p className="mt-6">{m.onTrade}</p>
                   <p className={`display num mt-1 text-5xl md:text-6xl ${x.c.moveAfterCosts < 0 ? "text-[var(--down-text)]" : "text-up"}`}>
                     {x.c.moveAfterCosts > 0 ? "+" : ""}
@@ -233,6 +243,10 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
             <Image src={`/pictures/patterns/${pictureName(slug, locale)}`} alt={pictureText(slug, star.name, locale)} width={1200} height={800} loading="lazy" unoptimized className="h-auto w-full" />
             <figcaption className="mt-3">{pictureText(slug, star.name, locale)} {p.model}</figcaption>
           </figure>
+        </div>
+        <div className="read-part">
+          <p className="part-title display">{subtitle(doc.meta.title)}</p>
+          <Mdx source={intro} />
         </div>
         {sections.map((s) => (
           <section key={s.id} className="read-part">
@@ -258,7 +272,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
         <span className="shell onward-in">
           <span className="text-lg font-semibold text-room-2">{w.nextUp}</span>
           <ViewTransition name={`pattern-${next.slug}`} share="morph" default="none">
-            <span className="display onward-name">{next.name}</span>
+            <span className="display big onward-name">{next.name}</span>
           </ViewTransition>
           <svg aria-hidden className="onward-shape">
             <use href={`/pattern-shapes.svg#${next.slug}`} />

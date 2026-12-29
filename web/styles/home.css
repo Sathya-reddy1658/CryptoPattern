@@ -1,54 +1,8 @@
 /* The home page from the live signals down. Each section is its own set piece, tied to the scroll.
    Without JavaScript, or with motion off, every one of them is a plain, complete page. */
 
-/* Poster headlines: narrow, heavy and very large. */
-.big {
-  font-size: clamp(3.5rem, 1.6rem + 8.4vw, 9.5rem);
-  font-weight: 900;
-  font-stretch: 66%;
-  line-height: 0.86;
-  letter-spacing: -0.022em;
-  word-spacing: 0.07em;
-  text-wrap: balance;
-}
-.big-slot {
-  display: block;
-  overflow: clip;
-  overflow-clip-margin: 0.06em;
-  padding-bottom: 0.22em;
-  margin-bottom: -0.18em;
-}
-.big-slot:nth-child(even) .big-line {
-  background: linear-gradient(100deg, var(--room), var(--room-2));
-  background-clip: text;
-  color: transparent;
-}
-.big-line {
-  display: block;
-  padding-bottom: 0.22em;
-  margin-bottom: -0.22em;
-}
-.big-3 {
-  font-size: clamp(2.7rem, 1.8rem + 3.6vw, 5.4rem);
-  font-weight: 900;
-  font-stretch: 70%;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  word-spacing: 0.07em;
-}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .big-line {
-      animation: big-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 24%;
-    }
-    .big-slot:nth-child(2) .big-line {
-      animation-range: entry 0% cover 30%;
-    }
-    .big-slot:nth-child(3) .big-line {
-      animation-range: entry 0% cover 34%;
-    }
     .wipe span {
       animation: wipe-rise linear both;
       animation-timeline: view();
@@ -84,12 +38,6 @@
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
     }
-  }
-}
-@keyframes big-rise {
-  from {
-    transform: translateY(78%) rotate(3deg);
-    transform-origin: 0 100%;
   }
 }
 @keyframes wipe-rise {

@@ -8,9 +8,223 @@
     radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent) 0 0 / 310px 270px,
     radial-gradient(1px 1px at 70% 60%, #cfc4ff, transparent) 0 0 / 190px 230px,
     radial-gradient(1px 1px at 40% 85%, #ffe2b0, transparent) 0 0 / 370px 410px,
-    radial-gradient(70rem 44rem at 85% -4rem, rgb(118 80 255 / 0.42), transparent 70%) no-repeat,
-    radial-gradient(56rem 44rem at 0% 46rem, rgb(80 60 220 / 0.26), transparent 70%) no-repeat,
-    linear-gradient(transparent 60rem, #0c0a20 90rem) no-repeat;
+    radial-gradient(70% 60rem at 50% 44rem, #2f1f7a, transparent 78%) no-repeat,
+    linear-gradient(#120b2c, #0a0718 80rem, #0c0a20) no-repeat;
+}
+
+/* The round wall. Its numbers are read by wall.ts, which stands the solid shapes in the frames. */
+.sphere {
+  padding-top: 6rem;
+}
+.sphere-title {
+  margin-inline: auto;
+  font-size: clamp(3.3rem, 1.6rem + 7vw, 8rem);
+}
+.sphere-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+.drum-wall {
+  --r: 50rem;
+  --w: 19.5rem;
+  --h: 14.5rem;
+  position: relative;
+  height: max(44rem, min(58rem, 100svh));
+  perspective: 1250px;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 9% 93%, transparent);
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+.drum-wall:active {
+  cursor: grabbing;
+}
+.drum {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--r));
+  will-change: transform;
+}
+.drum-card {
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  background: linear-gradient(160deg, rgb(120 92 255 / 0.2), rgb(120 92 255 / 0.04) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(195 179 255 / 0.42),
+    0 0 40px rgb(123 92 255 / 0.14);
+  backface-visibility: hidden;
+  transform: rotateY(calc(var(--at) * var(--slice) * -1)) rotateX(calc(var(--row) * 20deg)) translateZ(calc(var(--r) * -1));
+  transition: opacity 0.35s;
+}
+.drum-card:hover,
+.drum-card:focus-visible {
+  background: rgb(143 112 255 / 0.34);
+  box-shadow:
+    inset 0 0 0 2px var(--room-2),
+    0 0 60px rgb(123 92 255 / 0.6);
+}
+.drum-card .flat {
+  width: 86%;
+  height: calc(100% - 3.4rem);
+  margin: 0.6rem auto 0;
+}
+.drum-card > span {
+  position: absolute;
+  inset: auto 0 0;
+  padding-inline: 0.75rem;
+  overflow: hidden;
+  font-weight: 650;
+  line-height: 2.35rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drum-dim {
+  opacity: 0.16;
+}
+.drum-wall[data-out] .drum-card {
+  opacity: 0.1;
+}
+.pulled {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1rem;
+  width: min(80rem, 100% - 2.5rem);
+  margin-inline: auto;
+  padding-block: 2rem 1.5rem;
+  pointer-events: none;
+}
+.pulled > * {
+  pointer-events: auto;
+}
+.pulled-stage {
+  min-height: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.sphere-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 0;
+  text-align: center;
+}
+
+/* Six to begin with: one large, five waiting beside their names. */
+.first {
+  padding-block: clamp(5rem, 3rem + 7vw, 9rem);
+}
+.first .big {
+  max-width: 12ch;
+  font-size: clamp(3.3rem, 1.6rem + 5.4vw, 6.6rem);
+}
+.first-grid {
+  display: grid;
+  gap: 1.5rem 4rem;
+}
+.first-stage {
+  height: 15rem;
+  cursor: grab;
+  touch-action: pan-y;
+  background: radial-gradient(50% 34% at 50% 88%, rgb(140 112 255 / 0.5), transparent);
+}
+.first-item {
+  border-bottom: 1px solid rgb(195 179 255 / 0.28);
+}
+.first-item > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.75rem;
+  text-align: left;
+  color: #a99fd6;
+  transition: color 0.2s;
+}
+.first-item .big-3 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+.first-item[data-on] > button {
+  color: #fff;
+}
+.first-spot {
+  flex: none;
+  width: 5.5rem;
+  height: 3rem;
+}
+.first-item[data-on] .first-spot {
+  visibility: hidden;
+}
+.first-more {
+  display: none;
+  padding-bottom: 0.9rem;
+}
+.first-item[data-on] .first-more {
+  display: block;
+}
+.sky-title {
+  font-size: clamp(3.3rem, 1.6rem + 4.8vw, 6.2rem);
+}
+@media (min-width: 900px) {
+  .pulled {
+    grid-template: none / 1.5fr 1fr;
+    align-items: center;
+    gap: 3rem;
+  }
+  .pulled-stage {
+    height: 74%;
+  }
+  .first-grid {
+    grid-template: auto 1fr / 1.15fr 1fr;
+  }
+  .first-grid ol {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .first-stage {
+    height: 21rem;
+  }
+}
+@media (max-width: 767px) {
+  .drum-wall {
+    --r: 28rem;
+    --w: 11.4rem;
+    --h: 9.6rem;
+    height: 35rem;
+    perspective: 820px;
+  }
+  .sphere {
+    padding-top: 5.5rem;
+  }
+  .sphere-chips {
+    flex-wrap: nowrap;
+    justify-content: start;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sphere-chips .chip {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-item > button,
+  .drum-card {
+    transition: none;
+  }
 }
 .space-canvas {
   position: absolute;
@@ -44,16 +258,12 @@
 }
 .sky-head {
   position: absolute;
-  inset: 6.5rem 0 auto;
+  inset: 1rem 0 auto;
   z-index: 2;
   pointer-events: none;
 }
 .sky-head > * {
   pointer-events: auto;
-}
-.sky-head h1 {
-  max-width: 11ch;
-  pointer-events: none;
 }
 .sky-field {
   position: absolute;
@@ -82,7 +292,31 @@
   bottom: 0.4rem;
   color: var(--gold);
   font-size: 1.0625rem;
-  text-shadow: 0 0 8px var(--night), 0 0 3px var(--night);
+  padding: 0 0.5rem;
+  background: rgb(9 8 20 / 0.86);
+}
+.sky-side {
+  position: absolute;
+  right: max(1.25rem, calc(50vw - 39rem));
+  top: 2%;
+  z-index: 1;
+  margin-right: 14rem;
+  padding: 0.1rem 0.5rem;
+  background: var(--night);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--up);
+}
+@media (max-width: 899px) {
+  .sky-side {
+    left: 1.25rem;
+    right: auto;
+  }
+}
+.sky-worse {
+  top: auto;
+  bottom: 2%;
+  color: var(--down-text);
 }
 .sky-mark {
   position: absolute;
@@ -330,7 +564,6 @@
 @media (max-width: 899px) {
   .sky {
     height: auto;
-    padding-top: 6.25rem;
   }
   .sky-head {
     position: relative;
@@ -374,8 +607,6 @@
   padding-top: 2.5rem;
 }
 .tally-big {
-  font-size: clamp(4rem, 2rem + 10vw, 11rem);
-  line-height: 0.85;
   color: var(--gold);
 }
 @media (min-width: 900px) {

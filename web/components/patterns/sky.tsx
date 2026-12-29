@@ -9,7 +9,9 @@ import { useMotionAllowed } from "@/lib/ui/motion";
 import type { PatternCopy } from "@/lib/ui/pattern-copy";
 import type { PackedShape, Star } from "@/lib/ui/pattern-space";
 import { skyHeight } from "@/lib/ui/swarm";
+import { BigTitle } from "@/components/home/lower/big-title";
 import { Gauge, pointsText } from "./gauge";
+import { inWall, roomOf, ROWS, useWall, type Room } from "./wall";
 import type { Berth, SkyScene, Target } from "./sky-scene";
 
 export interface SkyWords extends PatternCopy {
@@ -30,6 +32,9 @@ export interface SkyWords extends PatternCopy {
   average: string;
   verdict: Record<string, string>;
 }
+/** Where a beginner starts: shapes that are easy to see. Not chosen for their results. */
+const FIRST = ["hammer", "bullish-engulfing", "double-bottom", "head-and-shoulders", "bull-flag", "ascending-triangle"];
+type Show = keyof PatternCopy["shows"];
 type Filter = "direction" | "kind" | "result";
 type Order = keyof PatternCopy["sorts"];
 
@@ -48,10 +53,11 @@ const Flat = ({ slug, className = "" }: { slug: string; className?: string }) =>
 );
 
 /**
- * All 45 patterns in one sky, each at its true height above or below chance. Scroll, and they fly down to the shelf.
+ * All 45 patterns around you: spin the wall and pull one out. Scroll, and the same shapes fly on: six to begin with,
+ * then each to its true height above or below chance, then to the shelf.
  * The server sends the whole thing as flat drawings and text; the 3D takes over their places once it is ready.
  */
-export function Sky({ stars, words: w, head }: { stars: Star[]; words: SkyWords; head: ReactNode }) {
+export function Sky({ stars, words: w, head, skyHead }: { stars: Star[]; words: SkyWords; head: ReactNode; skyHead: ReactNode }) {
   const best = useMemo(() => [...stars].sort((a, b) => b.worked - b.chance - (a.worked - a.chance)), [stars]);
   const [picked, setPicked] = useState(best[0]);
   const [text, setText] = useState("");
@@ -66,7 +72,22 @@ export function Sky({ stars, words: w, head }: { stars: Star[]; words: SkyWords;
     return list;
   }, [stars, query, on, order]);
   const two = pair.map((s) => stars.find((p) => p.slug === s)!);
-  const { root, canvas, live, rebuild, spin } = useSkyScene(stars, shown, pair, stars.indexOf(picked));
+  const [show, setShow] = useState<Show>("all");
+  const [out, setOut] = useState<Star | null>(null);
+  const six = useMemo(() => FIRST.map((slug) => stars.find((p) => p.slug === slug)!), [stars]);
+  const [first, setFirst] = useState(six[0]);
+  const fits = useCallback((p: Star) => show === "all" || p.kind === show || p.direction === show || (show === "first" && FIRST.includes(p.slug)), [show]);
+  const { root, canvas, live, rebuild, spin, wall, drum } = useSkyScene(stars, shown, pair, stars.indexOf(picked), fits, out, first);
+  const pull = (p: Star | null) => {
+    setOut(p);
+    if (!p) return;
+    wall.face(stars.indexOf(p));
+    rebuild(p.slug);
+  };
+  const along = (by: number) => {
+    const list = stars.filter(fits);
+    pull(list[(list.indexOf(out!) + by + list.length) % list.length]);
+  };
   const arena = useRef<HTMLElement>(null);
 
   const step = (by: number) => setPicked(best[(best.indexOf(picked) + by + best.length) % best.length]);
@@ -81,12 +102,139 @@ export function Sky({ stars, words: w, head }: { stars: Star[]; words: SkyWords;
   return (
     <div ref={root} className="space" data-live={live || undefined}>
       <canvas ref={canvas} aria-hidden className="space-canvas" />
-      <section className="sky">
-        <div className="shell sky-head">{head}</div>
+      <section className="sphere">
+        <div className="shell text-center">
+          {head}
+          <div role="group" aria-label={w.filters} className="sphere-chips">
+            {(Object.keys(w.shows) as Show[]).map((x) => (
+              <button
+                key={x}
+                type="button"
+                className="chip"
+                aria-pressed={show === x}
+                onClick={() => {
+                  setShow(x);
+                  setOut(null);
+                }}
+              >
+                {w.shows[x]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="drum-wall" data-wall data-out={out ? true : undefined} style={{ "--slice": `${360 / Math.ceil(stars.length / ROWS)}deg` } as CSSProperties} onPointerDown={wall.down} onPointerMove={wall.move} onPointerUp={wall.up} onPointerCancel={wall.up} onPointerLeave={wall.up}>
+          <div ref={drum} className="drum">
+            {stars.map((p, i) => (
+              <a
+                key={p.slug}
+                href={p.href}
+                draggable={false}
+                className={`drum-card ${fits(p) ? "" : "drum-dim"}`}
+                style={{ "--at": Math.floor(i / ROWS) + (i % ROWS === 1 ? 0.5 : 0), "--row": (i % ROWS) - 1 } as CSSProperties}
+                onFocus={(e) => e.currentTarget.matches(":focus-visible") && wall.face(i)}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                  e.preventDefault();
+                  if (!wall.dragged(e)) pull(p);
+                }}
+              >
+                <Flat slug={p.slug} />
+                <span>{p.name}</span>
+              </a>
+            ))}
+          </div>
+          {out && (
+            <div className="pulled" onPointerDown={(e) => e.stopPropagation()}>
+              <div data-hold={out.slug} className="pulled-stage" onPointerDown={spin} onPointerMove={spin}>
+                <Flat slug={out.slug} />
+              </div>
+              <div>
+                <div aria-live="polite">
+                  <p className="display big-3">{out.name}</p>
+                  <p className="mt-3 text-lg font-semibold md:text-xl">{out.what}</p>
+                  <p className="num mt-2 text-muted max-md:hidden">
+                    {fill(w.rate, { worked: percent(out.worked, 1), cases: out.cases.toLocaleString("en-IN"), chance: percent(out.chance, 1) })} {w.verdict[out.verdict]}
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-6">
+                  <Link href={out.href} className="btn btn-solid">
+                    {w.open}
+                  </Link>
+                  <button type="button" className="chip" aria-label={w.before} onClick={() => along(-1)}>
+                    ←
+                  </button>
+                  <button type="button" className="chip" aria-label={w.after} onClick={() => along(1)}>
+                    →
+                  </button>
+                  <button type="button" className="min-h-11 px-2 font-semibold text-room-2 underline underline-offset-4" onClick={() => setOut(null)}>
+                    {w.putBack}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="sphere-hint">
+          <button type="button" className="chip" aria-label={w.turnLeft} onClick={() => wall.nudge(1)}>
+            ←
+          </button>
+          <p>{w.spinHint}</p>
+          <button type="button" className="chip" aria-label={w.turnRight} onClick={() => wall.nudge(-1)}>
+            →
+          </button>
+        </div>
+      </section>
+
+      <section aria-labelledby="first-title" className="first shell">
+        <div className="first-grid">
+          <div className="first-head">
+            <BigTitle id="first-title" text={w.firstTitle} />
+            <p className="lead mt-5 max-w-[44ch]">{w.firstText}</p>
+          </div>
+          <div data-first-stage className="first-stage" onPointerDown={spin} onPointerMove={spin} data-arena-of={first.slug}>
+            <Flat slug={first.slug} />
+          </div>
+          <ol>
+            {six.map((p) => (
+              <li key={p.slug} data-on={first === p || undefined} className="first-item">
+                <button
+                  type="button"
+                  aria-expanded={first === p}
+                  onClick={() => {
+                    setFirst(p);
+                    rebuild(p.slug);
+                  }}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "mouse" || first === p) return;
+                    setFirst(p);
+                    rebuild(p.slug);
+                  }}
+                >
+                  <span className="display big-3">{p.name}</span>
+                  <span data-first={p.slug} className="first-spot">
+                    <Flat slug={p.slug} />
+                  </span>
+                </button>
+                <div className="first-more">
+                  <p className="text-lg">{p.what}</p>
+                  <Link href={p.href} className="link inline-flex min-h-11 items-center font-semibold">
+                    {w.open}
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="sky" aria-labelledby="line-title">
+        <div className="shell sky-head">{skyHead}</div>
         <div aria-hidden className="sky-field">
           <span className="sky-line" style={{ top: `${skyHeight(0)}%` }}>
-            <b>{w.chance}</b>
+            <b>{w.lineName}</b>
           </span>
+          <span className="sky-side">{w.better}</span>
+          <span className="sky-side sky-worse">{w.worse}</span>
           {[20, 10, -10].map((n) => (
             <span key={n} className="sky-mark num" style={{ top: `${skyHeight(n)}%` }}>
               {n > 0 ? "+" : "−"}
@@ -122,6 +270,7 @@ export function Sky({ stars, words: w, head }: { stars: Star[]; words: SkyWords;
           <div className="readout" role="group" aria-label={picked.name}>
             <div aria-live="polite">
               <p className="display text-xl md:text-4xl">{picked.name}</p>
+              <p className="mt-1 max-md:text-[0.9375rem] max-md:leading-snug">{picked.what}</p>
               <p className="num mt-0.5 font-semibold md:mt-1.5" style={{ color: picked.worked > picked.chance ? "var(--up)" : "var(--down-text)" }}>
                 {pointsText(picked, w)}
               </p>
@@ -198,7 +347,7 @@ export function Sky({ stars, words: w, head }: { stars: Star[]; words: SkyWords;
           </section>
         )}
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-12">
-          <h2 className="part-title">{w.shelf}</h2>
+          <h2 className="big-3">{w.shelf}</h2>
           <div role="group" aria-label={w.sort} className="flex flex-wrap items-center gap-1.5">
             {(Object.keys(w.sorts) as Order[]).map((o) => (
               <button key={o} type="button" className="chip" aria-pressed={order === o} onClick={() => setOrder(o)}>
@@ -220,13 +369,11 @@ export function Sky({ stars, words: w, head }: { stars: Star[]; words: SkyWords;
                 <ViewTransition name={`pattern-${p.slug}`} share="morph" default="none">
                   <span className="display berth-name">{p.name}</span>
                 </ViewTransition>
+                <span className="mt-2 block text-base leading-snug">{p.what}</span>
                 <Gauge p={p} className="mt-3" />
                 <span className="num mt-2 block text-base font-semibold leading-snug">{p.few ? <span className="text-muted">{w.few}</span> : pointsText(p, w)}</span>
                 <span className="num block text-base leading-snug text-muted">
-                  {percent(p.worked, 1)} {w.worked}, {percent(p.chance, 1)} {w.byChance}
-                </span>
-                <span className="num block text-base leading-snug text-muted">
-                  {fill(w.cases, { n: p.cases.toLocaleString("en-IN") })}
+                  {percent(p.worked, 1)} {w.worked}, {percent(p.chance, 1)} {w.byChance}, {fill(w.cases, { n: p.cases.toLocaleString("en-IN") })}
                 </span>
               </Link>
               <button type="button" aria-pressed={pair.includes(p.slug)} aria-label={`${w.compareAdd}: ${p.name}`} onClick={() => toggle(p.slug)} className="berth-pick">
@@ -285,13 +432,14 @@ function Versus({ two, w }: { two: Star[]; w: SkyWords }) {
 }
 
 /** Reads where the page has put every star, card and arena place, and flies the shapes there. */
-function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: number) {
+function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: number, wanted45: (p: Star) => boolean, out: Star | null, first: Star) {
   const device = useDevice();
   const moving = useMotionAllowed();
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<SkyScene | null>(null);
-  const berths = useRef<{ stars: Berth[]; shelf: Map<string, Berth>; arena: Map<string, Berth>; skyEnd: number; tall: number }>({ stars: [], shelf: new Map(), arena: new Map(), skyEnd: 0, tall: 0 });
+  const berths = useRef<{ stars: Berth[]; shelf: Map<string, Berth>; arena: Map<string, Berth>; hold: Map<string, Berth>; first: Map<string, Berth>; stage: Berth | null; room: Room | null; firstEnd: number; skyEnd: number; tall: number }>({ stars: [], shelf: new Map(), arena: new Map(), hold: new Map(), first: new Map(), stage: null, room: null, firstEnd: 0, skyEnd: 0, tall: 0 });
+  const { wall, drum, state } = useWall(root, stars.length);
   const fits = useRef(new Set<string>());
   const [live, setLive] = useState(false);
   const wanted = Boolean(device?.webgl) && moving;
@@ -299,6 +447,7 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
   useEffect(() => {
     lead.current = chosen;
   }, [chosen]);
+  const now = useRef({ wanted45, out, first });
 
   const measure = useCallback(() => {
     const el = root.current;
@@ -309,13 +458,14 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
       return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, w: r.width, h: r.height };
     };
     const map = (name: string) => new Map([...el.querySelectorAll<HTMLElement>(`[data-${name}]`)].map((n) => [n.dataset[name]!, spot(n)]));
-    berths.current = { stars: [...el.querySelectorAll("[data-star]")].map(spot), shelf: map("berth"), arena: map("arena"), skyEnd: el.querySelector(".sky")!.getBoundingClientRect().bottom - base.top, tall: base.height };
+    berths.current = { stars: [...el.querySelectorAll("[data-star]")].map(spot), shelf: map("berth"), arena: map("arena"), hold: map("hold"), first: map("first"), stage: spot(el.querySelector("[data-first-stage]")!), room: roomOf(el, spot), firstEnd: el.querySelector(".first")!.getBoundingClientRect().bottom - base.top, skyEnd: el.querySelector(".sky")!.getBoundingClientRect().bottom - base.top, tall: base.height };
   }, []);
 
   useLayout(() => {
     fits.current = new Set(shown.map((p) => p.slug));
+    now.current = { wanted45, out, first };
     measure();
-  }, [shown, pair, measure]);
+  }, [shown, pair, wanted45, out, first, measure]);
 
   useEffect(() => {
     const [el, host] = [canvas.current, root.current];
@@ -344,15 +494,25 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
         const tall = window.innerHeight;
         stars.forEach((s, i) => {
           const t = targets[i];
+          t.wall = null;
+          const { out, first, wanted45 } = now.current;
+          const room = b.room;
+          if (room && top + tall * 0.45 < room.bottom) {
+            const held = b.hold.get(s.slug);
+            if (held) return void Object.assign(t, held, { z: 60, seen: 1, turn: 0.35, big: false });
+            return void inWall(t, i, room, state.current, mine.view(top, b.tall), wanted45(s) ? (out ? 0.012 : 1) : 0.02);
+          }
+          const spot = b.first.get(s.slug);
+          if (spot && top + tall * 0.4 < b.firstEnd) return void Object.assign(t, first === s ? b.stage! : spot, { z: 0, seen: first === s ? 1 : 0.7, turn: 0.35, big: false });
           const ring = b.arena.get(s.slug);
           const berth = b.shelf.get(s.slug);
           if (ring) return void Object.assign(t, ring, { z: 0, seen: 1, turn: 0.6, big: false });
           if (berth && (berth.y - berth.h * 0.3 < top + tall || top > b.skyEnd)) return void Object.assign(t, berth, { z: 0, seen: s.few ? 0.55 : 1, turn: 0.75, big: false });
           const star = b.stars[i];
-          if (star && top < b.skyEnd - tall * 0.1) return void Object.assign(t, star, { z: 0, seen: fits.current.has(s.slug) ? (s.few ? 0.42 : 1) : 0.09, turn: 0.9, big: true });
+          if (star && top < b.skyEnd - tall * 0.1) return void Object.assign(t, star, { z: 0, seen: fits.current.has(s.slug) ? (s.few ? 0.42 : 1) : 0.09, turn: 0.3, big: true });
           // Not asked for: it waits far behind the shelf.
           const a = i * 2.4;
-          Object.assign(t, { x: w / 2 + Math.cos(a) * w * 0.75, y: top + tall / 2 + Math.sin(a) * tall * 0.75, w: 130, h: 80, z: -1300, seen: 0.13, turn: 0.2, big: false });
+          Object.assign(t, { x: w / 2 + Math.cos(a) * w * 0.75, y: top + tall / 2 + Math.sin(a) * tall * 0.75, w: 130, h: 80, z: -1300, seen: 0, turn: 0.2, big: false });
         });
       };
       let last = 0;
@@ -365,6 +525,14 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
         const delta = Math.min(0.05, (now - (last || now)) / 1000);
         last = now;
         const top = -(lastTop = host.getBoundingClientRect().top);
+        const room = berths.current.room;
+        const inside = room && top + window.innerHeight * 0.45 < room.bottom ? 1 : 0;
+        mine.look(inside, ready ? delta : 0);
+        if (room && top < room.bottom) {
+          const { far, y } = mine.view(top, berths.current.tall);
+          room.el.style.perspective = `${far.toFixed(1)}px`;
+          room.el.style.perspectiveOrigin = `50% ${(y - room.top).toFixed(1)}px`;
+        }
         aim(top);
         mine.chosen = lead.current;
         if (!ready) mine.start(targets);
@@ -409,12 +577,12 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
       world.current = null;
       setLive(false);
     };
-  }, [wanted, device, stars, measure]);
+  }, [wanted, device, stars, measure, state]);
 
   const rebuild = useCallback((slug: string) => world.current?.rebuild(stars.findIndex((s) => s.slug === slug)), [stars]);
   const grab = useRef<{ x: number; slug: string } | null>(null);
   const spin = (e: PointerEvent<HTMLElement>) => {
-    const slug = e.currentTarget.dataset.arena!;
+    const slug = (e.currentTarget.dataset.arena ?? e.currentTarget.dataset.hold ?? e.currentTarget.dataset.arenaOf)!;
     if (e.type === "pointerdown") {
       grab.current = { x: e.clientX, slug };
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -426,5 +594,5 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
       grab.current.x = e.clientX;
     }
   };
-  return { root, canvas, live, rebuild, spin };
+  return { root, canvas, live, rebuild, spin, wall, drum };
 }

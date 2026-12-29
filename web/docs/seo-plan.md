@@ -10,6 +10,41 @@ Written 29 December 2026. Judgements are marked as judgements. Nothing here is a
 - Until then, most visitors will come from Instagram and YouTube.
 - We have **no search volumes for India and no Indian ranking data**. Every phrase below is a guess until the owner checks it.
 
+## Where we stand (updated 29 December 2026)
+
+| Topic | State |
+|---|---|
+| One main search phrase per page, in both languages | Done for 176 pages: `docs/search-map.md`. Phrases are not backed by search numbers yet |
+| Search titles | 43 English and 41 Hinglish pages whose headline is a hook ("Five altcoins, one bet") now give search engines a title that says what the page is about. The headline on the page and in link previews stays |
+| Guard for redesigns | `npm run seo:guard -- <branch>` compares any branch with a baseline and lists what each page lost |
+| Technical check | `npm run seo:check` |
+| Reviewed lessons | None. All stay out of Google until the owner has read them |
+
+### Waiting for the owner
+
+1. The Keyword Planner file (steps below). It replaces our guesses.
+2. Reading and approving the first pages. About 25 per language is enough to launch.
+3. Name, address and contact in `config/owner.ts`, and a lawyer's yes to privacy, terms and contact.
+4. Should there be a guide "Is crypto trading legal in India"? It is the only gap with reported demand. It needs a lawyer.
+5. A CA's name on the tax pages.
+
+### The first 30 days after launch
+
+| When | What | Who |
+|---|---|---|
+| Day 1 | Run `npm run seo:check -- --as-is`. Open the site on a phone. Send one link in WhatsApp and look at the preview | Owner with Claude |
+| Day 1 | Add the site to Google Search Console and Bing Webmaster Tools, send in the sitemap. Needs the owner's accounts | Owner |
+| Day 1 | Test one lesson, one pattern and the homepage in Google's Rich Results Test | Owner |
+| Day 2 | Use "Request indexing" for ten pages: homepage, academy, the study, how to use, fake signal groups, liquidation, fair value gaps, hanging man, paper trading, tools | Owner |
+| Days 3 to 7 | Check that those ten are indexed. If a page says "Crawled, not indexed", make the page better before adding new ones | Owner with Claude |
+| Every week | Note which searches show us, and which page appears. Compare with `search-map.md`. Two pages for one search: make one clearer | Claude, from an export |
+| Every week | Publish two Reels and one video, each leading to one page | Owner |
+| Day 14 | Look at the loading speed report of real visitors, if there is enough data | Owner with Claude |
+| Day 21 | Wave 2, only if wave 1 is being indexed | Owner approves pages |
+| Day 30 | Pages shown often but rarely opened: improve title and description. Pages never shown: leave them for now, 30 days is too short | Claude |
+
+**Do not** judge the site by its rankings after 30 days. What counts then: are the pages indexed, and do the right pages appear for the right searches?
+
 ## What we launch with
 
 Per language: 45 patterns, 65 glossary terms, 32 free course lessons, 16 guides, 3 scam-safety pages, and How to use, About, FAQ and Risk. That is 166 pages in English and 166 in Hinglish. All are `draft` until the owner reviews them, and drafts are hidden from Google.

@@ -1,57 +1,93 @@
-/* The trading screen. Colours, type and shapes come from styles/globals.css; this file only lays them out. */
+/* The trading desk. Type and brand colours come from styles/globals.css; this file lays the desk out.
+   One accent (gold) for what is chosen or can be pressed. Green and red only for direction and result. */
 @layer components {
   .text-down-soft {
     color: var(--down-text);
   }
+  .paper-room {
+    --s0: #07080c;
+    --s1: #0d0f15;
+    --s2: #161922;
+    --s3: #1f232e;
+    --line: rgb(255 255 255 / 0.1);
+    --top: 4.3125rem;
+    position: relative;
+    background: var(--s0);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
   .paper-shell {
-    padding: 4.75rem 0 3rem;
+    padding-top: var(--top);
   }
   .paper-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    scroll-margin-top: 4.5rem;
-    gap: 1px;
+    scroll-margin-top: var(--top);
   }
+  .paper-grid fieldset {
+    min-width: 0;
+  }
+
+  /* ---------- Market bar ---------- */
   .paper-head {
     display: flex;
-    flex-wrap: wrap;
+    min-height: 3.5rem;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding: 0.5rem 1rem;
+    gap: 0.25rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--s1);
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
   }
-  .paper-notes {
-    display: grid;
+  .paper-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .paper-title h1 {
+    font-size: 1.0625rem;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .paper-virtual {
+    border: 1px solid color-mix(in oklab, var(--gold) 60%, transparent);
+    color: var(--gold);
+    padding: 0.1rem 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .paper-pick {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
     gap: 0.5rem;
+    white-space: nowrap;
   }
-  .paper-notes:empty {
-    display: none;
+  .paper-pick b,
+  .paper-coin-name {
+    font-size: 1.25rem;
+    line-height: 1;
   }
-  .paper-note {
-    border-left: 3px solid var(--gold);
-    background: var(--night-3);
-    padding: 0.75rem 1rem;
-  }
-  .paper-panel {
+  .paper-now {
     display: flex;
-    min-height: 0;
-    flex-direction: column;
-    background: var(--night-2);
+    align-items: baseline;
+    gap: 0.75rem;
+    white-space: nowrap;
   }
-  .paper-main {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    background: var(--night);
+  .paper-big {
+    font-size: 1.375rem;
+    font-weight: 750;
+    line-height: 1;
   }
-  .paper-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 1rem;
-    padding: 0.5rem 1rem;
+  .paper-day {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
   }
-  /* The big price changes many times a second, so only its colour moves. */
+  /* Prices change many times a second, so only their colour moves. */
   .paper-tick-up {
     animation: paper-up 0.9s ease-out;
   }
@@ -68,67 +104,347 @@
       color: var(--down);
     }
   }
-  .paper-pick {
-    display: flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.5rem;
-  }
   .paper-live {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
-    font-size: 0.9375rem;
-    font-weight: 650;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 600;
     color: var(--gold);
   }
   .paper-live i {
-    width: 0.625rem;
-    height: 0.625rem;
+    width: 0.5rem;
+    height: 0.5rem;
     border-radius: 50%;
     background: currentColor;
   }
   .paper-live[data-status="live"] {
-    color: var(--up);
+    color: var(--muted);
   }
-  .paper-tools {
+  .paper-live[data-status="live"] i {
+    background: var(--up);
+  }
+  .paper-figures {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    border-block: 1px solid var(--rule);
+    gap: 1.5rem;
+    margin-left: auto;
   }
+  .paper-figure dt {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .paper-figure dd {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .paper-figure small {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  /* ---------- Controls ---------- */
   .paper-tool {
-    display: flex;
+    display: inline-flex;
     min-width: 2.75rem;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.65rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .paper-tool:hover {
+    background: rgb(255 255 255 / 0.07);
+  }
+  .paper-tool[aria-pressed="true"] {
+    box-shadow: inset 0 -2px 0 var(--gold);
+    color: var(--gold);
+  }
+  .paper-room :focus-visible {
+    outline-offset: -2px;
+  }
+  .paper-accent,
+  .paper-quiet {
+    display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
     justify-content: center;
-    padding-inline: 0.7rem;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem;
     font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
   }
-  .paper-tool:hover {
-    background: rgb(255 255 255 / 0.08);
+  .paper-accent {
+    background: var(--gold);
+    color: #1d1000;
   }
-  .paper-tool[aria-pressed="true"] {
-    box-shadow: inset 0 -3px 0 var(--room-2);
-    color: var(--room-2);
+  .paper-accent:hover {
+    filter: brightness(1.1);
   }
-  .paper-studies {
+  .paper-accent:focus-visible {
+    outline-color: var(--fg);
+    outline-offset: 2px;
+  }
+  .paper-quiet {
+    background: var(--s2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  }
+  .paper-quiet:hover:not(:disabled) {
+    background: var(--s3);
+  }
+  .paper-quiet:disabled {
+    color: var(--muted);
+  }
+  .paper-end {
+    color: var(--down-text);
+    box-shadow: inset 0 0 0 1px rgb(255 74 104 / 0.55);
+  }
+  /* A row of choices, one of them taken. */
+  .paper-seg {
+    display: flex;
+    background: var(--s0);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .paper-seg button {
+    display: flex;
+    min-width: 0;
+    min-height: 2.5rem;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .paper-seg small {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .paper-seg button:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.06);
+  }
+  .paper-seg button[aria-pressed="true"] {
+    background: var(--s3);
+    box-shadow: inset 0 -2px 0 var(--gold);
+    color: var(--gold);
+  }
+  .paper-select,
+  .paper-input {
+    min-height: 2.75rem;
+    min-width: 0;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: var(--s0);
+    padding: 0.25rem 0.75rem;
+    font-weight: 600;
+  }
+  .paper-input {
+    width: 100%;
+  }
+  .paper-help {
     position: relative;
+    display: inline-grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    vertical-align: middle;
   }
-  .paper-studies > div {
+  /* Small to the eye, large enough for a finger. */
+  .paper-help::before {
+    content: "";
     position: absolute;
-    right: 0;
-    z-index: 5;
-    width: max-content;
-    background: var(--night-3);
-    box-shadow: 0 0 0 1px var(--rule), 0 20px 50px rgb(0 0 0 / 0.6);
+    inset: -0.65rem;
+  }
+  .paper-help i {
+    display: grid;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    place-items: center;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px currentColor;
+    font-size: 0.8125rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .paper-help:hover i {
+    color: var(--gold);
+  }
+  .paper-pop {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: #1a1d27;
+    color: var(--fg);
+    padding: 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    white-space: normal;
+    text-align: left;
+    opacity: 0;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.6);
+  }
+  .paper-pop[data-placed] {
+    opacity: 1;
+  }
+  .paper-menu {
+    display: grid;
+    min-width: 15rem;
+    padding-block: 0.25rem;
+  }
+  .paper-menu > * {
+    min-height: 2.75rem;
+    align-content: center;
+    padding: 0.25rem 1rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  .paper-menu > *:hover {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  /* ---------- Messages ---------- */
+  .paper-notes {
+    display: grid;
+  }
+  .paper-notes:empty {
+    display: none;
+  }
+  .paper-note,
+  .paper-offer {
+    border-bottom: 1px solid var(--line);
+    border-left: 3px solid var(--gold);
+    background: var(--s2);
+    padding: 0.5rem 1rem;
+  }
+  .paper-offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+  }
+  .paper-info {
+    border-left: 3px solid var(--gold);
+    background: var(--s2);
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* ---------- Panels ---------- */
+  .paper-panel,
+  .paper-main,
+  .paper-desk {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    background: var(--s1);
+  }
+  .paper-main {
+    background: var(--s0);
+  }
+  .paper-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  }
+  .paper-split {
+    position: absolute;
+    z-index: 8;
+    touch-action: none;
+  }
+  .paper-split::after {
+    content: "";
+    position: absolute;
+    background: var(--gold);
+    opacity: 0;
+  }
+  .paper-split:is(:hover, :active, :focus-visible)::after {
+    opacity: 1;
+  }
+  .paper-split[data-panel="coins"],
+  .paper-split[data-panel="ticket"] {
+    inset-block: 0;
+    width: 0.625rem;
+    cursor: col-resize;
+  }
+  .paper-split[data-panel="coins"] {
+    right: -0.3125rem;
+  }
+  .paper-split[data-panel="ticket"] {
+    left: -0.3125rem;
+  }
+  .paper-split[data-panel="desk"] {
+    inset-inline: 0;
+    top: -0.3125rem;
+    height: 0.625rem;
+    cursor: row-resize;
+  }
+  .paper-split:not([data-panel="desk"])::after {
+    inset: 0 auto 0 0.25rem;
+    width: 2px;
+  }
+  .paper-split[data-panel="desk"]::after {
+    inset: 0.25rem 0 auto;
+    height: 2px;
+  }
+
+  /* ---------- Coins ---------- */
+  .paper-coin {
+    display: flex;
+    width: 100%;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.875rem;
+    text-align: left;
+  }
+  .paper-coin:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+  .paper-coin[aria-current] {
+    background: var(--s2);
+    box-shadow: inset 2px 0 0 var(--gold);
+  }
+  .paper-blank {
+    display: inline-block;
+    width: 4rem;
+    height: 0.75rem;
+    background: var(--s3);
+  }
+
+  /* ---------- Chart ---------- */
+  .paper-tools {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    background: var(--s1);
   }
   .paper-stage {
     position: relative;
     flex: 1;
     min-height: 0;
+  }
+  .paper-source {
+    padding: 0.2rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
   }
   .paper-chart {
     position: relative;
@@ -140,10 +456,6 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  .paper-chart:focus-visible {
-    outline-offset: -3px;
-  }
-
   /* The name on a line. It is what a finger takes hold of. */
   .paper-chip {
     --tone: var(--fg);
@@ -168,26 +480,28 @@
     --tone: var(--gold);
   }
   .paper-chip[data-tone="wipe"] {
-    --tone: #c77dff;
+    --tone: var(--muted);
   }
   .paper-chip-grab {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 1.75rem;
+    border: 1px solid var(--tone);
+    border-left-width: 4px;
+    background: var(--s1);
     padding: 0 0.6rem;
-    background: var(--tone);
-    color: #0a0508;
     font-weight: 600;
     touch-action: none;
+  }
+  .paper-chip-grab b {
+    color: color-mix(in oklab, var(--tone) 75%, white);
   }
   .paper-chip:not([data-fixed]) .paper-chip-grab {
     cursor: ns-resize;
   }
-  .paper-chip[data-fixed] .paper-chip-grab {
-    background: var(--night-3);
-    color: var(--fg);
-    box-shadow: inset 0 0 0 1px var(--tone);
+  .paper-chip:not([data-fixed]) .paper-chip-grab:hover {
+    background: var(--s3);
   }
   .paper-chip[data-beyond="below"] .paper-chip-grab::after {
     content: "↓" / "";
@@ -198,13 +512,14 @@
   .paper-grip {
     width: 0.5rem;
     height: 0.75rem;
-    background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 5px);
+    background: repeating-linear-gradient(var(--tone) 0 2px, transparent 2px 5px);
   }
   .paper-chip button {
     width: 1.75rem;
     height: 1.75rem;
-    background: var(--night-3);
-    box-shadow: inset 0 0 0 1px var(--tone);
+    border: 1px solid var(--tone);
+    border-left: 0;
+    background: var(--s1);
     font-size: 1.125rem;
   }
   @media (pointer: coarse) {
@@ -217,31 +532,106 @@
     }
   }
 
-  .paper-coin {
+  /* ---------- Order panel ---------- */
+  .paper-mode {
     display: flex;
-    width: 100%;
-    min-height: 3.5rem;
     align-items: center;
     justify-content: space-between;
-    padding: 0.25rem 1rem;
-    text-align: left;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    padding: 0.375rem 1rem;
   }
-  .paper-coin:hover {
-    background: rgb(255 255 255 / 0.06);
+  .paper-mode h2 {
+    font-size: 1rem;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    line-height: 1.2;
   }
-  .paper-coin[aria-current] {
-    background: color-mix(in oklab, var(--room) 22%, var(--night-2));
-    box-shadow: inset 3px 0 0 var(--room-2);
+  .paper-mode .paper-seg button {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
   }
-
+  .paper-simple,
+  .paper-full {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    padding: 0 1rem;
+  }
+  .paper-full {
+    gap: 1rem;
+    padding-top: 0.875rem;
+  }
+  .paper-q {
+    padding-block: 0.75rem;
+  }
+  .paper-q + .paper-q,
+  .paper-sums {
+    border-top: 1px solid var(--line);
+  }
+  .paper-q legend {
+    display: flex;
+    float: left;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+  .paper-q legend + * {
+    clear: both;
+  }
+  .paper-q legend > i {
+    display: grid;
+    width: 1.375rem;
+    height: 1.375rem;
+    flex-shrink: 0;
+    place-items: center;
+    background: var(--s3);
+    font-size: 0.8125rem;
+    font-style: normal;
+    font-weight: 700;
+  }
   .paper-side {
     display: grid;
     align-content: center;
-    gap: 0.35rem;
-    min-height: 4.25rem;
-    padding: 0.5rem 0.75rem;
+    gap: 0.2rem;
+    min-height: 4rem;
+    background: var(--s2);
+    padding: 0.4rem 0.75rem;
     text-align: left;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  }
+  .paper-side[data-slim] {
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+  .paper-side b {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+  }
+  .paper-side small,
+  .paper-go small {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .paper-side span {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .paper-side[data-side="long"] svg {
+    color: var(--up);
+  }
+  .paper-side[data-side="short"] svg {
+    color: var(--down);
+  }
+  .paper-side:hover:not(:disabled) {
+    background: var(--s3);
   }
   .paper-side[data-side="long"][aria-pressed="true"],
   .paper-go[data-side="long"] {
@@ -255,193 +645,491 @@
     color: #21000a;
     box-shadow: none;
   }
-  .paper-go {
-    width: 100%;
-    min-height: 3.25rem;
-    padding: 0.5rem 1rem;
+  .paper-side[aria-pressed="true"] svg {
+    color: inherit !important;
+  }
+  .paper-price,
+  .paper-box {
+    --tone: rgb(255 255 255 / 0.3);
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-left: 3px solid var(--tone);
+    background: var(--s0);
+    padding: 0.2rem 0.75rem;
+  }
+  .paper-price input {
+    min-width: 0;
+    flex: 1;
+    background: transparent;
     font-size: 1.0625rem;
-    font-weight: 750;
-    transition: filter 0.15s, transform 0.1s;
-  }
-  .paper-go:hover:not(:disabled) {
-    filter: brightness(1.12);
-  }
-  .paper-go:active:not(:disabled) {
-    transform: translateY(2px);
-  }
-  .paper-go:disabled {
-    background: var(--night-3);
-    color: var(--muted);
-    box-shadow: inset 0 0 0 1px var(--rule);
-  }
-  .paper-risk {
-    min-height: 2.75rem;
-    padding-inline: 0.9rem;
-    background: var(--gold);
-    color: #1d1000;
-    font-weight: 700;
-  }
-  .paper-add {
-    min-height: 2.75rem;
-    border: 1px dashed color-mix(in oklab, var(--tone, var(--up)) 70%, transparent);
-    padding-inline: 0.9rem;
     font-weight: 650;
-    text-align: left;
-  }
-  .paper-add[data-tone="down"],
-  .paper-box[data-tone="down"] {
-    --tone: var(--down);
-  }
-  .paper-box[data-tone="up"] {
-    --tone: var(--up);
+    outline: none;
   }
   .paper-box {
-    --tone: var(--gold);
-    display: flex;
-    align-items: center;
-    border: 1px solid rgb(255 214 160 / 0.28);
-    border-left: 3px solid var(--tone);
-    background: var(--night);
-    padding: 0.4rem 0 0.4rem 0.75rem;
+    padding: 0.25rem 0 0.25rem 0.75rem;
   }
+  .paper-price[data-tone="down"],
+  .paper-box[data-tone="down"],
+  .paper-add[data-tone="down"] {
+    --tone: var(--down);
+  }
+  .paper-box[data-tone="up"],
+  .paper-add[data-tone="up"] {
+    --tone: var(--up);
+  }
+  .paper-price:focus-within,
   .paper-box:focus-within {
     outline: 2px solid var(--gold);
-    outline-offset: 2px;
+  }
+  .paper-hint {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .paper-sums {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+  .paper-sums > p:not(.paper-hint, .paper-info, [role]) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-weight: 600;
+  }
+  .paper-sums > p b {
+    font-size: 1.375rem;
+    font-weight: 750;
+    line-height: 1.1;
+  }
+  /* What can be lost beside what can be made, in their true proportion. */
+  .paper-odds {
+    display: grid;
+    gap: 2px;
+    height: 0.375rem;
+  }
+  .paper-odds i:first-child {
+    background: var(--down);
+  }
+  .paper-odds i:last-child {
+    background: var(--up);
   }
   .paper-sum > div {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    border-top: 1px solid var(--rule);
-    padding-block: 0.35rem;
+    border-top: 1px solid var(--line);
+    padding-block: 0.3rem;
   }
   .paper-sum dt {
     color: var(--muted);
   }
   .paper-sum dd {
-    font-weight: 650;
+    font-weight: 600;
     text-align: right;
+  }
+  .paper-add {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px dashed color-mix(in oklab, var(--tone) 65%, transparent);
+    padding-inline: 0.75rem;
+    font-weight: 600;
+  }
+  .paper-add:hover:not(:disabled) {
+    background: var(--s2);
   }
   .paper-place {
     position: sticky;
     bottom: 0;
-    margin-inline: -1rem;
+    z-index: 2;
+    margin: auto -1rem 0;
+    border-top: 1px solid var(--line);
+    background: var(--s1);
     padding: 0.75rem 1rem;
-    background: linear-gradient(transparent, var(--night-2) 0.75rem);
   }
-
-  .paper-desk {
-    padding: 1.5rem 1rem;
-  }
-  .paper-trade {
+  .paper-result {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 0.9rem;
-    background: var(--night-2);
-    box-shadow: inset 0 1px 0 var(--rule);
-    padding: 1rem;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
   }
-  .paper-facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
-    gap: 0.5rem 1rem;
-  }
-  .paper-facts dt {
-    font-size: 0.875rem;
+  .paper-result dt {
+    font-size: 0.8125rem;
+    line-height: 1.3;
     color: var(--muted);
   }
-  .paper-facts dd {
+  .paper-result dd {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .paper-go {
+    display: flex;
+    width: 100%;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--gold);
+    color: #1d1000;
+    padding: 0.4rem 1rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .paper-go:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .paper-go:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .paper-go:focus-visible {
+    outline-color: var(--fg);
+    outline-offset: -4px;
+  }
+  .paper-go:disabled {
+    background: var(--s2);
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* ---------- Trades ---------- */
+  .paper-desk {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: var(--top);
+  }
+  #desk {
+    scroll-margin-top: var(--top);
+  }
+  .paper-tabs {
+    display: flex;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--line);
+    padding-inline: 0.25rem;
+  }
+  .paper-tab {
+    display: flex;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.4rem;
+    padding-inline: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .paper-tab:hover {
+    color: var(--fg);
+  }
+  .paper-tab[aria-pressed="true"] {
+    box-shadow: inset 0 -2px 0 var(--gold);
+    color: var(--fg);
+  }
+  .paper-tab .num {
+    min-width: 1.25rem;
+    background: var(--s3);
+    padding-inline: 0.3rem;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--fg);
+  }
+  .paper-desk .paper-scroll {
+    container: desk / inline-size;
+  }
+  .paper-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    padding: 0.875rem 1rem;
+  }
+  .paper-row[data-shown] {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.045), transparent 60%);
+  }
+  .paper-columns {
+    display: none;
+  }
+  .paper-cell {
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .paper-cell b,
+  .paper-cell small {
+    display: block;
+    white-space: nowrap;
+  }
+  .paper-cell b {
     font-weight: 650;
   }
-  /* From the stop to the next target. The dark mark is the entry, the light one the price. */
+  .paper-cell small {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .paper-cell-name {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .paper-cell[data-area="name"] {
+    display: flex;
+    grid-column: 1 / 3;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .paper-cell[data-area="result"] {
+    order: -1;
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  .paper-cell[data-area="result"] b {
+    font-size: 1.125rem;
+  }
+  .paper-cell[data-area="acts"] {
+    grid-column: 1 / -1;
+  }
+  .paper-name {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.3);
+    text-underline-offset: 0.25em;
+  }
+  .paper-name:hover {
+    text-decoration-color: var(--gold);
+  }
+  .paper-mini {
+    min-height: 2.25rem;
+    padding-inline: 0.6rem;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .paper-mini:hover:not(:disabled) {
+    background: var(--s3);
+  }
+  .paper-row-note {
+    grid-column: 1 / -1;
+  }
+  /* From the stop to the next target. The gold mark is the entry, the round one the price. */
   .paper-track {
     position: relative;
-    height: 0.5rem;
-    background: linear-gradient(90deg, rgb(255 74 104 / 0.55), rgb(255 74 104 / 0.12) var(--entry), rgb(25 245 140 / 0.12) var(--entry), rgb(25 245 140 / 0.55));
+    grid-column: 1 / -1;
+    height: 0.25rem;
+    background: linear-gradient(90deg, rgb(255 74 104 / 0.6), rgb(255 74 104 / 0.15) var(--entry), rgb(25 245 140 / 0.15) var(--entry), rgb(25 245 140 / 0.6));
   }
   .paper-track i {
     position: absolute;
-    top: -0.25rem;
+    top: -0.1875rem;
     left: var(--entry);
     width: 2px;
-    height: 1rem;
+    height: 0.625rem;
     background: var(--gold);
   }
   .paper-track i + i {
     left: var(--now);
-    width: 0.875rem;
-    margin-left: -0.4375rem;
+    width: 0.625rem;
+    margin-left: -0.3125rem;
     border-radius: 50%;
-    height: 0.875rem;
-    top: -0.1875rem;
     background: var(--down);
-    box-shadow: 0 0 0 2px var(--night), 0 0 16px var(--down);
+    box-shadow: 0 0 0 2px var(--s1);
   }
   .paper-track[data-win="true"] i + i {
     background: var(--up);
-    box-shadow: 0 0 0 2px var(--night), 0 0 16px var(--up);
   }
-  .paper-end {
-    color: var(--down-text);
-    box-shadow: inset 0 0 0 1px rgb(255 74 104 / 0.6);
+  @container desk (min-width: 680px) {
+    .paper-row {
+      --cols: minmax(8.5rem, 1.3fr) minmax(5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) 10.5rem;
+      grid-template-columns: var(--cols);
+      align-items: center;
+      gap: 0 0.75rem;
+      padding: 0.3rem 1rem 0.45rem;
+    }
+    .paper-row[data-kind="waiting"] {
+      padding-bottom: 0.3rem;
+    }
+    .paper-columns.paper-columns {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: grid;
+      background: var(--s1);
+      padding-block: 0.3rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .paper-cell-name,
+    .paper-cell:is([data-area="size"], [data-area="now"]) {
+      display: none;
+    }
+    .paper-cell {
+      text-align: right;
+    }
+    .paper-cell.paper-cell:is([data-area="name"], [data-area="result"], [data-area="acts"]) {
+      grid-column: auto;
+      grid-row: auto;
+      order: 0;
+    }
+    .paper-cell[data-area="name"] {
+      text-align: left;
+    }
+    .paper-cell[data-area="result"] b {
+      font-size: 1rem;
+    }
+    .paper-track {
+      grid-column: 1 / -1;
+      margin-top: 0.3rem;
+      height: 0.1875rem;
+    }
+    .paper-track i {
+      top: -0.21875rem;
+    }
+    .paper-cell .paper-seg button {
+      min-height: 2.25rem;
+      padding-inline: 0.35rem;
+    }
+    .paper-row-note {
+      padding-top: 0.45rem;
+    }
+  }
+  @container desk (min-width: 900px) {
+    .paper-row {
+      --cols: minmax(8.5rem, 1.3fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) 10.5rem;
+    }
+    .paper-cell:is([data-area="size"], [data-area="now"]) {
+      display: block;
+    }
+  }
+  .paper-past {
+    border-bottom: 1px solid var(--line);
+  }
+  .paper-past summary {
+    display: flex;
+    min-height: 2.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.25rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .paper-past summary::-webkit-details-marker {
+    display: none;
+  }
+  .paper-past summary:hover {
+    background: rgb(255 255 255 / 0.04);
+  }
+  [open] > summary .paper-fold {
+    rotate: 180deg;
+  }
+  .paper-record {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1rem;
+  }
+  @container desk (min-width: 680px) {
+    .paper-record {
+      grid-template-columns: 1fr 1fr;
+    }
+    .paper-reset {
+      grid-column: 1 / -1;
+    }
   }
   .paper-rules {
-    margin: 1rem 1rem 0;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--line);
+    padding: 0.5rem 1rem 0;
+    font-size: 1.0625rem;
+    scroll-margin-top: var(--top);
   }
 
-  /* Something happened to a trade. */
-  .paper-moment {
+  /* ---------- What just happened ---------- */
+  .paper-corner {
     position: absolute;
-    left: 50%;
-    top: 50%;
+    top: 2rem;
+    right: 5.75rem;
     z-index: 6;
-    width: min(30rem, calc(100% - 1.5rem));
-    translate: -50% -50%;
-    background: rgb(5 6 10 / 0.94);
-    border-top: 4px solid var(--tone);
-    box-shadow: 0 0 90px color-mix(in oklab, var(--tone) 45%, transparent);
-    padding: 1.1rem 1.25rem 0.5rem;
-    animation: paper-moment 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+    display: grid;
+    gap: 0.5rem;
+    width: min(21rem, calc(100% - 7rem));
+    pointer-events: none;
+  }
+  .paper-moment,
+  .paper-moved {
+    --tone: var(--gold);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-top: 3px solid var(--tone);
+    background: #14171ff5;
+    padding: 0.75rem 1rem;
+    pointer-events: auto;
+    animation: paper-in 0.22s ease-out;
+  }
+  .paper-moment[data-tone="up"] {
+    --tone: var(--up);
+  }
+  .paper-moment[data-tone="down"] {
+    --tone: var(--down);
   }
   .paper-moment .display {
-    font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
-    color: var(--tone);
+    padding-bottom: 0.4rem;
+    font-size: 1.1875rem;
+    line-height: 1.2;
   }
-  /* Small news sits where the empty space is, so the lines stay in reach. */
-  .paper-moment[data-kind="entry"],
-  .paper-moment[data-kind="manual"] {
-    top: auto;
-    left: auto;
-    right: 5.5rem;
-    bottom: 2.5rem;
-    width: min(21rem, calc(100% - 6.5rem));
-    translate: none;
-  }
-  .paper-moment[data-kind="entry"] .display,
-  .paper-moment[data-kind="manual"] .display {
-    font-size: 1.6rem;
-  }
-  @keyframes paper-moment {
+  @keyframes paper-in {
     from {
       opacity: 0;
-      transform: scale(1.25);
+      transform: translateY(-0.5rem);
     }
   }
 
-  /* Market replay. */
+  /* ---------- Guided first trade ---------- */
+  .paper-guide:not([data-there]) {
+    visibility: hidden;
+  }
+  .paper-guide-ring {
+    position: fixed;
+    z-index: 70;
+    border: 2px solid var(--gold);
+    pointer-events: none;
+    box-shadow: 0 0 0 4px rgb(255 197 61 / 0.25);
+  }
+  .paper-guide-box {
+    position: fixed;
+    z-index: 71;
+    width: min(20rem, calc(100vw - 1.5rem));
+    border: 1px solid var(--gold);
+    background: #1a1d27;
+    padding: 0.75rem 1rem 1rem;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.6);
+  }
+
+  /* ---------- Market replay ---------- */
   .paper-setup {
     max-width: 44rem;
-    padding: 2rem 1rem 3rem;
+    padding: 3rem 1rem;
+    font-size: 1.0625rem;
+  }
+  .paper-setup h1 {
+    font-size: clamp(2.4rem, 1.7rem + 3vw, 4rem);
   }
   .paper-player {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    border-top: 1px solid var(--rule);
-    padding: 0.5rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--s1);
+    padding: 0.5rem 0.75rem;
   }
 
   .paper-thumb,
@@ -450,105 +1138,155 @@
   }
 
   @media (min-width: 1024px) {
-    .paper-shell {
-      padding-inline: 1rem;
-    }
     .paper-only-phone {
-      display: none;
-    }
-    .paper-pick {
-      pointer-events: none;
+      display: none !important;
     }
     .paper-grid {
-      grid-template-columns: 13.5rem minmax(0, 1fr) 21.5rem;
-      grid-template-areas: "head head head" "notes notes notes" "coins main ticket" "desk desk desk";
-      column-gap: 0.5rem;
+      height: max(36rem, calc(100dvh - var(--top)));
+      grid-template-columns: min(var(--coins), 24vw) minmax(0, 1fr) min(var(--ticket), 40vw);
+      grid-template-rows: auto auto minmax(0, 1fr) min(var(--desk), 60%);
+      grid-template-areas: "head head head" "notes notes notes" "coins main ticket" "coins desk ticket";
+    }
+    .paper-grid[data-coins="folded"] {
+      grid-template-columns: 0 minmax(0, 1fr) min(var(--ticket), 40vw);
+    }
+    .paper-grid[data-coins="folded"] .paper-coins {
+      display: none;
+    }
+    .paper-grid[data-desk="folded"] {
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+    .paper-grid[data-desk="folded"] .paper-desk :is(.paper-scroll, .paper-split) {
+      display: none;
     }
     .paper-grid[data-replay] {
-      grid-template-columns: minmax(0, 1fr) 21.5rem;
-      grid-template-areas: "head head" "notes notes" "main ticket" "desk desk";
+      grid-template-columns: minmax(0, 1fr) min(var(--ticket), 40vw);
+      grid-template-areas: "head head" "notes notes" "main ticket" "desk ticket";
     }
     .paper-head {
       grid-area: head;
     }
     .paper-notes {
       grid-area: notes;
-      padding-bottom: 0.5rem;
-    }
-    .paper-coins,
-    .paper-main,
-    .paper-ticket {
-      height: max(36rem, calc(100dvh - 9rem));
     }
     .paper-coins {
       grid-area: coins;
+      border-right: 1px solid var(--line);
     }
     .paper-main {
       grid-area: main;
     }
     .paper-ticket {
       grid-area: ticket;
+      border-left: 1px solid var(--line);
     }
     .paper-desk {
       grid-area: desk;
-      padding-inline: 0;
+    }
+    .paper-title {
+      padding-right: 1.25rem;
+      border-right: 1px solid var(--line);
     }
   }
-  @media (min-width: 1400px) {
-    .paper-grid {
-      grid-template-columns: 16rem minmax(0, 1fr) 24rem;
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .paper-head :is(.paper-day, .paper-pick span, .paper-figure:nth-child(2)) {
+      display: none;
     }
-    .paper-grid[data-replay] {
-      grid-template-columns: minmax(0, 1fr) 24rem;
+    .paper-figures {
+      gap: 1rem;
     }
   }
 
   /* A phone: chart on top, everything else slides up from the thumb. */
   @media (max-width: 1023px) {
-    .paper-moment[data-kind] {
-      left: 0.75rem;
-      right: 0.75rem;
-      top: auto;
-      bottom: 0.75rem;
-      width: auto;
-      translate: none;
-      padding: 0.75rem 1rem 0.25rem;
-    }
-    /* The sheets must be able to cover the site's own bottom menu. */
-    .paper-room {
-      isolation: auto;
-    }
-    .paper-bar {
-      flex-wrap: nowrap;
-      gap: 0.75rem;
-    }
-    .paper-day {
-      display: none;
-    }
-    .paper-stage {
-      height: max(17rem, 46svh);
-      flex: none;
-    }
-    .paper-tools {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .paper-tool {
-      padding-inline: 0.5rem;
-    }
-    .paper-studies {
-      position: static;
-    }
-    .paper-studies > div {
-      right: 0.5rem;
-      margin-top: 1px;
-    }
-    .paper-main {
-      position: relative;
+    .paper-only-wide {
+      display: none !important;
     }
     .paper-shell {
       padding-bottom: 9rem;
+    }
+    .paper-head {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+      min-height: 3rem;
+      padding: 0 0 0 1rem;
+    }
+    .paper-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .paper-figures,
+    .paper-day,
+    .paper-live[data-status="live"] span {
+      display: none;
+    }
+    .paper-live {
+      margin-left: auto;
+    }
+    .paper-live span {
+      max-width: 7rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .paper-head > time,
+    .paper-leave {
+      margin-left: auto;
+    }
+    .paper-head > time + dl + .paper-leave {
+      margin: 0 0.5rem 0 0;
+      padding-inline: 0.6rem;
+    }
+    .paper-tools {
+      gap: 0.25rem;
+      padding-inline: 0.75rem;
+    }
+    .paper-tools .paper-select {
+      border-color: transparent;
+      background: transparent;
+      padding-inline: 0.25rem;
+    }
+    .paper-phone-money {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+      font-weight: 650;
+    }
+    .paper-phone-money .paper-virtual {
+      font-size: 0.8125rem;
+    }
+    .paper-stage {
+      height: max(15rem, calc(100svh - var(--top) - 17.4rem - env(safe-area-inset-bottom)));
+      flex: none;
+    }
+    .paper-grid:has(.paper-tradebar) .paper-stage {
+      height: max(15rem, calc(100svh - var(--top) - 20.4rem - env(safe-area-inset-bottom)));
+    }
+    /* Fixed, so the message is seen wherever the page has been scrolled to. */
+    .paper-corner {
+      position: fixed;
+      top: auto;
+      right: 0.5rem;
+      bottom: calc(8.2rem + env(safe-area-inset-bottom));
+      left: 0.5rem;
+      z-index: 39;
+      width: auto;
+    }
+    .paper-grid:has(.paper-tradebar) .paper-corner {
+      bottom: calc(10.9rem + env(safe-area-inset-bottom));
+    }
+    .paper-grid[data-replay] .paper-corner {
+      bottom: calc(11.7rem + env(safe-area-inset-bottom));
+    }
+    .paper-grid[data-replay]:has(.paper-tradebar) .paper-corner {
+      bottom: calc(14.4rem + env(safe-area-inset-bottom));
+    }
+    .paper-desk .paper-scroll {
+      overflow: visible;
     }
     .paper-thumb {
       position: fixed;
@@ -558,77 +1296,148 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.5rem;
+      border-top: 1px solid var(--line);
+      background: var(--s1);
       padding: 0.5rem 0.75rem;
-      background: linear-gradient(transparent, var(--night) 40%);
     }
-    /* The candle buttons stay under the thumb, right above Long and Short. */
+    .paper-thumb .paper-go {
+      min-height: 2.875rem;
+    }
+    .paper-tradebar {
+      display: flex;
+      min-width: 0;
+      min-height: 2.75rem;
+      grid-column: 1 / -1;
+      align-items: center;
+      gap: 0.75rem;
+      margin: -0.5rem -0.75rem 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--s2);
+      padding: 0 0.875rem;
+      text-align: left;
+    }
+    /* The candle buttons stay under the thumb, right above up and down. */
     .paper-player {
       position: fixed;
       inset-inline: 0;
-      bottom: calc(8rem + env(safe-area-inset-bottom));
+      bottom: calc(7.7rem + env(safe-area-inset-bottom));
       z-index: 40;
       flex-wrap: nowrap;
-      padding: 0.5rem 0.75rem 0;
-      background: var(--night);
+      padding: 0.4rem 0.75rem;
     }
-    .paper-player .btn {
+    .paper-grid:has(.paper-tradebar) .paper-player {
+      bottom: calc(10.45rem + env(safe-area-inset-bottom));
+    }
+    .paper-player > button {
       flex: 1;
       padding-inline: 0.5rem;
       white-space: nowrap;
+    }
+    .paper-player .paper-seg button {
+      padding-inline: 0.6rem;
     }
     .paper-grid[data-replay] {
       padding-bottom: 4rem;
     }
     .paper-grid[data-replay] .paper-stage {
-      height: max(15rem, 38svh);
+      height: max(13rem, calc(100svh - var(--top) - 21rem - env(safe-area-inset-bottom)));
+    }
+    .paper-grid[data-replay]:has(.paper-tradebar) .paper-stage {
+      height: max(13rem, calc(100svh - var(--top) - 24rem - env(safe-area-inset-bottom)));
+    }
+
+    /* Sheets. */
+    .paper-split {
+      display: none;
     }
     .paper-panel {
+      --sheet: 23.5rem;
       position: fixed;
       inset-inline: 0;
       bottom: 0;
       z-index: 55;
-      height: 56dvh;
+      height: min(var(--sheet), 66dvh);
       visibility: hidden;
       transform: translateY(100%);
-      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.28s;
-      box-shadow: 0 -1px 0 var(--gold), 0 -30px 80px rgb(0 0 0 / 0.7);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.24s;
+      border-top: 1px solid rgb(255 255 255 / 0.25);
+      box-shadow: 0 -24px 60px rgb(0 0 0 / 0.6);
       padding-bottom: env(safe-area-inset-bottom);
     }
+    .paper-ticket[data-mode="full"] {
+      --sheet: 62dvh;
+    }
     .paper-coins {
-      height: 82dvh;
+      --sheet: 82dvh;
+      height: var(--sheet);
     }
     .paper-grid[data-sheet="ticket"] .paper-ticket,
     .paper-grid[data-sheet="coins"] .paper-coins {
       visibility: visible;
       transform: none;
-      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .paper-sheet-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0.25rem 1rem;
-      border-bottom: 1px solid var(--rule);
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--line);
+      padding-left: 1rem;
+      font-size: 1.0625rem;
+    }
+    .paper-ticket {
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / 1fr auto;
+    }
+    .paper-ticket .paper-sheet-top {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+    .paper-mode {
+      grid-area: 1 / 1 / 2 / 3;
+      justify-self: end;
+      margin-right: 3rem;
+      border: 0;
+      padding: 0;
+    }
+    .paper-ticket > .paper-scroll {
+      grid-area: 2 / 1 / 3 / 3;
+    }
+    .paper-ticket form {
+      width: 100%;
+      max-width: 36rem;
+      margin-inline: auto;
+    }
+    .paper-q + .paper-q,
+    .paper-sums {
+      border: 0;
+    }
+    .paper-q legend > i {
+      display: none;
+    }
+    .paper-simple[data-step="1"] > [data-q]:not([data-q="1"]),
+    .paper-simple[data-step="2"] > [data-q]:not([data-q="2"]),
+    .paper-simple[data-step="3"] > [data-q]:not([data-q="3"]) {
+      display: none;
+    }
+    .paper-place .paper-quiet {
+      min-width: 6rem;
     }
     /* The chart makes room, so the lines can be dragged while the order is open. */
-    .paper-grid[data-sheet="ticket"] :is(.paper-head, .paper-notes, .paper-tools, .paper-player) {
+    .paper-grid[data-sheet="ticket"] :is(.paper-notes, .paper-tools, .paper-player, .paper-source) {
       display: none;
     }
     .paper-grid[data-sheet="ticket"] .paper-stage.paper-stage {
-      height: calc(44dvh - 8.6rem);
-      min-height: 9rem;
+      height: calc(100dvh - var(--top) - 3rem - min(23.5rem, 66dvh));
+      min-height: 7rem;
+    }
+    .paper-grid[data-sheet="ticket"]:has([data-mode="full"]) .paper-stage.paper-stage {
+      height: calc(38dvh - var(--top) - 3rem);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .paper-moment {
-      animation: none;
-    }
     .paper-panel {
       transition: none !important;
     }
-  }
-  html[data-motion="off"] .paper-moment {
-    animation: none;
   }
 }

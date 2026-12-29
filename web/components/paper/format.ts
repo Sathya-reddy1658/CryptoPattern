@@ -7,7 +7,11 @@ const minus = (text: string) => text.replace("-", "−");
 export const usdt = (n: number | string) => minus(money.format(Number(n)));
 /** +12.30 or −4.10 */
 export const signed = (n: number | string) => (Number(n) > 0 ? "+" : "") + usdt(Math.abs(Number(n)) < 0.005 ? 0 : n);
-export const share = (n: number, digits = 1) => `${n > 0 ? "+" : ""}${minus((n * 100).toFixed(digits))}%`;
+export const share = (n: number, digits = 1) => {
+  const text = (n * 100).toFixed(digits);
+  // Never "−0.0%".
+  return Number(text) === 0 ? `${Math.abs(Number(text)).toFixed(digits)}%` : `${n > 0 ? "+" : ""}${minus(text)}%`;
+};
 export const toneOf = (n: number) => (n > 0 ? "text-up" : n < 0 ? "text-down-soft" : "");
 export const coinOf = (symbol: string) => symbol.replace(/USDT$/, "");
 /** In the visitor's own time: 4 Jan, 15:20. Only used after the page has loaded. */

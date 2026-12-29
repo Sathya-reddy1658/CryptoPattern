@@ -80,6 +80,9 @@ export const syncState = {
 /** Asks everything that came from the account to load again. */
 export const REFRESH = "cp:refresh";
 
+/** Opens the assistant from a page where its own button has no room. */
+export const OPEN_ASSISTANT = "cp:ask";
+
 const never = () => () => {};
 /** Today's date in India, or null on the server and during hydration. */
 export const useIndiaToday = () => useSyncExternalStore<string | null>(never, () => indiaDate(Date.now()), () => null);

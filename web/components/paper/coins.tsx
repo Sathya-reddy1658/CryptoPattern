@@ -26,12 +26,15 @@ function CoinRow({ symbol, current, onPick }: { symbol: string; current: boolean
   return (
     <li>
       <button ref={row} type="button" aria-current={current || undefined} onClick={() => onPick(symbol)} className="paper-coin">
-        <b className="text-lg">{coinOf(symbol)}</b>
+        <span className="min-w-0 leading-tight">
+          <b>{coinOf(symbol)}</b>
+          <span className="block truncate text-sm text-muted">{NAMES[coinOf(symbol)]}</span>
+        </span>
         <span className="num text-right leading-tight">
-          <span key={moved?.price} className={`px-1 font-semibold ${moved?.up === true ? "flash-up" : moved?.up === false ? "flash-down" : ""}`}>
-            {live ? showPrice(live.price) : "…"}
+          <span key={moved?.price} className={`font-semibold ${moved?.up === true ? "paper-tick-up" : moved?.up === false ? "paper-tick-down" : ""}`}>
+            {live ? showPrice(live.price) : <i aria-hidden className="paper-blank" />}
           </span>
-          <span className={`block px-1 text-sm font-semibold ${toneOf(live?.change24h ?? 0)}`}>{live?.change24h != null ? share(live.change24h, 2) : " "}</span>
+          <span className={`block text-sm font-semibold ${toneOf(live?.change24h ?? 0)}`}>{live?.change24h != null ? share(live.change24h, 2) : " "}</span>
         </span>
       </button>
     </li>
@@ -45,7 +48,7 @@ export function CoinList({ coins, current, onPick, words: w }: { coins: readonly
   const shown = coins.filter((s) => coinOf(s).includes(want) || (NAMES[coinOf(s)] ?? "").toUpperCase().includes(want));
   return (
     <>
-      <div className="p-3">
+      <div className="p-2">
         <input
           type="search"
           value={text}
@@ -53,7 +56,7 @@ export function CoinList({ coins, current, onPick, words: w }: { coins: readonly
           onKeyDown={(e) => e.key === "Enter" && shown[0] && onPick(shown[0])}
           aria-label={w.search}
           placeholder={w.search}
-          className="field"
+          className="paper-input"
           autoComplete="off"
         />
       </div>
@@ -68,7 +71,7 @@ export function CoinList({ coins, current, onPick, words: w }: { coins: readonly
 }
 
 /** So people can search by name too. */
-const NAMES: Record<string, string> = {
+export const NAMES: Record<string, string> = {
   BTC: "Bitcoin", ETH: "Ethereum", BNB: "BNB", SOL: "Solana", XRP: "Ripple", ADA: "Cardano", DOGE: "Dogecoin", TRX: "Tron",
   LINK: "Chainlink", AVAX: "Avalanche", LTC: "Litecoin", DOT: "Polkadot", SUI: "Sui", NEAR: "Near", APT: "Aptos", ARB: "Arbitrum",
   OP: "Optimism", POL: "Polygon", ATOM: "Cosmos", UNI: "Uniswap", BCH: "Bitcoin Cash", ETC: "Ethereum Classic", AAVE: "Aave", INJ: "Injective",

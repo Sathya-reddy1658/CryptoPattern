@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AssistantStatusResponse, Locale } from "@/lib/contracts";
 import { assistantStatus } from "@/lib/ui/assistant";
-import { accountStore, REFRESH } from "@/lib/ui/store";
+import { accountStore, OPEN_ASSISTANT, REFRESH } from "@/lib/ui/store";
 import { CandleFace } from "./candle";
 
 // The panel and its words are only fetched when someone opens it.
@@ -34,6 +34,15 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
       window.removeEventListener(REFRESH, go);
     };
   }, [check, signedIn, pro]);
+
+  useEffect(() => {
+    const go = () => {
+      setUsed(true);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_ASSISTANT, go);
+    return () => window.removeEventListener(OPEN_ASSISTANT, go);
+  }, []);
 
   const there = status !== null;
   useEffect(() => {

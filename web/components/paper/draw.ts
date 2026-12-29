@@ -20,6 +20,12 @@ export interface ChartMark {
   /** Bought (points up) or sold. */
   buy: boolean;
 }
+/** A soft area between two prices: what can be lost, or made. */
+export interface ChartZone {
+  from: number;
+  to: number;
+  up: boolean;
+}
 export interface Studies {
   ema: boolean;
   bands: boolean;
@@ -36,6 +42,7 @@ export interface Scene {
   candles: Candle[];
   lines: ChartLine[];
   marks: ChartMark[];
+  zones: ChartZone[];
   studies: Studies;
   view: View;
   cross: { x: number; y: number } | null;
@@ -60,7 +67,7 @@ export const clampView = (v: View, count: number): View => {
   return { span, gap: Math.min(span * 0.7, Math.max(-Math.max(0, count - 8), v.gap)) };
 };
 
-const COLOUR: Record<Tone, string> = { up: "#19f58c", down: "#ff4a68", gold: "#ffc53d", plain: "#f6f1e8", wipe: "#c77dff" };
+const COLOUR: Record<Tone, string> = { up: "#19f58c", down: "#ff4a68", gold: "#ffc53d", plain: "#f6f1e8", wipe: "#a9a79f" };
 const MUTED = "#a9a79f";
 
 const formats = new Map<string, Intl.NumberFormat>();
@@ -113,7 +120,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   if (!ctx) return null;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const { candles, lines, marks, studies, view, cross, step } = scene;
+  const { candles, lines, marks, zones, studies, view, cross, step } = scene;
   const small = w < 560;
   const family = getComputedStyle(canvas).fontFamily;
   const font = (size: number, weight = 600) => `${weight} ${size}px ${family}`;
@@ -163,7 +170,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   ctx.textAlign = "left";
   for (let p = Math.ceil(low / gridStep) * gridStep; p < high; p += gridStep) {
     const py = Math.round(y(p)) + 0.5;
-    ctx.strokeStyle = "rgb(255 214 160 / 0.08)";
+    ctx.strokeStyle = "rgb(255 255 255 / 0.055)";
     ctx.beginPath();
     ctx.moveTo(0, py);
     ctx.lineTo(plot.width, py);
@@ -179,7 +186,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   for (let i = Math.ceil(from / every) * every; i <= to; i += every) {
     const px = x(i);
     if (px < 24 || px > plot.width - 24) continue;
-    ctx.strokeStyle = "rgb(255 214 160 / 0.05)";
+    ctx.strokeStyle = "rgb(255 255 255 / 0.035)";
     ctx.beginPath();
     ctx.moveTo(Math.round(px) + 0.5, 0);
     ctx.lineTo(Math.round(px) + 0.5, h - foot);
@@ -192,6 +199,11 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   ctx.beginPath();
   ctx.rect(0, 0, plot.width, plot.height);
   ctx.clip();
+  for (const z of zones) {
+    const [top, bottom] = [y(Math.max(z.from, z.to)), y(Math.min(z.from, z.to))];
+    ctx.fillStyle = z.up ? "rgb(25 245 140 / 0.07)" : "rgb(255 74 104 / 0.1)";
+    ctx.fillRect(0, top, plot.width, bottom - top);
+  }
   // Volume, behind everything.
   if (studies.volume) {
     let most = 0;
@@ -217,14 +229,14 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
     ctx.stroke();
   };
   if (bands) {
-    ctx.fillStyle = "rgb(127 227 255 / 0.05)";
+    ctx.fillStyle = "rgb(246 241 232 / 0.04)";
     ctx.beginPath();
     const start = Math.max(from - 1, 19);
     for (let i = start; i <= to; i++) ctx.lineTo(x(i), y(bands.upper[i]));
     for (let i = to; i >= start; i--) ctx.lineTo(x(i), y(bands.lower[i]));
     ctx.fill();
-    curve(bands.upper, "rgb(127 227 255 / 0.55)", 1);
-    curve(bands.lower, "rgb(127 227 255 / 0.55)", 1);
+    curve(bands.upper, "rgb(246 241 232 / 0.45)", 1);
+    curve(bands.lower, "rgb(246 241 232 / 0.45)", 1);
   }
   // Candles.
   const body = Math.max(1, Math.min(22, bar * 0.72));

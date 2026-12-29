@@ -4,7 +4,7 @@ import { useCallback, useEffect, useImperativeHandle, useRef, type KeyboardEvent
 import type { Candle } from "@/lib/contracts";
 import { useLiveState, useSeries, type LiveInterval } from "@/lib/live-prices";
 import { INTERVAL_MS } from "@/lib/live-prices/types";
-import { clampView, DEFAULT_VIEW, drawChart, type ChartLine, type ChartMark, type Frame, type Scene, type Studies } from "./draw";
+import { clampView, DEFAULT_VIEW, drawChart, type ChartLine, type ChartMark, type ChartZone, type Frame, type Scene, type Studies } from "./draw";
 import type { PaperWords } from "./words";
 
 export interface Handle extends ChartLine {
@@ -33,6 +33,7 @@ interface Props {
   studies: Studies;
   handles: Handle[];
   marks: ChartMark[];
+  zones: ChartZone[];
   words: PaperWords;
   ref?: Ref<ChartControls>;
 }
@@ -60,7 +61,7 @@ export function PaperChart({ ref, ...props }: Props) {
 }
 
 /** The chart itself. It draws what `show` gives it. */
-export function ChartView({ symbol, coin, interval, studies, handles, marks, words, live, empty, onOlder, ref }: ViewProps) {
+export function ChartView({ symbol, coin, interval, studies, handles, marks, zones, words, live, empty, onOlder, ref }: ViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chips = useRef(new Map<string, HTMLElement>());
@@ -68,6 +69,7 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, wor
     candles: [],
     lines: [],
     marks: [],
+    zones: [],
     studies,
     view: DEFAULT_VIEW,
     cross: null,
@@ -133,13 +135,14 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, wor
     Object.assign(scene.current, {
       lines: handles.map((h) => (held?.id === h.id ? { ...h, price: held.price } : h)),
       marks,
+      zones,
       studies,
       step: INTERVAL_MS[interval],
       words: words.candle,
       live,
     });
     redraw();
-  }, [handles, marks, studies, interval, words, live, redraw]);
+  }, [handles, marks, zones, studies, interval, words, live, redraw]);
   useEffect(() => {
     older.current = onOlder ?? (() => {});
   }, [onOlder]);

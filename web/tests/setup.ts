@@ -27,6 +27,9 @@ export function createTestDatabase() {
   vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret-1234");
   vi.stubEnv("SITE_URL", SITE);
   vi.stubEnv("EMAIL_TRANSPORT", "console");
+  // Tests never call the real model, even if this computer has a key.
+  vi.stubEnv("ANTHROPIC_API_KEY", "");
+  vi.stubEnv("ASSISTANT_FAKE", "");
   vi.stubEnv("CRON_SECRET", "test-cron-secret-test-cron-secret");
 
   beforeAll(async () => {

@@ -39,6 +39,8 @@ export interface AssistantStatusResponse {
 export interface AssistantTurn {
   role: "user" | "assistant";
   text: string;
+  /** Copy it from the answer (AssistantAnswer.fromJournal). Such a turn is left out unless allowJournal is true again. */
+  fromJournal?: boolean;
 }
 
 export interface AssistantRequest {
@@ -119,6 +121,8 @@ export interface AssistantAnswer {
   text: string;
   /** The answer stops in the middle: show copy errors.partial. */
   cutOff: boolean;
+  /** The journal was read for this answer. */
+  fromJournal: boolean;
   sources: AssistantSource[];
   /** Phone buttons, only for topic "heavy". `href` starts with tel: */
   calls: { label: string; href: string }[];

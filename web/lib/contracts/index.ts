@@ -3,6 +3,7 @@ export type * from "./assistant";
 export type * from "./auth";
 export type * from "./content";
 export type * from "./course";
+export type * from "./paper";
 export type * from "./pro";
 export type * from "./signals";
 export type * from "./study";

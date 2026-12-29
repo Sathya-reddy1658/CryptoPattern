@@ -1,3 +1,5 @@
+import { FEED_ADDRESSES } from "../lib/live-prices/addresses";
+
 const isDev = process.env.NODE_ENV === "development";
 
 const COMMON = [
@@ -7,7 +9,6 @@ const COMMON = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "connect-src 'self'",
   // Only on Vercel: it would break plain http://localhost.
   ...(process.env.VERCEL ? ["upgrade-insecure-requests"] : []),
 ];
@@ -23,6 +24,8 @@ export const SITE_CSP = [
   `script-src 'self' 'unsafe-inline'${EVAL}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://i.ytimg.com",
+  // Live prices go straight from the exchange to the browser. Only these exact addresses.
+  ["connect-src 'self'", ...FEED_ADDRESSES].join(" "),
   "frame-src https://www.youtube-nocookie.com",
   "worker-src 'self' blob:",
 ].join("; ");
@@ -34,6 +37,7 @@ export const adminCsp = (nonce: string) =>
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${EVAL}`,
     `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "img-src 'self' data:",
+    "connect-src 'self'",
   ].join("; ");
 
 export const BASE_HEADERS = [

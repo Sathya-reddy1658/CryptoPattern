@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createLiveClient, type LiveState } from "./client";
+import { FEEDS } from "./feeds";
+import { createSeries, type SeriesState } from "./series";
+import type { LiveInterval, Topic } from "./types";
+
+export type { LiveState, LiveStatus } from "./client";
+export type { LiveInterval, SeriesState };
+
+/**
+ * Live prices for any part of the site:
+ *   const price = useLivePrice("BTCUSDT");   // follows the coin while the component is on screen
+ *   const { status } = useLiveState();       // show it: a price is only live when this says "live"
+ */
+export const live = createLiveClient(FEEDS);
+export const LIVE_PRICES_ON = FEEDS.length > 0;
+
+const OFF: LiveState = { status: "off", feed: null, backup: false, lastAt: null };
+export const useLiveState = () => useSyncExternalStore(live.subscribe, live.state, () => OFF);
+
+export interface LivePrice {
+  price: number;
+  /** Fraction over 24 hours. Null until the exchange has sent it. */
+  change24h: number | null;
+  /** Exchange clock, Unix milliseconds. */
+  at: number;
+  feed: string;
+}
+
+const prices = new Map<string, LivePrice>();
+const waiting = new Map<string, Set<() => void>>();
+const dirty = new Set<string>();
+let frame = 0;
+
+/** At most one update per frame, however many trades arrive. */
+function paint() {
+  frame = 0;
+  const list = [...dirty];
+  dirty.clear();
+  for (const symbol of list) waiting.get(symbol)?.forEach((fn) => fn());
+}
+
+function save(symbol: string, next: LivePrice) {
+  prices.set(symbol, next);
+  dirty.add(symbol);
+  frame ||= requestAnimationFrame(paint);
+}
+
+/** `every` follows each trade. Leave it out for lists, which then change about once a second. */
+export function followPrice(symbol: string, fn: () => void, every = false): () => void {
+  const group = waiting.get(symbol) ?? new Set();
+  group.add(fn);
+  waiting.set(symbol, group);
+  const topics: Topic[] = every ? [`ticker:${symbol}`, `trade:${symbol}`] : [`ticker:${symbol}`];
+  const stops = topics.map((topic) =>
+    live.watch(topic, (e, feed) => {
+      if (e.kind === "candle") return;
+      const old = prices.get(symbol);
+      if (old && old.feed === feed.id && e.at < old.at) return;
+      const change24h = e.kind === "ticker" ? e.change24h : old?.feed === feed.id ? old.change24h : null;
+      save(symbol, { price: e.price, change24h, at: e.at, feed: feed.id });
+    }),
+  );
+  return () => {
+    group.delete(fn);
+    stops.forEach((stop) => stop());
+  };
+}
+
+export const lastPrice = (symbol: string) => prices.get(symbol) ?? null;
+
+export function useLivePrice(symbol: string, every = false): LivePrice | null {
+  const subscribe = useMemo(() => (fn: () => void) => followPrice(symbol, fn, every), [symbol, every]);
+  return useSyncExternalStore(subscribe, () => lastPrice(symbol), () => null);
+}
+
+/** Live candles of one coin. `onFrame` runs at most once per frame, outside React, for drawing. */
+export function useSeries(symbol: string, interval: LiveInterval, onFrame: (s: SeriesState) => void) {
+  const draw = useRef(onFrame);
+  const series = useRef<ReturnType<typeof createSeries> | null>(null);
+  const [info, setInfo] = useState({ loading: true, failed: false, empty: true });
+  useEffect(() => {
+    draw.current = onFrame;
+  });
+  useEffect(() => {
+    let id = 0;
+    const mine = createSeries(live, symbol, interval, () => {
+      id ||= requestAnimationFrame(() => {
+        id = 0;
+        const s = mine.state();
+        draw.current(s);
+        setInfo((old) => {
+          const next = { loading: s.loading, failed: s.failed, empty: s.candles.length === 0 };
+          return old.loading === next.loading && old.failed === next.failed && old.empty === next.empty ? old : next;
+        });
+      });
+    });
+    series.current = mine;
+    draw.current(mine.state());
+    return () => {
+      cancelAnimationFrame(id);
+      mine.stop();
+    };
+  }, [symbol, interval]);
+  return { ...info, series };
+}

@@ -4,6 +4,7 @@ import type { AssistantAnswer, AssistantEvent, AssistantRequest, AssistantSource
 import { allPages } from "@/lib/seo/content";
 import { hasProAccess } from "../billing/access";
 import { isEnabled } from "../flags";
+import { isProLesson, previewTitle } from "../search/build";
 import { pageStart, search, type Hit } from "../search/search";
 import type { CurrentUser } from "../session";
 import { getSignal, viewerFor } from "../signals/view";
@@ -44,7 +45,7 @@ export async function answerQuestion(asked: AssistantRequest, { user, subject }:
   const limit = plan.assistant[planName];
 
   const finish = async (answer: Partial): Promise<AssistantAnswer> => ({
-    ...{ reason: null, topic: null, sources: [], calls: [], calculations: [], paperDraft: null, cutOff: false },
+    ...{ reason: null, topic: null, sources: [], calls: [], calculations: [], paperDraft: null, cutOff: false, fromJournal: false },
     ...answer,
     usage: usageOf(await usedToday(subject), limit),
   });
@@ -73,7 +74,8 @@ export async function answerQuestion(asked: AssistantRequest, { user, subject }:
   if (!(await takeQuestion(subject, limit))) return searchOnly("limit");
   running++;
   try {
-    const history = (asked.history ?? []).map((t) => ({ role: t.role, content: withoutPersonalData(t.text) }));
+    // An earlier answer about the journal holds journal data, and each time needs its own yes.
+    const history = (asked.history ?? []).filter((t) => !t.fromJournal || (pro && asked.allowJournal)).map((t) => ({ role: t.role, content: withoutPersonalData(t.text) }));
     const context: ToolContext = {
       user,
       pro,
@@ -108,6 +110,7 @@ export async function answerQuestion(asked: AssistantRequest, { user, subject }:
         mode: "ai",
         text: result.text,
         cutOff: result.cutOff,
+        fromJournal: aboutJournal || (asked.history ?? []).some((t) => t.fromJournal && asked.allowJournal),
         sources: citedSources(result.cited, hits),
         calculations: context.calculations,
         paperDraft: context.paperDraft,
@@ -261,8 +264,7 @@ function citedSources(cited: number[], hits: Hit[]): AssistantSource[] {
 }
 
 const pageAt = (path: string) => allPages().find((p) => p.path === path);
-const titleOf = (path: string) => pageAt(path)?.frontmatter.title;
-const isProLesson = (path: string) => (pageAt(path)?.frontmatter as { access?: string } | undefined)?.access === "pro";
+const titleOf = (path: string) => pageAt(path)?.frontmatter.title ?? previewTitle(path);
 
 /** The signal on the page they are on. "locked" when this person may not see its numbers: then the model does not get them either. */
 async function signalOn(page: string, user: CurrentUser | null): Promise<FullSignal | "locked" | null> {

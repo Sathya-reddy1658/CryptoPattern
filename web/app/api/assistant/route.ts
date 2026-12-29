@@ -18,7 +18,7 @@ const body: z.ZodType<AssistantRequest> = z.object({
   locale: z.enum(["en", "hinglish"]),
   page: z.string().max(200).startsWith("/").optional(),
   focus: z.string().trim().max(300).optional(),
-  history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().trim().min(1).max(1500) })).max(6).optional(),
+  history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().trim().min(1).max(1500), fromJournal: z.boolean().optional() })).max(6).optional(),
   noticeSeen: z.boolean().optional(),
   allowJournal: z.boolean().optional(),
 });

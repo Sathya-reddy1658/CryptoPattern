@@ -35,7 +35,7 @@ function Pair({ scene, replay }: { scene: SceneOf<"pair">; replay: string }) {
   const [on, setOn] = useState(0);
   return (
     <div>
-      <div role="group" className="mb-3 grid grid-cols-2 gap-px bg-rule">
+      <div role="group" className="mb-3 grid auto-cols-fr grid-flow-col gap-px bg-rule">
         {scene.charts.map((c, i) => (
           <button key={c.name} type="button" aria-pressed={on === i} onClick={() => setOn(i)} className="min-h-12 bg-[var(--night-2)] px-3 font-semibold text-muted aria-pressed:bg-room aria-pressed:text-black">
             {c.name}

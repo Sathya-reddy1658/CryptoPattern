@@ -3,21 +3,50 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
+import courseMap from "@/content/course.json";
 import { proLessons, searchPassages } from "@/db/schema";
+import type { Locale } from "@/lib/contracts";
 import { allPages } from "@/lib/seo/content";
-import { contentPath } from "@/lib/seo/site";
+import { contentPath, LOCALES } from "@/lib/seo/site";
 import { toPassages } from "./passages";
 
 /** Any fixed number: only one server builds at a time. */
 const BUILD_LOCK = 7_301_002;
 /** Change this when passages.ts cuts pages differently. */
-const VERSION = 1;
+const VERSION = 2;
 
+interface CourseLesson {
+  slug: string;
+  access: string;
+  title: Record<Locale, string>;
+  promise: Record<Locale, string>;
+  opening?: Record<Locale, string>;
+  inside?: Record<Locale, string[]>;
+}
 type Row = typeof searchPassages.$inferInsert;
 
 async function save(tx: Db, rows: Row[]) {
   for (let i = 0; i < rows.length; i += 500) await tx.insert(searchPassages).values(rows.slice(i, i + 500));
 }
+
+/** What everyone may read about a PRO lesson. The lesson itself is not in these files. */
+const previews = () =>
+  LOCALES.flatMap((locale) =>
+    courseMap.levels
+      .flatMap((level): CourseLesson[] => level.lessons)
+      .flatMap(({ slug, access, title, promise, opening, inside }) =>
+        access === "pro"
+          ? [
+              {
+                locale,
+                path: contentPath(locale, "lessons", slug),
+                title: title[locale],
+                body: [promise[locale], opening?.[locale], `PRO lesson. Inside:`, ...(inside?.[locale] ?? []).map((i) => `- ${i}`)].filter(Boolean).join("\n"),
+              },
+            ]
+          : [],
+      ),
+  );
 
 async function publicRows(): Promise<{ rows: Row[]; fingerprint: string }> {
   const root = path.join(/* turbopackIgnore: true */ process.cwd(), "content");
@@ -29,15 +58,21 @@ async function publicRows(): Promise<{ rows: Row[]; fingerprint: string }> {
   );
   const hash = createHash("sha256").update(`v${VERSION}`);
   for (const page of pages) hash.update(page.path).update(page.source);
-  const fingerprint = hash.digest("hex");
+  const lessons = previews();
+  const fingerprint = hash.update(JSON.stringify(lessons)).digest("hex");
   const rows = pages.flatMap(({ frontmatter: f, path: address, source }) => {
     const { promise = "", summary = [] } = f as { promise?: string; summary?: string[] };
     return toPassages(source.replace(/^---\n[\s\S]*?\n---\n/, ""), [f.description, promise, summary.join("\n")]).map(
       (p, position): Row => ({ locale: f.locale, access: "free", path: address, title: f.title, position, ...p, fingerprint }),
     );
   });
+  rows.push(...lessons.map((l): Row => ({ ...l, access: "free", position: 0, heading: "", fingerprint })));
   return { rows, fingerprint };
 }
+
+/** Is this the page of a PRO lesson? */
+export const isProLesson = (address: string) => previews().some((l) => l.path === address);
+export const previewTitle = (address: string) => previews().find((l) => l.path === address)?.title;
 
 async function build() {
   const { rows, fingerprint } = await publicRows();

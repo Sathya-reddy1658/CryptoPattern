@@ -36,7 +36,7 @@ Also stored, but not readable as personal data:
 
 | Company | What it sees | Status |
 |---|---|---|
-| Neon (database), Singapore | Everything above | Project created, still empty |
+| Neon (database), Singapore | Everything above | Ready, no personal data yet |
 | Vercel (hosting) | All web traffic, including network addresses in its own logs | Not set up yet |
 | Resend (email) | Email addresses and the messages sent to them | Not set up yet |
 | Google (optional sign-in) | That a person signed in here | Set up for local testing |

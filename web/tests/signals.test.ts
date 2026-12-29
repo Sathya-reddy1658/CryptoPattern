@@ -361,6 +361,7 @@ describe("who sees what", () => {
     const ids = [];
     for (let i = 0; i < 5; i++) ids.push(await post({}, T0 + i * 1000));
     const closed = await post({ expiresAt: new Date(T0 + 2 * MINUTE).toISOString() });
+    await trackAll();
     const { signals: seen, counts } = await list();
     const locked = Object.fromEntries(seen.map((s) => [s.id, s.locked]));
     expect(ids.map((id) => locked[id])).toEqual([false, false, true, true, true]);

@@ -19,7 +19,8 @@ Branch `backend`, in the worktree `.worktrees/backend/`. Committed on this compu
 | 11 | Sample data command | **Done.** `npm run signals:sample` |
 | | Quality and tests | **Done.** See below |
 | | Migrations on a new and an existing database | **Done.** Your local database was upgraded, not reset. Your account and all 108,533 saved candles are unchanged |
-| | Vercel and Neon | **Not tested.** The Neon project exists but is still empty. Vercel is not set up |
+| | Neon | **Done.** Tables created in the live database, which has no accounts or signals yet. The site and the account and signal tests ran against a separate Neon test database, since deleted |
+| | Vercel | **Not tested.** It is not set up |
 
 ## What was checked
 
@@ -65,7 +66,7 @@ A signal posted at the live price can show "waiting" for about a minute before i
 Ask me before any of these if you want help. Each needs your decision or your account.
 
 1. **Make the GitHub repo private**, or tell me pushing to a public repo is fine.
-2. **Neon** (database). The project `crypto-pattern` was created on 29 December 2026 on your free plan: Singapore (Neon has no region in India), Postgres 16. It is empty. Next: run the migrations on it, and put its *pooled* connection string in Vercel's settings.
+2. **Neon** (database). The project `crypto-pattern` was created on 29 December 2026 on your free plan: Singapore (Neon has no region in India), Postgres 16. Its tables are ready. Next: put its *pooled* connection string in Vercel's settings, with `sslmode=require` changed to `sslmode=verify-full`. Reset the database password in Neon first, because the first one was shown in a chat session on this Mac.
 3. **Email.** Approve a Resend account, or name another company. It needs a domain you own. Until then nobody can receive a sign-in code or waiting list email on the live site.
 4. **Vercel plan.** I believe the free plan is for non-commercial use only. I did not confirm this, so read their terms before launch.
 5. **Binance data terms.** Their bulk data site rules out commercial use without a licence. I found no clear rule for the public prices we use. Ask Binance or your lawyer. Changing exchange means rewriting one file, `server/market/exchange.ts`.
@@ -88,7 +89,7 @@ Set these names in Vercel's project settings, with the root directory set to `we
 
 Then:
 
-1. Run `npm run db:migrate` against the live database.
+1. The live database already has its tables. After later updates that change them, run `npm run db:migrate` against it.
 2. Sign up on the site, then run `npm run admin -- grant you@example.com`.
 3. Go to `/admin/login` straight away, set up the authenticator app, and write the recovery codes on paper. Lost both? Run `npm run admin -- reset-mfa you@example.com`.
 4. When the lawyer agrees, turn signals on under Settings.
@@ -115,7 +116,7 @@ On your Mac the settings already exist in `web/.env.local`, with signals on. The
 | "New signal" is the only admin page that needs JavaScript | It shows the live price and chart. The rest are plain forms, which are harder to attack |
 | The sample command stops if the log has a real signal | Real signals must never be deleted or mixed with examples |
 
-Shared files changed: `package.json` (removed `market:seed`, added `signals:sample`) and `vercel.json` (daily tracking). No new libraries.
+Shared files changed: `package.json` (removed `market:seed`, added `signals:sample`) and `vercel.json` (daily tracking, and running the site in Singapore, next to the database). No new libraries.
 
 ## For developers
 

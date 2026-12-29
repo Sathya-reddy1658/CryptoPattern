@@ -723,17 +723,6 @@
   }
 }
 
-/* The story card hits the board. */
-.shock {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 40px var(--ember);
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* Sections and cards lift in as they enter, tied to the scroll, so they also go back. Without support they are simply there. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { Behind, ProCompare, StaySafe } from "@/components/home/closing";
-import { Dial } from "@/components/home/dial";
 import { LiveSignals } from "@/components/home/live-signals";
 import { Ascent } from "@/components/home/lower/ascent";
-import { ShapeStory } from "@/components/home/lower/shape-story";
 import { BigTitle, Wipe } from "@/components/home/lower/big-title";
 import { Loader } from "@/components/home/loader";
 import { Magnetic } from "@/components/home/magnetic";
 import { Platform } from "@/components/home/platform";
-import { Record } from "@/components/home/record";
 import { Scramble } from "@/components/home/scramble";
 import { Slam } from "@/components/home/slam";
 import { StageHost } from "@/components/home/stage-host";
@@ -21,7 +18,7 @@ import { brand } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
 import { homeData, toJsonLd } from "@/lib/seo";
 import { boardCopy } from "@/lib/ui/board-copy";
-import { proCopy, resultsCopy } from "@/lib/ui/copy";
+import { proCopy } from "@/lib/ui/copy";
 import { courseCards } from "@/lib/ui/course";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { homeWords } from "@/lib/ui/home-words";
@@ -110,14 +107,11 @@ export function HomeView({ locale }: { locale: Locale }) {
       </section>
       <TickerBar copy={copy.scene3Ticker} locale={locale} />
       <Platform copy={copy.platform} words={w.board} board={board} patterns={shown} pro={{ rows: rows.map((r) => ({ name: r.name, pro: r.pro })), price: withPlan(pro.priceMonthly) }} locale={locale} />
-      <Story copy={copy.scene4Story} example={copy.common.exampleLabel} />
-      <LiveSignals copy={copy.scene5Signals} words={w.signal} boardWords={w.board2} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />
-      <ShapeStory words={w.shape} flag={cards.find((c) => c.slug === "bull-flag")!} example={copy.common.exampleLabel} locale={locale} />
+      <Story copy={copy.scene4Story} last={w.story.last} example={copy.common.exampleLabel} />
+      <LiveSignals copy={copy.scene5Signals} words={w.board2} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />
       <Ascent copy={copy.scene7Academy} words={w.climb} levels={courseCards(locale)} locale={locale} />
       <Wall copy={copy.scene8Patterns} words={w.wall} patterns={cards} locale={locale} />
-      <Wipe to="#04080c" />
-      <Record copy={copy.scene9Record} words={w.record} board={board} examples={resultsCopy[locale].examples} locale={locale} />
-      <Dial copy={copy.scene10Tools} words={w.dial} example={copy.common.exampleLabel} locale={locale} />
+      <Wipe to="#0a0508" />
       <section data-room="pro" aria-labelledby="pro-title" className="vault-room relative z-10 overflow-clip pt-24 md:pt-32">
         <div className="shell">
           <BigTitle id="pro-title" text={pro.title} className="gold-title mx-auto text-center" />

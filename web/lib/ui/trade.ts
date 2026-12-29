@@ -72,7 +72,6 @@ export interface StoryState {
   rewind: number;
   /** The stop being hit, at the end of the losing version. */
   struck: number;
-  collapse: number;
 }
 
 export function storyAt(p: number): StoryState {
@@ -91,7 +90,6 @@ export function storyAt(p: number): StoryState {
     stop: mix(mix(LEVELS.stop, LEVELS.entry, toEntry), LEVELS.tp1, toFirstTarget),
     rewind: Math.sin(Math.PI * ramp(p, 0.752, 0.82)),
     struck: ramp(p, 0.872, 0.91),
-    collapse: ramp(p, 0.935, 0.995),
   };
 }
 
@@ -126,7 +124,7 @@ const shots: Shot[] = [
   { at: 0.82, wide: [3, 11.6, 27], tall: [2.4, 11.4, 11.5], yaw: -0.2, pitch: 0.05 },
   { at: 0.88, wide: [3, 9.8, 21], tall: [4, 12.2, 11], yaw: -0.42, pitch: 0.12 },
   { at: 0.93, wide: [3, 9.8, 22], tall: [4, 12.2, 11.4], yaw: -0.3, pitch: 0.08 },
-  { at: 1, wide: [2, 10, 90], tall: [2, 10, 60], yaw: 0, pitch: 0 },
+  { at: 1, wide: [3, 10, 25], tall: [3.4, 12.2, 12.4], yaw: 0, pitch: 0.02 },
 ];
 
 export function shotAt(p: number, tall: boolean) {

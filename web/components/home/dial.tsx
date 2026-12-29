@@ -11,6 +11,8 @@ import { href, percent, rupees } from "@/lib/ui/i18n";
 import { readNumber, wipeOutPrice } from "@/lib/ui/money";
 import { breakout, setup, winning } from "@/lib/ui/trade";
 import { BigTitle } from "./lower/big-title";
+import "@/styles/big.css";
+import "./dial.css";
 
 const bars = [...setup.slice(-9), breakout, ...winning.slice(0, 5)];
 const LAST = bars[bars.length - 1].close;

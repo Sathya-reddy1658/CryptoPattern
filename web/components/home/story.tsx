@@ -32,7 +32,7 @@ const fade = (el: HTMLElement | null, value: number) => {
 };
 
 /** Scene 4: one trade, driven by the scroll. The 3D stage draws it; this file moves the words and the full-screen hits. */
-export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; example: string }) {
+export function Story({ copy, last, example }: { copy: HomeCopy["scene4Story"]; last: string; example: string }) {
   const { live } = useStage();
   const root = useRef<HTMLElement>(null);
   const title = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
       if (skip.current) skip.current.style.visibility = next < 0.96 ? "hidden" : "";
       fade(title.current, stage.enter * (1 - ramp(p, 0.03, 0.045)));
       fade(noise.current, stage.enter * (1 - ramp(p, 0.09, 0.14)));
-      fade(badge.current, ramp(p, 0.3, 0.33) * (1 - s.collapse));
+      fade(badge.current, ramp(p, 0.3, 0.33));
       if (rail.current) rail.current.style.transform = `scaleY(${p.toFixed(4)})`;
 
       const small = wide ? 0.42 : 0.52;
@@ -175,7 +175,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
           <ol className={live ? "" : "beats md:grid-cols-2"}>
             {copy.beatsShort.map((b, i) => (
               <li key={b.id} ref={(el) => void (beats.current[i] = el)} className={live ? "beat inset-x-5 top-[8.25rem] origin-top-left wide:inset-x-auto wide:left-12 wide:top-[32%] wide:w-[27vw] wide:max-w-md" : ""}>
-                <h3 className={live ? "story-text text-[1.75rem] font-black leading-[0.98] md:text-5xl xl:text-6xl" : ""}>{b.line}</h3>
+                <h3 className={live ? "story-text text-[1.75rem] font-black leading-[0.98] md:text-5xl xl:text-6xl" : ""}>{b.id === "card" ? last : b.line}</h3>
                 {b.id === "fail" && <p className={`mt-2 max-w-[36ch] text-base text-fg/85 ${live ? "story-text" : ""}`}>{copy.costNote}</p>}
               </li>
             ))}

@@ -265,7 +265,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
             <button type="button" onClick={startGuide}>{w.guideStart}</button>
             <Link href={href(locale, "/paper-trading/replay")}>{w.replayLink}</Link>
             <a href="#paper-rules" onClick={() => document.querySelector<HTMLDetailsElement>("#paper-rules")?.setAttribute("open", "")}>{w.how}</a>
-            <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_ASSISTANT))}>{w.ask}</button>
+            <button type="button" className="paper-ask" onClick={() => window.dispatchEvent(new Event(OPEN_ASSISTANT))}>{w.ask}</button>
             <button type="button" className="paper-only-wide" onClick={() => layout.set(LAYOUT)}>{w.sameLayout}</button>
           </div>
         </Pop>

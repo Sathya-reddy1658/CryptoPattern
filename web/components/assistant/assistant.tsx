@@ -45,6 +45,10 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
   }, []);
 
   const there = status !== null;
+  // Lets a page offer the assistant in its own menu only while it is there.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-assistant", there);
+  }, [there]);
   useEffect(() => {
     if (!there || open) return;
     let wait = 0;

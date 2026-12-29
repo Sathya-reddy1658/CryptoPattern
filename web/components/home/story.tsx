@@ -134,7 +134,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
               <div ref={flash} aria-hidden className="absolute inset-0 opacity-0" />
               <p ref={shout} aria-hidden className="shout absolute left-1/2 top-1/2 whitespace-nowrap text-[56vw] wide:left-[64%] font-black leading-none opacity-0 wide:text-[42vw]" />
               <div ref={tape} aria-hidden className="rewind-tape absolute inset-0 opacity-0">
-                <span className="mono absolute right-6 top-44 text-4xl font-black wide:right-12 wide:top-24 wide:text-6xl">◀◀</span>
+                <span className="num absolute right-6 top-44 text-4xl font-black wide:right-12 wide:top-24 wide:text-6xl">◀◀</span>
               </div>
               {LABELS.map((k) => (
                 <span key={k} aria-hidden ref={(el) => void (stage.labels[k] = el)} className="price-tag" style={{ "--tone": toneOf[k] } as CSSProperties}>
@@ -167,7 +167,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
           <ol className={live ? "" : "beats md:grid-cols-2"}>
             {copy.beats.map((b, i) => (
               <li key={b.id} ref={(el) => void (beats.current[i] = el)} className={live ? `beat inset-x-5 top-20 wide:inset-x-auto wide:left-12 ${b.id === "fail" ? "wide:top-[17%]" : "wide:top-[34%]"} wide:w-[27vw] wide:max-w-md` : ""}>
-                <h3 className={live ? "text-4xl font-black uppercase leading-[0.92] [font-stretch:72%] md:text-6xl xl:text-7xl" : ""}>{b.line}</h3>
+                <h3 className={live ? "text-4xl font-black leading-[0.92] md:text-6xl xl:text-7xl" : ""}>{b.line}</h3>
                 <p className={`mt-2 max-w-[36ch] text-lg wide:mt-4 ${live ? "story-text" : "text-muted"}`}>{b.detail}</p>
                 {b.id === "fail" && <p className={`mt-2 max-w-[36ch] text-base text-fg/85 ${live ? "story-text" : ""}`}>{copy.costNote}</p>}
               </li>

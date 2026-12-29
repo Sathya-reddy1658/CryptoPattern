@@ -28,7 +28,7 @@ export function Loader({ status, skip }: { status: string; skip: string }) {
       <LogoMark className="loader-candle" />
       <p className="loader-word">
         <span className="block text-2xl font-black">{brand.name}</span>
-        <span className="mono text-sm text-muted">{status}</span>
+        <span className="num text-sm text-muted">{status}</span>
       </p>
       <button type="button" className="loader-skip">
         {skip}

@@ -18,6 +18,25 @@
   --down: #ff4a68;
   --fire: linear-gradient(100deg, #ff6b1a, #ffc53d);
   --cut: 14px;
+  /* Each area has its own light. A section or page picks one with data-room. */
+  --room: #ff7a2a;
+  --room-2: #ffc53d;
+}
+[data-room="signals"] {
+  --room: #3f8cff;
+  --room-2: #7fe3ff;
+}
+[data-room="academy"] {
+  --room: #ff7d52;
+  --room-2: #ffd08a;
+}
+[data-room="patterns"] {
+  --room: #7b5cff;
+  --room-2: #c3b3ff;
+}
+[data-room="pro"] {
+  --room: #c98f1e;
+  --room-2: #ffe08a;
 }
 
 @theme inline {
@@ -31,8 +50,10 @@
   --color-accent: var(--gold);
   --color-up: var(--up);
   --color-down: var(--down);
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
-  --font-mono: var(--font-chivo), ui-monospace, monospace;
+  --color-room: var(--room);
+  --color-room-2: var(--room-2);
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-anek), var(--font-figtree), system-ui, sans-serif;
 }
 
 @layer base {
@@ -49,28 +70,33 @@
     color: var(--fg);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
-    line-height: 1.55;
+    line-height: 1.6;
     overflow-x: clip;
   }
+  /* One size scale. Headlines are sentence case; the only capitals are moments like "TP1". */
   h1,
-  h2 {
-    font-weight: 900;
-    font-stretch: 72%;
-    line-height: 0.88;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 750;
     text-wrap: balance;
   }
   h1 {
-    font-size: clamp(3.1rem, 1.3rem + 7.4vw, 7.6rem);
+    font-size: clamp(2.9rem, 1.7rem + 5vw, 6.2rem);
+    font-stretch: 108%;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
   }
   h2 {
-    font-size: clamp(2.6rem, 1.4rem + 5vw, 5.6rem);
+    font-size: clamp(2.2rem, 1.5rem + 2.9vw, 4.2rem);
+    font-stretch: 106%;
+    line-height: 1;
+    letter-spacing: -0.025em;
   }
   h3 {
-    font-size: 1.375rem;
-    font-weight: 800;
-    line-height: 1.15;
+    font-size: clamp(1.4rem, 1.25rem + 0.5vw, 1.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.012em;
   }
   p {
     text-wrap: pretty;
@@ -105,9 +131,28 @@
       padding-inline: 3rem;
     }
   }
-  .mono {
-    font-family: var(--font-mono);
+  .num {
     font-variant-numeric: tabular-nums;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-stretch: 106%;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  .lead {
+    font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+    line-height: 1.5;
+  }
+  /* The space above and below a section. */
+  .band {
+    padding-block: clamp(5rem, 3rem + 7vw, 10rem);
+  }
+  .room-light {
+    background:
+      radial-gradient(60rem 34rem at 82% 0%, color-mix(in oklab, var(--room) 24%, transparent), transparent 70%),
+      radial-gradient(46rem 30rem at 4% 78%, color-mix(in oklab, var(--room-2) 9%, transparent), transparent 70%);
   }
   .fire-text {
     background: linear-gradient(180deg, #ffe2a0 5%, #ffb03a 45%, #ff6b1a 95%);
@@ -115,10 +160,9 @@
     color: transparent;
   }
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--gold);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    color: var(--room-2);
   }
 
   /* Corners cut like a terminal key. The glow sits on a wrapper, because the cut would clip it. */
@@ -132,7 +176,7 @@
     gap: 0.6rem;
     overflow: hidden;
     padding: 0.5rem 1.6rem;
-    font-weight: 800;
+    font-weight: 700;
     font-size: 1.0625rem;
     line-height: 1.1;
     text-align: center;
@@ -206,7 +250,7 @@
     display: inline-flex;
     align-items: center;
     padding: 0.2rem 0.55rem;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.3;
@@ -440,7 +484,7 @@
   top: 0;
   opacity: 0;
   padding: 0.3rem 0.8rem 0.3rem 1.1rem;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
@@ -470,7 +514,7 @@
 }
 .noise-number {
   position: absolute;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   opacity: 0;
   animation: noise-number var(--every) var(--wait) linear infinite;
@@ -599,18 +643,19 @@
 }
 
 .shout {
-  font-stretch: 62%;
+  font-family: var(--font-display);
+  font-stretch: 75%;
   color: transparent;
   -webkit-text-stroke: 3px var(--tone);
   filter: drop-shadow(0 0 22px var(--tone));
 }
 .hero-title h1 {
-  font-size: min(clamp(3.9rem, 1rem + 11.4vw, 9.4rem), 14.2svh);
-  font-stretch: 66%;
+  font-size: min(clamp(3.4rem, 1.2rem + 7.4vw, 8rem), 13svh);
+  line-height: 0.92;
 }
 @media (max-width: 639px) {
   .hero-title h1 {
-    font-size: min(22.5vw, 12svh);
+    font-size: min(16.4vw, 11svh);
   }
 }
 .scroll-wick {
@@ -642,4 +687,140 @@
   box-shadow: 0 0 40px var(--ember);
   opacity: 0;
   pointer-events: none;
+}
+
+/* Sections and cards lift in as they enter, tied to the scroll, so they also go back. Without support they are simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal-tilt {
+      animation: reveal-tilt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.15;
+    transform: translateY(3.5rem);
+  }
+}
+@keyframes reveal-tilt {
+  from {
+    opacity: 0.2;
+    transform: perspective(1400px) rotateX(24deg) translateY(6rem) scale(0.94);
+  }
+}
+
+/* Reading: lessons, patterns, guides and terms. */
+.prose {
+  max-width: 66ch;
+  font-size: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  line-height: 1.72;
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose h2 {
+  margin-top: 1.9em;
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.4rem);
+  line-height: 1.08;
+}
+.prose h3 {
+  margin-top: 1.7em;
+}
+.prose :is(h2, h3) + * {
+  margin-top: 0.7em;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--room);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+.prose a:hover {
+  color: var(--room-2);
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.5em;
+}
+.prose li::marker {
+  color: var(--room);
+  font-weight: 700;
+}
+.prose strong {
+  font-weight: 700;
+  color: #fff;
+}
+.prose blockquote {
+  padding: 1.1rem 1.4rem;
+  background: color-mix(in oklab, var(--room) 12%, var(--night-2));
+  font-size: 1.05em;
+}
+.prose .table-wrap {
+  overflow-x: auto;
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.96em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.prose th {
+  padding: 0 1.1rem 0.6rem 0;
+  text-align: left;
+  font-weight: 650;
+  color: var(--room-2);
+  border-bottom: 2px solid color-mix(in oklab, var(--room) 60%, transparent);
+}
+.prose td {
+  padding: 0.75rem 1.1rem 0.75rem 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* The candles that follow the cursor. */
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+}
+/* The phone menu opens like the drawers of a trading desk. */
+.desk {
+  animation: desk 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.desk li {
+  animation: desk-item 0.45s calc(var(--i) * 40ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes desk {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes desk-item {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-70deg) translateY(30px);
+  }
 }

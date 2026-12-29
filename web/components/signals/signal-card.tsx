@@ -66,7 +66,7 @@ function Track({ signal, copy }: { signal: FullSignal; copy: Copy }) {
       <div className="relative h-1.5 bg-white/12">
         <div className={`track-fill absolute inset-y-0 left-0 overflow-hidden ${stopped ? "bg-down" : "bg-gradient-to-r from-gold to-up"}`} style={{ width: stopped ? "100%" : `${Math.max(3, (reached / 3) * 100)}%` }} />
       </div>
-      <dl className="mono mt-2 grid grid-cols-4 text-sm">
+      <dl className="num mt-2 grid grid-cols-4 text-sm">
         {[[copy.card.entry, signal.entry], ...signal.targets.map((t, i) => [`TP${i + 1}`, t])].map(([label, value], i) => (
           <div key={label} className={i === 3 ? "text-right" : ""}>
             <dt className={i > 0 && i <= reached ? "font-bold text-up" : "text-muted"}>
@@ -125,7 +125,7 @@ export function SignalCard({ signal, copy, example, education, locale }: { signa
   const [open, setOpen] = useState(false);
   const head = (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-3xl font-black leading-none [font-stretch:80%]">{signal.coin}</span>
+      <span className="text-3xl font-black leading-none">{signal.coin}</span>
       <span className={`tag ${signal.direction === "long" ? "tag-up" : "tag-down"}`}>{signal.direction === "long" ? "▲ LONG" : "▼ SHORT"}</span>
       <span className="tag tag-plain">{signal.timeframe}</span>
       {signal.example && <span className="tag tag-example ml-auto">{example}</span>}
@@ -169,7 +169,7 @@ export function SignalCard({ signal, copy, example, education, locale }: { signa
         <MiniChart signal={signal} />
       </div>
       <Track signal={signal} copy={copy} />
-      <p className="mono mt-3 flex justify-between border-t border-rule pt-3 text-sm">
+      <p className="num mt-3 flex justify-between border-t border-rule pt-3 text-sm">
         <span className="font-bold text-[#ff7d93]">
           {copy.card.stop} {price(signal.currentStop ?? signal.stop)}
         </span>

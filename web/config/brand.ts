@@ -2,6 +2,9 @@
  * The only place the brand name, tagline and handles are chosen.
  * The name is a working name. PLACEHOLDER values must be replaced by the owner.
  */
+/** PRO in rupees. Confirmed by the owner on 29 December 2026. Change it here and nowhere else. */
+export const proPrice = { monthly: 499, yearly: 3999 };
+
 export const brand = {
   name: "Crypto Pattern",
   tagline: {

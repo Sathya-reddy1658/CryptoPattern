@@ -112,9 +112,9 @@ export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
             {rows.map((r) => (
               <ul key={r} className="flex shrink-0">
                 {items.map((t) => (
-                  <li key={t.symbol} className="flex items-baseline gap-3 px-5 py-1 text-4xl font-black uppercase leading-none [font-stretch:66%] md:py-2 md:text-6xl">
+                  <li key={t.symbol} className="flex items-baseline gap-3 px-5 py-1 text-4xl font-black leading-none md:py-2 md:text-6xl">
                     {t.coin}
-                    <span className="mono text-xl font-bold md:text-2xl">
+                    <span className="num text-xl font-bold md:text-2xl">
                       {t.change24h >= 0 ? "+" : "−"}
                       {Math.abs(t.change24h * 100).toFixed(2)}%
                     </span>
@@ -133,12 +133,12 @@ export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
                   const move = moves[t.symbol];
                   return (
                     <li key={t.symbol} className="flex items-center gap-4 border-r border-gold/25 px-6 py-4 md:px-9 md:py-6">
-                      <span className="text-3xl font-black [font-stretch:72%] md:text-5xl">{t.coin}</span>
+                      <span className="text-3xl font-black md:text-5xl">{t.coin}</span>
                       <span className="grid">
-                        <span key={t.price} className={`mono px-1 text-xl font-semibold leading-tight md:text-2xl ${move ? `flash-${move}` : ""}`}>
+                        <span key={t.price} className={`num px-1 text-xl font-semibold leading-tight md:text-2xl ${move ? `flash-${move}` : ""}`}>
                           {money(t.price)}
                         </span>
-                        <span className={`mono px-1 text-base font-semibold ${t.change24h >= 0 ? "text-up" : "text-down"}`}>
+                        <span className={`num px-1 text-base font-semibold ${t.change24h >= 0 ? "text-up" : "text-down"}`}>
                           {t.change24h >= 0 ? "▲" : "▼"} {Math.abs(t.change24h * 100).toFixed(2)}%
                         </span>
                       </span>
@@ -151,7 +151,7 @@ export function TickerBar({ copy }: { copy: HomeCopy["scene3Ticker"] }) {
           {!items.length && <p className="px-9 py-6">{status || copy.label}</p>}
         </div>
       </div>
-      <p className="shell mono story-text relative mt-10 text-right text-sm text-fg/80 md:mt-14">
+      <p className="shell num story-text relative mt-10 text-right text-sm text-fg/80 md:mt-14">
         {items.length > 0 && (
           <>
             {copy.label}. {copy.change}. {status}

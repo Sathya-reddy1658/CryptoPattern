@@ -191,19 +191,19 @@ export function Terminal({ copy, example, note }: { copy: HomeCopy["scene2Hero"]
     <div className="terminal-in" style={{ filter: "drop-shadow(0 30px 70px rgb(255 107 26 / 0.28))" }}>
       <div className="glass overflow-hidden p-4 md:p-5" style={{ clipPath: "polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px)" }}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-3">
-          <span className="mono font-bold">{copy.title}</span>
+          <span className="num font-bold">{copy.title}</span>
           <span className="tag tag-up">{copy.direction}</span>
           <span className="tag tag-example ml-auto">{example}</span>
         </div>
         <p className="mt-1 flex items-baseline justify-between gap-3 pl-3">
           <span className="text-muted">{copy.pattern}</span>
-          <span className="mono text-2xl font-bold">
+          <span className="num text-2xl font-bold">
             <span className="sr-only">{copy.labels.price} </span>
             <span ref={price}>{priceText(LEVELS.tp3)}</span>
           </span>
         </p>
-        <canvas ref={canvas} role="img" aria-label={copy.altText} className="mono mt-2 block h-52 w-full md:h-[19rem]" />
-        <ol className="mono mt-3 grid gap-1 text-sm">
+        <canvas ref={canvas} role="img" aria-label={copy.altText} className="num mt-2 block h-52 w-full md:h-[19rem]" />
+        <ol className="num mt-3 grid gap-1 text-sm">
           {copy.log.map((l, i) => (
             <li key={l.at} className={`flex gap-2 transition-all duration-300 max-md:data-[off=true]:hidden ${i === step ? "text-gold" : i < step ? "text-fg" : "text-muted/60"}`} data-off={Math.abs(i - step) > 1 && !(step === 0 && i < 3) && !(step === 4 && i > 1)}>
               <span aria-hidden>{i < step ? "✓" : i === step ? "▸" : "·"}</span>

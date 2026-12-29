@@ -1,7 +1,9 @@
 import { makeKolam } from "@/lib/ui/kolam";
 
-/** White-powder kolam line art. Decoration only, so screen readers skip it. */
-export function KolamArt({ n = 7, seed, className = "", animate = false }: { n?: number; seed: number; className?: string; animate?: boolean }) {
+const POWDERS = ["var(--floor-accent)", "var(--floor-down)", "var(--floor-up)", "var(--floor-accent)", "var(--floor-down)"];
+
+/** Kolam lines, optionally filled with coloured powder. Decoration only, so screen readers skip it. */
+export function KolamArt({ n = 7, seed, className = "", animate = false, colored = false }: { n?: number; seed: number; className?: string; animate?: boolean; colored?: boolean }) {
   const k = makeKolam(n, seed);
   const mid = k.size / 2;
   // Group cells by distance from the centre so the figure can settle ring by ring.
@@ -14,7 +16,7 @@ export function KolamArt({ n = 7, seed, className = "", animate = false }: { n?:
     <svg viewBox={`0 0 ${k.size} ${k.size}`} aria-hidden="true" className={`kolam ${animate ? "kolam-in" : ""} ${className}`}>
       {[...rings].map(([ring, paths]) => (
         <g key={ring} style={{ "--ring": ring } as React.CSSProperties}>
-          <path d={paths.join("")} />
+          <path d={paths.join("")} style={colored ? { fill: POWDERS[ring % POWDERS.length] } : undefined} />
         </g>
       ))}
       <g fill="currentColor" style={{ "--ring": 0 } as React.CSSProperties}>

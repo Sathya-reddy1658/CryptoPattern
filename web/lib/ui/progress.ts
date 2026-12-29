@@ -57,17 +57,15 @@ export function coinTossOdds(n: number, p = 0.5): number[] {
   return odds;
 }
 
-/** The narrowest middle range that luck alone lands in at least `cover` of the time. */
-export function luckRange(n: number, cover = 0.9, p = 0.5): [number, number] {
+/** The middle range, even on both sides, that luck alone lands in at least `cover` of the time. */
+export function luckRange(n: number, cover = 0.85, p = 0.5): [number, number] {
   const odds = coinTossOdds(n, p);
-  let lo = Math.round(n * p);
-  let hi = lo;
-  let sum = odds[lo];
-  while (sum < cover) {
-    const down = lo > 0 ? odds[lo - 1] : -1;
-    const up = hi < n ? odds[hi + 1] : -1;
-    if (down >= up) sum += odds[--lo];
-    else sum += odds[++hi];
+  let lo = Math.floor(n * p);
+  let hi = Math.ceil(n * p);
+  const inside = () => odds.slice(lo, hi + 1).reduce((a, b) => a + b, 0);
+  while (inside() < cover && (lo > 0 || hi < n)) {
+    lo = Math.max(0, lo - 1);
+    hi = Math.min(n, hi + 1);
   }
   return [lo, hi];
 }

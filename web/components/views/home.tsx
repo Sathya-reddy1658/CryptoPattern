@@ -77,9 +77,9 @@ export function HomeView({ locale }: { locale: Locale }) {
   return (
     <>
       <section className="floor relative overflow-hidden">
-        <KolamArt n={9} seed={3} animate className="absolute -right-44 -top-40 w-[27rem] opacity-30 md:-bottom-72 md:-left-52 md:right-auto md:top-auto md:w-[46rem] md:opacity-45" />
-        <div className="shell relative grid gap-4 pb-8 pt-4 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-12 lg:pb-14 lg:pt-8">
-          <div>
+        <KolamArt n={9} seed={3} animate colored className="absolute -bottom-[26rem] -left-32 hidden w-[44rem] lg:block" />
+        <div className="shell relative grid gap-4 pb-8 pt-4 lg:grid-cols-[5fr_7fr] lg:gap-12 lg:pb-14 lg:pt-8">
+          <div className="lg:pt-10">
             <h1>{t.h1}</h1>
             <p className="mt-3 max-w-[38ch] leading-snug md:text-xl lg:mt-5">{t.lede}</p>
           </div>
@@ -92,7 +92,7 @@ export function HomeView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <RiskNote locale={locale} />
+      <RiskNote locale={locale} label="Risk warning" />
 
       <section className="shell grid items-center gap-8 py-14 md:grid-cols-2 md:gap-16 md:py-24">
         <div>
@@ -144,9 +144,9 @@ export function HomeView({ locale }: { locale: Locale }) {
       </section>
 
       <section className="relative overflow-hidden bg-banner text-on-banner">
-        <KolamArt n={9} seed={15} className="absolute -right-36 -top-24 w-[30rem] opacity-40 md:-right-10 md:-top-40 md:w-[42rem]" />
-        <div className="shell relative py-16 md:py-28">
-          <h2 className="max-w-[12ch] text-5xl md:text-8xl">{t.quiz}</h2>
+        <KolamArt n={9} seed={15} colored className="absolute -bottom-64 left-1/2 w-[30rem] -translate-x-1/2 md:-right-24 md:-top-24 md:bottom-auto md:left-auto md:w-[44rem] md:translate-x-0" />
+        <div className="shell relative pb-72 pt-14 md:py-28">
+          <h2 className="max-w-[10ch] text-5xl md:text-7xl">{t.quiz}</h2>
           <p className="mt-5 max-w-[36ch] text-lg font-medium md:text-xl">{t.quizBody}</p>
           <Link className="btn mt-7 bg-on-banner text-banner" href={href(locale, "/quiz")}>
             {t.quizCta}

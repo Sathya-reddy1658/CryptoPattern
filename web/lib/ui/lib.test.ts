@@ -65,7 +65,7 @@ test("luck", () => {
   near(coinTossOdds(10).reduce((a, b) => a + b), 1);
   near((coinTossOdds(10)[4] + coinTossOdds(10)[5] + coinTossOdds(10)[6]) * 1024, 672);
   const [lo, hi] = luckRange(10);
-  assert.ok(lo <= 3 && hi >= 7 && hi - lo <= 5);
+  assert.deepEqual([lo, hi], [3, 7]);
   assert.deepEqual(recordGuess({ played: 4, correct: 2, currentStreak: 2, bestStreak: 2 }, true), { played: 5, correct: 3, currentStreak: 3, bestStreak: 3 });
 });
 test("language links and rupees", () => {

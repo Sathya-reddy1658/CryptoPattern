@@ -283,7 +283,7 @@ export function GlossaryView({ locale }: P) {
               {list.map((d) => (
                 <div key={d.meta.slug}>
                   <dt>
-                    <Link className="link text-xl" href={href(locale, `/glossary/${d.meta.slug}`)}>
+                    <Link className="link inline-flex min-h-11 items-center text-xl" href={href(locale, `/glossary/${d.meta.slug}`)}>
                       {d.meta.title}
                     </Link>
                   </dt>

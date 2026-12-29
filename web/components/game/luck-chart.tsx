@@ -4,7 +4,7 @@ import { coinTossOdds, luckRange } from "@/lib/ui/progress";
 /** Little heaps of powder dots: how often a coin gets each score, and where the player sits. */
 export function LuckChart({ played, correct, locale, p = 0.5 }: { played: number; correct: number | null; locale: Locale; p?: number }) {
   const odds = coinTossOdds(played, p);
-  const [lo, hi] = luckRange(played, 0.9, p);
+  const [lo, hi] = luckRange(played, undefined, p);
   const spread = Math.ceil(Math.sqrt(played * p * (1 - p)) * 4);
   const from = played <= 20 ? 0 : Math.max(0, Math.min(correct ?? played, Math.round(played * p) - spread));
   const to = played <= 20 ? played : Math.min(played, Math.max(correct ?? 0, Math.round(played * p) + spread));

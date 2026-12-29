@@ -5,10 +5,10 @@ import { patternShape } from "@/lib/ui/pattern-shapes";
 export function PatternIcon({ slug, className = "" }: { slug: string; className?: string }) {
   const s = patternShape(slug);
   if (!s) return null;
-  const lead = s.core.length > 5 ? [] : s.lead.slice(-3);
+  const lead = s.core.length > 5 ? [] : s.lead.slice(-2);
   const all = [...lead, ...s.core];
   const l = layoutChart(all, { height: 240, after: 0 });
-  const slot = 400 / Math.max(all.length, 6);
+  const slot = 400 / Math.max(all.length, 5);
   const shift = (400 - slot * all.length) / 2;
   const width = slot * 0.62;
   return (

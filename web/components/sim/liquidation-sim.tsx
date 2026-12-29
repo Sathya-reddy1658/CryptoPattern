@@ -58,7 +58,7 @@ const copy = {
   },
 };
 
-export function LiquidationSim({ locale, months, startAt = 10 }: { locale: Locale; months: Month[]; startAt?: number }) {
+export function LiquidationSim({ locale, months, startAt = 2 }: { locale: Locale; months: Month[]; startAt?: number }) {
   const t = copy[locale];
   const id = useId();
   const [lev, setLev] = useState(startAt);

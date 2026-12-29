@@ -210,7 +210,11 @@ function Track({ signal: s, price, copy, words: w, board, locale }: { signal: Si
         <Link href={href(locale, "/pro")} className="shell track-row">
           {head}
           {/* No numbers here: the server never sends them for a locked signal. */}
-          <span aria-hidden className="track-shutter" />
+          <span aria-hidden className="track-shutter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path d="M5 10H19V21H5zM8 10V7A4 4 0 0 1 16 7V10M12 14V17" />
+            </svg>
+          </span>
           <span>
             <strong className="block text-xl text-gold">{copy.locked.title}</strong>
             <span>{copy.locked.text}</span>

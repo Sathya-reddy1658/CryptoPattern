@@ -168,8 +168,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(transparent 30%, rgb(255 40 80 / calc(var(--lose) * 0.75))),
-    linear-gradient(rgb(12 190 110 / calc(var(--win) * 0.62)), transparent 75%);
+    linear-gradient(transparent 30%, rgb(255 74 104 / calc(var(--lose) * 0.2))),
+    linear-gradient(rgb(25 245 140 / calc(var(--win) * 0.13)), transparent 75%);
 }
 .price-words {
   position: relative;
@@ -244,16 +244,17 @@
 }
 .price-zone-up {
   top: 0;
-  background: linear-gradient(rgb(25 245 140 / 0.3), rgb(25 245 140 / 0.1));
+  background: linear-gradient(transparent, rgb(25 245 140 / 0.11));
 }
 .price-zone-down {
   bottom: -12rem;
-  background: linear-gradient(rgb(255 50 90 / 0.55), rgb(255 50 90 / 0.2));
+  background: linear-gradient(rgb(255 74 104 / 0.2), transparent 70%);
 }
 .price-level {
   position: absolute;
   inset-inline: 0;
-  border-top: 3px solid var(--tone);
+  border-top: 1px solid var(--tone);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 55%, transparent);
   color: var(--tone);
   opacity: 0;
   transform: scaleX(0);
@@ -422,10 +423,10 @@
     font-size: 3.2rem;
   }
   .price-grip {
-    left: 46%;
+    left: 40%;
   }
   .price-trace {
-    width: 46%;
+    width: 40%;
   }
   .price-level strong {
     display: block;
@@ -472,6 +473,15 @@
     inset: auto 0 0.75rem;
     flex-wrap: nowrap;
     padding-block: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1360px) {
+  .price-grip {
+    left: 41%;
+  }
+  .price-trace {
+    width: 41%;
   }
 }
 
@@ -582,10 +592,22 @@
     0 0 30px #fff;
   transition: left 0.6s;
 }
+/* Locked: the same thin gold line and lock as on the signals pages. */
 .track-shutter {
+  display: grid;
   height: 3.6rem;
-  background: repeating-linear-gradient(90deg, #7a540c 0 0.5rem, #ffe08a 0.7rem, #d69a22 1.3rem 1.8rem);
-  opacity: 0.8;
+  place-items: center;
+  color: var(--gold);
+  background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent) center / 100% 1px no-repeat;
+}
+.track-shutter svg {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.75rem;
+  background: #0b0a08;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 197 61 / 0.5),
+    0 0 40px rgb(255 197 61 / 0.16);
 }
 
 /* 2. One chart, three jobs. */

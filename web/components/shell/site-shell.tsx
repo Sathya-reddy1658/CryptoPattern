@@ -28,13 +28,13 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       </a>
       <header className="floor">
         <div className="shell flex min-h-16 items-center justify-between gap-3">
-          <Link href={href(locale, "/")} className="flex min-h-11 items-center text-xl font-extrabold leading-none tracking-tight [font-stretch:112%]">
+          <Link href={href(locale, "/")} className="flex min-h-11 items-center whitespace-nowrap text-xl font-extrabold leading-none tracking-tight [font-stretch:112%]">
             {brand.name}
           </Link>
           <Suspense fallback={null}>
             <DesktopNav locale={locale} />
           </Suspense>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <AccountLink locale={locale} />
             <Suspense fallback={null}>
               <LanguageSwitch locale={locale} />

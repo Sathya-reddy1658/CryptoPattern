@@ -13,10 +13,11 @@ const copy = {
     error: "The log did not load. Refresh the page to try again.",
     empty: "The log is empty.",
     open: "Open",
+    exitNo: (n: number) => `entry no. ${n}`,
     unchecked: "price not verified",
     far: "over 1% from market",
     head: ["No.", "Coin", "Side", "Entry", "Stop", "Targets", "Exit", "After fees", "Logged", "Reason", "Fingerprint"],
-    count: (all: number, open: number) => `${all} entries, ${open} still open. Every entry is here, newest first.`,
+    count: (all: number, open: number) => `${all} calls, ${open} still open. Every call is here, newest first. Closing a call takes the next number, shown under its exit price.`,
   },
   hinglish: {
     sample: "Yeh sirf layout check karne ke sample rows hain. Asli trades nahi.",
@@ -24,10 +25,11 @@ const copy = {
     error: "Log load nahi hua. Page refresh karke dekho.",
     empty: "Log khaali hai.",
     open: "Open",
+    exitNo: (n: number) => `entry no. ${n}`,
     unchecked: "price verify nahi hua",
     far: "market se 1% se zyada door",
     head: ["No.", "Coin", "Side", "Entry", "Stop", "Targets", "Exit", "Fees ke baad", "Kab likha", "Reason", "Fingerprint"],
-    count: (all: number, open: number) => `${all} entries, ${open} abhi open. Har entry yahan hai, nayi sabse upar.`,
+    count: (all: number, open: number) => `${all} calls, ${open} abhi open. Har call yahan hai, nayi sabse upar. Call close hone par agla number lagta hai, jo exit price ke neeche likha hai.`,
   },
 };
 
@@ -83,6 +85,7 @@ export function SignalLog({ locale }: { locale: Locale }) {
                 <td className="py-3 pr-4">{s.targets.join(", ")}</td>
                 <td className="py-3 pr-4">
                   {s.status === "closed" ? s.exit : t.open}
+                  {s.status === "closed" && <span className="block text-sm text-muted">{t.exitNo(s.closeEntry.sequence)}</span>}
                   {s.status === "closed" && check(s.exitPriceCheck)}
                 </td>
                 <td className="py-3 pr-4 font-bold">{s.status === "closed" ? `${s.resultAfterFees > 0 ? "+" : "−"}${Math.abs(s.resultAfterFees * 100).toFixed(1)}%` : "–"}</td>
@@ -91,7 +94,7 @@ export function SignalLog({ locale }: { locale: Locale }) {
                   {s.reason}
                   {s.status === "closed" && s.closeNote && <span className="mt-1 block text-muted">{s.closeNote}</span>}
                 </td>
-                <td className="py-3 font-mono text-sm">{s.hash.slice(0, 14)}</td>
+                <td className="py-3 font-mono text-sm">{s.hash.slice(0, 14)}{s.status === "closed" && <span className="block">{s.closeEntry.hash.slice(0, 14)}</span>}</td>
               </tr>
             ))}
           </tbody>

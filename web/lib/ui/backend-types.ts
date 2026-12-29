@@ -13,7 +13,7 @@ type ShownFields = "id" | "sequence" | "symbol" | "direction" | "entry" | "stop"
 /** Only the fields the signal log page prints. */
 export type LoggedSignal = { priceCheck: string } & (
   | Pick<OpenSignal, ShownFields>
-  | (Pick<ClosedSignal, ShownFields | "exit" | "resultAfterFees"> & { closeNote: string; exitPriceCheck: string })
+  | (Pick<ClosedSignal, ShownFields | "exit" | "resultAfterFees"> & { closeNote: string; exitPriceCheck: string; closeEntry: { sequence: number; hash: string } })
 );
 
 export type SignInMethod = "email" | "google";

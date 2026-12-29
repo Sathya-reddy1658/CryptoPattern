@@ -59,9 +59,14 @@ The screen was rebuilt on branch `claude/paper-trading-redesign-e2b196`, see "Th
 
 ## Checked
 
-- **525 automated tests** pass, with type check, lint and the production build. They cover long and short, every order type, partial closes, liquidation, jumps, a candle that hits both levels, a site closed for days, double taps, two tabs, guest import and other people's trades, with worked examples.
-- **By hand on the production build**, as a guest and signed in, at 1280 and 390 wide, English and Hinglish: opened, dragged, partly closed, stopped out by the real market, closed all, reset, imported, journalled and practised a signal.
-- **Text:** on the English computer layout a check of every visible text found nothing under 13 px or under 4.5:1 contrast.
+The first point is for the redesign. Test totals and the last build are in the commit message of the redesign's last commit.
+
+- **By hand in a real browser**, as a guest and signed in, English and Hinglish: placed, stop and target dragged, partly closed, closed, two trades closed at once, limit and stop orders placed and cancelled, reset, guest trades brought along, a signal practised (finished, locked, and active with PRO), added to the journal, the guided first trade from start to end. Market replay up to a stop at exactly −100.00.
+- **Sizes:** 1440, 1280, 1024, 768, 390 and 360 wide, and 1440 at 200% zoom: nothing cut off, no sideways scrolling, no text under 13 px.
+- **Keyboard only and reduced motion:** a trade placed and half closed, the panels made larger. 41 Tabs from the top of the page to the order panel.
+- **Connection cut in the browser:** the page says the prices are old, closing changes nothing and says so, and it recovers by itself.
+- **Slow candles:** a stop chosen before the candles arrive says it is not final, and moves to the usual distance when they do.
+- **Engine and rules** (long and short, every order type, liquidation, jumps, a candle that hits both levels, a site closed for days, double taps, two tabs): automated tests, unchanged by the redesign. `tests/paper-simple.test.ts` checks every figure of the simple panel against the engine.
 
 One test of the journal limit (`tests/pro.test.ts`, not paper trading) failed once in 8 full runs, and I do not know why. Backend has been told.
 
@@ -69,7 +74,7 @@ One test of the journal limit (`tests/pro.test.ts`, not paper trading) failed on
 
 - A real phone or a finger. The phone layout ran in a phone-sized window with a mouse.
 - Safari, Firefox and screen readers.
-- Turning off the network itself: I cut and blocked the connection inside the page.
+- Turning off the network of the whole computer: only the browser was cut off.
 - Other Indian networks, slow mobile data, and many visitors at once.
 - By hand: a liquidation, a target hit on the live screen, and pinch zoom. The first two are covered by tests only.
 - Vercel.
@@ -113,5 +118,5 @@ Still missing beside them: a small working preview on our homepage. That is Fron
 - **Live prices anywhere:** `useLivePrice` and `useLiveState`, see [live-prices.md](live-prices.md).
 - **Market replay** is switched on in `lib/ui/ready.ts`, so the PRO page now mentions it.
 - Shared files I changed: `lib/ui/ready.ts`, `tests/doors.ts` (the new route), `db/schema.ts`, `lib/contracts/index.ts`, `lib/contracts/api.ts`, `server/account/export.ts`, `server/security-headers.ts`, `lib/ui/store.ts` (one `export`), `docs/data-map.md`.
-- Shared files the redesign changed: `lib/live-prices/feeds.ts` and `index.ts` (`loadFirstPrices`: one request gives every coin a first price), `lib/ui/store.ts` (`OPEN_ASSISTANT`) and `components/assistant/assistant.tsx`, which opens on that event from the menu of paper trading.
+- Shared files the redesign changed: `lib/live-prices/feeds.ts` and `index.ts` (`loadFirstPrices`: one request gives every coin a first price), `lib/ui/store.ts` (`OPEN_ASSISTANT`) and `components/assistant/assistant.tsx`, which opens on that event from the menu of paper trading and sets `data-assistant` on the page while it is available.
 - New tables: `paper_accounts`, `paper_trades`, `paper_fills`. Run `npm run db:migrate` once.

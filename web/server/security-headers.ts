@@ -15,9 +15,8 @@ const COMMON = [
   // Only on Vercel: it would break plain http://localhost.
   ...(process.env.VERCEL ? ["upgrade-insecure-requests"] : []),
 ];
-/** Where browsers tell us what they blocked. New browsers use report-to, the others report-uri. */
-export const REPORT_PATH = "/api/security/csp-report";
-const REPORTS = [`report-uri ${REPORT_PATH}`, "report-to csp"];
+/** Where browsers tell us what they blocked. Not also report-to: Chrome then ignores this one, and uses that one on https only. */
+const REPORTS = "report-uri /api/security/csp-report";
 const EVAL = isDev ? " 'unsafe-eval'" : "";
 
 /**
@@ -34,18 +33,25 @@ export const SITE_CSP = [
   ["connect-src 'self'", ...FEED_ADDRESSES].join(" "),
   "frame-src https://www.youtube-nocookie.com",
   "worker-src 'self' blob:",
-  ...REPORTS,
+  REPORTS,
 ].join("; ");
 
-/** Admin pages are built on every visit, so they get the strict version. */
-export const adminCsp = (nonce: string) =>
+/** The only admin page that needs scripts: it checks the prices and shows the chart before a signal is posted. */
+const ADMIN_WITH_SCRIPTS = "/admin/signals/new";
+
+/**
+ * Every other admin page is a plain form or table, so it may run no script at all: not even one that someone managed to
+ * put into it. A code per visit (nonce) cannot work here: Next.js builds the outer part of each page in advance.
+ */
+export const adminCsp = (path: string) =>
   [
     ...COMMON,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${EVAL}`,
-    `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
+    ...(path.replace(/\/$/, "") === ADMIN_WITH_SCRIPTS
+      ? [`script-src 'self' 'unsafe-inline'${EVAL}`, "connect-src 'self'", REPORTS]
+      : // No reports: Next.js puts its scripts in every page, so each visit would send some.
+        [`script-src ${isDev ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'none'"}`, `connect-src ${isDev ? "'self'" : "'none'"}`]),
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
-    "connect-src 'self'",
-    ...REPORTS,
   ].join("; ");
 
 export const BASE_HEADERS = [
@@ -56,7 +62,6 @@ export const BASE_HEADERS = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   // No "preload": browsers build that list in, and leaving it takes months.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-  { key: "Reporting-Endpoints", value: `csp="${REPORT_PATH}"` },
 ];
 
 /** Other websites may not show our files, except the pictures made for sharing. */

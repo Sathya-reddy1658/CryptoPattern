@@ -72,6 +72,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
                 {g === 2 && process.env.NEXT_PUBLIC_API_MODE === "live" && (
                   <li>
                     {/* A backend page that works without signing in, as the app stores ask for. */}
+                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- an API address, not a page of the site */}
                     <a href="/api/account/delete" className="flex min-h-11 items-center font-semibold hover:text-gold">
                       {en ? "Delete my account" : "Mera account delete karo"}
                     </a>

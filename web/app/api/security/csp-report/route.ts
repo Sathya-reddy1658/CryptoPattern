@@ -5,7 +5,7 @@ import { record } from "@/server/security/log";
 
 /** Browsers send this by themselves when our policy stopped something on a page. Anyone can send one, so it is a hint, not proof. */
 export const POST = route({ name: "csp-report", max: 30, windowSeconds: 60 }, async (req) => {
-  if (!/^application\/(csp-report|reports\+json)\b/i.test(req.headers.get("content-type") ?? "")) throw new HttpError(415, "BAD_REQUEST", "Only browser reports.");
+  if (!/^application\/csp-report\b/i.test(req.headers.get("content-type") ?? "")) throw new HttpError(415, "BAD_REQUEST", "Only browser reports.");
   const text = await readBody(req, 8 * 1024);
   let value: unknown;
   try {
@@ -13,7 +13,7 @@ export const POST = route({ name: "csp-report", max: 30, windowSeconds: 60 }, as
   } catch {
     throw new HttpError(400, "BAD_REQUEST", "The body is not valid JSON.");
   }
-  const address = clientIp(req);
-  for (const { rule, blocked, page } of readReport(value, env().SITE_URL).slice(0, 5)) await record("script-blocked", { address, detail: { rule, blocked, page } });
+  const found = readReport(value, env().SITE_URL);
+  if (found) await record("script-blocked", { address: clientIp(req), detail: { ...found } });
   return sealed(new Response(null, { status: 204 }));
 });

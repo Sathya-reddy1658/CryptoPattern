@@ -101,7 +101,7 @@ async function knock(name: string, who: Role | "nobody", { body, headers, cron }
   await getDb().insert(journalTrades).values(savedTrade).onConflictDoNothing();
   await getDb().insert(paperTrades).values(savedPaper).onConflictDoUpdate({ target: [paperTrades.userId, paperTrades.id], set: savedPaper });
   const given = paramsFor(address);
-  const filled = address.replace(/\[(\w+)\]/g, (_, key: string) => given[key]);
+  const filled = address.replace("[...unknown]", "no-such-route").replace(/\[(\w+)\]/g, (_, key: string) => given[key]);
   const usual: Record<string, string> = method === "GET" ? {} : { origin: SITE, ...(door.takes !== "none" && { "content-type": TYPE[door.takes] }) };
   const sent = method === "GET" || door.takes === "none" ? undefined : (body ?? (door.takes === "form" ? "" : "{}"));
   const response = await handlers[name](
@@ -258,8 +258,12 @@ describe("what goes in", () => {
       expect(await from(headers), JSON.stringify(headers)).toMatchObject({ status: 403, text: expect.stringMatching(/another site|admin panel/) });
     const [method, address] = parts(name);
     const given = paramsFor(address);
-    const noOrigin = request(method, address, cookies[top()], undefined, { "sec-fetch-site": "cross-site" });
+    const noOrigin = request(method, address.replace(/[[\].]/g, ""), cookies[top()], undefined, { "sec-fetch-site": "cross-site" });
     expect((await handlers[name](noOrigin, { params: Promise.resolve(given) })).status, "no Origin, but the browser says cross-site").toBe(403);
+    if (door.access === "admin" || door.access === "admin-role") {
+      const bare = request(method, address, cookies[top()], "", { "content-type": TYPE.form });
+      expect((await handlers[name](bare, { params: Promise.resolve(given) })).status, "an admin form that does not say where it comes from").toBe(403);
+    }
 
     if (door.takes === "none") return;
     for (const type of ["text/plain", "multipart/form-data; boundary=x", door.takes === "form" ? TYPE.json : TYPE.form])
@@ -270,6 +274,11 @@ describe("what goes in", () => {
 });
 
 describe("admin pages", () => {
+  it("need no scripts, except the one that is allowed them", () => {
+    const withScripts = filesIn("app/admin").filter((f) => /\.tsx?$/.test(f) && /^\s*["']use client["']/m.test(readFileSync(path.join(ROOT, f), "utf8")));
+    expect(withScripts).toEqual(["app/admin/signals/new/form.tsx"]);
+  });
+
   const LOGIN = { guest: "/admin/login", free: "/admin/login?notadmin=1", other: "/admin/login?notadmin=1", pro: "/admin/login?notadmin=1" };
   const HOME = { ...LOGIN, fresh: "/admin/setup", half: "/admin/verify", admin: "/admin" };
   const MAY = { open: ROLES, setup: ["fresh"], verify: ["half"], admin: ["admin"] };
@@ -286,7 +295,7 @@ describe("admin pages", () => {
       const wanted = (MAY[step] as Role[]).includes(who) ? "in" : `REDIRECT ${HOME[who]}`;
       expect(got, who).toBe(wanted);
       expect(viaProxy.headers.get("location"), `${who}, proxy`).toBe(wanted === "in" ? null : SITE + HOME[who]);
-      if (wanted === "in") expect(viaProxy.headers.get("content-security-policy")).toMatch(/'nonce-[\w+/=]+' 'strict-dynamic'/);
+      if (wanted === "in") expect(viaProxy.headers.get("content-security-policy")).toContain(address === "/admin/signals/new" ? "script-src 'self' 'unsafe-inline';" : "script-src 'none';");
     }
   });
 });

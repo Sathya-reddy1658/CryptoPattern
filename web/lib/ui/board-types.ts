@@ -30,7 +30,7 @@ export type Art =
   /** Candles that arrive beat by beat, with zones, levels and marks that belong to a beat. */
   | { kit: "chart"; chart: ChartData; upto: number[]; showAt?: { levels?: number[]; zones?: number[]; marks?: number[]; lines?: number[] } }
   /** One candle: four prices taken apart, or built by moving the price with a finger. */
-  | { kit: "candle"; open: number; high: number; low: number; close: number; /** People move the price themselves. */ build?: boolean; money: string; words: Record<"open" | "high" | "low" | "close" | "green" | "red" | "drag", string> }
+  | { kit: "candle"; open: number; high: number; low: number; close: number; /** People move the price themselves. */ build?: boolean; money: string; words: Record<"open" | "high" | "low" | "close" | "green" | "red" | "drag" | /** Says that the line beside the candle is only one way it could have gone. */ "path", string> }
   /** Two charts on top of each other with a line to pull between them. */
   | { kit: "swipe"; left: { name: string; chart: ChartData }; right: { name: string; chart: ChartData }; drag: string }
   /** The price, and the wall that wipes you out. More leverage pulls the wall up. */

@@ -21,7 +21,10 @@ import { boardRows } from "@/lib/ui/pattern-solids";
 import type { Scene } from "@/lib/ui/scene-types";
 import { splitBody } from "@/lib/ui/sections";
 import { skyOf, skyVars } from "@/lib/ui/sky";
-import "@/components/academy/academy.css";
+import "@/components/academy/base.css";
+import "@/components/academy/lesson.css";
+import "@/components/academy/blocks.css";
+import "@/components/academy/film.css";
 import "@/components/academy/shelf.css";
 
 const STUDY = "we-tested-45-patterns";

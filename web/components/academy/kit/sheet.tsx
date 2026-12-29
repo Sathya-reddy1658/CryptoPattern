@@ -1,11 +1,9 @@
 "use client";
 
 import type { ArtProps } from "./art";
-import { at, TEXT } from "./solid";
+import { at, TEXT } from "./frame";
 
-const INKS = { ...TEXT, up: "#0a7a46", down: "#b3143a", gold: "#8a5200", room: "#4a3aa0", plain: "#17100a", grey: "#6b6358" };
-
-/** A page that writes itself. What matters gets a ring, what goes gets a line through it. */
+/** A table that fills in. What matters is marked, what goes gets a line through it. */
 export default function Sheet({ d, beat, alt }: ArtProps<"sheet">) {
   const now = d.mark?.filter((m) => m.beat <= beat) ?? [];
   return (
@@ -17,7 +15,7 @@ export default function Sheet({ d, beat, alt }: ArtProps<"sheet">) {
             <tr key={i} data-on={beat >= (r.beat ?? 0)} data-mark={now.filter((m) => m.rows.includes(i)).at(-1)?.as} style={{ transitionDelay: `${i * 45}ms` }}>
               <td>{r.left}</td>
               {r.right !== undefined && (
-                <td className="num" style={{ color: INKS[r.ink ?? "plain"] }}>
+                <td className="num" style={{ color: TEXT[r.ink ?? "plain"] }}>
                   {r.right}
                 </td>
               )}
@@ -28,7 +26,7 @@ export default function Sheet({ d, beat, alt }: ArtProps<"sheet">) {
           <tfoot>
             <tr>
               <td>{d.total.name}</td>
-              <td key={at(d.total.at, beat)} className="num" style={{ color: INKS[d.total.ink ? at(d.total.ink, beat) : "plain"] }}>
+              <td key={at(d.total.at, beat)} className="num" style={{ color: TEXT[d.total.ink ? at(d.total.ink, beat) : "plain"] }}>
                 {at(d.total.at, beat)}
               </td>
             </tr>

@@ -3,8 +3,9 @@
 import { useState } from "react";
 import type { ArtProps } from "./art";
 import { GripBar } from "./grip";
-import { Frame, INK, T } from "./solid";
+import { Frame, HAIR, INK, T } from "./frame";
 
+const INNER = 92;
 const say = (h: number) => `${Math.floor(h) % 12 || 12}${h % 1 ? `:${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : ""} ${h % 24 < 12 ? "am" : "pm"}`;
 const point = (h: number, r: number) => {
   const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
@@ -12,7 +13,7 @@ const point = (h: number, r: number) => {
 };
 const slice = (from: number, to: number, r: number) => {
   const long = (to - from + 24) % 24 || 24;
-  return `M${point(from, 52)}L${point(from, r)}A${r} ${r} 0 ${long > 12 ? 1 : 0} 1 ${point(from + long, r)}L${point(from + long, 52)}A52 52 0 ${long > 12 ? 1 : 0} 0 ${point(from, 52)}Z`;
+  return `M${point(from, INNER)}L${point(from, r)}A${r} ${r} 0 ${long > 12 ? 1 : 0} 1 ${point(from + long, r)}L${point(from + long, INNER)}A${INNER} ${INNER} 0 ${long > 12 ? 1 : 0} 0 ${point(from, INNER)}Z`;
 };
 
 /** One day in India as a dial. The hand is yours. */
@@ -24,10 +25,10 @@ export default function Clock({ d, beat, alt }: ArtProps<"clock">) {
   return (
     <>
       <Frame alt={alt} tall={426}>
-        <circle cx={204} cy={206} r={158} fill="#000" opacity={0.3} />
-        <circle cx={200} cy={196} r={158} fill="#f0e6d4" />
+        <circle cx={200} cy={196} r={156} fill="#0b0d14" stroke={HAIR} />
+        <path d={Array.from({ length: 96 }, (_, i) => `M${point(i / 4, i % 4 ? 151 : 146)}L${point(i / 4, 156)}`).join("")} stroke="#fff" strokeOpacity={0.4} strokeWidth={0.9} />
         {d.slices?.map((s, i) => (
-          <path key={i} d={slice(s.from, s.to, beat < 0 ? 80 : 66 + 88 * ((s.share ?? 1) / most) ** 1.6)} fill={s === inside ? "var(--gold)" : INK[s.ink ?? "room"]} stroke="#f0e6d4" strokeWidth={4} className="k-slice" style={{ transitionDelay: `${i * 80}ms` }} />
+          <path key={i} d={slice(s.from, s.to, beat < 0 ? INNER + 3 : INNER + 6 + 42 * ((s.share ?? 1) / most) ** 1.6)} fill={s === inside ? "var(--gold)" : INK[s.ink ?? "room"]} fillOpacity={s === inside ? 0.9 : 0.34} stroke="#0b0d14" strokeWidth={2} className="k-slice" style={{ transitionDelay: `${i * 60}ms` }} />
         ))}
         {[0, 6, 12, 18].map((h) => {
           const [x, y] = point(h, 178).split(" ").map(Number);
@@ -38,19 +39,18 @@ export default function Clock({ d, beat, alt }: ArtProps<"clock">) {
           );
         })}
         {d.marks?.map((m, i) => {
-          const [x, y] = point(m.at, 132).split(" ").map(Number);
+          const [x, y] = point(m.at, 118).split(" ").map(Number);
           return (
             <g key={m.at} className="k-pin" data-on={beat >= 0} style={{ transitionDelay: `${i * 130}ms` }}>
-              <circle cx={x} cy={y} r={m === near ? 20 : 14} fill={m === near ? "var(--gold)" : "var(--room)"} stroke="#17100a" strokeWidth={3} />
+              <circle cx={x} cy={y} r={m === near ? 9 : 6} fill={m === near ? "var(--gold)" : "#0b0d14"} stroke="var(--gold)" strokeWidth={2} />
             </g>
           );
         })}
-        <path d={`M200 196L${point(hour, 146)}`} stroke="#17100a" strokeWidth={7} strokeLinecap="round" />
-        <circle cx={200} cy={196} r={50} fill="#17100a" />
-        <text x={200} y={196} fontSize={25} textAnchor="middle" className="k-big" fill="var(--gold)">
+        <path d={`M${point(hour, 74)}L${point(hour, 156)}`} stroke="var(--gold)" strokeWidth={2.4} />
+        <text x={200} y={204} fontSize={42} textAnchor="middle" className="k-big" fill="var(--gold)">
           {say(hour)}
         </text>
-        <text x={200} y={217} fontSize={16} textAnchor="middle" className="k-word" fill="#f6f1e8">
+        <text x={200} y={228} fontSize={17} textAnchor="middle" className="k-word" fill="#b4b7c1">
           {d.words.india}
         </text>
         <T x={200} y={418} size={22} big>

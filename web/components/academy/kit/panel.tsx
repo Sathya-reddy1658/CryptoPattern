@@ -53,6 +53,8 @@ function useBeat(count: number) {
 
 interface Props {
   art: ArtData;
+  /** Short name of the picture. The full description stands in the caption. */
+  name: string;
   alt: string;
   beats: string[];
   flood: Flood;
@@ -68,7 +70,7 @@ interface Props {
 }
 
 /** One idea on one screen: a large title, one sentence, and a picture that does the explaining. */
-export function PanelView({ art, alt, beats, flood, side, eyebrow, title, term, hand, tag, kind, children }: Props) {
+export function PanelView({ art, name, alt, beats, flood, side, eyebrow, title, term, hand, tag, kind, children }: Props) {
   const { root, beat, pinned, go } = useBeat(beats.length);
   const on = Math.max(0, beat);
   return (
@@ -93,13 +95,13 @@ export function PanelView({ art, alt, beats, flood, side, eyebrow, title, term, 
             {beats.length > 1 && (
               <div className="panel-dots" data-pinned={pinned}>
                 {beats.map((b, i) => (
-                  <button key={b} type="button" aria-label={b} aria-current={i === on} onClick={() => go(i)} />
+                  <button key={b} type="button" aria-label={`${i + 1} / ${beats.length}`} aria-current={i === on} onClick={() => go(i)} />
                 ))}
               </div>
             )}
           </div>
           <figure className="panel-art">
-            <Art d={art} beat={beat} alt={alt} />
+            <Art d={art} beat={beat} alt={name} />
             <figcaption>
               {tag && <span className="tag tag-example">{tag}</span>}
               {hand && <span className="panel-hand">{hand}</span>}
@@ -113,22 +115,18 @@ export function PanelView({ art, alt, beats, flood, side, eyebrow, title, term, 
   );
 }
 
-/** The first screen of a lesson: the picture plays once by itself, then belongs to the finger. */
-export function HookArt({ art, alt, hand, tag }: { art: ArtData; alt: string; hand?: string; tag?: string }) {
+/** The first screen of a lesson: the picture stands there complete, then tells its story once, step by step. */
+export function HookArt({ art, name, alt, hand, tag }: { art: ArtData; name: string; alt: string; hand?: string; tag?: string }) {
   const moving = useMotionAllowed();
   const [beat, setBeat] = useState(9);
   useEffect(() => {
     if (!moving) return;
-    const a = setTimeout(() => setBeat(-1), 30);
-    const b = setTimeout(() => setBeat(9), 420);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
+    const steps = [0, 1, 2, 9].map((n, i) => setTimeout(() => setBeat(n), 1500 + i * 1100));
+    return () => steps.forEach(clearTimeout);
   }, [moving]);
   return (
     <figure className="panel-art">
-      <Art d={art} beat={beat} alt={alt} />
+      <Art d={art} beat={beat} alt={name} />
       <figcaption>
         {tag && <span className="tag tag-example">{tag}</span>}
         {hand && <span className="panel-hand">{hand}</span>}

@@ -36,13 +36,12 @@ export const boardWords = {
 } as const;
 
 /** The opening: one striking picture beside the title, the promise and the first lines. */
-export function BoardHook({ board, title, lead }: { board: Board; title: ReactNode; lead: string }) {
-  const { hook } = board;
+export function BoardHook({ hook, name, title, lead }: { hook: Board["hook"]; /** Short name of the picture. */ name: string; title: ReactNode; lead: string }) {
   return (
     <header className="hook" data-flood={hook.flood ?? "night"} id="top">
       <div className="panel-pin shell">
         <div className="hook-title">{title}</div>
-        <HookArt art={hook.art} alt={hook.alt} hand={hook.hand} tag={hook.tag} />
+        <HookArt art={hook.art} name={name} alt={hook.alt} hand={hook.hand} tag={hook.tag} />
         {lead && <Mdx source={lead} className="hook-lead" />}
       </div>
     </header>
@@ -59,7 +58,7 @@ export function BoardParts({ board, parts, locale }: { board: Board; parts: Sect
     if (!panels.length)
       return (
         <section key={s.id} className="part-alone">
-          <details className="part-words">
+          <details open className="part-words">
             <summary className="shell">
               <h2 id={s.id}>{s.heading}</h2>
             </summary>
@@ -71,6 +70,7 @@ export function BoardParts({ board, parts, locale }: { board: Board; parts: Sect
       <PanelView
         key={`${s.id}-${k}`}
         art={p.art}
+        name={s.heading}
         alt={p.alt}
         beats={p.beats}
         flood={p.flood}
@@ -94,7 +94,10 @@ export function BoardParts({ board, parts, locale }: { board: Board; parts: Sect
       >
         {k === panels.length - 1 && (
           <details className="part-words">
-            <summary className="shell">{w.words}</summary>
+            <summary className="shell">
+              {w.words}
+              <span className="sr-only">: {s.heading}</span>
+            </summary>
             <div className="shell">{words}</div>
           </details>
         )}

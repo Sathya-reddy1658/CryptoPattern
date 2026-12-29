@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ArtProps } from "./art";
 
-/** Made-up scam messages. A tap stamps each one with what gives it away. */
+/** Made-up scam messages. A tap shows what gives each one away. */
 export default function Phone({ d, beat, alt }: ArtProps<"phone">) {
   const [seen, setSeen] = useState<ReadonlySet<number>>(new Set());
   return (

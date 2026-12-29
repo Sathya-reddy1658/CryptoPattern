@@ -1,0 +1,58 @@
+/* What every page of the Academy shares: colours of the eight levels, small drawings, headlines. */
+/* The Academy: one climb, from night to sunrise. --room, --room-2 and --sky-* come from lib/ui/sky.ts. */
+.academy {
+  --sky-1: #5a74ff;
+  --sky-2: #2ba6ff;
+  --sky-3: #8f63ff;
+  --sky-4: #dc55d2;
+  --sky-5: #ff7a5c;
+  --sky-6: #ff8a1f;
+  --sky-7: #e3a51f;
+  --sky-8: #ffd25e;
+  --up: #2bd48c;
+  --down: #e34c66;
+  --down-text: #ff8296;
+  --soft: #b4b7c1;
+}
+/* Small drawings. */
+.drawing {
+  display: block;
+  overflow: visible;
+}
+.d-plain {
+  fill: color-mix(in oklab, var(--room-2) 45%, #4b5068);
+}
+.d-line {
+  fill: none;
+  stroke: var(--room-2);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+a:is(:hover, :focus-visible) > .drawing path,
+.drawing-on path {
+  animation: redraw 1s cubic-bezier(0.3, 0.2, 0.2, 1);
+}
+[data-motion="off"] .academy * {
+  animation: none !important;
+}
+/* The headline font sits tight at small sizes, so words get a little more air. */
+main :is(h3, .display) {
+  word-spacing: 0.1em;
+}
+/* The heavy headline of the homepage, on every page of the Academy. */
+.academy :is(h1, .display, .part-title, .next h2, .task h2) {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 68%;
+  letter-spacing: -0.018em;
+  word-spacing: 0.06em;
+  line-height: 0.93;
+}
+@keyframes redraw {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+  to {
+    clip-path: inset(-10px 0 -10px 0);
+  }
+}

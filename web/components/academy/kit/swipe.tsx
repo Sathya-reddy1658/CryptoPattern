@@ -34,7 +34,7 @@ export default function Swipe({ d, beat, alt }: ArtProps<"swipe">) {
       <b className="k-swipe-name" data-side="left">{d.left.name}</b>
       <b className="k-swipe-name" data-side="right">{d.right.name}</b>
       <span className="k-swipe-line" aria-hidden>
-        <i>↔</i>
+        <i />
       </span>
       <input type="range" min={0} max={100} value={Math.round(at)} aria-label={d.drag} onChange={(e) => setAt(+e.target.value)} />
     </div>

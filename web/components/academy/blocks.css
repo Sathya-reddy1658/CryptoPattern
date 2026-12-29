@@ -1,0 +1,442 @@
+/* Written text, drawn: lists, tables, messages. */
+.blocks {
+  max-width: none;
+}
+.blocks > :is(p, ul[data-form="dots"], h3) {
+  max-width: 40rem;
+}
+.blocks > [data-form] {
+  margin-block: 1.7em;
+}
+.blocks > [data-form]:first-child {
+  margin-top: 0;
+}
+.blocks > [data-form]:last-child {
+  margin-bottom: 0;
+}
+.blocks [data-tone="up"] {
+  color: var(--up);
+}
+.blocks [data-tone="down"] {
+  color: var(--down-text);
+}
+.blocks [data-tone] strong {
+  color: inherit;
+}
+/* A short sentence that lands. */
+.blocks > p[data-form="beat"] {
+  margin-block: 1em;
+  font-size: 1.28em;
+  font-weight: 650;
+  line-height: 1.35;
+}
+/* A rule: the bold sentence is the loudest thing around it. */
+.blocks > p[data-form="rule"] {
+  max-width: 44rem;
+  margin-block: 2em;
+  padding: 0.35em 0 0.35em 1.4rem;
+  border-left: 2px solid var(--gold);
+}
+.blocks > p[data-form="rule"] strong {
+  display: block;
+  margin-block: 0.25em;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.35rem + 1.3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--room-2);
+}
+/* Bullets are small candles. */
+.blocks ul[data-form="dots"] {
+  padding: 0;
+  list-style: none;
+}
+.blocks ul[data-form="dots"] > li {
+  position: relative;
+  padding-left: 1.7rem;
+}
+.blocks ul[data-form="dots"] > li + li {
+  margin-top: 0.8em;
+}
+.blocks ul[data-form="dots"] > li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.32em;
+  width: 0.6rem;
+  height: 1.05em;
+  background: linear-gradient(var(--room-2), var(--room-2)) center / 2px 100% no-repeat, linear-gradient(var(--room), var(--room)) center / 100% 58% no-repeat;
+}
+/* Price tickets. */
+.blocks ul[data-form="tickets"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.blocks ul[data-form="tickets"] > li {
+  margin: 0;
+  padding: 0.8rem 1.1rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: #0b0d14;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+.t-name,
+.t-value {
+  display: block;
+}
+.t-name {
+  font-weight: 650;
+  color: var(--room-2);
+}
+.t-value {
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1.1;
+}
+/* Cases: the name is large, the words sit under it. */
+.blocks ul:is([data-form="cases"], [data-form="fork"]) {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.blocks ul[data-form="cases"] > li {
+  margin: 0;
+  padding: 1.1rem 0 1.2rem;
+  border-top: 1px solid color-mix(in oklab, var(--room-2) 34%, transparent);
+}
+.blocks ul[data-form="cases"] > li:last-child {
+  border-bottom: 1px solid color-mix(in oklab, var(--room-2) 34%, transparent);
+}
+.blocks ul:is([data-form="cases"], [data-form="fork"]) > li > strong:first-child,
+.blocks ul:is([data-form="cases"], [data-form="fork"]) > li > p:first-child > strong:first-child {
+  display: block;
+  margin-bottom: 0.25em;
+  font-family: var(--font-display);
+  font-size: 1.5em;
+  line-height: 1.1;
+}
+.blocks ul[data-form="fork"] {
+  gap: 0.7rem;
+}
+@media (min-width: 640px) {
+.blocks ul[data-form="fork"] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.blocks ul[data-form="fork"] > li {
+  margin: 0;
+  padding: 1.25rem 1.3rem 1.4rem;
+  background: color-mix(in oklab, var(--room) 20%, #080a12);
+}
+.blocks ul[data-form="fork"] > li:last-child {
+  background: color-mix(in oklab, var(--room-2) 14%, #14151d);
+}
+/* Steps on a line. */
+.blocks ol[data-form="steps"] {
+  counter-reset: step var(--start, 0);
+  padding: 0;
+  list-style: none;
+}
+.blocks ol[data-form="steps"] > li {
+  position: relative;
+  max-width: 42rem;
+  margin: 0;
+  padding: 0.35rem 0 1.7rem 4.4rem;
+  counter-increment: step;
+}
+.blocks ol[data-form="steps"] > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  place-items: center;
+  background: var(--room);
+  color: #080510;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.blocks ol[data-form="steps"] > li::after {
+  content: "";
+  position: absolute;
+  left: calc(1.45rem - 1.5px);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgb(255 255 255 / 0.2);
+}
+.blocks ol[data-form="steps"] > li:last-child {
+  padding-bottom: 0.35rem;
+}
+.blocks ol[data-form="steps"] > li:last-child::after {
+  display: none;
+}
+/* A message on a phone. */
+.blocks blockquote[data-form="message"] {
+  max-width: 36rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 1rem 1rem 1rem 0.2rem;
+  background: #10131c;
+  color: var(--fg);
+}
+.blocks blockquote p + p {
+  margin-top: 0.7em;
+}
+.blocks blockquote[data-form] :is(strong, a) {
+  color: inherit;
+}
+/* A sheet of paper to copy from. */
+.blocks blockquote[data-form="sheet"] {
+  max-width: 44rem;
+  padding: clamp(1.3rem, 1rem + 1.6vw, 2.2rem);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-top: 2px solid var(--gold);
+  background: #0b0d14;
+  color: var(--fg);
+}
+.blocks blockquote[data-form="sheet"] ol[data-form="steps"] > li {
+  padding: 0.2rem 0 1rem 2.6rem;
+}
+.blocks blockquote[data-form="sheet"] ol[data-form="steps"] > li::before {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--gold);
+}
+.blocks blockquote[data-form="sheet"] ol[data-form="steps"] > li::after {
+  display: none;
+}
+/* Tables. */
+.blocks table[data-form] {
+  display: block;
+  font-size: 1em;
+}
+.blocks table[data-form] :is(thead, tbody, tr, td, th) {
+  display: block;
+  border: 0;
+  padding: 0;
+}
+.blocks table[data-form] th {
+  color: var(--room-2);
+}
+/* Fact tiles. */
+.blocks table[data-form="facts"] thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.blocks table[data-form="facts"] tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.6rem;
+}
+.blocks table[data-form="facts"] tr {
+  display: flex;
+  min-height: 7.4rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1.1rem 1.25rem 1.15rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: #0b0d14;
+}
+.blocks table[data-form="facts"] td:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.08;
+}
+.blocks table[data-form="facts"] td:last-child {
+  line-height: 1.4;
+}
+/* Rows with a bar, true to size. */
+.blocks table[data-form="meter"] {
+  max-width: 48rem;
+}
+.blocks table[data-form="meter"] tr {
+  display: grid;
+  grid-template-columns: minmax(6.6rem, 0.9fr) repeat(auto-fit, minmax(0, 1.4fr));
+  align-items: center;
+  gap: 0.3rem 1.1rem;
+  padding: 0.5rem 0;
+}
+.blocks table[data-form="meter"] tbody tr {
+  min-height: 3.5rem;
+}
+.blocks table[data-form="meter"] tbody td:first-child {
+  font-weight: 650;
+}
+.blocks table[data-form="meter"] td[data-bar] {
+  position: relative;
+  isolation: isolate;
+  padding: 0.55rem 0.8rem;
+  background: rgb(255 255 255 / 0.07);
+  font-family: var(--font-sans);
+  font-size: 1.2em;
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 2px #000;
+  color: #fff !important;
+}
+.blocks table[data-form="meter"] td[data-bar]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--room);
+  transform: scaleX(var(--v));
+  transform-origin: left;
+}
+.blocks table[data-form="meter"] td[data-bar="down"]::before {
+  background: #b3203f;
+}
+/* Side by side. */
+.blocks table:is([data-form="versus"], [data-form="ledger"]) {
+  max-width: 62rem;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) tbody {
+  display: grid;
+  gap: 0.6rem;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) tbody tr {
+  padding: 1.05rem 1.2rem 1.15rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  background: #0b0d14;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) td:first-child {
+  font-family: var(--font-display);
+  font-size: 1.28em;
+  font-weight: 800;
+  line-height: 1.12;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) td:not(:first-child) {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.55fr) 1fr;
+  gap: 0.9rem;
+  margin-top: 0.55rem;
+  line-height: 1.42;
+}
+.blocks table:is([data-form="versus"], [data-form="ledger"]) td:not(:first-child)::before {
+  content: attr(data-label);
+  font-weight: 650;
+  color: var(--room-2);
+}
+@container words (min-width: 40rem) {
+.blocks table:is([data-form="versus"], [data-form="ledger"]) thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+.blocks table:is([data-form="versus"], [data-form="ledger"]) {
+    display: table;
+    border-collapse: separate;
+    border-spacing: 0 0.45rem;
+  }
+.blocks table:is([data-form="versus"], [data-form="ledger"]) thead {
+    display: table-header-group;
+  }
+.blocks table:is([data-form="versus"], [data-form="ledger"]) tbody {
+    display: table-row-group;
+  }
+.blocks table:is([data-form="versus"], [data-form="ledger"]) tr {
+    display: table-row;
+  }
+.blocks table:is([data-form="versus"], [data-form="ledger"]) :is(td, td:not(:first-child), th) {
+    display: table-cell;
+    padding: 0.95rem 1.2rem;
+    vertical-align: middle;
+  }
+.blocks table:is([data-form="versus"], [data-form="ledger"]) th {
+    padding-block: 0 0.2rem;
+  }
+.blocks table:is([data-form="versus"], [data-form="ledger"]) td:not(:first-child)::before {
+    display: none;
+  }
+.blocks table[data-form="versus"] td:not(:first-child) {
+    border-left: 1px solid rgb(255 255 255 / 0.1);
+  }
+}
+.blocks {
+  container: words / inline-size;
+}
+.blocks tr {
+  transition: filter 0.2s;
+}
+.blocks table[data-form] tbody tr:hover {
+  filter: brightness(1.25);
+}
+@supports (animation-timeline: view()) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+.blocks > [data-form]:not([data-form="beat"], [data-form="rule"], [data-form="sheet"]) > li,
+    .blocks table[data-form] tbody tr {
+      animation: line-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+@media (min-width: 1024px) {
+.blocks {
+        --slide-x: 2.4rem;
+      }
+}
+.blocks table[data-form="meter"] td[data-bar]::before {
+      animation: fill-up linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 38%;
+    }
+.blocks > p[data-form="rule"] strong {
+      animation: rule-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+      transform-origin: left;
+    }
+.blocks blockquote[data-form] {
+      animation: paper-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+}
+}
+@keyframes line-in {
+      from {
+        transform: translate(var(--slide-x, 0), 1.6rem);
+        opacity: 0.6;
+      }
+    }
+@keyframes fill-up {
+      from {
+        transform: scaleX(0);
+      }
+    }
+@keyframes rule-in {
+      from {
+        transform: scale(0.94);
+      }
+    }
+@keyframes paper-in {
+      from {
+        transform: translateY(2rem);
+      }
+    }

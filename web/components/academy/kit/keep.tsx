@@ -13,10 +13,10 @@ async function picture(title: string, lines: string[], note: string, glow: strin
   const pen = c.getContext("2d");
   if (!pen) return null;
   const display = getComputedStyle(document.querySelector(".keep-line") ?? document.body).fontFamily;
-  pen.fillStyle = "#f3ead9";
+  pen.fillStyle = "#07080d";
   pen.fillRect(0, 0, W, H);
   pen.fillStyle = glow;
-  pen.fillRect(0, 0, W, 26);
+  pen.fillRect(0, 0, W, 6);
   const write = (text: string, x: number, y: number, size: number, width: number, ink: string) => {
     pen.fillStyle = ink;
     pen.font = `900 ${size}px ${display}`;
@@ -32,15 +32,15 @@ async function picture(title: string, lines: string[], note: string, glow: strin
     pen.fillText(row, x, y);
     return y + size;
   };
-  let y = write(title, 70, 160, 96, W - 140, "#17100a") + 40;
+  let y = write(title, 70, 160, 96, W - 140, "#f6f1e8") + 40;
   const size = lines.join("").length > 210 ? 54 : 62;
   lines.forEach((line, i) => {
-    pen.fillStyle = "#17100a";
-    pen.fillRect(70, y - size * 0.92, 74, 74);
-    write(String(i + 1), 92, y - size * 0.92 + 58, 58, 80, "#ffc53d");
-    y = write(line, 180, y, size, W - 250, "#2a241b") + 42;
+    pen.fillStyle = "rgb(255 255 255 / 0.25)";
+    pen.fillRect(70, y - size * 1.15, W - 140, 2);
+    write(String(i + 1), 70, y, size * 1.15, 90, "#ffc53d");
+    y = write(line, 170, y, size, W - 240, "#ece7dc") + 52;
   });
-  pen.fillStyle = "#17100a";
+  pen.fillStyle = "#b4b7c1";
   pen.font = `700 34px ${display}`;
   pen.fillText(brand.name, 70, H - 92);
   pen.font = `500 27px ${display}`;
@@ -64,7 +64,7 @@ export function SaveCard({ slug, title, lines, note, glow, words }: { slug: stri
   };
   return (
     <p className="mt-9 flex flex-wrap items-center gap-5">
-      <button type="button" onClick={save} className="btn btn-dark">
+      <button type="button" onClick={save} className="btn btn-solid">
         {words.save}
       </button>
       <span role="status">{said}</span>

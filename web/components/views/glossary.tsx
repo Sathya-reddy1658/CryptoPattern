@@ -18,7 +18,10 @@ import { glyphFor } from "@/lib/ui/openings";
 import { splitBody, wordName } from "@/lib/ui/sections";
 import { skyOf, skyVars } from "@/lib/ui/sky";
 import { wordScene } from "@/lib/ui/word-scenes";
-import "@/components/academy/academy.css";
+import "@/components/academy/base.css";
+import "@/components/academy/lesson.css";
+import "@/components/academy/blocks.css";
+import "@/components/academy/film.css";
 import "@/components/academy/shelf.css";
 
 /** The words in the order of the page: group by group, then by name. */

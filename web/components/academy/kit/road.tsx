@@ -1,67 +1,55 @@
 "use client";
 
 import type { ArtProps } from "./art";
-import { Frame, INK, T, TEXT } from "./solid";
+import { Frame, GROUND, HAIR, INK, T, TEXT } from "./frame";
 
-/** A road that bends down the screen. You are the green candle; every beat walks you to the next stop. */
+/** A timeline read from top to bottom. The line fills as you go, and can end in several ways. */
 export default function Road({ d, beat, alt }: ArtProps<"road">) {
   const n = d.stops.length;
   const fork = d.ends?.length ?? 0;
-  const bottom = fork ? 236 : 366;
-  const spots = d.stops.map((_, i) => ({ x: i % 2 ? 292 : 108, y: n === 1 ? 60 : 44 + (i * (bottom - 44)) / (n - 1) }));
-  const path = spots.map((p, i) => (i ? `C${spots[i - 1].x} ${(spots[i - 1].y + p.y) / 2 + 12} ${p.x} ${(spots[i - 1].y + p.y) / 2 - 12} ${p.x} ${p.y}` : `M${p.x} ${p.y}`)).join("");
-  const here = Math.min(n - 1, Math.max(0, beat));
-  const last = spots[n - 1];
-  const open = beat >= n - 1 || beat >= 9;
+  const row = Math.min(76, (fork ? 268 : 380) / n);
+  const y = (i: number) => 24 + i * row;
+  const last = y(n - 1);
+  const here = Math.min(n - 1, beat);
+  const open = beat >= n - 1;
   const wide = 400 / Math.max(1, fork);
+  const base = last + 74;
   return (
-    <Frame alt={alt}>
-      <path d={path} transform="translate(0 9)" stroke="#000" strokeOpacity={0.4} strokeWidth={40} fill="none" strokeLinecap="round" />
-      <path d={path} stroke="color-mix(in oklab, var(--room) 45%, #1b1c26)" strokeWidth={40} fill="none" strokeLinecap="round" />
-      <path d={path} stroke="#fff" strokeOpacity={0.55} strokeWidth={3} strokeDasharray="9 12" fill="none" />
+    <Frame alt={alt} tall={fork ? base + 70 : last + 34}>
+      <path d={`M14 ${y(0)}V${last}`} stroke={HAIR} strokeWidth={1.4} />
+      <path d={`M14 ${y(0)}V${last}`} stroke="var(--gold)" strokeWidth={2} className="k-stretch" style={{ transform: `scaleY(${n > 1 ? Math.max(0, here) / (n - 1) : 1})`, transformOrigin: `14px ${y(0)}px` }} />
       {d.ends?.map((e, i) => {
-        const x = wide * (i + 0.5);
-        const long = e.value.length > 6 || fork > 4;
+        const x = wide * i;
         return (
-          <g key={e.name} className="k-pin" data-on={open} style={{ transitionDelay: `${300 + i * 130}ms` }}>
-            <path d={`M${last.x} ${last.y}C${last.x} 290 ${x} 280 ${x} 318`} stroke={INK[e.ink]} strokeWidth={9} fill="none" strokeLinecap="round" />
-            <rect x={x - wide / 2 + 3} y={318} width={wide - 6} height={76} fill={INK[e.ink]} />
-            <text x={x} y={348} fontSize={long ? 21 : 27} textAnchor="middle" className="k-big" fill="#17100a">
+          <g key={i} className="k-pin" data-on={open} style={{ transitionDelay: `${250 + i * 120}ms` }}>
+            <path d={`M14 ${last}V${last + 42}H${x + 14}V${base}`} fill="none" stroke={INK[e.ink]} strokeOpacity={0.7} strokeWidth={1.3} />
+            <path d={`M${x + 2} ${base}H${x + wide - 10}`} stroke={INK[e.ink]} strokeWidth={2} />
+            <text x={x + 2} y={base + 34} fontSize={e.value.length > 6 || fork > 3 ? 23 : 31} className="k-huge" fill={TEXT[e.ink]}>
               {e.value}
             </text>
-            <text x={x} y={378} fontSize={16} textAnchor="middle" className="k-word" fill="#17100a">
+            <T x={x + 2} y={base + 58} anchor="start" size={16} ink="var(--soft)">
               {e.name}
-            </text>
+            </T>
           </g>
         );
       })}
       {d.stops.map((s, i) => {
-        const p = spots[i];
-        const right = p.x < 200;
-        const on = beat >= i || beat < 0;
+        const on = beat >= i;
+        const ink = i === here ? "var(--gold)" : INK[s.ink ?? "plain"];
         return (
           <g key={s.name}>
-            <circle cx={p.x} cy={p.y} r={17} fill={on ? INK[s.ink ?? "gold"] : "#4a4c59"} className="k-paint" />
-            <text x={p.x} y={p.y + 7} fontSize={20} textAnchor="middle" className="k-big" fill="#17100a">
-              {i + 1}
-            </text>
-            <T x={p.x + (right ? 34 : -34)} y={p.y - (s.say ? 3 : -6)} anchor={right ? "start" : "end"} size={21} big ink={on ? TEXT[s.ink ?? "plain"] : "#8f919d"}>
+            <circle cx={14} cy={y(i)} r={i === here ? 8 : 6} fill={on ? ink : GROUND} stroke={on ? ink : "#6d7180"} strokeWidth={1.6} className="k-paint" />
+            <T x={40} y={y(i) + (s.say ? 2 : 8)} anchor="start" size={23} big ink={on ? TEXT[s.ink ?? "plain"] : "#8b8f9c"}>
               {s.name}
             </T>
             {s.say && (
-              <T x={p.x + (right ? 34 : -34)} y={p.y + 18} anchor={right ? "start" : "end"} size={16} ink="var(--soft)">
+              <T x={40} y={y(i) + 23} anchor="start" size={16} ink="var(--soft)">
                 {s.say}
               </T>
             )}
           </g>
         );
       })}
-      <g className="k-glide" style={{ transform: `translate(${spots[here].x}px, ${spots[here].y - 22}px)` }}>
-        <rect x={-1.5} y={-44} width={3} height={48} fill="var(--up)" />
-        <rect x={-9} y={-36} width={18} height={30} fill="var(--up)" />
-        <path d="M9 -36l7 -4v30l-7 4z" fill="color-mix(in oklab, var(--up) 45%, #000)" />
-        <path d="M-9 -36l7 -4h18l-7 4z" fill="color-mix(in oklab, var(--up) 60%, #fff)" />
-      </g>
     </Frame>
   );
 }

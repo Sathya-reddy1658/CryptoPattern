@@ -28,6 +28,9 @@ export interface Section {
   md: string;
 }
 
+/** The part at the end that asks people to do something. */
+export const isTask = (s: Section) => /^(do this now|abhi karo)$/i.test(s.heading);
+
 /** Cuts a page at its H2 headings, so charts and tasks can sit between the parts. */
 export function splitBody(body: string): { intro: string; sections: Section[] } {
   const [intro, ...rest] = withoutOwnerNotes(body).split(/^## /m);

@@ -3,36 +3,44 @@
 import { useState } from "react";
 import type { ArtProps } from "./art";
 import { GripBar } from "./grip";
-import { Frame, T } from "./solid";
+import { Frame, Grid, T } from "./frame";
 
-/** A ball falls into a hole. The way out grows faster than the way in. */
+/** The balance falls, and has to climb back to the same line. Below, both moves as measures: the way back is longer. */
 export default function Climb({ d, alt }: ArtProps<"climb">) {
   const [fall, setFall] = useState(d.grip.start);
-  const back = (fall / (100 - fall)) * 100;
-  const deep = 20 + Math.min(80, fall) * 1.9;
-  const wall = 20 + Math.min(330, back * 2.1);
-  const floor = 372;
+  const back = (f: number) => (f / (100 - f)) * 100;
+  const most = back(d.grip.max);
+  const low = 40 + fall * 1.7;
+  const down = [0, 0.16, 0.12, 0.38, 0.33, 0.62, 0.55, 0.84, 0.78, 1].map((v, i) => `${i ? "L" : "M"}${(i * 13.4).toFixed(1)} ${(40 + (low - 40) * v).toFixed(1)}`).join("");
+  const bar = (y: number, long: number, ink: string) => (
+    <>
+      <path d={`M0 ${y}H400`} stroke="#fff" strokeOpacity={0.12} />
+      <rect y={y - 2.5} width={400} height={5} fill={ink} className="k-glide" style={{ transform: `scaleX(${Math.max(0.004, long / most)})` }} />
+    </>
+  );
   return (
     <>
-      <Frame alt={alt}>
-        <path d={`M0 ${floor - deep}H92C120 ${floor - deep} 128 ${floor} 158 ${floor}H242V400H0Z`} fill="var(--down)" className="k-shape" />
-        <path d={`M242 ${floor}V${floor - wall}l22 -13H400V400H242Z`} fill="var(--up)" />
-        <path d={`M242 ${floor}V${floor - wall}l22 -13V${floor - 13}Z`} fill="color-mix(in oklab, var(--up) 45%, #000)" />
-        <path d={`M158 ${floor}H242V400H158Z`} fill="#17100a" />
-        <circle cx={204} cy={floor - 22} r={22} fill="var(--gold)" />
-        <circle cx={197} cy={floor - 30} r={7} fill="#fff" opacity={0.6} />
-        <T x={10} y={Math.max(30, floor - deep - 62)} anchor="start" size={18}>
-          {d.words.fall}
-        </T>
-        <text x={8} y={Math.max(76, floor - deep - 14)} fontSize={52} className="k-huge" fill="var(--down-text)">
+      <Frame alt={alt} tall={392}>
+        <Grid y={24} h={188} rows={5} cols={10} />
+        <path d="M0 40H400" stroke="#ece7dc" strokeOpacity={0.55} strokeWidth={1} strokeDasharray="4 6" />
+        <path d={down} fill="none" stroke="var(--down)" strokeWidth={2.4} strokeLinejoin="round" />
+        <path d={`M120.6 ${low}L392 40`} stroke="var(--up)" strokeWidth={2} strokeDasharray="7 6" />
+        <circle cx={120.6} cy={low} r={4.5} fill="#090b11" stroke="#ece7dc" strokeWidth={2} />
+        <circle cx={392} cy={40} r={4.5} fill="#090b11" stroke="var(--up)" strokeWidth={2} />
+        <text x={-1} y={272} fontSize={44} className="k-huge" fill="var(--down-text)">
           −{fall}%
         </text>
-        <text x={392} y={Math.max(96, floor - wall - 26)} fontSize={62} textAnchor="end" className="k-huge" fill={wall > 262 ? "#17100a" : "var(--up)"}>
-          +{back.toLocaleString("en-IN", { maximumFractionDigits: 0 })}%
+        <T x={400} y={268} anchor="end" size={18} ink="var(--soft)">
+          {d.words.fall}
+        </T>
+        {bar(288, fall, "var(--down)")}
+        <text x={-1} y={360} fontSize={64} className="k-huge" fill="var(--up)">
+          +{back(fall).toLocaleString("en-IN", { maximumFractionDigits: 0 })}%
         </text>
-        <text x={392} y={Math.max(40, floor - wall - 82)} fontSize={18} textAnchor="end" className="k-word" fill={wall > 262 ? "#17100a" : "#f6f1e8"}>
+        <T x={400} y={354} anchor="end" size={18} ink="var(--soft)">
           {d.words.back}
-        </text>
+        </T>
+        {bar(380, back(fall), "var(--up)")}
       </Frame>
       <GripBar grip={d.grip} value={fall} onChange={setFall} />
     </>

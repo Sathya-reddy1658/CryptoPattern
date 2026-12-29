@@ -1,7 +1,7 @@
 /* The Academy page. */
 .hub-hero {
   overflow: clip;
-  background: radial-gradient(60rem 40rem at 74% 55%, var(--sky-low), transparent 72%), #05060a;
+  background: radial-gradient(60rem 40rem at 74% 55%, color-mix(in oklab, var(--room) 20%, transparent), transparent 72%), #07080d;
 }
 .hub-hero .shell {
   display: grid;
@@ -56,6 +56,18 @@
   width: 100%;
   overflow: visible;
 }
+/* On a phone the price scale is larger and shows every second price. */
+@container (max-width: 30rem) {
+  .lens svg text {
+    font-size: 23px;
+    stroke: #090b11;
+    stroke-width: 6px;
+    paint-order: stroke;
+  }
+  .lens svg text:nth-of-type(even) {
+    display: none;
+  }
+}
 .lens-layer,
 .lens-grey,
 .lens-color,
@@ -66,7 +78,7 @@
   opacity: 0;
   transition:
     opacity 0.4s,
-    transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+    transform 0.5s;
 }
 .lens [data-on="true"] {
   opacity: 1;
@@ -84,45 +96,43 @@
 .lens-tag {
   position: absolute;
   z-index: 1;
-  padding: 0.18em 0.5em;
-  background: var(--c);
-  color: #17100a;
-  font-size: clamp(0.875rem, 2.9cqw, 1.25rem);
-  font-weight: 750;
-  line-height: 1.25;
+  padding: 0.1em 0.4em;
+  background: rgb(9 11 17 / 0.82);
+  color: var(--c);
+  font-size: clamp(0.875rem, 2.8cqw, 1.15rem);
+  font-weight: 650;
+  line-height: 1.3;
   white-space: nowrap;
-  transform: translate(-50%, -120%) scale(0.8);
+  transform: translate(-50%, -120%);
 }
 .lens-tag[data-on="true"] {
   transform: translate(-50%, -120%);
 }
 .lens-below {
-  transform: translate(0, 25%) scale(0.8);
+  transform: translate(0, 25%);
 }
 .lens-below[data-on="true"] {
   transform: translate(0, 25%);
 }
 .lens-end {
-  transform: translate(-100%, -50%) scale(0.8);
+  transform: translate(-100%, -50%);
 }
 .lens-end[data-on="true"] {
   transform: translate(-100%, -50%);
 }
 .lens-ticket {
   position: absolute;
-  left: 22%;
-  top: 4%;
+  left: 12%;
+  top: 5%;
   z-index: 1;
-  padding: 0.3em 0.55em 0.35em;
-  background: var(--gold);
-  color: #1d1000;
+  padding-left: 0.35em;
+  border-left: 2px solid var(--gold);
+  color: var(--gold);
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 8cqw, 3.4rem);
+  font-size: clamp(2rem, 10cqw, 4.4rem);
   font-weight: 900;
-  font-stretch: 68%;
+  font-stretch: 66%;
   line-height: 0.95;
-  rotate: -3deg;
-  transform: translateY(1.5rem);
 }
 .lens-ticket[data-on="true"] {
   transform: none;
@@ -131,47 +141,42 @@
   display: block;
   font-family: var(--font-sans);
   font-size: clamp(0.875rem, 2.7cqw, 1.1rem);
-  font-weight: 700;
-  line-height: 1.3;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ece7dc;
 }
 .lens-list {
   position: absolute;
-  left: 27%;
-  top: 0;
+  left: 12%;
+  top: 4%;
   z-index: 1;
   display: grid;
-  padding: 0.5em 0.8em;
-  background: #f0e6d4;
-  color: #17100a;
+  padding: 0.7em 1.1em;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: #0b0d14;
   font-size: clamp(0.875rem, 2.7cqw, 1.15rem);
-  font-weight: 700;
-  line-height: 1.5;
-  rotate: 2deg;
-  transform: translateY(-1.5rem);
+  font-weight: 600;
+  line-height: 1.7;
 }
 .lens-list[data-on="true"] {
   transform: none;
 }
 .lens-list span::before {
   content: "✓ ";
-  color: #0a7a46;
+  color: var(--up);
 }
 .lens-stamp {
   position: absolute;
-  left: 30%;
-  top: 60%;
+  left: 22%;
+  top: 66%;
   z-index: 3;
-  padding: 0.2em 0.5em;
-  border: 4px solid var(--gold);
-  background: #0b0d14;
+  padding-left: 0.4em;
+  border-left: 2px solid var(--gold);
+  background: rgb(9 11 17 / 0.82);
   color: var(--gold);
-  font-family: var(--font-display);
-  font-size: clamp(1.1rem, 5cqw, 2.1rem);
-  font-weight: 900;
-  font-stretch: 75%;
-  line-height: 1.1;
-  rotate: -5deg;
-  transform: scale(1.5);
+  font-size: clamp(1rem, 3.6cqw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.4;
 }
 .lens-stamp[data-on="true"] {
   transform: none;
@@ -182,8 +187,8 @@
   touch-action: pan-y;
   cursor: ew-resize;
   user-select: none;
-  background: linear-gradient(#0c1030, #070817);
-  box-shadow: 0 2rem 6rem rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: #090b11;
 }
 .wipe-chart > div:first-child {
   padding: 2.6rem 0.5rem 0.6rem;
@@ -193,7 +198,7 @@
   z-index: 2;
   inset: 0;
   padding: 2.6rem 0.5rem 0.6rem;
-  background: #14151c;
+  background: #101219;
   clip-path: inset(0 calc(100% - var(--at)) 0 0);
   transition: clip-path 1.3s cubic-bezier(0.6, 0, 0.2, 1);
 }
@@ -209,24 +214,18 @@
 .wipe-line::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 -2px;
-  width: 4px;
+  inset: 0 auto 0 -1px;
+  width: 1.5px;
   background: var(--gold);
 }
 .wipe-line i {
   position: absolute;
-  left: -1.75rem;
-  top: 50%;
-  display: grid;
-  width: 3.5rem;
-  height: 3.5rem;
-  place-items: center;
-  background: var(--gold);
-  color: #1d1000;
-  font-size: 1.6rem;
-  font-style: normal;
-  font-weight: 800;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  left: -0.6rem;
+  top: calc(50% - 1.6rem);
+  width: 1.2rem;
+  height: 3.2rem;
+  border: 1.5px solid var(--gold);
+  background: linear-gradient(90deg, transparent 5px, var(--gold) 5px 6px, transparent 6px 10px, var(--gold) 10px 11px, transparent 11px) #090b11;
 }
 .wipe-chart[data-held="true"] :is(.wipe-before, .wipe-line) {
   transition: none;
@@ -247,18 +246,17 @@
   position: absolute;
   top: 0;
   z-index: 3;
-  padding: 0.3rem 0.7rem;
-  font-weight: 750;
+  padding: 0.6rem 0.9rem;
+  font-weight: 650;
   line-height: 1.4;
 }
 .wipe-today {
   left: 0;
-  background: #3a3c48;
+  color: #b4b7c1;
 }
 .wipe-later {
   right: 0;
-  background: var(--gold);
-  color: #1d1000;
+  color: var(--gold);
 }
 .wipe-tag {
   position: absolute;
@@ -275,8 +273,8 @@
 
 .path {
   padding-block: clamp(4.5rem, 3rem + 5vw, 7.5rem);
-  background: #f0e6d4;
-  color: #17100a;
+  border-block: 1px solid rgb(255 255 255 / 0.1);
+  background: radial-gradient(70rem 30rem at 18% 0%, rgb(255 197 61 / 0.07), transparent 70%), #07080d;
 }
 .path-head {
   display: grid;
@@ -285,10 +283,10 @@
   margin-bottom: 2.2rem;
 }
 .path ol {
-  border-top: 5px solid #17100a;
+  border-top: 1px solid rgb(255 255 255 / 0.4);
 }
 .path li {
-  border-bottom: 2px solid rgb(23 16 10 / 0.25);
+  border-bottom: 1px solid rgb(255 255 255 / 0.13);
 }
 .path a {
   display: grid;
@@ -308,7 +306,7 @@
   font-weight: 900;
   font-stretch: 66%;
   line-height: 0.85;
-  color: color-mix(in oklab, var(--room) 72%, #17100a);
+  color: var(--room-2);
 }
 .path-words b {
   display: block;
@@ -319,6 +317,7 @@
   line-height: 1.05;
 }
 .path-words span {
+  color: var(--soft);
   line-height: 1.35;
 }
 .path-lane {
@@ -343,42 +342,33 @@
 .path-bar {
   position: relative;
   display: flex;
-  gap: 2px;
+  gap: 3px;
   width: calc(var(--long) * 100%);
-  height: 2rem;
+  height: 1.1rem;
   flex: none;
-  background: color-mix(in oklab, var(--room) 40%, #17100a);
-  box-shadow:
-    4px -4px 0 color-mix(in oklab, var(--room) 70%, #17100a),
-    4px -4px 0 1px color-mix(in oklab, var(--room) 45%, #17100a);
+  border-left: 1px solid var(--room-2);
 }
 .path-bar i {
-  background: var(--room);
+  height: 3px;
+  align-self: center;
+  background: var(--room-2);
 }
 .path-bar i[data-done="true"] {
-  background: #0b8f52;
+  background: var(--up);
 }
 .path-bar em {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 0.7rem);
-  padding: 0.1rem 0.6rem;
-  background: #17100a;
-  color: #fff3dc;
+  bottom: 100%;
+  padding: 0 0 0.1rem 0.6rem;
+  border-left: 1px solid var(--gold);
+  color: var(--gold);
   font-style: normal;
-  font-weight: 750;
+  font-weight: 700;
   white-space: nowrap;
 }
-.path-bar em::after {
-  content: "";
-  position: absolute;
-  left: 0.5rem;
-  top: 100%;
-  border: 0.4rem solid transparent;
-  border-top-color: #17100a;
-}
 .path-time {
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 @media (max-width: 1023px) {
@@ -404,7 +394,7 @@
     padding-top: 0;
   }
   .path-bar {
-    height: 3.2rem;
+    height: 1.6rem;
   }
   .path li[data-here="true"] .path-lane {
     padding-top: 1.6rem;
@@ -412,7 +402,7 @@
 }
 
 .floors {
-  background: radial-gradient(60rem 46rem at 78% 50%, color-mix(in oklab, var(--room) 52%, #05060a), transparent 78%), color-mix(in oklab, var(--room) 30%, #07060c);
+  background: radial-gradient(56rem 44rem at 76% 50%, color-mix(in oklab, var(--room) 17%, transparent), transparent 76%) fixed, #07080d;
   transition: background-color 0.7s;
 }
 .floors-now {
@@ -446,7 +436,7 @@
 }
 .floors-list ol {
   margin-top: 1.4rem;
-  border-top: 3px solid var(--room-2);
+  border-top: 1px solid var(--room-2);
 }
 .lesson-row {
   display: grid;
@@ -458,10 +448,10 @@
 }
 .lesson-row > svg {
   width: 100%;
-  transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 a.lesson-row:hover > svg {
-  transform: scale(1.18) rotate(-3deg);
+  transform: scale(1.08);
 }
 a.lesson-row:hover b {
   color: var(--room-2);
@@ -469,8 +459,8 @@ a.lesson-row:hover b {
 .lesson-row[data-now="true"] {
   margin-inline: -0.9rem;
   padding-inline: 0.9rem;
-  background: rgb(255 197 61 / 0.16);
-  box-shadow: inset 5px 0 0 var(--gold);
+  background: rgb(255 197 61 / 0.07);
+  box-shadow: inset 2px 0 0 var(--gold);
 }
 .row-number {
   font-family: var(--font-display);
@@ -511,7 +501,8 @@ a.lesson-row:hover b {
   .floors-pin {
     z-index: 5;
     padding: 0.8rem 1.25rem 0.5rem;
-    background: color-mix(in oklab, var(--room) 46%, #05060a);
+    background: #090b11;
+    border-bottom: 1px solid rgb(255 255 255 / 0.14);
     box-shadow: 0 1rem 1.5rem rgb(0 0 0 / 0.45);
   }
   .floors-pin .lens {
@@ -562,4 +553,226 @@ a.lesson-row:hover b {
 .academy :is(.way-name, .task h2, .next h2, section > h2) {
   font-weight: 900;
   font-stretch: 68%;
+}
+
+/* Three ways out of the course. */
+.floor-can {
+  max-width: 30ch;
+  margin-top: 1.1rem;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  text-shadow: 0 0 14px var(--sky-top), 0 0 4px var(--sky-top);
+}
+.floor-can span {
+  color: var(--room-2);
+}
+/* Three ways out of the course. */
+.ways {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  background: var(--night);
+}
+@media (min-width: 900px) {
+.ways {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+}
+.way {
+  position: relative;
+  display: flex;
+  min-height: 21rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 1.6rem;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  background: radial-gradient(90% 60% at 50% 100%, color-mix(in oklab, var(--room) 16%, transparent), transparent 75%), #07080d;
+}
+@media (min-width: 900px) {
+.way {
+    min-height: 32rem;
+    padding: 2.5rem;
+  }
+}
+.way-name {
+  position: relative;
+  max-width: 9ch;
+  font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.6rem);
+  text-shadow: 0 0 24px #07080d, 0 0 8px #07080d;
+}
+.way + .way {
+  border-left: 1px solid rgb(255 255 255 / 0.14);
+}
+.way:hover .way-name {
+  color: var(--room-2);
+}
+.way > [aria-hidden] {
+  position: absolute;
+  inset: 0;
+}
+.way-shapes {
+  display: grid;
+  align-content: start;
+  gap: 1.6rem;
+  padding: 2.4rem 2.5rem;
+}
+.way-shapes > span {
+  height: 5.6rem;
+  opacity: calc(1 - var(--i) * 0.3);
+}
+.way-shapes .pattern-shape {
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+.way-stream {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 2rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 74%;
+  color: #6d7180;
+}
+.way-stream > span {
+  display: flex;
+  width: max-content;
+  white-space: pre;
+  opacity: calc(1 - var(--i) * 0.25);
+  animation: stream calc(40s + var(--i) * 14s) linear infinite;
+}
+.way-notes {
+  display: grid;
+  align-content: start;
+  padding: 1.6rem 2.5rem;
+  color: var(--soft);
+}
+.way-notes > span {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  font-weight: 600;
+  line-height: 1.3;
+}
+@keyframes stream {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.floor-can {
+  max-width: 30ch;
+  margin-top: 1.1rem;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  text-shadow: 0 0 14px var(--sky-top), 0 0 4px var(--sky-top);
+}
+.floor-can span {
+  color: var(--room-2);
+}
+/* Three ways out of the course. */
+.ways {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  background: var(--night);
+}
+@media (min-width: 900px) {
+.ways {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+}
+.way {
+  position: relative;
+  display: flex;
+  min-height: 21rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 1.6rem;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  background: radial-gradient(90% 60% at 50% 100%, color-mix(in oklab, var(--room) 16%, transparent), transparent 75%), #07080d;
+}
+@media (min-width: 900px) {
+.way {
+    min-height: 32rem;
+    padding: 2.5rem;
+  }
+}
+.way-name {
+  position: relative;
+  max-width: 9ch;
+  font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.6rem);
+  text-shadow: 0 0 24px #07080d, 0 0 8px #07080d;
+}
+.way + .way {
+  border-left: 1px solid rgb(255 255 255 / 0.14);
+}
+.way:hover .way-name {
+  color: var(--room-2);
+}
+.way > [aria-hidden] {
+  position: absolute;
+  inset: 0;
+}
+.way-solids {
+  perspective: 900px;
+}
+.way-solids > span {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 21rem;
+  height: 10.5rem;
+  margin: -5.25rem -10.5rem;
+  transform-style: preserve-3d;
+  animation: carousel 18s calc(var(--i) * -6s) linear infinite;
+}
+.way-solids .pattern-shape {
+  width: 100%;
+  height: 100%;
+  background: color-mix(in oklab, var(--room) 24%, #0a0a18);
+}
+.way-stream {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 2rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--room-2);
+}
+.way-stream > span {
+  display: flex;
+  width: max-content;
+  white-space: pre;
+  opacity: calc(1 - var(--i) * 0.25);
+  animation: stream calc(40s + var(--i) * 14s) linear infinite;
+}
+.way-notes {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  padding: 2rem 1.6rem;
+}
+.way-notes > span {
+  padding: 0.8rem 1rem;
+  background: #f4efe4;
+  color: #17120a;
+  font-weight: 650;
+  line-height: 1.3;
+  rotate: calc((var(--i) - 1) * 2.5deg);
+  translate: calc((var(--i) - 1) * 0.9rem) 0;
+  transition: rotate 0.35s, translate 0.35s;
+}
+.way:hover .way-notes > span {
+  rotate: 0deg;
+  translate: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+.way-solids > span {
+    transform: rotateY(calc((var(--i) - 1) * -24deg)) translate3d(calc((var(--i) - 1) * 4rem), calc((var(--i) - 1) * 2.5rem), 0);
+  }
 }

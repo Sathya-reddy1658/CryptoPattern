@@ -1,0 +1,383 @@
+/* The opening of the words and guides pages, and their large pictures. */
+.film {
+  position: relative;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+html:not([data-motion="off"]) .film {
+    height: 165svh;
+  }
+}
+.film-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 38rem;
+  overflow: hidden;
+  background: radial-gradient(80% 55% at 65% 78%, var(--sky-low), transparent 80%), linear-gradient(var(--sky-top), var(--sky-mid) 70%, color-mix(in oklab, var(--sky-low) 40%, var(--sky-top)));
+}
+.film-canvas,
+.film-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.film-canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+[data-ready="true"] > .film-canvas {
+  opacity: 1;
+}
+.film-still {
+  position: absolute;
+  inset: 38% 6% 34%;
+  width: 88%;
+  height: 28%;
+  transition: opacity 0.3s;
+}
+[data-ready="true"] > .film-still {
+  opacity: 0;
+}
+.film-pins span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 17rem;
+  padding: 0.25rem 0.6rem;
+  background: rgb(5 6 10 / 0.72);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  opacity: 0;
+}
+.film-pins b {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.film-words {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 5.4rem 5.6rem;
+  pointer-events: none;
+}
+.film-words a {
+  pointer-events: auto;
+}
+.film-title,
+.film-hook {
+  text-shadow: 0 0 26px var(--sky-top), 0 0 8px var(--sky-top), 0 0 3px var(--sky-top);
+}
+.film-words .tag {
+  text-shadow: none;
+}
+.film-promise {
+  max-width: 34ch;
+  margin-top: 0.9rem;
+  font-size: clamp(1.1rem, 1.02rem + 0.4vw, 1.35rem);
+  line-height: 1.4;
+}
+.film-promise span {
+  color: var(--room-2);
+}
+.film-hook {
+  max-width: 34ch;
+  font-size: clamp(1.25rem, 1.08rem + 0.85vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.32;
+}
+.film-tag {
+  position: absolute;
+  /* The bottom right corner belongs to the assistant. */
+  right: 7rem;
+  bottom: 1.4rem;
+}
+@media (max-width: 1023px) {
+.film-tag {
+    top: 4.7rem;
+    right: 1.25rem;
+    bottom: auto;
+  }
+.film-words {
+    padding-top: 6.3rem;
+  }
+.film-words::before {
+    /* A quiet floor under the words on a phone. */
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 40%;
+    background: linear-gradient(transparent, var(--sky-top) 38%);
+  }
+}
+@media (min-width: 1024px) {
+.film-words {
+    justify-content: center;
+    gap: 3rem;
+    padding-block: 5rem 3rem;
+  }
+.film-words::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(50% - 50vw);
+    z-index: -1;
+    width: 62vw;
+    background: linear-gradient(90deg, var(--sky-top) 30%, color-mix(in oklab, var(--sky-top) 78%, transparent) 66%, transparent);
+  }
+.film-title,
+  .film-hook {
+    max-width: 38rem;
+  }
+.film-hook {
+    padding-left: 1.4rem;
+    border-left: 4px solid var(--room);
+  }
+}
+.lesson-body {
+  position: relative;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 5rem 1.25rem 6rem;
+}
+@media (min-width: 1024px) {
+.lesson-body {
+    padding: 7.5rem 3rem 6rem 8.5rem;
+  }
+}
+.first-part {
+  max-width: 62rem;
+}
+.first-part > p {
+  max-width: 40rem;
+}
+.reel,
+.reel-open {
+  margin-top: clamp(5.5rem, 16svh, 10rem);
+}
+.reel {
+  display: grid;
+  gap: 2.5rem;
+}
+.reel-words {
+  min-width: 0;
+}
+@media (max-width: 1023px) {
+.reel-stage {
+    margin-inline: -1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+.reel {
+    grid-template-columns: minmax(0, 33rem) minmax(0, 1fr);
+    column-gap: clamp(3rem, 5vw, 5.5rem);
+    row-gap: clamp(4.5rem, 12svh, 8rem);
+  }
+.reel-stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-right: calc(50% - 50vw);
+    margin-right: max(-3rem, calc((90rem - 100vw) / 2 - 3rem));
+  }
+.reel-stage > .screen {
+    position: sticky;
+    top: 5.6rem;
+  }
+/* Every other picture changes side. */
+.reel[data-flip="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 33rem);
+  }
+.reel[data-flip="true"] .reel-stage {
+    grid-column: 1;
+    margin-right: 0;
+  }
+.reel[data-flip="true"] .reel-words {
+    grid-column: 2;
+  }
+.reel-words:only-of-type {
+    grid-row: 1 / span 2;
+  }
+.reel-open {
+    max-width: 58rem;
+  }
+}
+.screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  padding: 2rem 1.25rem 1.5rem;
+  background:
+    radial-gradient(90% 70% at 50% 108%, color-mix(in oklab, var(--room) 48%, transparent), transparent 78%),
+    linear-gradient(color-mix(in oklab, var(--room) 9%, #05060a), color-mix(in oklab, var(--room) 17%, #05060a));
+  box-shadow: inset 0 2px 0 var(--room);
+}
+.screen::before {
+  /* A floor that runs away from the reader. */
+  content: "";
+  position: absolute;
+  inset: 62% 0 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(90deg, color-mix(in oklab, var(--room-2) 30%, transparent) 0 1px, transparent 1px 3.4rem), repeating-linear-gradient(color-mix(in oklab, var(--room-2) 30%, transparent) 0 1px, transparent 1px 2.6rem);
+  transform: perspective(300px) rotateX(52deg) scale(1.8);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(transparent, #000);
+  opacity: 0.4;
+}
+.reel-stage {
+  overflow: clip;
+  overflow-clip-margin: 0;
+}
+.screen {
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+.screen {
+    min-height: min(42rem, calc(100svh - 7rem));
+    padding: 2.5rem clamp(2rem, 3.4vw, 3.6rem);
+  }
+.reel-stage {
+    overflow: visible;
+  }
+}
+.scene > p:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.builder {
+  display: block;
+  width: 100%;
+  max-height: min(27rem, 50svh);
+  margin-top: 1rem;
+  overflow: visible;
+}
+.builder-part {
+  cursor: ns-resize;
+  touch-action: none;
+}
+.builder-part:hover rect {
+  fill: color-mix(in oklab, var(--room) 45%, #05060a);
+}
+.screen .scene-bar {
+  height: clamp(1.25rem, 5svh, 2.9rem);
+}
+@media (min-width: 1024px) {
+.screen canvas {
+    height: min(22rem, 38svh);
+  }
+}
+/* The chart down the side. */
+.rail {
+  display: none;
+}
+@media (min-width: 1024px) {
+.rail {
+    position: absolute;
+    inset: 7.5rem auto 6rem 2.4rem;
+    z-index: 2;
+    display: block;
+    width: 3rem;
+  }
+.rail ol {
+    position: sticky;
+    top: 50svh;
+    display: grid;
+    gap: 0.9rem;
+    translate: 0 -50%;
+    justify-items: center;
+  }
+.rail li {
+    position: relative;
+    width: 1.05rem;
+  }
+.rail li::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 1px);
+    top: -0.45rem;
+    bottom: -0.45rem;
+    width: 2px;
+    background: color-mix(in oklab, var(--room-2) 45%, transparent);
+  }
+.rail a {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: linear-gradient(var(--room-2) 0 0) top / 100% calc(var(--read, 0) * 100%) no-repeat, color-mix(in oklab, var(--room) 38%, #0b0d18);
+  }
+.rail a::before {
+    /* A larger place to press. */
+    content: "";
+    position: absolute;
+    inset: -0.4rem -0.9rem;
+  }
+.rail li[data-here="true"] a {
+    box-shadow: 0 0 22px var(--room);
+  }
+.rail span {
+    position: absolute;
+    left: 2rem;
+    top: 50%;
+    width: max-content;
+    max-width: 16rem;
+    padding: 0.4rem 0.8rem;
+    background: #05060a;
+    box-shadow: inset 3px 0 0 var(--room);
+    font-weight: 650;
+    line-height: 1.25;
+    translate: -0.6rem -50%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, translate 0.2s;
+  }
+.rail a:is(:hover, :focus-visible) span {
+    translate: 0 -50%;
+    opacity: 1;
+  }
+}
+/* Sections side by side: the name on the left holds while its text goes by. */
+.spread {
+  padding-block: clamp(5rem, 14svh, 9rem);
+}
+.spread > .part {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+.spread > .part {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 4rem;
+  }
+.spread > .part > .part-title {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+  }
+}
+@supports (animation-timeline: view()) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+.word-floor li,
+    .exhibit {
+      animation: tile-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+}
+}
+@keyframes tile-in {
+      from {
+        transform: perspective(900px) translateY(4rem) rotateX(-30deg);
+      }
+    }

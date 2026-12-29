@@ -1,0 +1,213 @@
+/* A lesson page around its pictures: the task, the door to the next lesson, PRO. The pictures are in kit/kit.css. */
+.lesson {
+  overflow-x: clip;
+  background: #07080d;
+}
+.part-title {
+  text-wrap: balance;
+}
+.lesson .part-title {
+  font-size: clamp(2.1rem, 1.5rem + 2.1vw, 3.5rem);
+  line-height: 1;
+}
+.part + .part {
+  margin-top: clamp(4.5rem, 12svh, 8rem);
+}
+/* Do this now. */
+.task {
+  padding-block: clamp(5rem, 14svh, 8rem);
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  background: radial-gradient(58rem 34rem at 76% 110%, color-mix(in oklab, var(--room) 20%, transparent), transparent 74%), #07080d;
+}
+.task h2 {
+  font-size: clamp(3.4rem, 1.8rem + 7.5vw, 8.5rem);
+  line-height: 0.9;
+}
+.task .blocks > p:not([data-form]) {
+  max-width: 44rem;
+}
+/* The door to the next lesson. */
+.next {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  background: #07080d;
+}
+.next-door {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: min(44rem, 88svh);
+  align-items: end;
+  overflow: hidden;
+  padding-block: 5rem;
+}
+.next-door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(60% 70% at 74% 40%, color-mix(in oklab, var(--room) 20%, transparent), transparent 76%);
+}
+.next-door > .drawing {
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  top: 14%;
+  width: min(54rem, 78%);
+  height: 62%;
+  opacity: 0.75;
+  /* The words stay in front: the picture fades where they stand. */
+  mask-image: linear-gradient(#000 20%, rgb(0 0 0 / 0.28) 62%);
+}
+@media (min-width: 1024px) {
+.next-door > .drawing {
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.12) 12%, #000 62%);
+  }
+}
+.next-door h2 {
+  max-width: 14ch;
+  margin-top: 0.4rem;
+  font-size: clamp(2.9rem, 1.6rem + 5.4vw, 6.6rem);
+  line-height: 0.95;
+  text-shadow: 0 0 34px #07080d, 0 0 8px #07080d;
+}
+.next-door h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.next-tease {
+  max-width: 40ch;
+  margin-top: 1.2rem;
+  font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  line-height: 1.42;
+  text-shadow: 0 0 14px #07080d;
+}
+.next-tease a {
+  position: relative;
+}
+.next-arrow {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--room-2);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.next-door:hover .next-arrow {
+  transform: translateX(2.2rem);
+}
+.word-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+.word-chip {
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 1.2rem 0.6rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: #0b0d14;
+  font-weight: 600;
+}
+.word-chip .drawing {
+  width: 4.2rem;
+  height: 2.5rem;
+}
+.word-chip:hover {
+  border-color: var(--room-2);
+}
+/* PRO. */
+.pro-body {
+  padding-block: 6rem 7rem;
+}
+.pro-gate {
+  display: grid;
+  gap: 3rem;
+}
+@media (min-width: 1024px) {
+.pro-gate {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 5rem;
+  }
+.pro-pass {
+  align-self: start;
+  padding: clamp(1.6rem, 1rem + 2vw, 2.8rem);
+  border: 1px solid rgb(233 192 99 / 0.6);
+  background: radial-gradient(120% 140% at 0 0, rgb(233 192 99 / 0.12), transparent 60%), #0b0d14;
+}
+.pro-inside {
+  counter-reset: inside;
+  margin-top: 2rem;
+}
+.pro-inside li {
+  counter-increment: inside;
+  display: grid;
+  grid-template-columns: 3.6rem 1fr;
+  align-items: center;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid rgb(255 224 138 / 0.24);
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.2rem + 1.2vw, 2.3rem);
+  font-weight: 850;
+  font-stretch: 76%;
+  line-height: 1.04;
+}
+.pro-inside li::before {
+  content: counter(inside);
+  font-size: 1.9em;
+  font-weight: 900;
+  font-stretch: 66%;
+  line-height: 0.85;
+  color: var(--gold);
+}
+.pro-pass {
+  align-self: start;
+  padding: clamp(1.6rem, 1rem + 2vw, 2.8rem);
+  background: linear-gradient(115deg, transparent 38%, rgb(255 236 180 / 0.3) 50%, transparent 62%) 0 0 / 240% 100%, radial-gradient(120% 140% at 0 0, #5a3f0a, #171005 60%);
+  box-shadow: inset 0 0 0 1.5px #e9c063, 0 30px 90px rgb(255 190 60 / 0.2);
+  animation: foil 7s ease-in-out infinite;
+}
+@supports (animation-timeline: view()) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+.part-title,
+    .task h2 {
+      animation: title-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+.next-door::before {
+      animation: door linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+.next-door > .drawing {
+      animation: redraw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+}
+}
+@keyframes redraw {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+  to {
+    clip-path: inset(-10px 0 -10px 0);
+  }
+}
+@keyframes title-in {
+      from {
+        transform: translateY(2rem);
+      }
+    }
+@keyframes door {
+      from {
+        clip-path: inset(0 14% 0 72%);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }

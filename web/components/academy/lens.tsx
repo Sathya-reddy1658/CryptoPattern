@@ -28,8 +28,7 @@ const [LOW, HIGH] = [84, 139];
 const slot = 600 / candles.length;
 const x = (i: number) => 14 + (i + 0.5) * slot;
 const y = (p: number) => 24 + ((HIGH - p) / (HIGH - LOW)) * 440;
-const wide = slot * 0.62;
-const deep = 7;
+const wide = slot * 0.6;
 /** Place of a label, as shares of the picture. */
 const spot = (i: number, p: number): CSSProperties => ({ left: `${(x(i) / W) * 100}%`, top: `${(y(p) / H) * 100}%` });
 
@@ -45,18 +44,28 @@ const JARGON: [string, number, number][] = [["RSI 43.2", 6, 8], ["MACD", 62, 5],
 
 function Candles({ grey }: { grey: boolean }) {
   return candles.map((c, i) => {
-    const ink = grey ? "#6d7080" : c.close >= c.open ? "var(--up)" : "var(--down)";
-    const [t, h] = [y(Math.max(c.open, c.close)), Math.max(3, Math.abs(y(c.open) - y(c.close)))];
-    const l = x(i) - wide / 2;
+    const ink = grey ? "#7b7f8e" : c.close >= c.open ? "var(--up)" : "var(--down)";
     return (
       <g key={i}>
-        <rect x={x(i) - 1.5} y={y(c.high)} width={3} height={y(c.low) - y(c.high)} fill={ink} />
-        <path d={`M${l + wide} ${t}l${deep} ${-deep * 0.55}v${h}l${-deep} ${deep * 0.55}z`} fill={`color-mix(in oklab, ${ink} 45%, #000)`} />
-        <rect x={l} y={t} width={wide} height={h} fill={ink} />
-        <path d={`M${l} ${t}l${deep} ${-deep * 0.55}h${wide}l${-deep} ${deep * 0.55}z`} fill={`color-mix(in oklab, ${ink} 62%, #fff)`} />
+        <path d={`M${x(i)} ${y(c.high)}V${y(c.low)}`} stroke={ink} strokeWidth={1.6} />
+        <rect x={x(i) - wide / 2} y={y(Math.max(c.open, c.close))} width={wide} height={Math.max(1.6, Math.abs(y(c.open) - y(c.close)))} fill={ink} />
       </g>
     );
   });
+}
+/** Chart paper with a price scale, like the charts people will really use. */
+const grid = Array.from({ length: 10 }, (_, i) => 85 + i * 6);
+function Paper() {
+  return (
+    <g>
+      <path d={grid.map((p) => `M0 ${y(p)}H612`).join("") + Array.from({ length: 11 }, (_, i) => `M${i * 60 + 6} 10V${H - 6}`).join("")} stroke="#fff" strokeOpacity={0.07} strokeWidth={1} />
+      {grid.map((p) => (
+        <text key={p} x={640} y={y(p) + 5} fontSize={14} textAnchor="end" fill="#8b8f9c">
+          {p}
+        </text>
+      ))}
+    </g>
+  );
 }
 
 /** One chart. `at` says how many levels you have done: each one adds what you can see now. */
@@ -65,16 +74,17 @@ export function Lens({ at, words: w, only }: { at: number; words: LensWords; /**
   const say = (n: number) => ({ "data-on": only ? only.includes(n) : at === n });
   const [e, s, t] = [119.5, 110, 134];
   return (
-    <div className="lens" data-at={at}>
-      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
+    <div className="lens" data-at={at} aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`}>
+        <Paper />
         <g className="lens-layer" {...on(3)}>
-          <rect x={x(2)} y={y(95)} width={620 - x(2)} height={y(90) - y(95)} fill="var(--sky-3)" opacity={0.36} />
-          <path d={`M${x(2)} ${y(95)}H620M${x(2)} ${y(90)}H620`} stroke="var(--sky-3)" strokeWidth={2.5} />
+          <rect x={x(2)} y={y(95)} width={612 - x(2)} height={y(90) - y(95)} fill="var(--sky-3)" opacity={0.16} />
+          <path d={`M${x(2)} ${y(95)}H612M${x(2)} ${y(90)}H612`} stroke="var(--sky-3)" strokeWidth={1.4} />
         </g>
         <g className="lens-layer" {...on(4)}>
-          <rect x={x(27)} y={y(t)} width={620 - x(27)} height={y(e) - y(t)} fill="var(--up)" opacity={0.24} />
-          <rect x={x(27)} y={y(e)} width={620 - x(27)} height={y(s) - y(e)} fill="var(--down)" opacity={0.4} />
-          <path d={`M${x(27)} ${y(e)}H620`} stroke="var(--gold)" strokeWidth={4} />
+          <rect x={x(27)} y={y(t)} width={612 - x(27)} height={y(e) - y(t)} fill="var(--up)" opacity={0.12} />
+          <rect x={x(27)} y={y(e)} width={612 - x(27)} height={y(s) - y(e)} fill="var(--down)" opacity={0.18} />
+          <path d={`M${x(27)} ${y(e)}H612`} stroke="var(--gold)" strokeWidth={2} />
         </g>
         <g className="lens-grey" data-on={at < 2}>
           <Candles grey />
@@ -82,26 +92,26 @@ export function Lens({ at, words: w, only }: { at: number; words: LensWords; /**
         <g className="lens-color" data-on={at >= 2}>
           <Candles grey={false} />
         </g>
-        <path className="lens-line" data-on={at === 3} pathLength={1} d={`M${x(11)} ${y(89)}L${x(22)} ${y(107)}L${x(30)} ${y(124)}`} stroke="#fff" strokeWidth={4} strokeDasharray="1" fill="none" />
+        <path className="lens-line" data-on={at === 3} pathLength={1} d={`M${x(11)} ${y(89)}L${x(22)} ${y(107)}L${x(30)} ${y(124)}`} stroke="#fff" strokeWidth={2} strokeDasharray="1" fill="none" />
         <g className="lens-layer" {...on(5)}>
-          <path d={`M${x(22.3)} ${y(122)}L${x(28)} ${y(116.5)}M${x(22.3)} ${y(116.5)}L${x(28)} ${y(109.5)}`} stroke="var(--gold)" strokeWidth={6} strokeLinecap="round" />
+          <path d={`M${x(22.3)} ${y(122)}L${x(28)} ${y(116.5)}M${x(22.3)} ${y(116.5)}L${x(28)} ${y(109.5)}`} stroke="var(--gold)" strokeWidth={2.4} strokeLinecap="round" />
         </g>
         <g className="lens-layer" {...on(7)}>
           {candles.map((_, i) => (
-            <rect key={i} x={x(i) - wide / 2} y={H - 8 - 10 - ((i * 37) % 23) - i * 0.9} width={wide} height={10 + ((i * 37) % 23) + i * 0.9} fill="var(--sky-7)" />
+            <rect key={i} x={x(i) - wide / 2} y={H - 8 - 10 - ((i * 37) % 23) - i * 0.9} width={wide} height={10 + ((i * 37) % 23) + i * 0.9} fill="var(--sky-7)" opacity={0.6} />
           ))}
         </g>
       </svg>
       <b className="lens-ticket" {...say(1)}>
         <small>{w.limit[0]}</small>
         {w.limit[1]}
-      </b>
+      </b>{" "}
       <b className="lens-tag" {...say(2)} style={{ ...spot(20.5, 118), "--c": "var(--up)" } as CSSProperties}>
         {w.won[0]}
-      </b>
+      </b>{" "}
       <b className="lens-tag" {...say(2)} style={{ ...spot(1.6, 115), "--c": "var(--down)" } as CSSProperties}>
         {w.won[1]}
-      </b>
+      </b>{" "}
       <b className="lens-tag lens-below" {...say(3)} style={{ ...spot(9, 89.4), "--c": "var(--sky-3)" } as CSSProperties}>
         {w.zone}
       </b>
@@ -109,20 +119,20 @@ export function Lens({ at, words: w, only }: { at: number; words: LensWords; /**
         <b key={p} className="lens-tag lens-end" {...say(4)} style={{ ...spot(26.6, p), "--c": ["var(--up)", "var(--gold)", "var(--down)"][i] } as CSSProperties}>
           {w.plan[i]}
         </b>
-      ))}
+      ))}{" "}
       <b className="lens-tag" {...say(5)} style={{ ...spot(17, 127), "--c": "var(--gold)" } as CSSProperties}>
         {w.shape}
-      </b>
+      </b>{" "}
       <span className="lens-list" {...say(6)}>
         {w.list.map((l, i) => (
           <span key={l} style={{ "--i": i } as CSSProperties}>
             {l}
           </span>
         ))}
-      </span>
+      </span>{" "}
       <b className="lens-tag lens-below" {...say(7)} style={{ left: "3%", top: "86%", "--c": "var(--sky-7)" } as CSSProperties}>
         {w.crowd}
-      </b>
+      </b>{" "}
       <b className="lens-stamp" {...say(8)}>
         {w.review}
       </b>
@@ -137,7 +147,7 @@ function Noise() {
       <svg viewBox={`0 0 ${W} ${H}`}>
         <Candles grey />
         {wires.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke={["#5b6cff", "#c0459c", "#4d8f7a", "#a8743a", "#7d5ad6", "#b34a4a", "#4b88b8"][i]} strokeWidth={2.5} opacity={0.75} />
+          <path key={i} d={d} fill="none" stroke={["#5b6cff", "#c0459c", "#4d8f7a", "#a8743a", "#7d5ad6", "#b34a4a", "#4b88b8"][i]} strokeWidth={1.4} opacity={0.8} />
         ))}
       </svg>
       {JARGON.map(([word, l, t], i) => (
@@ -192,8 +202,8 @@ export function BeforeAfter({ words: w, children }: { words: LensWords; children
       <p className="wipe-name wipe-today">{w.today}</p>
       <p className="wipe-name wipe-later">{w.later}</p>
       <span className="wipe-line" aria-hidden>
-        <i>↔</i>
-      </span>
+        <i />
+      </span>{" "}
       <input type="range" min={0} max={100} value={Math.round(at)} aria-label={w.drag} onChange={(e) => { touched.current = true; setAt(+e.target.value); }} className="wipe-range" />
       <span className="tag tag-example wipe-tag">{w.example}</span>
       {children}

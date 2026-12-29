@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ArtProps } from "./art";
 import { GripBar, spell } from "./grip";
-import { Frame, T } from "./solid";
+import { Frame, T } from "./frame";
 
 /** size: loss ÷ (stop% + costs%). wipe: 100 ÷ leverage. rsi: from average gain and average loss. left: first minus the others. */
 const SUMS = {
@@ -15,47 +15,30 @@ const SUMS = {
   left: ([first, ...rest]: number[]) => first - rest.reduce((a, b) => a + b, 0),
 };
 
-/** Numbers drop in, the answer rolls out. */
+/** Every number runs into one answer. Turn one, and see what it does to the result. */
 export default function Machine({ d, alt }: ArtProps<"machine">) {
   const [values, setValues] = useState(d.inputs.map((i) => i.start));
   const answer = SUMS[d.sum](values);
   const n = d.inputs.length;
-  const wide = Math.min(112, 384 / n - 8);
+  const x = (i: number) => (n === 1 ? 200 : 46 + (i * 308) / (n - 1));
   const shown = spell(d.out.show, Math.abs(answer) >= 100 ? Math.round(answer) : Math.round(answer * 10) / 10);
   return (
     <>
-      <Frame alt={alt} tall={330}>
-        {d.inputs.map((g, i) => {
-          const x = 200 + (i - (n - 1) / 2) * (wide + 10);
-          return (
-            <g key={g.label}>
-              <path d={`M${x} 52C${x} 84 ${200 + (x - 200) * 0.45} 74 ${200 + (x - 200) * 0.45} 112`} stroke="var(--gold)" strokeWidth={8} fill="none" />
-              <rect x={x - wide / 2 + 3} y={11} width={wide} height={44} fill="#000" opacity={0.4} />
-              <rect x={x - wide / 2} y={8} width={wide} height={44} fill="#f0e6d4" />
-              <text x={x} y={38} fontSize={n > 4 ? 19 : 25} textAnchor="middle" className="k-big" fill="#17100a">
-                {spell(g.show, values[i])}
-              </text>
-            </g>
-          );
-        })}
-        <path d="M50 122L78 104H378L350 122Z" fill="color-mix(in oklab, var(--room) 60%, #fff)" />
-        <path d="M350 122L378 104V206L350 224Z" fill="color-mix(in oklab, var(--room) 42%, #000)" />
-        <rect x={50} y={122} width={300} height={102} fill="var(--room)" />
-        {[112, 200, 288].map((x, i) => (
-          <g key={x} transform={`translate(${x} 172)`}>
-            <g key={values.join()} className="k-gear" style={{ animationDirection: i % 2 ? "reverse" : "normal" }}>
-              <path d="M-6 -36h12v72h-12zM-36 -6h72v12h-72z" fill="#17100a" />
-              <path d="M-6 -36h12v72h-12zM-36 -6h72v12h-72z" fill="#17100a" transform="rotate(45)" />
-              <circle r={25} fill="#17100a" />
-              <circle r={10} fill="var(--gold)" />
-            </g>
+      <Frame alt={alt} tall={270}>
+        {d.inputs.map((g, i) => (
+          <g key={g.label}>
+            <path d={`M${x(i)} 46C${x(i)} 110 200 84 200 150`} stroke="var(--gold)" strokeOpacity={0.65} strokeWidth={1.4} fill="none" />
+            <circle cx={x(i)} cy={46} r={3.4} fill="var(--gold)" />
+            <T x={x(i)} y={32} size={n > 4 ? 20 : 28} big>
+              {spell(g.show, values[i])}
+            </T>
           </g>
         ))}
-        <path d="M172 224h56l12 18h-80z" fill="#17100a" />
-        <text key={shown} x={200} y={302} fontSize={66} textAnchor="middle" className="k-huge k-pop" fill="var(--gold)">
+        <circle cx={200} cy={150} r={5} fill="#090b11" stroke="var(--gold)" strokeWidth={2} />
+        <text key={shown} x={200} y={228} fontSize={80} textAnchor="middle" className="k-huge k-pop" fill="var(--gold)">
           {shown}
         </text>
-        <T x={200} y={326} size={18}>
+        <T x={200} y={260} size={18} ink="var(--soft)">
           {d.out.name}
         </T>
       </Frame>

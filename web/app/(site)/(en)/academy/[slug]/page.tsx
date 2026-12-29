@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LessonView } from "@/components/views/academy";
+import { LessonView } from "@/components/views/lesson";
 import { lessonMetadata } from "@/lib/seo";
 import { lessonParams } from "@/lib/ui/lesson-meta";
 

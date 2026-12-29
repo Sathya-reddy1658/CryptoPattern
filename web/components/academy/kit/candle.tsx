@@ -2,76 +2,89 @@
 
 import { useRef, useState, type PointerEvent } from "react";
 import type { ArtProps } from "./art";
-import { Frame, T } from "./solid";
+import { Frame, Grid, spread, T } from "./frame";
 
-/** One huge candle. Beat by beat it names its four prices; in `build` the finger is the market. */
+/** Joins turning points with small steps, the way price really gets from one to the next. */
+const walk = (points: number[], span: number) =>
+  points.slice(1).flatMap((to, k) => Array.from({ length: 9 }, (_, i) => (i === 8 ? to : points[k] + ((to - points[k]) * (i + 1)) / 9 + Math.sin((k * 9 + i) * 2.4) * span * 0.035)));
+
+/** Left, what the price did. Right, the one candle that remains of it. In `build` the finger is the price. */
 export default function Candle({ d, beat, alt }: ArtProps<"candle">) {
-  const [now, setNow] = useState({ high: d.high, low: d.low, close: d.close });
-  const held = useRef(false);
   const span = d.high - d.low;
-  const [bottom, top] = [d.low - span * 0.12, d.high + span * 0.12];
-  const y = (p: number) => 24 + ((top - p) / (top - bottom)) * 340;
-  const c = d.build ? now : { high: d.high, low: d.low, close: d.close };
+  const [first] = useState(() => [d.open, ...walk(d.close >= d.open ? [d.open, d.low, d.high, d.close] : [d.open, d.high, d.low, d.close], span)]);
+  const [path, setPath] = useState(first);
+  const held = useRef(false);
+  const trail = d.build ? path : first;
+  const c = d.build ? { high: Math.max(...path), low: Math.min(...path), close: path.at(-1)! } : d;
+  const [bottom, top] = [d.low - span * 0.14, d.high + span * 0.14];
+  const y = (p: number) => 14 + ((top - p) / (top - bottom)) * 330;
   const up = c.close >= d.open;
   const ink = up ? "var(--up)" : "var(--down)";
-  const [t, h] = [y(Math.max(d.open, c.close)), Math.max(3, Math.abs(y(d.open) - y(c.close)))];
   const show = (n: number) => d.money + Math.round(n).toLocaleString("en-US");
-  const body = d.build ? 1 : beat >= 0 ? 1 : 0;
   const wicks = d.build || beat >= 1;
   const move = (price: number, fresh = false) => {
     const p = Math.min(top, Math.max(bottom, price));
-    setNow((o) => (fresh ? { high: Math.max(d.open, p), low: Math.min(d.open, p), close: p } : { high: Math.max(o.high, p), low: Math.min(o.low, p), close: p }));
+    setPath((o) => (fresh ? [d.open, p] : [...(o.length > 90 ? o.filter((v, i) => i === 0 || i % 2 === 0 || v === Math.max(...o) || v === Math.min(...o)) : o), p]));
   };
-  const at = (e: PointerEvent<HTMLDivElement>) => {
+  const priceAt = (e: PointerEvent<HTMLDivElement>) => {
     const b = e.currentTarget.getBoundingClientRect();
-    return top - (((e.clientY - b.top) / b.height) * 400 - 24) / 340 * (top - bottom);
+    return top - ((((e.clientY - b.top) / b.height) * 384 - 14) / 330) * (top - bottom);
   };
-  const tag = (name: string, price: number, side: 1 | -1, on: boolean, delay = 0) => (
-    <g className="k-pin" data-on={on} style={{ transitionDelay: `${delay}ms` }}>
-      <path d={`M${side > 0 ? 262 : 148} ${y(price)}H${side > 0 ? 292 : 112}`} stroke="#f6f1e8" strokeWidth={2.5} />
-      <T x={side > 0 ? 298 : 106} y={y(price) - 1} anchor={side > 0 ? "start" : "end"} size={18} ink="var(--room-2)">
-        {name}
-      </T>
-      <T x={side > 0 ? 298 : 106} y={y(price) + 22} anchor={side > 0 ? "start" : "end"} size={22} big>
-        {show(price)}
-      </T>
-    </g>
-  );
+  const tags = [
+    { name: d.words.high, price: c.high, on: wicks },
+    { name: up ? d.words.close : d.words.open, price: up ? c.close : d.open, on: true },
+    { name: up ? d.words.open : d.words.close, price: up ? d.open : c.close, on: true },
+    { name: d.words.low, price: c.low, on: wicks },
+  ];
+  const ys = spread(tags.map((t) => y(t.price)), 37, 20, 332);
+  const x = (i: number) => 4 + (i / Math.max(1, trail.length - 1)) * 186;
   const picture = (
-    <Frame alt={alt}>
-      <g className="k-stretch" style={{ transform: `scaleY(${wicks ? 1 : 0})`, transformOrigin: `200px ${t + h / 2}px` }}>
-        <path d={`M200 ${y(c.high)}V${y(c.low)}`} stroke={ink} strokeWidth={13} />
-        <path d={`M209 ${y(c.high) - 4}V${y(c.low) - 4}`} stroke={`color-mix(in oklab, ${ink} 45%, #000)`} strokeWidth={6} />
+    <Frame alt={alt} tall={384}>
+      <Grid y={14} w={194} h={330} rows={8} cols={6} />
+      <path d={trail.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p).toFixed(1)}`).join("")} fill="none" stroke="#ece7dc" strokeWidth={1.8} strokeLinejoin="round" pathLength={d.build ? undefined : 1} className={d.build ? undefined : "k-draw"} data-on={beat >= 0} />
+      {tags.map((t, i) => (
+        <g key={i} className="k-pin" data-on={t.on}>
+          <path d={`M4 ${y(t.price)}H282`} stroke={ink} strokeOpacity={0.55} strokeWidth={1} strokeDasharray="2 5" />
+          <path d={`M282 ${y(t.price)}L298 ${ys[i]}H304`} fill="none" stroke="#ece7dc" strokeOpacity={0.6} strokeWidth={1} />
+          <T x={400} y={ys[i] - 2} anchor="end" size={16} ink="var(--soft)">
+            {t.name}
+          </T>
+          <T x={400} y={ys[i] + 17} anchor="end" size={20} big>
+            {show(t.price)}
+          </T>
+        </g>
+      ))}
+      <g className="k-stretch" style={{ transform: `scaleY(${wicks ? 1 : 0})`, transformOrigin: `248px ${(y(d.open) + y(c.close)) / 2}px` }}>
+        <path d={`M248 ${y(c.high)}V${y(c.low)}`} stroke={ink} strokeWidth={2.4} />
       </g>
-      <g className="k-stretch" style={{ transform: `scaleY(${body})`, transformOrigin: `200px ${y(d.open)}px` }}>
-        <path d={`M248 ${t}l26 -15v${h}l-26 15z`} fill={`color-mix(in oklab, ${ink} 45%, #000)`} />
-        <rect x={150} y={t} width={98} height={h} fill={ink} />
-        <path d={`M150 ${t}l26 -15h98l-26 15z`} fill={`color-mix(in oklab, ${ink} 62%, #fff)`} />
-      </g>
-      {tag(d.words.open, d.open, -1, true)}
-      {tag(d.words.close, c.close, 1, body > 0, 300)}
-      {!d.build && tag(d.words.high, c.high, -1, beat >= 1, 250)}
-      {!d.build && tag(d.words.low, c.low, 1, beat >= 1, 350)}
-      <T x={200} y={394} size={24} big ink={up ? "var(--up)" : "var(--down-text)"}>
+      <rect className="k-stretch" x={222} y={y(Math.max(d.open, c.close))} width={52} height={Math.max(2, Math.abs(y(d.open) - y(c.close)))} fill={ink} style={{ transform: `scaleY(${d.build || beat >= 0 ? 1 : 0})`, transformOrigin: `248px ${y(d.open)}px` }} />
+      <T x={4} y={376} anchor="start" size={22} big ink={up ? "var(--up)" : "var(--down-text)"}>
         {up ? d.words.green : d.words.red}
       </T>
+      {trail === first && (
+        <T x={400} y={375} anchor="end" size={16} ink="var(--soft)">
+          {d.words.path}
+        </T>
+      )}
     </Frame>
   );
   if (!d.build) return picture;
   return (
-    <div
-      className="k-touch"
-      onPointerDown={(e) => {
-        held.current = true;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        move(at(e), true);
-      }}
-      onPointerMove={(e) => held.current && move(at(e))}
-      onPointerUp={() => (held.current = false)}
-      onPointerCancel={() => (held.current = false)}
-    >
-      {picture}
+    <>
+      <div
+        className="k-touch"
+        onPointerDown={(e) => {
+          held.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          move(priceAt(e), true);
+        }}
+        onPointerMove={(e) => held.current && move(priceAt(e))}
+        onPointerUp={() => (held.current = false)}
+        onPointerCancel={() => (held.current = false)}
+      >
+        {picture}
+      </div>
       <input type="range" min={Math.round(bottom)} max={Math.round(top)} value={Math.round(c.close)} aria-label={d.words.drag} aria-valuetext={show(c.close)} onChange={(e) => move(+e.target.value)} className="slider slider-big w-full" />
-    </div>
+    </>
   );
 }

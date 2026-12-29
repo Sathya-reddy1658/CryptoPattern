@@ -139,7 +139,7 @@ export function ScamView({ locale }: P) {
   return (
     <>
       <PageHead title={en ? "Is this a scam?" : "Kya yeh scam hai?"} seed={5}>
-        {en ? "Answer honestly. It takes a minute, and nobody sees your answers." : "Sach sach jawab do. Ek minute lagega, aur aapke jawab koi nahi dekhta."}
+        {en ? "Answer honestly. It takes a minute, and your answers are saved only if you are signed in." : "Sach sach jawab do. Ek minute lagega, aur jawab tabhi save hote hain jab aap sign in ho."}
       </PageHead>
       <div className="shell py-10 md:py-16">
         <ScamChecker locale={locale} />

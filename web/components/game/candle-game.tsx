@@ -26,7 +26,7 @@ const copy = {
     wentUp: (n: number) => (n === 1 ? "The next candle went up." : `After ${n} candles, price closed higher.`),
     wentDown: (n: number) => (n === 1 ? "The next candle went down." : `After ${n} candles, price closed lower.`),
     many: (n: number) => `${n} candles are hidden. Will the last one close higher or lower than now?`,
-    notCounted: "Your guess was right, but it reached us too late to count.",
+    notCounted: "Your guess was right, but it came after 10 minutes, so it does not count.",
     next: "Next round, 10 seconds",
     nextCalm: "Next round",
     start: "Start, 10 seconds",
@@ -58,7 +58,7 @@ const copy = {
     wentUp: (n: number) => (n === 1 ? "Agli candle upar gayi." : `${n} candles baad price upar band hua.`),
     wentDown: (n: number) => (n === 1 ? "Agli candle neeche gayi." : `${n} candles baad price neeche band hua.`),
     many: (n: number) => `${n} candles chhupi hain. Aakhri wali abhi ke price se upar band hogi ya neeche?`,
-    notCounted: "Guess sahi tha, par der se pahuncha, isliye gina nahi gaya.",
+    notCounted: "Guess sahi tha, par 10 minute ke baad aaya, isliye gina nahi gaya.",
     next: "Agla round, 10 second",
     nextCalm: "Agla round",
     start: "Shuru karo, 10 second",
@@ -189,7 +189,7 @@ export function CandleGame({ locale, first, hero = false }: Props) {
   const timed = phase === "open" && deadline !== null;
   const { played, correct } = totals;
   const answered = phase === "answered" && result;
-  // Without the timer, a very slow answer can miss the server's own limit.
+  // Without the timer, an answer can miss the server's own limit of 10 minutes.
   const overtime = !late && result !== null && !result.correct && guessed === result.answer;
 
   return (

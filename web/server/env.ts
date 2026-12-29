@@ -13,6 +13,13 @@ const schema = z.object({
   EMAIL_FROM: optional,
   EMAIL_TRANSPORT: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["resend", "console"]).default("resend")),
   CRON_SECRET: optional,
+  /** The assistant's key at Anthropic. Without it the assistant only searches the lessons. */
+  ANTHROPIC_API_KEY: optional,
+  ASSISTANT_MODEL: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("claude-haiku-5-5")),
+  /** After this much in one day (India time) the assistant only searches until midnight. */
+  ASSISTANT_DAILY_USD: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().min(0).max(100).default(0.5)),
+  /** "1" answers without any model, for building pages on your own computer. Ignored on the live site. */
+  ASSISTANT_FAKE: optional,
   MARKET_DATA_BASE_URL: z.preprocess(
     (v) => (v === "" ? undefined : v),
     z.url().default("https://data-api.binance.vision"),

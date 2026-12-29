@@ -5,7 +5,7 @@ Written 29 December 2026. Judgements are marked as judgements. Nothing here is a
 ## The honest version
 
 - **Ranking first for "learn trading" or "trading kaise sikhe" is not realistic in the first 1 to 2 years.** The sites there are old and heavily linked, and many of those searchers want shares, which we do not teach.
-- In one large study, only 1.74% of new pages reached Google's top 10 within a year, or 6.11% in a cleaner sample ([Ahrefs](https://ahrefs.com/blog/how-long-does-it-take-to-rank/), mostly US searches).
+- In one large study, only 1.74% of new pages reached Google's top 10 within a year, or 6.11% in a cleaner sample ([Ahrefs](https://ahrefs.com/blog/how-long-does-it-take-to-rank/); the article does not name a country for these).
 - **Narrower Hinglish, evidence and safety searches are plausible in 6 to 12 months.** That is a judgement, not a forecast.
 - Until then, most visitors will come from Instagram and YouTube.
 - We have **no search volumes for India and no Indian ranking data**. Every phrase below is a guess until the owner checks it.

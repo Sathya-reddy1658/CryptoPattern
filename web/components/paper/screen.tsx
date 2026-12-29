@@ -134,6 +134,13 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
     setFilled(true);
     setDraft(draftFromSignal(signal, market, draft));
   }
+  // A signal opens on the candles it was made for. Choosing another size goes back to the person's own.
+  const [asMade, setAsMade] = useState<LiveInterval | null>(() => TIMES.find((t) => t === signal?.timeframe) ?? null);
+  const interval = asMade ?? view.interval;
+  const chooseInterval = (next: LiveInterval) => {
+    setAsMade(null);
+    prefs.set({ ...prefs.get(), interval: next });
+  };
   const [sheet, setSheet] = useState<"none" | "ticket" | "coins">("none");
   const [tab, setTab] = useState<DeskTab>("open");
   const [focus, setFocus] = useState<string | null>(null);
@@ -354,10 +361,10 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
           <BigPrice symbol={symbol} stale={stale} words={w} />
           <LiveBadge words={w} />
         </div>
-        <Tools chart={chart} interval={view.interval} studies={view.studies} onInterval={(interval) => prefs.set({ ...view, interval })} onStudy={toggle} words={w} />
+        <Tools chart={chart} interval={interval} studies={view.studies} onInterval={chooseInterval} onStudy={toggle} words={w} />
         <div className="paper-stage">
           {LIVE_PRICES_ON ? (
-            <PaperChart ref={chart} symbol={symbol} coin={coinOf(symbol)} interval={view.interval} studies={view.studies} handles={handles} marks={marks} words={w} />
+            <PaperChart ref={chart} symbol={symbol} coin={coinOf(symbol)} interval={interval} studies={view.studies} handles={handles} marks={marks} words={w} />
           ) : (
             <p className="grid h-full place-content-center px-6 text-center font-semibold">{w.chartOff}</p>
           )}

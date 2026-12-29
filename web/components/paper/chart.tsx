@@ -35,6 +35,9 @@ interface Props {
   ref?: Ref<ChartControls>;
 }
 
+/** Room for the line with open, high, low and close. */
+const TOP = 26;
+
 /** The live chart. Candles are drawn outside React, so a busy market never re-renders the page. */
 export function PaperChart({ symbol, coin, interval, studies, handles, marks, words, ref }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -77,7 +80,7 @@ export function PaperChart({ symbol, coin, interval, studies, handles, marks, wo
       if (!el) continue;
       const tall = el.offsetHeight;
       el.dataset.beyond = l.price > f.range[1] ? "above" : l.price < f.range[0] ? "below" : "";
-      const at = Math.max(above, Math.min(f.plot.height - tall, Math.max(0, f.y(l.price) - tall / 2)));
+      const at = Math.max(above, Math.min(f.plot.height - tall, Math.max(TOP, f.y(l.price) - tall / 2)));
       above = at + tall * 0.82;
       places.push([el, at]);
     }
@@ -85,7 +88,7 @@ export function PaperChart({ symbol, coin, interval, studies, handles, marks, wo
     for (const [el, at] of places.reverse()) {
       const y = Math.min(at, below - el.offsetHeight);
       below = y + el.offsetHeight * 0.18;
-      el.style.transform = `translateY(${Math.max(0, y)}px)`;
+      el.style.transform = `translateY(${Math.max(TOP, y)}px)`;
       el.style.visibility = "visible";
     }
   }, []);

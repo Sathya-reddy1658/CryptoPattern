@@ -74,7 +74,7 @@ export function Ticket({ draft: d, setDraft, plan, market, swing, riskPercent, b
       <div>
         <div role="group" aria-label={w.type} className="grid grid-cols-3">
           {TYPES.map((t) => (
-            <button key={t} type="button" aria-pressed={d.type === t} onClick={() => retype(t)} className="chip px-2">
+            <button key={t} type="button" aria-pressed={d.type === t} disabled={market === null && t !== "market"} onClick={() => retype(t)} className="chip px-2">
               {w.types[t]}
             </button>
           ))}
@@ -88,7 +88,7 @@ export function Ticket({ draft: d, setDraft, plan, market, swing, riskPercent, b
           <label htmlFor="paper-amount" className="font-bold">
             {w.amount}
           </label>
-          <button type="button" onClick={riskOnly} className="paper-risk">
+          <button type="button" onClick={riskOnly} disabled={market === null} className="paper-risk">
             {put(w.riskOnly, { n: riskPercent })}
           </button>
         </div>

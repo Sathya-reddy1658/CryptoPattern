@@ -245,7 +245,7 @@
     "declined": "Fine. Nothing was sent. Your journal page shows the same numbers without AI."
   },
   "first": {
-    "text": "Before you ask: your question, this chat and the matching lesson text go to Anthropic, the company behind Claude AI, to write the answer. Don't type names, passwords or bank details.",
+    "text": "Before you ask: your question, this chat, matching lesson text and details of the page you're on go to Anthropic, the company behind Claude AI, to write the answer. Don't type names, passwords or bank details.",
     "link": {
       "label": "What we send",
       "href": "/privacy"

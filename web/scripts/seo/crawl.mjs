@@ -22,6 +22,9 @@ const database = process.env.SEO_DATABASE_URL;
 if (database && !["localhost", "127.0.0.1", "[::1]"].includes(new URL(database).hostname)) stop("SEO_DATABASE_URL must be a database on this computer.");
 if (database && /\/crypto_pattern(_dev|_new)?(\?|$)/.test(database)) stop("SEO_DATABASE_URL must be a separate test database.");
 
+/** Real signals from the test database, on the pages too. Without this the pages show the built-in examples. */
+const LIVE = process.env.NEXT_PUBLIC_API_MODE === "live";
+
 const envFor = (asIs) => ({ ...process.env, NEXT_DIST: DIST, NEXT_PUBLIC_SITE_URL: SITE, SEO_CHECK_DRAFTS: asIs ? "0" : "1", NEXT_TELEMETRY_DISABLED: "1" });
 const nextOf = (web) => path.join(web, "node_modules/next/dist/bin/next");
 
@@ -105,6 +108,14 @@ export async function crawl(base, web, pro) {
   Object.keys(manifest.routes).forEach(add);
   [...EXTRA_PATHS, ...moved, ...addresses].forEach(add);
 
+  const locked = await lockedNumbers(base);
+  if (LIVE && database) {
+    // The build has no database, so the first board is empty. Wait until the server has made a new one with signals in it.
+    const shown = (p) => fetch(base + p, { headers: HEADERS }).then((r) => r.text()).then((t) => /href="[^"]*\/signals\/[0-9a-f]{8}-/.test(t), () => false);
+    for (let i = 0; i < 40 && !((await shown("/signals")) && (await shown("/hinglish/signals"))); i++) await new Promise((r) => setTimeout(r, 3000));
+    for (const { signal } of locked.lockedNumbers) [`/signals/${signal}`, `/hinglish/signals/${signal}`].forEach(add);
+  }
+
   const text = await fetch(`${base}/sitemap.xml`, { headers: HEADERS });
   const xml = await text.text();
   const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, e]) => ({
@@ -149,7 +160,7 @@ export async function crawl(base, web, pro) {
     robotsTxt: await (await fetch(`${base}/robots.txt`)).text(),
     sitemap: { status: text.status, entries, isStatic: "/sitemap.xml" in manifest.routes },
     ...proText(web, pro),
-    ...(await lockedNumbers(base)),
+    ...locked,
   };
 }
 

@@ -218,6 +218,12 @@ export async function signOut() {
   forget();
 }
 
+/** Ends every session of this account, on this phone and all others. */
+export async function signOutEverywhere() {
+  await call("/api/account/sign-out-all", {});
+  forget();
+}
+
 export async function deleteAccount() {
   await call("/api/account/delete", { confirm: true });
   forget();

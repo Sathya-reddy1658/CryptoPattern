@@ -25,6 +25,7 @@ const copy = {
     change: "Use another email",
     badCode: "Write all 6 digits.",
     CONSENT_REQUIRED: "A new account needs both boxes ticked. Tick them, then ask for a new code.",
+    SWITCHED_OFF: "New accounts are paused for now. If you already have an account, you can still sign in.",
     INVALID_CODE: "That code is wrong or too old. Check it, or ask for a new one.",
     RATE_LIMITED: (m: number) => `Too many tries. Wait about ${m} ${m === 1 ? "minute" : "minutes"}, then try again.`,
     EMAIL_UNAVAILABLE: "We could not send the email right now. Try again in a few minutes.",
@@ -52,6 +53,7 @@ const copy = {
     change: "Doosra email use karo",
     badCode: "Poore 6 digit likho.",
     CONSENT_REQUIRED: "Naye account ke liye dono box tick karne honge. Tick karo, phir naya code mangwao.",
+    SWITCHED_OFF: "Naye account abhi ruke hue hain. Account pehle se hai to sign in ab bhi hoga.",
     INVALID_CODE: "Code galat hai ya purana ho gaya. Phir se dekho, ya naya code mangwao.",
     RATE_LIMITED: (m: number) => `Bahut baar try ho gaya. Lagbhag ${m} minute ruko, phir try karo.`,
     EMAIL_UNAVAILABLE: "Abhi email nahi bhej paaye. Kuch minute baad try karo.",
@@ -102,7 +104,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
           void syncProgress(locale);
           router.replace(nextPath(locale));
         } else if (error) {
-          setNote({ text: error === "access_denied" ? t.googleCancelled : error === "CONSENT_REQUIRED" ? t.googleConsent : t.googleFailed, error: true });
+          setNote({ text: error === "access_denied" ? t.googleCancelled : error === "CONSENT_REQUIRED" ? t.googleConsent : error === "SWITCHED_OFF" ? t.SWITCHED_OFF : t.googleFailed, error: true });
           url.searchParams.delete("error");
           window.history.replaceState(null, "", url.pathname + url.search);
         }
@@ -122,7 +124,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
   const explain = (e: unknown): string => {
     if (!(e instanceof ApiFailure)) return t.failed;
     if (e.code === "RATE_LIMITED") return t.RATE_LIMITED(Math.max(1, Math.ceil((e.retryAfter ?? 60) / 60)));
-    if (e.code === "CONSENT_REQUIRED" || e.code === "INVALID_CODE" || e.code === "EMAIL_UNAVAILABLE") return t[e.code];
+    if (e.code === "CONSENT_REQUIRED" || e.code === "INVALID_CODE" || e.code === "EMAIL_UNAVAILABLE" || e.code === "SWITCHED_OFF") return t[e.code];
     return t.failed;
   };
 

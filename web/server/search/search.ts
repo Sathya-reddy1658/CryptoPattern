@@ -17,22 +17,29 @@ const SMALL_WORDS = new Set(
     " ",
   ),
 );
-const SHORT_FORMS: Record<string, string> = { sl: "stop loss", tp: "target", ta: "chart", rr: "risk reward", dca: "average", ob: "order block", fvg: "fair value gap", ma: "moving average", btc: "bitcoin", liq: "liquidation" };
+/** English words that ask, but say nothing about what is asked. */
+const ASKING = new Set(
+  "explain matter matters much many work works mean means meaning difference different simple simpler simply words tell give show example examples please understand help know want need use used using get like really exactly thing things page lesson vs crypto trading farak fark tarah aasaan asan bhasha kaam karta karti kehte".split(" "),
+);
+const SHORT_FORMS: Record<string, string> = { sl: "stop loss", tp: "target", ta: "chart", rr: "risk reward", dca: "average", ob: "order block", fvg: "fair value gap", ma: "moving average", btc: "bitcoin", liq: "liquidation", candle: "candlestick", candles: "candlestick", fee: "costs", fees: "costs", taxed: "tax tds" };
 
 function wordsOf(question: string): string {
-  return question
+  const all = question
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .split(" ")
     .filter((w) => w && !SMALL_WORDS.has(w))
-    .slice(0, 60)
+    .slice(0, 60);
+  const telling = all.filter((w) => !ASKING.has(w));
+  // "Meaning?" alone is still better than nothing.
+  return (telling.length > 0 ? telling : all)
     .map((w) => (SHORT_FORMS[w] ? `${w} ${SHORT_FORMS[w]}` : w))
     .join(" ");
 }
 
 /**
  * The best passages for a question, best first. A rare word counts more than a common one, so "liquidation" beats
- * "price". `pro` must come from the server's own PRO check: without it, PRO text is not even looked at.
+ * "price". A page named after the words asked for beats a page that only uses them. `pro` must come from the server's own PRO check: without it, PRO text is not even looked at.
  */
 export async function search(
   question: string,
@@ -52,13 +59,25 @@ export async function search(
     ),
     scored as (
       select pool.id, pool.path, pool.title, pool.heading, pool.body,
-        sum(weight * weight * ts_rank('{0.2, 0.4, 0.6, 1}', words, term, 1)) * case when pool.path = ${page ?? ""} then 1.6 else 1 end as score
+        sum(weight * weight * ts_rank('{0.2, 0.4, 0.6, 1}', words, term, 1))
+          * (1 + 3 * sum(case when to_tsvector('english', replace(regexp_replace(pool.path, '^.*/', ''), '-', ' ')) @@ term then weight else 0 end) / (select sum(weight) from weights))
+          * case when pool.path = ${page ?? ""} then 1.6 else 1 end as score
       from pool join weights on words @@ term
       group by pool.id, pool.path, pool.title, pool.heading, pool.body
     ),
     ranked as (select *, row_number() over (partition by path order by score desc, id) as place from scored)
     select path, title, heading, body from ranked where place <= 2 order by score desc, id limit ${limit}`);
   return rows;
+}
+
+/** The first part of each of these pages, in the same order: that is where a page says what the thing is. */
+export async function pageLeads(paths: string[], { pro }: { pro: boolean }): Promise<Hit[]> {
+  if (paths.length === 0) return [];
+  const { rows } = await getDb().execute<Hit>(sql`
+    select distinct on (path) path, title, heading, body from ${searchPassages}
+    where path in ${paths} and (access = 'free' or ${pro}::boolean)
+    order by path, access desc, position`);
+  return rows.sort((a, b) => paths.indexOf(a.path) - paths.indexOf(b.path));
 }
 
 /** The start of one page, for "explain this". */

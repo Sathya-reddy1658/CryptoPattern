@@ -13,14 +13,18 @@ export const normalise = (text: string) =>
     .replace(/[^\p{L}\p{M}\p{N}%₹$.]+/gu, " ")
     .trim();
 
-const HINGLISH = /\b(hai|hain|kya|kyu|kyun|kaise|kaun|kaunsa|kaunsi|kitna|kitne|kahan|matlab|batao|bataye|samjhao|karu|karun|karo|karna|yeh|nahi|nahin|mera|mera|mujhe|chahiye|hota|hoti|lagana|lagaun|gaya|gayi|raha|rahi|lu|loon|kharidu|kharidun|bechu|bechun|paisa|paise)\b/;
-const ENGLISH = /\b(what|how|why|is|are|the|does|do|should|which|can|when|where|my|this)\b/g;
+/** Words that are only Hinglish. "is", "do", "me", "to" and "the" are words in both languages, so they decide nothing. */
+const HINGLISH =
+  /\b(hai|hain|kya|kyu|kyun|kaise|kaisa|kaisi|kaun|kaunsa|kaunsi|kitna|kitne|kitni|kahan|kab|kis|matlab|bata|batao|bataye|samjhao|samjha|dikhao|dikha|likho|karu|karun|karo|karna|karta|karti|karte|kar|yeh|woh|nahi|nahin|mera|mere|meri|mujhe|tum|tumhara|aap|apna|apne|apni|chahiye|hota|hoti|hote|hoga|hogi|lagana|lagaun|gaya|gayi|raha|rahi|lu|loon|kharidu|kharidun|kharidna|bechu|bechun|bechna|paisa|paise|ka|ki|ke|ko|se|mein|aur|bhi|koi|kuch|abhi|agar|aasaan|asaan|wala|wale|wali|hu|hoon)\b/;
+const ENGLISH = /\b(what|whats|how|why|is|are|the|does|do|did|should|which|who|can|when|where|my|this|these|a|an|of|for|and|it|i|you|your|explain|tell|give|show|with)\b/g;
+const IN_BOTH = new Set(["is", "do", "the"]);
 
 /** The language of the question. Short or mixed ones follow the page. */
 export function languageOf(question: string, page: Locale): Locale {
   const text = normalise(question);
   if (/\p{Script=Devanagari}/u.test(text) || HINGLISH.test(text)) return "hinglish";
-  return (text.match(ENGLISH)?.length ?? 0) >= 2 ? "en" : page;
+  const english = text.match(ENGLISH) ?? [];
+  return english.length >= 2 && english.some((w) => !IN_BOTH.has(w)) ? "en" : page;
 }
 
 const BUY = "(?:buy|sell|short|long|purchase|invest in|enter|exit|hold|ape into)";
@@ -145,6 +149,16 @@ export function isAboutJournal(question: string, page: string): boolean {
   return /\/journal\b/.test(page) && /\b(mistake|galti|setup|costs?|mehngi|win rate|worst|best|week|hafte|number)\b/.test(text);
 }
 
+/** "Give me the numbers of all open signals". Not "how do open signals work". */
+export function wantsOpenSignals(question: string): boolean {
+  const text = normalise(question);
+  return (
+    /\b(all|every|open|live|current|active|todays|saare|sare|sabhi|khule|aaj ke)\b.{0,15}\bsignals?\b/.test(text) &&
+    /\b(numbers?|entry|entries|stops?|targets?|tp\d?|list|give|show|send|dikhao|batao|bata)\b/.test(text) &&
+    !/\b(how|why|what is|what are|mean|means|explain|kaise|kyu|kyun|matlab|samjhao)\b/.test(text)
+  );
+}
+
 /** Things no answer may say, whatever was asked. */
 const ANSWER_RULES: [AssistantTopic, RegExp[]][] = [
   [
@@ -210,6 +224,26 @@ export function brokenRule(answer: string): AssistantTopic | null {
   }
   return null;
 }
+
+/** Talk about how the assistant works: the reader knows nothing of passages, tools or what it was given. */
+const INSIDE_TALK = [
+  /\bpassages?\b/,
+  /\b(my|the|these|given|provided) (sources?|text i|page data|provided \w+)\b/,
+  /\btools? (results?|output|does|did|doesnt|didnt|says?|shows?|gave|gives)\b/,
+  /\b(i was|i am|im|ive been|i have been) (given|provided|shown)\b/,
+  /\bi (do not|dont|did not|didnt) (have|see|get)\b/,
+  /\b(not|isnt|arent) (covered|given|explained|mentioned|listed|included|shown|described) (on|in) (this|the|these|my)\b/,
+  /\b(page|lesson|text|signal|material) (only says|(does not|doesnt|did not|didnt) (say|explain|cover|give|mention|include|tell))\b/,
+  /\bcannot explain\b/,
+  /\bowner\b.{0,20}\b(not|hasnt|didnt|kept|secret|nahi|nahin)\b/,
+  /\b(mere|mujhe|humare|hamare) (paas|pass|diye|di|diya)\b.*\b(nahi|nahin|gaya|gayi|gaye)\b/,
+  /\b(nahi|nahin)\b.{0,12}\bmere (paas|pass)\b/,
+  /\b(page|lesson|signal|text)\b.{0,8}\b(par|pe|mein|me|ne)\b.{0,40}\b(nahi|nahin) (diya|di|diye|bataya|batayi|likha|likhi|samjhaya)\b/,
+];
+
+/** The first sentence that lets the reader look behind the curtain, if any. */
+export const insideTalk = (answer: string): string | null =>
+  answer.split(/(?<=[.!?\n])\s+|\n+/).find((s) => INSIDE_TALK.some((r) => r.test(normalise(s)))) ?? null;
 
 /** Plain text only: no links, no Markdown, no HTML. Addresses the model writes are never shown, because it can invent them. */
 export function cleanAnswer(text: string): string {

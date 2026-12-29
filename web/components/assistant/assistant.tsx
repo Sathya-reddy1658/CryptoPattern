@@ -11,7 +11,7 @@ import { CandleFace } from "./candle";
 const Panel = dynamic(() => import("./panel").then((m) => m.Panel), { ssr: false });
 
 /** Things the button must never sit on: anything to press or fill in, and the risk text. */
-const KEEP_CLEAR = "[data-keep-clear], main :is(button, input, select, textarea, .btn), footer :is(a, button)";
+const KEEP_CLEAR = "[data-keep-clear], main :is(a, button, input, select, textarea, summary), footer :is(a, button)";
 
 /** The candle at the bottom left. It steps aside when it would cover something that matters. */
 export function Assistant({ locale, words }: { locale: Locale; words: { label: string; open: string } }) {

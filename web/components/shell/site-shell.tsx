@@ -55,7 +55,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       <Suspense fallback={null}>
         <Assistant locale={locale} words={{ label: assistantCopy[locale].button.label, open: assistantCopy[locale].button.aria }} />
       </Suspense>
-      <footer className="relative z-10 bg-bg max-lg:pb-20">
+      <footer className="relative z-10 bg-[linear-gradient(rgb(5_6_10/0.82),var(--night)_85%)] max-lg:pb-20">
         <div className="shell grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">
           <div>
             <p className="display flex items-center gap-3 text-3xl">

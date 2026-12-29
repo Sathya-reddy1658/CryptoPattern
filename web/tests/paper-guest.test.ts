@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Candle, FullSignal, PaperOrderInput } from "@/lib/contracts";
 import { forget, guestClient as guest, guestTrades } from "@/lib/paper/client";
 import { bollinger, ema, rsi, swing } from "@/lib/paper/indicators";
+import { draftFromLink, paperLink, readPaperLink } from "@/lib/paper/link";
 import { draftFromSignal, orderOf, planOf, suggest, type Draft } from "@/lib/paper/plan";
 import { importInput, orderInput } from "@/server/paper/input";
 import { FakeMarket } from "./market";
@@ -198,4 +199,23 @@ it("indicators match values worked out by hand", () => {
   expect(rsi([1, 2, 3, 4], 3)[3]).toBe(100);
   expect(rsi([10, 11, 10, 11, 10], 4)[4]).toBe(50);
   expect(swing([{ high: 3, low: 1 }, { high: 5, low: 1 }, { high: 2, low: 1 }] as Candle[])).toBe(6);
+});
+
+describe("a link that fills in an order", () => {
+  const read = (address: string) => readPaperLink(new URL(address, "http://x").searchParams);
+  it("comes back as it was sent, in both languages", () => {
+    const sent = { symbol: "BTCUSDT", side: "short" as const, price: "48000.5", stop: "49000", targets: ["47000", "46000"], signalId: null };
+    const address = paperLink("hinglish", sent);
+    expect(address).toMatch(/^\/hinglish\/paper-trading\?symbol=BTCUSDT&side=short/);
+    expect({ symbol: "BTCUSDT", ...read(address) }).toEqual(sent);
+  });
+  it("leaves out anything that is not a plain price", () => {
+    expect(read("/?side=long&price=1e9&stop=-5&targets=0_abc_12.5_<b>_13_14_15")).toEqual({ side: "long", price: null, stop: null, targets: ["12.5", "13", "14"], signalId: null });
+    expect(read("/?price=5")).toBeNull();
+    expect(read("/?side=up")).toBeNull();
+  });
+  it("picks the order that waits for that price", () => {
+    const at = (side: "long" | "short", price: string | null) => draftFromLink({ side, price, stop: null, targets: [], signalId: null }, 100, {} as Draft).type;
+    expect([at("long", "95"), at("long", "105"), at("short", "95"), at("short", "105"), at("long", null)]).toEqual(["limit", "stop", "stop", "limit", "market"]);
+  });
 });

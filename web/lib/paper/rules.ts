@@ -24,3 +24,6 @@ export const MAINTENANCE = "0.005";
 
 /** Candles need a moment to become final. */
 export const SETTLE_MS = 2_500;
+
+/** Market replay: how much of the past is shown before the day starts. */
+export const REPLAY_BEFORE = 2 * 86_400_000;

@@ -1,16 +1,20 @@
 "use client";
 
 import gsap from "gsap";
-import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SignalCard } from "@/components/signals/signal-card";
-import type { Locale, SignalDirection, SignalsResponse, SignalTab } from "@/lib/contracts";
+import { BoardCard, SignalHead, StatusLine, type BoardCopy } from "@/components/signals/board-card";
+import { Distances, Ladder } from "@/components/signals/ladder";
+import { SignalChart } from "@/components/signals/signal-chart";
+import { stage } from "@/components/stage/stage-state";
+import type { FullSignal, Locale, SignalDirection, SignalsResponse, SignalTab } from "@/lib/contracts";
 import { getSignals } from "@/lib/ui/api";
 import type { HomeCopy } from "@/lib/ui/home-copy";
-import { useMotionAllowed } from "@/lib/ui/motion";
+import { href } from "@/lib/ui/i18n";
+import { usePrices } from "@/lib/ui/prices";
+import { isOpen } from "@/lib/ui/signals";
 import { clamp01, mix, ramp, smooth } from "@/lib/ui/trade";
 import { isWide } from "@/lib/ui/wide";
-import { stage } from "@/components/stage/stage-state";
 import { Scramble } from "./scramble";
 import { useStage } from "./stage-host";
 
@@ -18,10 +22,10 @@ type Filter = "all" | SignalTab | SignalDirection;
 const filters: Filter[] = ["all", "active", "waiting", "closed", "long", "short"];
 const queryFor = (f: Filter) => (f === "all" ? {} : f === "long" || f === "short" ? { direction: f } : { status: f });
 
-/** Scene 5. The first card is the one the story folds into: it waits in the middle of the screen, then flies to its place. */
-export function LiveSignals({ copy, common, locale, first }: { copy: HomeCopy["scene5Signals"]; common: HomeCopy["common"]; locale: Locale; first: SignalsResponse | null }) {
+/** Scene 5. The large card is the one the story folds into: it waits in the middle of the screen, then flies to its place. */
+export function LiveSignals({ copy, board, locale, first }: { copy: HomeCopy["scene5Signals"]; board: BoardCopy; locale: Locale; first: SignalsResponse | null }) {
   const { live } = useStage();
-  const moving = useMotionAllowed();
+  const prices = usePrices();
   const [filter, setFilter] = useState<Filter>("all");
   const [data, setData] = useState<SignalsResponse | null>(first);
   const [failed, setFailed] = useState(false);
@@ -77,7 +81,7 @@ export function LiveSignals({ copy, common, locale, first }: { copy: HomeCopy["s
     const hit = ramp((h * 0.58 - at.top) / h, 0, 0.22);
     if (shock.current) {
       shock.current.style.opacity = (hit > 0 && hit < 1 ? 1 - hit : 0).toFixed(3);
-      shock.current.style.transform = `scale(${(1 + hit * 0.7).toFixed(3)}, ${(1 + hit * 0.45).toFixed(3)})`;
+      shock.current.style.transform = `scale(${(1 + hit * 0.25).toFixed(3)}, ${(1 + hit * 0.18).toFixed(3)})`;
     }
     if (e === 1) {
       card.style.transform = card.style.opacity = home.style.zIndex = words.style.clipPath = "";
@@ -86,11 +90,13 @@ export function LiveSignals({ copy, common, locale, first }: { copy: HomeCopy["s
     const [drop, slide] = [smooth(clamp01(e * 1.25)), smooth(ramp(e, wide ? 0.6 : 0, 1))];
     const dx = (window.innerWidth * (wide ? 0.68 : 0.5) - at.left - at.width / 2) * (1 - slide);
     const dy = (h * (wide ? 0.5 : 0.58) - at.top - at.height / 2) * (1 - drop);
-    const size = mix(wide ? 1.12 : 0.86, 1, drop) * mix(0.15, 1, appear);
+    // While it hangs in the story it has to fit beside the words, however large its place on the board is.
+    const fits = Math.min(1, (window.innerWidth * (wide ? 0.52 : 0.86)) / at.width, (h * (wide ? 0.8 : 0.62)) / at.height);
+    const size = mix(fits, 1, drop) * mix(0.15, 1, appear);
     home.style.zIndex = "30";
     card.style.opacity = appear.toFixed(3);
-    card.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) perspective(1200px) rotateY(${((1 - appear) * -140 + (1 - drop) * -10).toFixed(1)}deg) rotateZ(${(Math.sin(slide * Math.PI) * 6).toFixed(2)}deg) scale(${size.toFixed(3)})`;
-    // On a phone the falling card uncovers the heading, so the two never overlap.
+    card.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) perspective(1200px) rotateY(${((1 - appear) * -140 + (1 - drop) * -10).toFixed(1)}deg) rotateZ(${(Math.sin(slide * Math.PI) * 4).toFixed(2)}deg) scale(${size.toFixed(3)})`;
+    // The falling card uncovers the heading on a phone, so the two never overlap.
     const text = words.getBoundingClientRect();
     const edge = at.top + at.height / 2 + dy - (at.height * size) / 2 - 14;
     words.style.clipPath = wide ? "" : `inset(0 -20px ${Math.max(0, text.bottom - edge).toFixed(1)}px -20px)`;
@@ -109,33 +115,29 @@ export function LiveSignals({ copy, common, locale, first }: { copy: HomeCopy["s
   }, [live, filter, land]);
 
   const signals = data?.signals ?? [];
-  const onlyExamples = signals.length > 0 && signals.every((s) => s.example);
+  const price = (symbol: string) => (prices.fresh ? (prices.of[symbol] ?? null) : null);
+  const shown = signals.filter((s): s is FullSignal => !s.locked && s.status !== "cancelled");
+  const lead = shown.find(isOpen) ?? shown[0];
+  const rest = signals.filter((s) => s !== lead).slice(0, 4);
   return (
-    <section ref={section} id="signals" aria-labelledby="signals-title" className="relative z-20 overflow-x-clip pb-28 pt-16 md:pt-24">
+    <section ref={section} id="signals" data-room="signals" aria-labelledby="signals-title" className="relative z-20 overflow-x-clip pb-20 pt-16 md:pb-28 md:pt-24">
       <div className="shell">
         <div ref={header}>
           <Scramble text={copy.eyebrow} />
           <h2 id="signals-title" className="mt-3 max-w-[14ch]">
             {copy.title}
           </h2>
-          <p className="mt-4 max-w-[52ch] text-lg text-muted">{copy.sub}</p>
-          {onlyExamples && (
-            <div className="mt-8 max-w-xl border-l-4 border-gold bg-gold/10 px-5 py-4">
-              <h3>{copy.empty.title}</h3>
-              <p className="mt-1">{copy.empty.text}</p>
-            </div>
-          )}
-          <div role="group" aria-label={copy.eyebrow} className="mt-8 flex flex-wrap gap-2">
+          <p className="lead mt-4 max-w-[48ch]">{copy.sub}</p>
+          <div role="group" aria-label={copy.eyebrow} className="mt-7 flex flex-wrap gap-2">
             {filters.map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`relative min-h-11 px-4 font-bold ${filter === f ? "text-black" : "text-fg hover:text-gold"}`}>
-                {filter === f && <motion.span layoutId="signal-filter" className="absolute inset-0 -z-10 bg-gradient-to-r from-ember to-gold" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="chip">
                 {copy.filters[f]}
               </button>
             ))}
           </div>
         </div>
         {failed ? (
-          <div role="alert" className="glass mt-8 max-w-xl p-6">
+          <div role="alert" className="mt-8 max-w-xl">
             <h3>{copy.error.title}</h3>
             <p className="mt-1">{copy.error.text}</p>
             <button type="button" className="btn btn-solid mt-4" onClick={() => setAsked(asked + 1)}>
@@ -143,35 +145,74 @@ export function LiveSignals({ copy, common, locale, first }: { copy: HomeCopy["s
             </button>
           </div>
         ) : (
-          <ul className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3" style={{ perspective: "1600px" }}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              {signals.map((s, i) => (
-                <motion.li
-                  key={s.id}
-                  ref={i === 0 ? slot : undefined}
-                  layout={moving ? "position" : false}
-                  className="relative"
-                  initial={moving ? { opacity: 0, rotateY: 80 } : false}
-                  animate={{ opacity: 1, rotateY: 0 }}
-                  exit={moving ? { opacity: 0, scale: 0.8 } : undefined}
-                  transition={{ duration: 0.45 }}
-                >
-                  <div className="h-full">
-                    <SignalCard signal={s} copy={copy} example={common.exampleLabel} education={common.educationLine} locale={locale} />
-                  </div>
-                  {i === 0 && <span ref={shock} aria-hidden className="shock" />}
-                </motion.li>
-              ))}
-            </AnimatePresence>
+          <ul className="signal-deck mt-8">
+            {lead && (
+              <li ref={slot} className="signal-lead relative">
+                <Lead key={lead.id} signal={lead} price={price(lead.symbol)} copy={copy} board={board} locale={locale} />
+                <span ref={shock} aria-hidden className="shock" />
+              </li>
+            )}
+            {rest.map((s) => (
+              <li key={s.id} className="signal-back max-md:nth-[n+4]:hidden">
+                <BoardCard as="div" signal={s} price={price(s.symbol)} copy={board} locale={locale} />
+              </li>
+            ))}
           </ul>
         )}
         {data && !failed && signals.length === 0 && (
-          <div className="glass mt-8 max-w-xl p-6">
+          <div className="mt-8 max-w-xl border-l-4 border-gold pl-5">
             <h3>{copy.empty.title}</h3>
             <p className="mt-1">{copy.empty.text.split(". ")[0].replace(/\.?$/, ".")}</p>
           </div>
         )}
+        <Link href={href(locale, "/signals")} className="btn btn-line mt-10">
+          {copy.allButton}
+        </Link>
       </div>
     </section>
+  );
+}
+
+/** The newest open signal, large, with its real candles moving. */
+function Lead({ signal: s, price, copy, board, locale }: { signal: FullSignal; price: number | null; copy: HomeCopy["scene5Signals"]; board: BoardCopy; locale: Locale }) {
+  return (
+    <div className="h-full bg-[linear-gradient(165deg,color-mix(in_oklab,var(--room)_26%,var(--night-2)),var(--night-2)_55%)] p-5 shadow-[inset_0_3px_0_var(--room-2),0_40px_90px_rgb(0_0_0/0.6)] md:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div>
+          <p className="eyebrow mb-2">{isOpen(s) ? board.words.lead : board.words.was}</p>
+          <SignalHead signal={s} copy={board} big />
+        </div>
+        <StatusLine signal={s} copy={board} />
+      </div>
+      <div className="mt-6 grid gap-x-9 gap-y-7 lg:grid-cols-[1.7fr_1fr]">
+        <div className="min-w-0">
+          <SignalChart signal={s} words={board.words} names={board.names} events={board.events} example={board.example} replay={board.replay} size="h-64 md:h-[23rem]" />
+        </div>
+        <div>
+          <Ladder signal={s} price={price} names={board.names} words={board.words} size="h-64" />
+          <div className="mt-3">
+            <Distances signal={s} price={price} words={board.words} />
+          </div>
+        </div>
+      </div>
+      <p className="mt-5 max-w-[70ch]">
+        <strong>{board.why}:</strong> {s.reason} <span className="text-muted">{board.education}.</span>
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
+        <Link href={href(locale, `/signals/${s.id}`)} className="btn btn-solid">
+          {board.words.full}
+        </Link>
+        {isOpen(s) && (
+          <Link href={`${href(locale, "/paper-trading")}?signal=${s.id}`} className="link inline-flex min-h-11 items-center">
+            {board.words.paper}
+          </Link>
+        )}
+        {s.pattern && (
+          <Link href={href(locale, `/academy/patterns/${s.pattern}`)} className="link inline-flex min-h-11 items-center">
+            {copy.lead.lesson}
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }

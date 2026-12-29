@@ -3,7 +3,7 @@ import type { AssistantAnswer, AssistantEvent, AssistantRequest, AssistantStatus
 import { answerQuestion, type Asker } from "@/server/assistant/answer";
 import { consentOf } from "@/server/assistant/consent";
 import { assistantOn, statusOf } from "@/server/assistant/status";
-import { clientIp, enforceLimit, HttpError, json, readJson, route, toHttpError } from "@/server/http";
+import { clientIp, enforceLimit, HttpError, json, readJson, route, sealed, toHttpError } from "@/server/http";
 import { hitRateLimit } from "@/server/rate-limit";
 import { getUser } from "@/server/session";
 
@@ -67,5 +67,5 @@ export const POST = route({ name: "assistant-ip", max: 120, windowSeconds: 60 },
     },
     cancel: () => gone.abort(),
   });
-  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+  return sealed(new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "x-accel-buffering": "no" } }));
 });

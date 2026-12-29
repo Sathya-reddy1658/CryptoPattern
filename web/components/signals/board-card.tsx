@@ -56,11 +56,11 @@ const looks: Record<string, string> = {
 };
 
 /** One signal on the board. It opens where it stands, into the full chart. */
-export function BoardCard({ signal, price, copy, locale }: { signal: Signal; price: number | null; copy: BoardCopy; locale: Locale }) {
+export function BoardCard({ signal, price, copy, locale, as: Tag = "li" }: { signal: Signal; price: number | null; copy: BoardCopy; locale: Locale; as?: "li" | "div" }) {
   const [open, setOpen] = useState(false);
   if (signal.locked)
     return (
-      <li className="gold-edge flex flex-col p-5 md:p-6">
+      <Tag className="gold-edge flex h-full flex-col p-5 md:p-6">
         <SignalHead signal={signal} copy={copy} />
         <div className="mt-2">
           <StatusLine signal={signal} copy={copy} />
@@ -80,11 +80,11 @@ export function BoardCard({ signal, price, copy, locale }: { signal: Signal; pri
         <Link href={href(locale, "/pro")} className="link mt-1 inline-flex min-h-11 items-center self-start">
           {copy.locked.button}
         </Link>
-      </li>
+      </Tag>
     );
   const look = signal.status === "stopped" ? "stopped" : isOpen(signal) ? tabOf(signal.status) : "closed";
   return (
-    <li className={`flex flex-col p-5 md:p-6 ${looks[look]} ${open ? "md:col-span-full" : ""}`}>
+    <Tag data-open={open || undefined} className={`flex h-full flex-col p-5 md:p-6 ${looks[look]} ${open ? "md:col-span-full" : ""}`}>
       <SignalHead signal={signal} copy={copy} />
       <div className="mt-2">
         <StatusLine signal={signal} copy={copy} />
@@ -121,6 +121,6 @@ export function BoardCard({ signal, price, copy, locale }: { signal: Signal; pri
       <p className="num text-base text-muted">
         {copy.words.posted} {when(signal.createdAt)}
       </p>
-    </li>
+    </Tag>
   );
 }

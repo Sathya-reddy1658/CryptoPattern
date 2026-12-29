@@ -12,6 +12,7 @@ export class Canyon {
   private readonly floor: ShaderMaterial;
   private readonly sun: ShaderMaterial;
   private readonly sparks: ShaderMaterial;
+  private readonly disc: Mesh;
   private travelled = 0;
   private taps = 0;
   private wave = 99;
@@ -89,6 +90,7 @@ export class Canyon {
     });
     const sun = new Mesh(new PlaneGeometry(170, 120), this.sun);
     sun.position.set(0, 9, -LOOP + 12);
+    this.disc = sun;
 
     const count = light ? 500 : 1600;
     const place = new Float32Array(count * 3);
@@ -151,6 +153,10 @@ export class Canyon {
       m.uniforms.uGain.value = gain;
     }
     this.sparks.uniforms.uScale.value = pixels;
+    // At the end of the page the sun climbs out of the canyon.
+    this.sun.uniforms.uGain.value = gain * (1 + stage.dawn * 1.1);
+    this.disc.position.y = 9 + stage.dawn * 9;
+    this.disc.scale.setScalar(1 + stage.dawn * 0.5);
   }
 
   dispose() {

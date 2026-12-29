@@ -2,10 +2,11 @@ import Link from "next/link";
 import { MemberCard } from "@/components/pro/member-card";
 import { AlertDemo, JournalDemo, NotForPro, Plans, TwoViews, Waitlist } from "@/components/pro/parts";
 import { brand } from "@/config/brand";
-import type { FullSignal, Locale } from "@/lib/contracts";
+import type { Locale } from "@/lib/contracts";
 import { boardCopy } from "@/lib/ui/board-copy";
 import { proCopy } from "@/lib/ui/copy";
 import { lessonHref, levels } from "@/lib/ui/course";
+import { exampleSignal } from "@/lib/ui/example-signal";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href } from "@/lib/ui/i18n";
 import { planCopy, planNumbers, withPlan } from "@/lib/ui/plan-copy";
@@ -14,33 +15,6 @@ const words = {
   en: { member: "Member", have: "You have PRO. Everything below is open for you.", account: "Your account", undecided: "Not decided yet. The answer will be here before PRO goes on sale.", switch: "Email me about signals", quiet: "Quiet. The board still updates on the site.", reason: "Sharp rise, then a tidy pullback. Entry sits above the flag, stop below it." },
   hinglish: { member: "Member", have: "Aapke paas PRO hai. Neeche sab khula hai.", account: "Aapka account", undecided: "Abhi tay nahi hua. PRO bikne se pehle jawab yahin hoga.", switch: "Signals ke email bhejo", quiet: "Shaanti. Site par board phir bhi update hota rahega.", reason: "Tez chadhai, phir saaf sa pullback. Entry flag ke upar, stop uske neeche." },
 };
-
-/** The example from the scroll story, still running, so both views have something to show. */
-const example = (reason: string): FullSignal => ({
-  id: "example",
-  example: true,
-  symbol: "BTCUSDT",
-  coin: "BTC",
-  direction: "long",
-  timeframe: "4h",
-  pattern: "bull-flag",
-  status: "active",
-  createdAt: "2026-12-28T04:30:00.000Z",
-  locked: false,
-  entry: "60000",
-  stop: "58800",
-  targets: ["61200", "62400", "64200"],
-  reason,
-  expiresAt: "2026-12-30T04:30:00.000Z",
-  marketPriceAtPost: null,
-  currentStop: "58800",
-  filledAt: "2026-12-28T05:30:00.000Z",
-  fillPrice: "60000",
-  closedAt: null,
-  resultAfterFees: null,
-  feesRate: 0.002,
-  events: [],
-});
 
 export function ProView({ locale }: { locale: Locale }) {
   const p = proCopy[locale];
@@ -83,7 +57,7 @@ export function ProView({ locale }: { locale: Locale }) {
       <section className="shell band">
         <h2>{p.slider.title}</h2>
         <p className="lead mb-8 mt-3">{p.slider.sub}</p>
-        <TwoViews signal={example(w.reason)} copy={p.slider} board={board} />
+        <TwoViews signal={exampleSignal(w.reason)} copy={p.slider} board={board} />
         <p className="mt-4 max-w-[66ch] text-muted">{p.slider.note}</p>
       </section>
 

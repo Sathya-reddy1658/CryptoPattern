@@ -243,3 +243,20 @@ export interface PaperExport {
 
 /** Candle sizes of the live chart. Wider than the ones the site stores. */
 export type LiveInterval = "1m" | "5m" | CandleInterval;
+
+// GET /api/paper/replay?symbol=BTCUSDT&day=2026-03-04   Market replay, PRO only (403 PRO_REQUIRED, 401 for a visitor).
+// One past day in one-minute candles, with the two days before it. The caller plays them back. Nothing is saved.
+
+/** Open time in Unix milliseconds, open, high, low, close, volume. */
+export type ReplayCandle = [number, number, number, number, number, number];
+
+export interface ReplayResponse {
+  symbol: string;
+  /** Exchange days run from 00:00 to 24:00 UTC. */
+  day: string;
+  /** Unix milliseconds. Candles before `from` are what a trader would have seen that morning. */
+  from: number;
+  to: number;
+  /** Oldest first. Minutes without a trade can be missing. */
+  candles: ReplayCandle[];
+}

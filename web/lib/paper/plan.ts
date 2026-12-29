@@ -159,10 +159,14 @@ export function suggest(d: Draft, kind: "stop" | "target", market: number, swing
   return priceText(Math.max(from + sign * risk, entry * 0.02));
 }
 
+/** Which order waits for `entry`: a better price than now is a limit, a worse one a stop order. */
+export const orderType = (side: SignalDirection, entry: number, market: number): PaperOrderType =>
+  Math.abs(entry / market - 1) < 0.0005 ? "market" : (side === "long") === entry < market ? "limit" : "stop";
+
 /** An unlocked signal, ready to practise. */
 export function draftFromSignal(s: FullSignal, market: number, base: Draft): Draft {
   const entry = Number(s.entry);
-  const type: PaperOrderType = Math.abs(entry / market - 1) < 0.0005 ? "market" : s.direction === "long" === entry < market ? "limit" : "stop";
+  const type = orderType(s.direction, entry, market);
   const width = Math.abs(entry - Number(s.stop)) / entry;
   // Low enough that the signal's own stop comes before liquidation.
   const safe = Math.max(1, Math.min(MAX_LEVERAGE, Math.floor(1 / (width + 0.01))));

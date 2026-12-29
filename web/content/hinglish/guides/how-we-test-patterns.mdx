@@ -1,7 +1,7 @@
 ---
 title: "Hamara tareeka: pattern test kaise karte hain"
 description: "Pattern test ke poore rules: data, entry, exit, kharcha aur kismat ka check. Pages kaise likhe aur theek kiye jaate hain, woh bhi. Kuch chhupa hua nahi."
-slug: "method"
+slug: "how-we-test-patterns"
 locale: "hinglish"
 type: "guides"
 level: "intermediate"
@@ -11,11 +11,11 @@ status: "draft"
 related: ["guides/we-tested-45-patterns", "glossary/backtesting", "glossary/atr", "glossary/win-rate"]
 ---
 
-Jis number ko tum check nahi kar sakte, uspar bharosa mat karo. Hamare number check kar sako, isi liye yeh page hai.
+Trading ka test sundar dikhane ke kareeb nau jugaad hote hain. Humein sab pata hain, kyunki ek ek karke band karne pade.
 
 ## Pattern test kaise hota hai
 
-**1. Pehle rules.** Pattern kise bolenge, yeh result dekhne se pehle likhte hain. Rules aur code pehle run se pehle save kiye gaye the.
+**1. Pehle rules.** Pattern kise bolenge, yeh result dekhne se pehle likhte hain. Rules aur code pehle run se pehle save kiye gaye the. Pehle 15 pattern kiye. Phir 30 aur pattern aur course ke chhe setup ke rules likhe, aur test uske baad.
 
 **2. Data.** Binance ka public spot price, Bitcoin aur Ethereum, 17 August 2017 se 30 September 2026. Main timeframe 4-hour candle. Doosra run 1-day candle par. Yeh sirf price ka source hai, kisi platform ki sifarish nahi.
 
@@ -31,7 +31,7 @@ Jis number ko tum check nahi kar sakte, uspar bharosa mat karo. Hamare number ch
 
 **8. Tukka score.** Har candle par entry lete, wahi coin, wahi direction, wahi exit, to kitna chalta. Yeh 50% se kam hai kyunki kuch case unclear reh jaate hain.
 
-**9. Kismat ka check.** Tukka score ke saamne exact statistical test, aur 15 pattern ek saath test karne ka hisaab bhi theek kiya. 30 se kam case hon to koi faisla nahi.
+**9. Kismat ka check.** Tukka score ke saamne exact statistical test, aur 45 pattern ek saath test karne ka hisaab bhi theek kiya. 30 se kam case hon to koi faisla nahi.
 
 ## Number kaise padhein
 
@@ -52,7 +52,7 @@ Yeh purane results hain. Aage ka kuch nahi batate. Do coin aur ek price source s
 
 ## Khud ko kaise check kiya
 
-- Inhi rules se alag code likha, teen pattern par same result aaya.
+- Inhi rules se alag code likha, paanch pattern aur course ke ek setup par same result aaya.
 - Poori study zero se dobara download karke chalayi, number wahi nikle.
 - Automatic check dekhte hain ki koi pattern aage ki candle use nahi kar raha.
 

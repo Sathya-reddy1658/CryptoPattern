@@ -242,5 +242,194 @@
       "button": "Try again"
     },
     "allButton": "See all signals"
+  },
+  "scene6Steps": {
+    "eyebrow": "Three steps",
+    "title": "From ping to plan in a minute.",
+    "steps": [
+      {
+        "title": "Get the signal",
+        "front": "Entry, stop, three targets, and the reason. One card.",
+        "back": "Price already gone? Let it go. The next one will come."
+      },
+      {
+        "title": "Size the trade",
+        "front": "Pick the most you're okay losing. The calculator does the rest.",
+        "back": "Example: ₹500 at stake, stop 2% away, 0.2% fees. Trade size: about ₹22,700."
+      },
+      {
+        "title": "Follow the plan",
+        "front": "Half out at TP1, stop to entry. A quarter at TP2, stop to TP1. The rest at TP3.",
+        "back": "The hard part is doing nothing in between."
+      }
+    ],
+    "button": {
+      "label": "See the full walk-through",
+      "href": "/how-to-use"
+    }
+  },
+  "scene7Academy": {
+    "eyebrow": "Zero to Pro, free",
+    "title": "Signals tell you what. This tells you why.",
+    "sub": "20 episodes. One candle at the start, your own trading plan at the end.",
+    "modules": [
+      {
+        "id": 1,
+        "title": "Read the chart",
+        "line": "Candles, levels, and the moment it stops looking like noise."
+      },
+      {
+        "id": 2,
+        "title": "Catch the trend",
+        "line": "Which way is it going, and who is losing grip?"
+      },
+      {
+        "id": 3,
+        "title": "Spot the setup",
+        "line": "Breakouts, traps, order blocks, gaps. Tested, not just taught."
+      },
+      {
+        "id": 4,
+        "title": "Run the trade",
+        "line": "Entry, stop, size, nerves."
+      },
+      {
+        "id": 5,
+        "title": "Go it alone",
+        "line": "Practise, write your plan, stop needing anyone's signal."
+      }
+    ],
+    "dragHint": "Drag along the chart",
+    "button": {
+      "label": "Start episode 1",
+      "href": "/academy/reading-candles"
+    },
+    "allButton": {
+      "label": "See all 20 episodes",
+      "href": "/academy"
+    }
+  },
+  "scene8Patterns": {
+    "eyebrow": "3D pattern library",
+    "title": "45 patterns. Spin them. Break them open.",
+    "sub": "Every one tested on nine years of Bitcoin and Ethereum. Every one shown failing at least once.",
+    "hint": "Drag to spin. Tap one to build it.",
+    "filters": {
+      "all": "All",
+      "candlestick": "Candles",
+      "chart": "Chart shapes",
+      "bullish": "Bullish",
+      "bearish": "Bearish",
+      "neutral": "Either way"
+    },
+    "button": {
+      "label": "Open the library",
+      "href": "/academy/patterns"
+    }
+  },
+  "scene9Record": {
+    "eyebrow": "Track record",
+    "title": "The losses are in here too.",
+    "sub": "Every finished signal goes on the list, after fees. Nobody can quietly delete a bad one.",
+    "columns": {
+      "closed": "Closed",
+      "coin": "Coin",
+      "direction": "Side",
+      "ended": "How it ended",
+      "result": "After fees"
+    },
+    "empty": "The list starts with our first real signal. Until then, there is nothing to brag about.",
+    "button": {
+      "label": "See every closed trade",
+      "href": "/results"
+    }
+  },
+  "scene10Tools": {
+    "eyebrow": "Free tools",
+    "title": "Drag the leverage. Watch the red line run at you.",
+    "sub": "At 20x, a move of about 5% ends the trade. Bitcoin fell that far below its daily open on about one day in eight, from August 2017 to September 2026.",
+    "slider": "Leverage",
+    "liquidationLabel": "Liquidation",
+    "entryLabel": "Your entry",
+    "button": {
+      "label": "Open the calculators",
+      "href": "/tools"
+    }
+  },
+  "scene11Pro": {
+    "eyebrow": "PRO",
+    "title": "See every open signal, unlocked.",
+    "sub": "Free shows you the course, the tools and the full record. PRO opens every live card.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "price": "[OWNER: price]",
+    "note": "Not on sale yet. Join the list and we'll email you once when it opens.",
+    "button": {
+      "label": "Join the waitlist",
+      "href": "/pro"
+    }
+  },
+  "scene12Final": {
+    "community": {
+      "title": "Talk charts with us",
+      "text": "Lessons and breakdowns on Instagram and YouTube. We never message first. Anyone who does is not us.",
+      "instagram": "Instagram",
+      "youtube": "YouTube"
+    },
+    "faq": {
+      "title": "Fair questions",
+      "items": [
+        {
+          "q": "I'm a total beginner. Is this for me?",
+          "a": "Yes. Start with episode 1, not with a signal. One candle, a few minutes."
+        },
+        {
+          "q": "Do signals always work?",
+          "a": "No. Some hit the stop. That's why every signal has one, and why losing trades stay on the results page."
+        },
+        {
+          "q": "Do you hold my money?",
+          "a": "Never. No deposits, no exchange keys, no auto-trading. You place your own trades on your own account."
+        },
+        {
+          "q": "What's free?",
+          "a": "The full course, 45 patterns, the glossary, guides, calculators and the complete record of closed signals."
+        },
+        {
+          "q": "How much money do I need?",
+          "a": "To learn, ₹0. To trade, only an amount you could lose without it changing your month."
+        },
+        {
+          "q": "Is there an app?",
+          "a": "Coming soon. Leave your email and we'll tell you. If you see an app with our name today, it's fake."
+        }
+      ],
+      "button": {
+        "label": "More questions",
+        "href": "/faq"
+      }
+    },
+    "final": {
+      "title": "The next candle opens either way.",
+      "sub": "Be the one who can read it.",
+      "primary": {
+        "label": "Start free course",
+        "href": "/academy"
+      },
+      "secondary": {
+        "label": "See live signals",
+        "href": "/signals"
+      }
+    }
+  },
+  "footer": {
+    "tagline": "Crypto signals and a free trading course",
+    "adult": "For people aged 18 and over",
+    "app": {
+      "title": "App coming soon",
+      "button": "Tell me when",
+      "consent": "Email me about this. I am 18 or older.",
+      "done": "You're on the list."
+    }
   }
 }

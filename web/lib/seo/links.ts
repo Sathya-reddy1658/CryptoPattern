@@ -1,7 +1,7 @@
-import type { ContentType } from "@/lib/contracts";
 import { type ContentPage, allPages, getPage } from "./content";
 import { LABELS } from "./hubs";
-import { localePath } from "./site";
+import type { ContentType, Locale } from "@/lib/contracts";
+import { hubPath, localePath } from "./site";
 
 export interface PageLink {
   href: string;
@@ -34,9 +34,20 @@ export function neighbours(page: ContentPage): { previous?: PageLink; next?: Pag
 export function breadcrumbs(page: ContentPage): { name: string; href: string }[] {
   const { locale, type, title } = page.frontmatter;
   const labels = LABELS[locale];
+  const academy = { name: labels.lessons, href: hubPath(locale, "lessons") };
   return [
     { name: labels.home, href: localePath(locale) },
-    ...(type === "pages" ? [] : [{ name: labels[type], href: localePath(locale, type) }]),
+    ...(type === "pages" ? [] : type === "lessons" ? [academy] : [academy, { name: labels[type], href: hubPath(locale, type) }]),
     { name: title, href: page.path },
   ];
+}
+
+/** Links for a signal page: the pattern behind it, the lessons and terms that explain it, and how to use a signal. */
+export function signalLinks(locale: Locale, patternSlug: string | null): PageLink[] {
+  const pattern = patternSlug ? getPage(locale, "patterns", patternSlug) : undefined;
+  const learn = pattern
+    ? [pattern, getPage(locale, "lessons", pattern.frontmatter.type === "patterns" && pattern.frontmatter.kind === "chart" ? "chart-patterns" : "candlestick-patterns")]
+    : [getPage(locale, "lessons", "breakouts-and-retests")];
+  return [...learn, getPage(locale, "lessons", "entries-stops-targets"), getPage(locale, "guides", "managing-an-open-trade"), getPage(locale, "glossary", "position-size"), getPage(locale, "pages", "how-to-use")]
+    .flatMap((p) => p ?? []).map(toLink);
 }

@@ -1,0 +1,59 @@
+{
+  "title": "Trading calculators",
+  "hero": "Do the sum before the trade does it to you.",
+  "note": "Estimates only. Your exchange's own rules and fees decide the real number.",
+  "items": {
+    "positionSize": {
+      "name": "How much should I put in?",
+      "line": "Type the loss you can live with. Get the size.",
+      "inputs": {
+        "loss": "Most I'll lose (₹)",
+        "entry": "Entry price",
+        "stop": "Stop price",
+        "fees": "Fees, both ways (%)"
+      },
+      "output": "Trade size",
+      "warning": "This is bigger than your whole account. Use a smaller loss or skip the trade.",
+      "learn": "/academy/risk-and-position-size"
+    },
+    "profitLoss": {
+      "name": "What do I make or lose?",
+      "line": "See the result after fees, not before.",
+      "inputs": {
+        "amount": "Trade size (₹)",
+        "entry": "Entry price",
+        "exit": "Exit price",
+        "side": "Long or short",
+        "fees": "Fees, both ways (%)"
+      },
+      "output": "Result after fees",
+      "warning": "Fees ate more than the move.",
+      "learn": "/academy/guides/trading-costs"
+    },
+    "liquidation": {
+      "name": "Where do I get wiped out?",
+      "line": "Drag the leverage and see how close the edge is.",
+      "inputs": {
+        "entry": "Entry price",
+        "leverage": "Leverage",
+        "side": "Long or short",
+        "maintenance": "Maintenance margin (%)"
+      },
+      "output": "Rough liquidation price",
+      "warning": "Bitcoin's price moved this far from the daily open on {share} of days, Aug 2017 to Sep 2026.",
+      "learn": "/academy/leverage-and-liquidation"
+    },
+    "tax": {
+      "name": "What does the tax look like?",
+      "line": "30% plus cess on gains. Losses don't help. See it in rupees.",
+      "inputs": {
+        "gains": "Total of winning trades (₹)",
+        "losses": "Total of losing trades (₹)",
+        "tds": "TDS already cut (₹)"
+      },
+      "output": "Estimated tax",
+      "warning": "General information for spot trades, not tax advice. Check with a CA.",
+      "learn": "/academy/guides/crypto-tax-india"
+    }
+  }
+}

@@ -12,38 +12,43 @@ Written 29 December 2026. Judgements are marked as judgements. Nothing here is a
 
 ## What we launch with
 
-Per language: 15 patterns, 10 lessons, 5 guides plus the study article, 3 safety pages, 15 glossary pages, one A-Z page, and About, Method and Corrections. That is 53 pages in English and 53 in Hinglish. All are `draft` until the owner reviews them, and drafts are hidden from Google.
+Per language: 45 patterns, 65 glossary terms, 20 course episodes, 16 guides, 3 scam-safety pages, and How to use, About, FAQ and Risk. That is 153 pages in English and 153 in Hinglish. All are `draft` until the owner reviews them, and drafts are hidden from Google.
 
-What each page has that a rival usually lacks: our own test numbers, a real failed example, exact rules, or a rupee sum.
+**What rivals usually lack:** our own nine-year test for every pattern, a real failed example with dates, rupee sums, and Hinglish written fresh.
+
+**About the number of pages.** 306 pages on a new site is a lot. Google warns against many pages made mainly to rank. So publish in waves, best pages first, and only after a person has read each one. The waves are in the 90-day plan.
 
 ## Target searches, by how winnable they look
 
-"What we saw" comes from a few searches with a US-based tool on 29 December 2026. It shows who publishes, not who ranks in India.
+"What we saw" comes from a few searches with a US-based tool on 29 December 2026. It shows who publishes, not who ranks in India. "Judgement" means we did not search it.
 
 ### Group A: try to win first
 
 | Search to test | Page | What we saw or why |
 |---|---|---|
-| crypto futures me liquidation kya hota hai | lessons/leverage-and-liquidation (Hinglish) | English results only, mostly global exchanges |
-| hammer aur hanging man me kya fark hai | patterns/hanging-man (Hinglish) | Many Indian brokers in English, no Hinglish page seen |
-| telegram crypto signal group asli ya nakli | safety/fake-signal-groups (Hinglish) | Security blogs and news, mostly English |
-| do candlestick patterns work on bitcoin | guides/we-tested-15-patterns | Few careful tests, many unsourced claims |
-| hammer / doji / engulfing failure rate crypto | each pattern page | Pages quote rates without method |
-| crypto me stop loss kaise lagaye | glossary/stop-loss (Hinglish) | Judgement |
-| usdt mehnga kyun hai india | glossary/stablecoin-usdt (Hinglish) | Judgement |
-| liquidation price kaise nikale | glossary/liquidation (Hinglish) | Judgement |
-| spot aur futures me kya fark hai crypto | glossary/perpetual-futures (Hinglish) | Judgement |
+| crypto futures me liquidation kya hota hai | academy/leverage-and-liquidation (Hinglish) | English results only, mostly global exchanges |
+| hammer aur hanging man me kya fark hai | academy/patterns/hanging-man (Hinglish) | Many Indian brokers in English, no Hinglish page seen |
+| telegram crypto signal group asli ya nakli | academy/guides/fake-signal-groups (Hinglish) | Security blogs and news, mostly English |
+| do candlestick patterns work on bitcoin | academy/guides/we-tested-45-patterns | Few careful tests, many unsourced claims |
+| three black crows / harami / tweezer failure rate crypto | each pattern page | Pages quote rates without a method |
+| order block kya hota hai | academy/order-blocks (Hinglish) | Judgement |
+| fair value gap kitni baar fill hota hai | academy/fair-value-gaps | Judgement. We have our own count |
+| rsi 30 par buy karna chahiye | academy/indicators | Judgement. We have our own test |
+| crypto signal kaise use kare | how-to-use (Hinglish) | Judgement |
+| liquidation price kaise nikale | academy/glossary/liquidation (Hinglish) | Judgement |
 
 ### Group B: possible later, with links or video
 
 | Search to test | Page | Why it is harder |
 |---|---|---|
-| bull flag success rate | patterns/bull-flag | Some data sites already compete |
-| hammer vs hanging man | patterns/hanging-man | Nearly every large Indian broker has a page |
-| crypto tds 1 percent refund | glossary/tds-on-crypto | Tax sites, and it needs a CA's name for trust |
-| crypto app fake or real check | safety/check-a-crypto-app | News sites are strong here |
-| crypto scam complaint 1930 | safety/what-to-do-if-cheated | Government sites should and will rank first |
-| best timeframe for crypto beginners | lessons/timeframes | Many general pages |
+| bull flag success rate | academy/patterns/bull-flag | Some data sites already compete |
+| hammer vs hanging man | academy/patterns/hanging-man | Nearly every large Indian broker has a page |
+| crypto tds 1 percent refund | academy/glossary/tds-on-crypto | Tax sites, and it needs a CA's name for trust |
+| crypto app fake or real check | academy/guides/check-a-crypto-app | News sites are strong here |
+| crypto scam complaint 1930 | academy/guides/what-to-do-if-cheated | Government sites should and will rank first |
+| best crypto signals india | signals, results | Crowded and full of paid lists. Needs a long public record first |
+| crypto trading course free | academy | Big platforms and video courses compete |
+| best timeframe for crypto beginners | academy/timeframes | Many general pages |
 
 ### Group C: tools (built by the frontend)
 
@@ -51,7 +56,7 @@ Position size and liquidation calculators in rupees. **Correction to our earlier
 
 ### Group D: do not chase in year one
 
-learn trading, trading kaise sikhe, crypto trading, candlestick patterns, technical analysis, bitcoin price, best crypto exchange, crypto tax calculator.
+learn trading, trading kaise sikhe, crypto trading, crypto signals, free crypto signals, candlestick patterns, technical analysis, bitcoin price, best crypto exchange, crypto tax calculator.
 
 ## For the owner: check these in Google Keyword Planner
 
@@ -89,6 +94,17 @@ crypto tds refund
 crypto futures tax india
 usdt mehnga kyun hai
 spot aur futures me kya fark hai
+crypto signals
+crypto signals free
+crypto signals india
+crypto signal kaise use kare
+order block kya hota hai
+fair value gap kya hai
+liquidity sweep kya hota hai
+rsi kya hota hai
+market structure trading hindi
+crypto trading course free hindi
+three black crows pattern
 crypto trading journal
 crypto trading plan
 kaunsa timeframe best hai crypto
@@ -106,9 +122,13 @@ Then, on an Indian phone, in a private window, search the ten most interesting o
 | Sitemap (reviewed pages only) | `app/sitemap.ts` | Built and tested |
 | Robots file | `app/robots.ts` | Built and tested. Blocks everything until the real address is set |
 | Structured data | `lib/seo/structured-data.ts` | Article, Breadcrumb, Organization, Profile page, Dataset, Video |
+| Old addresses to new ones | `lib/seo/redirects.ts` | Built and tested. The frontend switches it on in `next.config.ts` |
+| Signals to lessons, patterns and terms | `signalLinks()` in `lib/seo/links.ts` | Built and tested |
 | Related links and next lesson | `lib/seo/links.ts` | Built. Map in `docs/internal-links.md` |
 
-**Structured data we left out,** after reading Google's documentation on 29 December 2026: FAQ (stopped on 7 May 2026), HowTo, Course info and Practice problems are not in the [gallery](https://developers.google.com/search/docs/appearance/structured-data/search-gallery). Course list needs instructors leading a class. Education Q&A accepts flashcards only, and ours are multiple choice. Dataset helps Google Dataset Search, not normal results.
+**Never mark up signals or results as reviews, ratings or products.** They are not, and Google can penalise it.
+
+**Structured data we left out,** after reading Google's documentation on 29 December 2026: FAQ (stopped on 7 May 2026), HowTo, Course info and Practice problems are not in the [gallery](https://developers.google.com/search/docs/appearance/structured-data/search-gallery). Course list needs instructors leading a class. Education Q&A accepts flashcards only. Dataset helps Google Dataset Search, not normal results.
 
 **Hinglish code:** we use `hi-Latn`. It is a valid tag, but Google does not mention it, so its effect is unproven. What Google reads is the visible text.
 
@@ -118,17 +138,19 @@ Day 1 is launch day, not today. Do not launch until the owner's review list in `
 
 **Before day 1**
 - Settle the name. Set `NEXT_PUBLIC_SITE_URL`.
-- Review pages in this order: 3 safety, About, Method, the study article, 10 lessons, 15 patterns, the rest. Tax pages wait for a CA.
-- Launching with 30 reviewed pages is better than 53 unread ones.
+- Switch on the redirects in `lib/seo/redirects.ts`.
+- **Wave 1, about 45 pages per language:** How to use, About, FAQ, Risk, 3 scam pages, the study, the 20 episodes, and the 15 most searched patterns. Tax pages wait for a CA.
 
 **Days 1 to 30: get found**
 - Add the site to Google Search Console and submit `/sitemap.xml`. Use URL inspection on 10 key pages.
 - Put the site link in the Instagram and YouTube profiles.
-- Publish 2 Reels a week and 1 YouTube lesson a week from `docs/social-plan.md`, each pointing to one page.
-- Weekly, 20 minutes: which pages are indexed, which searches show them.
+- Publish 2 Reels and 1 YouTube episode a week from `docs/social-plan.md`, each pointing to one page.
+- Weekly, 20 minutes: which pages are indexed, and which searches show them.
+- **Wave 2, from week 3, only if wave 1 is being indexed:** the other 30 patterns and the remaining guides.
 
 **Days 31 to 60: earn a few links honestly**
 - Publish the study data and code where people can download it.
+- **Wave 3:** glossary terms, about 15 a week, starting with the ones episodes link to most.
 - Send the study to 15 people by hand: Indian crypto and business journalists, college finance clubs, finance educators. Offer the data, not an advert. Never pay for a link.
 - Embed each finished video on its page.
 - Rewrite titles for pages that are shown often but rarely clicked.

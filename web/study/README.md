@@ -1,21 +1,23 @@
 # Pattern study
 
-Tests 15 classic patterns on Bitcoin and Ethereum, August 2017 to September 2026. Needs Node 22 only. No packages.
+Tests 45 classic patterns and 6 course setups on Bitcoin and Ethereum, August 2017 to September 2026. Needs Node 22 only. No packages.
 
 ```bash
 node study/fetch.mjs            # download candles into study/data (not committed)
 node study/run.mjs              # write results, examples, trades and summary.json
 node study/lesson-facts.mjs     # small facts used in lessons
+node study/gap-facts.mjs        # how often fair value gaps get filled
+node study/shapes.mjs           # model candles for the 3D scenes, into content/shapes
 node --test study/test.mjs      # check the detectors and the maths
-python3 study/crosscheck.py     # second implementation of three patterns
+python3 study/crosscheck.py     # second implementation of five patterns and one setup
 node study/verify.mjs           # download again, rerun everything, compare every file
 ```
 
 | Path | What it is |
 |---|---|
-| `RULES.md` | Every rule, written before the first run |
+| `RULES.md` | Every rule. Round 1 (15 patterns) and round 2 (30 patterns, 6 setups) were each written before testing |
 | `results/<pattern>-4h.json` | Main result. `-1d.json` is the cross-check |
-| `examples/<pattern>.json` | Latest failed and latest worked Bitcoin case, with candles to draw |
+| `examples/<pattern>.json` | Latest failed and latest worked case, with candles to draw. Bitcoin, or Ethereum if Bitcoin has none |
 | `trades/<pattern>-<timeframe>.csv` | Every test trade |
 | `summary.json` | One line per result, plus data checksums |
 | `lesson-facts.json` | How often price moves 5%, busiest hours, and so on |

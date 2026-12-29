@@ -78,12 +78,12 @@ export function profileData(author: Author, locale: Locale, updated: string): Js
 export function datasetData(page: ContentPage, download?: { url: string; format: string; license: string }): Json | undefined {
   if (!download) return undefined;
   const data = summary.data["BTCUSDT-4h"];
-  const cases = summary.results.filter((r) => r.timeframe === "4h").reduce((n, r) => n + r.sampleSize, 0);
+  const cases = summary.results.filter((r) => r.timeframe === "4h" && r.kind !== "setup").reduce((n, r) => n + r.sampleSize, 0);
   return {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: "15 chart and candlestick patterns tested on Bitcoin and Ethereum",
-    description: `Results of ${cases.toLocaleString("en-US")} test trades for 15 patterns on 4-hour Bitcoin and Ethereum candles, with sample size, success rate, failure rate, a chance score and average move after costs. A record of the past, not a forecast.`,
+    name: "45 chart and candlestick patterns tested on Bitcoin and Ethereum",
+    description: `Results of ${cases.toLocaleString("en-US")} test trades for 45 patterns on 4-hour Bitcoin and Ethereum candles, with sample size, success rate, failure rate, a chance score and average move after costs. A record of the past, not a forecast.`,
     url: absoluteUrl(page.path),
     temporalCoverage: `${data.from}/${data.to}`,
     variableMeasured: ["sample size", "success rate", "failure rate", "average move", "average move after costs"],

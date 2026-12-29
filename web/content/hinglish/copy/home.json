@@ -242,5 +242,194 @@
       "button": "Phir try karo"
     },
     "allButton": "Saare signals dekho"
+  },
+  "scene6Steps": {
+    "eyebrow": "Teen step",
+    "title": "Ping se plan tak, ek minute.",
+    "steps": [
+      {
+        "title": "Signal pakdo",
+        "front": "Entry, stop, teen target aur wajah. Ek card.",
+        "back": "Price nikal gaya? Jaane do. Agla aayega."
+      },
+      {
+        "title": "Size nikaalo",
+        "front": "Socho kitna gaya to chalega. Baaki calculator karega.",
+        "back": "Example: ₹500 daav par, stop 2% door, 0.2% fees. Trade ka size: lagbhag ₹22,700."
+      },
+      {
+        "title": "Plan par tike raho",
+        "front": "TP1 par aadha bahar, stop entry par. TP2 par chauthai, stop TP1 par. Baaki TP3 par.",
+        "back": "Mushkil kaam? Beech mein haath na lagana."
+      }
+    ],
+    "button": {
+      "label": "Poora tareeka dekho",
+      "href": "/hinglish/how-to-use"
+    }
+  },
+  "scene7Academy": {
+    "eyebrow": "Zero to Pro, free",
+    "title": "Signal batata hai kya. Yeh batata hai kyun.",
+    "sub": "20 episode. Shuru mein ek candle, end mein tumhara apna trading plan.",
+    "modules": [
+      {
+        "id": 1,
+        "title": "Chart padho",
+        "line": "Candle, level, aur woh pal jab chart shor lagna band ho jaye."
+      },
+      {
+        "id": 2,
+        "title": "Trend pakdo",
+        "line": "Kidhar ja raha hai, aur kiska haath chhoot raha hai?"
+      },
+      {
+        "id": 3,
+        "title": "Setup dhoondho",
+        "line": "Breakout, jaal, order block, gap. Sirf sikhaya nahi, test bhi kiya."
+      },
+      {
+        "id": 4,
+        "title": "Trade chalao",
+        "line": "Entry, stop, size, aur dil ki dhadkan."
+      },
+      {
+        "id": 5,
+        "title": "Ab khud chalo",
+        "line": "Practice karo, plan likho, phir kisi ke signal ki zaroorat nahi."
+      }
+    ],
+    "dragHint": "Chart ke saath kheencho",
+    "button": {
+      "label": "Episode 1 shuru karo",
+      "href": "/hinglish/academy/reading-candles"
+    },
+    "allButton": {
+      "label": "Saare 20 episode dekho",
+      "href": "/hinglish/academy"
+    }
+  },
+  "scene8Patterns": {
+    "eyebrow": "3D pattern library",
+    "title": "45 pattern. Ghumao. Khol ke dekho.",
+    "sub": "Har ek Bitcoin aur Ethereum ke nau saal par test kiya. Har ek ka kam se kam ek flop bhi dikhaya.",
+    "hint": "Ghumane ke liye kheencho. Banane ke liye tap karo.",
+    "filters": {
+      "all": "Sab",
+      "candlestick": "Candle wale",
+      "chart": "Chart wale",
+      "bullish": "Bullish",
+      "bearish": "Bearish",
+      "neutral": "Dono taraf"
+    },
+    "button": {
+      "label": "Library kholo",
+      "href": "/hinglish/academy/patterns"
+    }
+  },
+  "scene9Record": {
+    "eyebrow": "Track record",
+    "title": "Haare hue trade bhi yahin hain.",
+    "sub": "Har khatam signal list mein aata hai, fees kaat ke. Kharab wala chupke se hatana possible nahi.",
+    "columns": {
+      "closed": "Band hua",
+      "coin": "Coin",
+      "direction": "Side",
+      "ended": "Kaise khatam hua",
+      "result": "Fees ke baad"
+    },
+    "empty": "List pehle asli signal se shuru hogi. Tab tak dikhane ko kuch nahi, to dikha bhi nahi rahe.",
+    "button": {
+      "label": "Har band trade dekho",
+      "href": "/hinglish/results"
+    }
+  },
+  "scene10Tools": {
+    "eyebrow": "Free tools",
+    "title": "Leverage kheencho. Laal line ko apni taraf bhaagte dekho.",
+    "sub": "20x par lagbhag 5% ki chaal aur trade khatam. August 2017 se September 2026 tak Bitcoin lagbhag har aathve din apne open se itna gira.",
+    "slider": "Leverage",
+    "liquidationLabel": "Liquidation",
+    "entryLabel": "Tumhari entry",
+    "button": {
+      "label": "Calculator kholo",
+      "href": "/hinglish/tools"
+    }
+  },
+  "scene11Pro": {
+    "eyebrow": "PRO",
+    "title": "Har open signal, poora khula.",
+    "sub": "Free mein course, tools aur poora record. PRO mein har live card khula.",
+    "monthly": "Har mahine",
+    "yearly": "Saal bhar",
+    "price": "[OWNER: price]",
+    "note": "Abhi bik nahi raha. List mein aa jao, khulte hi ek email aayega.",
+    "button": {
+      "label": "Waitlist mein aao",
+      "href": "/hinglish/pro"
+    }
+  },
+  "scene12Final": {
+    "community": {
+      "title": "Chart ki baat, humare saath",
+      "text": "Lesson aur breakdown Instagram aur YouTube par. Hum pehle message nahi karte. Jo kare, woh hum nahi.",
+      "instagram": "Instagram",
+      "youtube": "YouTube"
+    },
+    "faq": {
+      "title": "Sahi sawaal",
+      "items": [
+        {
+          "q": "Main bilkul naya hoon. Chalega?",
+          "a": "Haan. Signal se nahi, episode 1 se shuru karo. Ek candle, kuch minute."
+        },
+        {
+          "q": "Signal hamesha chalte hain?",
+          "a": "Nahi. Kuch stop par jaate hain. Isi liye har signal mein stop hota hai, aur haare trade results page par hi rehte hain."
+        },
+        {
+          "q": "Mera paisa tumhare paas rehta hai?",
+          "a": "Kabhi nahi. Na deposit, na exchange ki key, na auto-trading. Trade tum khud, apne account se lagate ho."
+        },
+        {
+          "q": "Free kya hai?",
+          "a": "Poora course, 45 pattern, glossary, guides, calculators aur band signals ka poora record."
+        },
+        {
+          "q": "Kitna paisa chahiye?",
+          "a": "Seekhne ke liye ₹0. Trade ke liye sirf utna, jo chala jaye to mahina na bigde."
+        },
+        {
+          "q": "App hai?",
+          "a": "Aa rahi hai. Email chhod do, bata denge. Aaj hamare naam ki app dikhe to nakli hai."
+        }
+      ],
+      "button": {
+        "label": "Aur sawaal",
+        "href": "/hinglish/faq"
+      }
+    },
+    "final": {
+      "title": "Agli candle to khulegi hi.",
+      "sub": "Bas is baar tum use padh paoge.",
+      "primary": {
+        "label": "Free course shuru karo",
+        "href": "/hinglish/academy"
+      },
+      "secondary": {
+        "label": "Live signals dekho",
+        "href": "/hinglish/signals"
+      }
+    }
+  },
+  "footer": {
+    "tagline": "Crypto signals aur free trading course",
+    "adult": "Sirf 18 saal ya usse upar walon ke liye",
+    "app": {
+      "title": "App jald aa rahi hai",
+      "button": "Mujhe batana",
+      "consent": "Iske baare mein email karo. Main 18 ya usse upar hoon.",
+      "done": "Naam likh liya."
+    }
   }
 }

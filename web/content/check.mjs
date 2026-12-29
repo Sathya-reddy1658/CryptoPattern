@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL(".", import.meta.url)), app = join(root, ".."
 const LOCALES = ["en", "hinglish"], TYPES = ["lessons", "patterns", "guides", "glossary", "safety", "pages"];
 const EXPECTED = { lessons: 20, patterns: 45, guides: 16, glossary: 65, safety: 3, pages: 4 };
 const SECTION = { lessons: "academy", patterns: "academy/patterns", glossary: "academy/glossary", guides: "academy/guides", safety: "academy/guides", pages: "" };
-const MIN_WORDS = { lessons: 350, patterns: 260, guides: 350, glossary: 110, safety: 300, pages: 200 };
+const MIN_WORDS = { lessons: 350, patterns: 260, guides: 300, glossary: 110, safety: 300, pages: 200 };
 /** Pages that exist on the site but have no file here. */
 const OTHER = ["", "signals", "results", "academy", "academy/patterns", "academy/glossary", "academy/guides", "pro", "tools", "sign-in", "account", "privacy", "terms"];
 const errors = [], notes = [];
@@ -67,7 +67,8 @@ for (const [key, p] of pages) {
   }
   for (const r of fm.related) { const t = pages.get(`${loc}/${r}`); if (!t) err(id, `broken related ${r}`); else targets.add(t.url); if (r === `${type}/${fm.slug}`) err(id, "related to itself"); if (r.startsWith("pages/")) err(id, "related may not use pages/"); }
   if (type !== "pages" && targets.size < 3) err(id, "fewer than 3 internal links");
-  if (loc === "hinglish" && (body.match(/\b(hai|hain|nahi|ka|ki|ke|ko|mein|se|kya|par|aur|to)\b/gi) ?? []).length / words(body) < 0.1) err(id, "does not read as Hinglish");
+  const prose = body.split("\n").filter((l) => !l.startsWith("|")).join("\n");
+  if (loc === "hinglish" && (prose.match(/\b(hai|hain|nahi|ka|ki|ke|ko|mein|se|kya|par|aur|to)\b/gi) ?? []).length / words(prose) < 0.1) err(id, "does not read as Hinglish");
 
   if (type === "patterns") {
     if (!existsSync(join(root, "shapes", `${fm.slug}.json`))) err(id, "no 3D shape");

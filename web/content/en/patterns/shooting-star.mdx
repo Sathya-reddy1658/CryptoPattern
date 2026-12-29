@@ -1,61 +1,69 @@
 ---
-title: "Shooting star candle: 118 tests on crypto"
-description: "The shooting star looked great on crypto for three years, then flopped. 118 cases on Bitcoin and Ethereum, 2017 to 2026, with exact rules and a failed example."
+title: "Shooting star candle: a hit for 3 years, then a flop"
+description: "It worked 63.9% of the time for three years, then 34.2%. The shooting star on Bitcoin and Ethereum, its 118 cases, and the lesson hiding in that swing."
 slug: "shooting-star"
 locale: "en"
 type: "patterns"
 level: "beginner"
-order: 3
+order: 4
 updated: "2026-12-29"
 status: "draft"
-related: ["patterns/hanging-man", "patterns/evening-star", "glossary/backtesting", "lessons/support-and-resistance", "lessons/reading-candles"]
+related: ["patterns/hanging-man", "patterns/gravestone-doji", "patterns/evening-star", "lessons/support-and-resistance", "glossary/backtesting", "guides/how-we-test-patterns"]
 direction: "bearish"
 kind: "candlestick"
 studyId: "shooting-star-4h"
 ---
 
-Price shoots up, then falls back before the candle closes. What remains is a small body at the bottom and a long wick on top. It looks like a star with a tail, and it is meant to warn that a rise is tired.
+From 2021 to 2023 this candle worked 63.9% of the time. Friends were told. Trade sizes were raised. Then the next three years arrived, and it worked 34.2%.
 
-## The story of three periods
+Nothing about the candle changed.
 
-This is the most useful table on the page.
+| Period | Cases | Worked |
+|---|---|---|
+| 2017-2020 | 44 | 40.9% |
+| 2021-2023 | 36 | **63.9%** |
+| 2024-2026 | 38 | **34.2%** |
 
-| Period | Cases | Worked | Failed |
-|---|---|---|---|
-| 2017-2020 | 44 | 40.9% | 52.3% |
-| 2021-2023 | 36 | **63.9%** | 30.6% |
-| 2024-2026 | 38 | **34.2%** | 65.8% |
+That table is worth more than the pattern. Small samples swing, and people sell courses during the good swing.
 
-Imagine you had tested only 2021 to 2023. You would have found a "64% pattern" and maybe built a course on it. In the next three years the same rules failed about two times in three.
+## The shape
 
-Nothing about the candle changed. Small samples simply swing a lot. It is why we show every period, including the ugly ones.
+Price rockets, then drops back before the close. You are left with a small body at the bottom and a long wick above. It needs a rise before it. We asked for an upper wick at least 2 times the body and a lower wick no more than 10% of the range.
 
-**Overall: 118 cases, 50.0% failed, 45.8% worked, 4.2% unclear.** The chance score was 44.9%. No clear difference. The average trade lost 0.41% after costs.
+## The message
 
-## How we defined it
+Buyers reached a higher price and could not keep it. If that happened at a [level that turned price before](/academy/support-and-resistance), traders pay attention.
 
-1. Price was rising: above its 20-candle average and above the close 10 candles before.
-2. Upper wick at least 2 times the body.
-3. Lower wick at most 10% of the range.
-4. Body more than 5% of the range, and the whole range at least one [ATR](/academy/glossary/atr).
+## A plan for the short side
 
-It is a hammer turned upside down, found after a rise.
+- **Entry:** next candle after the close, or a break below the star's low.
+- **Stop:** above the tip of the wick.
+- **Target:** the last swing low, or 2 times the risk.
 
-## The one that ran away
+Holding spot? Then its job is to make you review your exit.
 
-**Bitcoin, 21 August 2026, 08:00 UTC candle.** Price jumped from $76,309 to $79,500, then gave nearly all of it back and closed at $76,722. That is a long, clear rejection.
+## All 118 together
 
-The test entered for a fall at $76,722 with a stop at $80,250. For almost four days it went back and forth. Then the stop was hit.
+**50.0% failed**, 45.8% worked, against a chance score of 44.9%. The average trade lost 0.41% after costs. No clear difference from chance.
 
-A ₹15,000 position would have lost about **₹735** with costs. Notice how slow it was. A failing trade can look fine for days, and that is when people move their stop.
+## A slow, polite disaster
 
-## Avoid these
+The Bitcoin candle that opened at 1:30 pm IST on 21 August 2026 went from $76,309 up to $79,500 and closed at $76,722.
 
-- **Assuming a long wick means "big sellers are here".** A wick shows price went there and came back. It does not show who sold or why.
-- **Shorting because it "went up too much".** That is a feeling, not a rule.
-- **Moving the stop up** when price gets close. The loss you planned was ₹735. The one you did not plan has no limit.
-- **Skipping the level.** Check whether the wick touched an area where price turned before. We did not test that mix, so we cannot say it helps. It does make you slow down. See [support and resistance](/academy/support-and-resistance).
+Entry 5:30 pm at $76,722, stop $80,250. For more than three days it drifted. Then came 25 August and a run to $81,273. A ₹25,000 position lost about **₹1,224**.
 
-Curious how a good-looking test can fool you? Read [backtesting](/academy/glossary/backtesting).
+Slow losers are the dangerous kind. You get three days to talk yourself into moving the stop.
+
+## Classic errors
+
+- Shorting because it "went up too much". That is a mood.
+- Reading a long wick as proof of a big seller. It shows where price went, not who sent it back.
+- Trusting any score without the years beside it. See [backtesting](/academy/glossary/backtesting).
+
+### How is it different from a gravestone doji?
+The body. A [gravestone](/academy/patterns/gravestone-doji) opens and closes at nearly the same price. A shooting star has a small but real body.
+
+### Is it stronger on bigger timeframes?
+People say so. On daily candles we found only 18 cases, far too few to tell.
 
 [OWNER: your chart of a shooting star that did not work]

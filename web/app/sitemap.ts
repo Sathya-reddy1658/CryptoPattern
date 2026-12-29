@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import type { ContentType, Locale } from "@/lib/contracts";
-import { absoluteUrl, allPages, hubLocales, isIndexable, languageAlternates, LOCALES, localePath, PAGE_TYPES, translations } from "@/lib/seo";
+import { absoluteUrl, allPages, hubLocales, hubPath, isIndexable, languageAlternates, LOCALES, localePath, PAGE_TYPES, SITE_PAGES, translations } from "@/lib/seo";
 
 /**
  * Lists reviewed pages only. Google ignores priority and changefreq, so they are left out.
@@ -15,14 +15,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   };
 
   const homes = Object.fromEntries(LOCALES.map((l) => [l, localePath(l)]));
-  const hubs = PAGE_TYPES.filter((t): t is ContentType => t !== "pages").flatMap((type) => {
+  const hubs = PAGE_TYPES.filter((t): t is ContentType => t !== "pages" && t !== "safety").flatMap((type) => {
     const locales = hubLocales(type);
-    const paths = Object.fromEntries(locales.map((l) => [l, localePath(l, type)]));
+    const paths = Object.fromEntries(locales.map((l) => [l, hubPath(l, type)]));
     return locales.map((l) =>
-      entry(localePath(l, type), paths, newest(ready.filter(({ frontmatter: f }) => f.locale === l && f.type === type).map((p) => p.frontmatter.updated))));
+      entry(hubPath(l, type), paths, newest(ready.filter(({ frontmatter: f }) => f.locale === l && f.type === type).map((p) => p.frontmatter.updated))));
   });
   return [
     ...LOCALES.map((l) => entry(homes[l], homes)),
+    ...Object.keys(SITE_PAGES).flatMap((name) => LOCALES.map((l) => entry(localePath(l, name), Object.fromEntries(LOCALES.map((x) => [x, localePath(x, name)]))))),
     ...hubs,
     ...ready.map((page) =>
       entry(page.path, Object.fromEntries(translations(page).filter(isIndexable).map((p) => [p.frontmatter.locale, p.path])), page.frontmatter.updated)),

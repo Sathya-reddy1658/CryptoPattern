@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { brand } from "@/config/brand";
 import type { ContentType, Locale } from "@/lib/contracts";
 import { type ContentPage, allPages, isIndexable, translations } from "./content";
-import { HOME, HUBS } from "./hubs";
-import { absoluteUrl, isPublicSite, LANGUAGE_TAG, LOCALES, localePath } from "./site";
+import { HOME, HUBS, SITE_PAGES, type SitePage } from "./hubs";
+import { absoluteUrl, hubPath, isPublicSite, LANGUAGE_TAG, LOCALES, localePath } from "./site";
 
 const OG_LOCALE: Record<Locale, string> = { en: "en_IN", hinglish: "hi_IN" };
 
@@ -67,12 +67,12 @@ export function hubLocales(type: ContentType): Locale[] {
   return LOCALES.filter((l) => allPages().some((p) => p.frontmatter.locale === l && p.frontmatter.type === type && isIndexable(p)));
 }
 
-/** For the list pages: /lessons, /patterns, /guides, /glossary and /safety. */
+/** For the list pages: /academy, /academy/patterns, /academy/glossary and /academy/guides. */
 export function hubMetadata(locale: Locale, type: ContentType, image?: MetaInput["image"]): Metadata {
   const ready = hubLocales(type);
   return buildMetadata({
-    locale, ...HUBS[type][locale], image, path: localePath(locale, type), index: ready.includes(locale),
-    alternates: Object.fromEntries(ready.map((l) => [l, localePath(l, type)])),
+    locale, ...HUBS[type][locale], image, path: hubPath(locale, type), index: ready.includes(locale),
+    alternates: Object.fromEntries(ready.map((l) => [l, hubPath(l, type)])),
   });
 }
 
@@ -80,5 +80,13 @@ export function homeMetadata(locale: Locale, image?: MetaInput["image"]): Metada
   return buildMetadata({
     locale, ...HOME[locale], image, path: localePath(locale), index: true,
     alternates: Object.fromEntries(LOCALES.map((l) => [l, localePath(l)])),
+  });
+}
+
+/** For /signals, /results, /pro and /tools. */
+export function sitePageMetadata(locale: Locale, name: SitePage, image?: MetaInput["image"]): Metadata {
+  return buildMetadata({
+    locale, ...SITE_PAGES[name][locale], image, path: localePath(locale, name), index: true,
+    alternates: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, name)])),
   });
 }

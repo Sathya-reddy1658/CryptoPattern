@@ -2,24 +2,26 @@
 
 Owned by the Content and SEO session (branch `content-seo`).
 
-- `<locale>/<type>/<slug>.mdx`: pages. The same slug is used in `en` and `hinglish`.
-- `<locale>/pages/`: About, Method and Corrections. They live at `/about`, `/method`, `/corrections`.
-- `<locale>/guides/we-tested-15-patterns.mdx`: the main study article.
-- `<locale>/glossary/a-z.mdx`: the short-definition page.
-- `<locale>/quizzes/<lesson-slug>.json`: 3 questions per lesson. `quizId`, question ids and option ids fit `QuizResultRequest`.
-- `<locale>/quizzes/kaunsa-trader-hai-tu.json`: the personality quiz. Send the result `key` as `outcome`.
-- `disclaimer.json`: the risk line. The English text is the exact ASCI wording. Do not edit it.
+| Path | What it is |
+|---|---|
+| `<locale>/lessons/` | The 20 episodes of "Zero to Pro", at `/academy/<slug>` |
+| `<locale>/patterns/` | 45 patterns, at `/academy/patterns/<slug>` |
+| `<locale>/glossary/` | 65 terms, at `/academy/glossary/<slug>` |
+| `<locale>/guides/`, `<locale>/safety/` | 16 guides and 3 scam pages. **Both** live at `/academy/guides/<slug>` |
+| `<locale>/pages/` | How to use, About, FAQ, Risk, at `/<slug>` |
+| `<locale>/copy/*.json` | Words for the homepage, signals, results, academy, PRO and tools. Same keys in both languages |
+| `<locale>/scripts/<lesson>.md` | Video scripts for the owner. Not for the site |
+| `shapes/<pattern>.json` | Model candles for the 3D scenes |
+| `disclaimer.json` | The risk line. The English text is the exact ASCI wording. Do not edit it |
 
 Pages are plain Markdown with tables. No custom components. The title is the page's H1, so bodies start at H2.
 
-**Frontmatter** is one `key: value` per line, with each value written as JSON. That is also valid YAML.
+**Frontmatter** is one `key: value` per line, each value written as JSON. Extra keys:
+- Lessons: `module` (1 to 5, names in `copy/home.json`) and `animations`, a list of `{ after, show }`. `after` is the exact heading the animation follows. `show` says what to draw.
+- Glossary: `group` (names in `copy/academy.json`) and `chart`, a chart idea that also works as alt text.
+
+**Shapes** hold `candles` (open, high, low, close in made-up units), `patternCandles` (first and last), `signalCandle`, `parts` (labels to pin to a candle, both languages), `lines` (from and to, as `[candle, price]`) and `levels` (entry, stop, target). Always label them as a model, not real prices. Rebuild with `node study/shapes.mjs`. It stops if our own detector does not recognise a shape.
 
 **Placeholders:** `[OWNER: ...]` and `[OWNER VIDEO: ...]` mark what only the owner can supply. They must not reach a public page.
 
-**Publishing a page:** read it, replace every placeholder, correct anything wrong, set `updated` to today, change `status` to `"reviewed"`. Then run:
-
-```bash
-node content/check.mjs
-```
-
-It fails on forbidden words, broken links, wrong study numbers, missing translations, copied sentences and leftover placeholders in reviewed pages.
+**Publishing a page:** read it, replace every placeholder, correct anything wrong, set `updated` to today, change `status` to `"reviewed"`. Then run `node content/check.mjs`. It fails on forbidden words, broken links, wrong study numbers, missing translations, dull or repeated openings, near-copies and leftover placeholders in reviewed pages. After adding links, run `node content/link-map.mjs`.

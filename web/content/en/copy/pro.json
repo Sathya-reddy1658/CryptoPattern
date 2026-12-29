@@ -1,0 +1,60 @@
+{
+  "title": "PRO",
+  "hero": "Every open signal. Nothing blurred.",
+  "sub": "Same signals, same stops, same losses. PRO just lets you see all of them while they're live.",
+  "needsOwner": "Owner to confirm: prices, how many open signals are free, and any extra PRO feature. Nothing is listed here that the backend does not already support.",
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price": "₹0",
+      "line": "Learn everything. See how we did.",
+      "features": [
+        "Full Zero to Pro course",
+        "45 patterns in 3D, with test results",
+        "Glossary, guides and calculators",
+        "Selected open signals in full",
+        "Every closed signal, win or lose"
+      ],
+      "button": {
+        "label": "Start free",
+        "href": "/academy"
+      }
+    },
+    {
+      "id": "pro",
+      "name": "PRO",
+      "priceMonthly": "[OWNER: monthly price]",
+      "priceYearly": "[OWNER: yearly price]",
+      "line": "For people who already know how to use a stop.",
+      "features": [
+        "Everything in Free",
+        "Every open signal in full: entry, stop, targets, reason",
+        "Stop moves shown while the trade runs"
+      ],
+      "button": {
+        "label": "Join the waitlist",
+        "href": "#waitlist"
+      }
+    }
+  ],
+  "waitlist": {
+    "title": "Not on sale yet",
+    "text": "Leave your email. One message when PRO opens. No payment now, no spot to lose.",
+    "email": "Your email",
+    "consent": "Email me about this. I am 18 or older.",
+    "button": "Join the waitlist",
+    "done": "You're in. We'll write once.",
+    "error": "That didn't go through. Try again.",
+    "badEmail": "Check that email address"
+  },
+  "honest": {
+    "title": "When you should not pay for PRO",
+    "items": [
+      "You haven't finished the risk episode. It's free. Do that first.",
+      "The fee is a big slice of your trading money.",
+      "You want it to win back a loss.",
+      "You expect it to pay for itself. It might not."
+    ]
+  }
+}

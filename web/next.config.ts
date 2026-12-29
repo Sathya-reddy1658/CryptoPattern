@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { missingPages } from "./lib/seo/missing";
 import { redirects } from "./lib/seo/redirects";
 import { BASE_HEADERS, OWN_SITE_ONLY, SITE_CSP } from "./server/security-headers";
 
@@ -18,6 +19,8 @@ const nextConfig: NextConfig = {
     "/api/account/export": ["./content/course.json"],
   },
   redirects: async () => redirects,
+  // Unknown academy addresses answer a real 404.
+  rewrites: async () => ({ beforeFiles: missingPages(), afterFiles: [], fallback: [] }),
   headers: async () => [
     { source: "/:path*", headers: BASE_HEADERS },
     OWN_SITE_ONLY,

@@ -24,6 +24,9 @@ export const isHome = (path) => plain(path) === "/";
 /** One address of each kind that is made on demand, so the build does not list it. */
 export const EXTRA_PATHS = ["/signals/seo-check", "/hinglish/signals/seo-check"];
 
+/** Nothing is here, so each must answer 404. A 200 is a "soft 404", which search engines count against a site. */
+export const MADE_UP_PATHS = ["", "/academy", "/academy/patterns", "/academy/guides", "/academy/glossary"].flatMap((p) => [`${p}/seo-check-nothing-here`, `/hinglish${p}/seo-check-nothing-here`]);
+
 export const ALLOWED_TYPES = new Set(["Organization", "WebSite", "WebPage", "Article", "BreadcrumbList", "ListItem", "ProfilePage", "Person", "VideoObject", "Dataset", "DataDownload", "ImageObject", "ContactPoint"]);
 export const REQUIRED_FIELDS = {
   Organization: ["name", "url"],

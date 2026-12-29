@@ -1,22 +1,30 @@
 # SEO helpers
 
-Owned by the Content and SEO session (branch `content-seo`). Import from `@/lib/seo`, in server code only.
+Owned by the Content and SEO session. Import from `@/lib/seo`, in server code only. What each page calls: `docs/requests/seo-pages.md`.
 
-```tsx
-const page = getPage("hinglish", "patterns", slug);           // undefined if missing: call notFound()
-export const generateMetadata = () => contentMetadata(page);  // also hubMetadata, sitePageMetadata, homeMetadata
+| File | What it does |
+|---|---|
+| `metadata.ts` | Every tag of a page, from one path. Pages never write `openGraph`, `robots` or `alternates` themselves |
+| `hubs.ts` | Titles and descriptions of pages without a content file. `DRAFT_SITE_PAGES`: not approved yet |
+| `structured-data.ts` | Organization, WebSite, Article, breadcrumbs, profile. No FAQ, HowTo, Course or Product data |
+| `share.ts`, `share-image.tsx`, `app/og/` | Share images, made during the build. No win rate, profit or signal prices |
+| `trust.ts` | Author, "Checked on", sources, "How we test", "Report a mistake". Only what is true |
+| `contact.ts` | Contact and complaints page, `null` until `config/owner.ts` is filled in |
+| `missing.ts` | Unknown academy addresses answer a real 404. Used in `next.config.ts` |
+| `redirects.ts` | Old addresses |
+| `crawlers.json` | Which robots may read the site |
+| `overview.ts` | `seoOverview()` for the admin panel. Read only: nothing here can approve a page |
+| `last-check.json` | The last saved result of `npm run seo:check` |
 
-<script type="application/ld+json"
-  dangerouslySetInnerHTML={{ __html: toJsonLd([articleData(page, author), breadcrumbData(page)]) }} />
-relatedLinks(page)                     // up to 6 links, both directions
-neighbours(page)                       // previous and next
-signalLinks(locale, signal.pattern)    // what to read next to a signal
-```
-
-- `/academy/guides/<slug>` serves two types: try `getPage(locale, "guides", slug) ?? getPage(locale, "safety", slug)`.
-- `hubMetadata(locale, "lessons")` is for `/academy`. `sitePageMetadata` covers `/signals`, `/results`, `/pro` and `/tools`.
-- Old addresses: `redirects.ts`. In `next.config.ts`: `redirects: async () => redirects`, imported from `./lib/seo/redirects`.
-- Drafts get `noindex` and stay out of the sitemap. `status: "reviewed"` is the only switch.
+- A page is approved only by `status: "reviewed"` with `reviewedBy` and `reviewedOn` in its file. Everything else is `noindex` and not in the sitemap.
 - Set `NEXT_PUBLIC_SITE_URL` to the final address. Without it, `robots.txt` blocks everything.
-- Any other page: `buildMetadata({ locale, title, description, path, alternates, index })`.
-- A share picture must carry the risk line and must not show a win rate or profit.
+- `/academy/guides/<slug>` serves two types: try `"guides"`, then `"safety"`.
+
+## `npm run seo:check`
+
+Builds into `.next-seo` with drafts shown as reviewed, starts it on a free port, reads every page and stops with an error if something is wrong. Options are at the top of `scripts/seo/check.mjs`. `-- --faults` also plants faults and proves that each is caught.
+
+- What it expects is in `scripts/seo/site.mjs`, the rules are in `rules.mjs`.
+- `addresses.json` lists every address that ever worked. Never remove one: add a redirect. Add new ones with `-- --save-addresses`.
+- The drafts switch (`SEO_CHECK_DRAFTS`) throws on Vercel and with any address but `https://seo-check.invalid`.
+- In CI the PRO text is not there, so that comparison is skipped and says so. For locked signal numbers, set `SEO_DATABASE_URL` to a test database with example signals.

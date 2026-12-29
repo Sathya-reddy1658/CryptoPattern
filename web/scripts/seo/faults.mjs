@@ -84,6 +84,11 @@ export function runFaults(site, check) {
   whole("a redirect to a redirect", "redirect-chain", "/old", { ...site, redirects: new Map([...site.redirects, ["/old", { status: 308, to: "/older" }], ["/older", { status: 308, to: LESSON }]]) });
   whole("an old address is gone", "address-gone", "/lessons/first-lesson", { ...site, addresses: [...site.addresses, "/lessons/first-lesson"] });
 
+  whole("made-up address answers 200", "soft-404", "/academy/other-made-up", { ...site, madeUp: new Map([...site.madeUp, ["/academy/other-made-up", 200]]) });
+  const ghost = "/academy/no-such-lesson";
+  const linking = withHtml(LESSON, inBody(`<a href="${ghost}">x</a>`));
+  whole("link to a missing page that answers 200", "broken-link", LESSON, { ...linking, pages: linking.pages.set(ghost, site.pages.get(OTHER)) });
+
   const [first, ...rest] = site.sitemap.entries;
   const inMap = site.sitemap.entries.find((e) => e.url === S.SITE + LESSON);
   const others = site.sitemap.entries.filter((e) => e !== inMap);

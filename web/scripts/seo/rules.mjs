@@ -36,6 +36,7 @@ export const dateProblem = (value, now) => {
  * `site` is everything the crawl collected:
  *   pages      Map path -> { status, robotsHeader, html, ...readPage(html) }
  *   redirects  Map path -> { status, to }           addresses that answered with a redirect
+ *   built      Set of the pages made by the build; madeUp: Map path -> status, for addresses that do not exist
  *   images     Map url -> { status, type, bytes, width, height }
  *   sitemap    { status, entries: [{ url, lastmod, languages }] }, robotsTxt, addresses, planted secrets to look for
  */
@@ -55,6 +56,7 @@ export function check(site, now = Date.now()) {
   // Answers, redirects and links
   for (const [path, page] of pages) if (page.status !== 200) fail("not-200", path, `answers ${page.status}`);
   for (const [path, { to }] of redirects) if (redirects.has(to)) fail("redirect-chain", path, `goes to ${to}, which redirects again to ${redirects.get(to).to}`);
+  for (const [path, status] of site.madeUp) if (status !== 404) fail("soft-404", path, `nothing is there, but it answers ${status}`);
   const linked = new Set();
   for (const [path, page] of good) {
     const seen = new Set();
@@ -79,6 +81,7 @@ export function check(site, now = Date.now()) {
       if (target !== path) linked.add(target);
       const to = pages.get(target);
       if (!to || to.status !== 200) fail("broken-link", path, `${href} answers ${to?.status ?? "nothing"}`);
+      else if (S.isContentPage(target) && !site.built.has(target)) fail("broken-link", path, `${href}: there is no such page, although it answers 200`);
       else if (url.hash.length > 1 && !to.ids.has(decodeURIComponent(url.hash.slice(1)))) fail("broken-anchor", path, `${href}: no such place on that page`);
     }
   }

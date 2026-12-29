@@ -1,0 +1,396 @@
+/* Only the pattern pages load this file. Gold means chance or entry. Green and red mean up and down, worked and failed. */
+
+/* The gallery: one tall sky, then the shelf the shapes land on. */
+.space {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent) 0 0 / 310px 270px,
+    radial-gradient(1px 1px at 70% 60%, #cfc4ff, transparent) 0 0 / 190px 230px,
+    radial-gradient(1px 1px at 40% 85%, #ffe2b0, transparent) 0 0 / 370px 410px,
+    radial-gradient(70rem 44rem at 85% -4rem, rgb(118 80 255 / 0.42), transparent 70%) no-repeat,
+    radial-gradient(56rem 44rem at 0% 46rem, rgb(80 60 220 / 0.26), transparent 70%) no-repeat,
+    linear-gradient(transparent 60rem, #0c0a20 90rem) no-repeat;
+}
+.space-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+[data-live] > .space-canvas {
+  opacity: 1;
+}
+.space > :not(canvas) {
+  position: relative;
+  z-index: 1;
+}
+.flat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.space[data-live] .flat {
+  visibility: hidden;
+}
+.sky {
+  --field: 74rem;
+  position: relative;
+  height: var(--field);
+}
+.sky-head {
+  position: absolute;
+  inset: 6.5rem 0 auto;
+  z-index: 2;
+  pointer-events: none;
+}
+.sky-head > * {
+  pointer-events: auto;
+}
+.sky-head h1 {
+  max-width: 11ch;
+  pointer-events: none;
+}
+.sky-field {
+  position: absolute;
+  inset: 4.25rem 0 0;
+}
+.sky-line {
+  position: absolute;
+  inset-inline: 0;
+  height: 3px;
+  margin-top: -1.5px;
+  background: linear-gradient(90deg, transparent, var(--gold) 8% 92%, transparent);
+  box-shadow: 0 0 34px 5px rgb(255 178 40 / 0.5);
+}
+.sky-line::after {
+  /* Below the line the sky turns to deep water. */
+  content: "";
+  position: absolute;
+  inset: 3px 0 auto;
+  height: 24rem;
+  background: linear-gradient(rgb(255 178 40 / 0.13), rgb(60 44 170 / 0.12) 30%, transparent);
+}
+.sky-line b {
+  position: absolute;
+  z-index: 1;
+  right: max(1.25rem, calc(50vw - 39rem));
+  bottom: 0.4rem;
+  color: var(--gold);
+  font-size: 1.0625rem;
+  text-shadow: 0 0 8px var(--night), 0 0 3px var(--night);
+}
+.sky-mark {
+  position: absolute;
+  right: max(1.25rem, calc(50vw - 39rem));
+  translate: 0 -50%;
+  color: #a79fcb;
+  font-size: 0.9375rem;
+}
+.sky-mark::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 0.75rem);
+  top: 50%;
+  width: 100vw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(195 179 255 / 0.2));
+}
+.star {
+  position: absolute;
+  left: var(--x);
+  width: 7.4rem;
+  height: 4.2rem;
+  translate: -50% -50%;
+}
+.star[data-on] {
+  z-index: 3;
+}
+.star[data-on]::before {
+  content: "";
+  position: absolute;
+  inset: -90% -45%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(150 120 255 / 0.5), transparent);
+}
+.star-name {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 1.6rem;
+  padding: 0.1rem 0.5rem;
+  background: #fff;
+  color: #0b0a18;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.star[data-on] .star-name {
+  visibility: visible;
+}
+.sky-range {
+  position: absolute;
+  left: var(--x);
+  z-index: 0;
+  width: 1.6rem;
+  margin-left: -0.8rem;
+  background: linear-gradient(transparent, rgb(255 255 255 / 0.22) 12% 88%, transparent);
+  transition: left 0.35s, top 0.35s, bottom 0.35s;
+}
+.sky-foot {
+  position: absolute;
+  inset: auto 0 3rem;
+}
+.readout {
+  max-width: 34rem;
+}
+
+/* A result as a band, a dot and the gold line. */
+.gauge {
+  position: relative;
+  display: block;
+  height: 1.1rem;
+  background: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)) 0 50% / 100% 2px no-repeat;
+}
+.gauge-band {
+  position: absolute;
+  inset-block: 0.3rem;
+  min-width: 2px;
+  background: rgb(195 179 255 / 0.42);
+  transition: left 0.35s, right 0.35s;
+}
+.gauge-gold {
+  position: absolute;
+  inset-block: -0.1rem;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+.gauge-dot {
+  position: absolute;
+  top: 0.2rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: -0.35rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--night);
+  transition: left 0.35s;
+}
+.gauge[data-few] :is(.gauge-dot, .gauge-band) {
+  opacity: 0.5;
+}
+
+.space > .space-bar {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 20;
+  background: #0b0918;
+  box-shadow: inset 0 1px 0 rgb(195 179 255 / 0.25), inset 0 -1px 0 rgb(195 179 255 / 0.25);
+}
+.space-search {
+  width: 100%;
+  min-width: 9rem;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  border-bottom: 2px solid var(--room);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.space-search::placeholder {
+  color: #c9c3e6;
+  opacity: 1;
+}
+.space-chips {
+  display: flex;
+  flex: none;
+  gap: 0.9rem;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.space-chips .chip,
+.berth-pick {
+  font-size: 1rem;
+}
+.space-chips .chip {
+  padding-inline: 0.7rem;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.25rem;
+  margin-top: 1.5rem;
+}
+.berth-stage {
+  position: relative;
+  display: block;
+  height: 7.5rem;
+}
+.berth-stage::after {
+  /* Light on the floor under each shape. */
+  content: "";
+  position: absolute;
+  inset: auto 4% -0.9rem;
+  height: 1.8rem;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(140 112 255 / 0.55), transparent);
+  transition: background 0.2s, scale 0.3s;
+}
+.berth:hover .berth-stage::after {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(190 170 255 / 0.95), transparent);
+  scale: 1.15 1;
+}
+.berth-name {
+  display: block;
+  margin-top: 1.35rem;
+  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.75rem);
+  overflow-wrap: anywhere;
+}
+.berth-pick {
+  min-height: 2.75rem;
+  font-weight: 650;
+  color: var(--room-2);
+}
+.berth-pick[aria-pressed="true"] {
+  color: #fff;
+}
+
+.arena {
+  scroll-margin-top: 11rem;
+  padding-top: 3.5rem;
+}
+.arena-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  height: clamp(11rem, 26vw, 24rem);
+  background: radial-gradient(40% 70% at 25% 70%, rgb(108 76 255 / 0.35), transparent), radial-gradient(40% 70% at 75% 70%, rgb(108 76 255 / 0.35), transparent);
+}
+.arena-slot {
+  min-width: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 12vw, 9rem) minmax(0, 1fr);
+  gap: clamp(0.6rem, 2vw, 2rem);
+}
+.versus-name {
+  order: 2;
+  text-align: center;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.versus-bar {
+  position: absolute;
+  inset-block: 0;
+  transition: width 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.versus-gold {
+  position: absolute;
+  inset-block: -0.3rem;
+  width: 3px;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+@media (min-width: 700px) {
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.5rem 2.5rem;
+  }
+  .berth-stage {
+    height: 9.5rem;
+  }
+}
+@media (min-width: 1100px) {
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4rem 3rem;
+    padding-bottom: 4rem;
+  }
+  /* Every other column hangs lower, so the shelf never reads as a table. */
+  .berth:nth-child(even) {
+    translate: 0 4rem;
+  }
+}
+@media (max-width: 1279px) {
+  .space-chips {
+    margin-right: -1.25rem;
+  }
+}
+@media (max-width: 899px) {
+  .sky {
+    height: auto;
+    padding-top: 6.25rem;
+  }
+  .sky-head {
+    position: relative;
+    inset: auto;
+  }
+  .sky-field {
+    position: relative;
+    inset: auto;
+    height: 62rem;
+    margin-top: 1rem;
+  }
+  .star,
+  .sky-range {
+    left: var(--xs);
+  }
+  .star {
+    width: clamp(4.1rem, 16vw, 7rem);
+    height: clamp(2.5rem, 9vw, 4rem);
+  }
+  .sky-foot {
+    position: sticky;
+    inset: auto;
+    bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    z-index: 5;
+    padding-block: 0.6rem;
+    background: rgb(9 8 20 / 0.94);
+    box-shadow: inset 0 1px 0 rgb(195 179 255 / 0.3);
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .star {
+    width: 6rem;
+  }
+}
+
+/* A name travels with you from the gallery to its page. */
+::view-transition-group(.morph) {
+  animation-duration: 0.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+.tally {
+  display: grid;
+  gap: 1.5rem 4rem;
+  align-items: center;
+  border-top: 3px solid var(--gold);
+  padding-top: 2.5rem;
+}
+.tally-big {
+  font-size: clamp(4rem, 2rem + 10vw, 11rem);
+  line-height: 0.85;
+  color: var(--gold);
+}
+@media (min-width: 900px) {
+  .tally {
+    grid-template-columns: auto 1fr;
+  }
+}

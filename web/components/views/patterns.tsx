@@ -4,40 +4,56 @@ import { CaseField } from "@/components/academy/scenes";
 import { LiveChart } from "@/components/chart/live-chart";
 import { Mdx } from "@/components/content/mdx";
 import { JsonLd, TrustBox } from "@/components/content/trust-box";
-import { Library } from "@/components/patterns/library";
+import { Sky } from "@/components/patterns/sky";
+import "@/components/patterns/patterns.css";
 import { PatternViewer } from "@/components/patterns/viewer";
 import type { Locale } from "@/lib/contracts";
 import { articleData, breadcrumbData, datasetData, getPage, hubBreadcrumbData, toJsonLd } from "@/lib/seo";
 import { getShape, realCase } from "@/lib/ui/cases";
 import { getDoc, type PatternDoc } from "@/lib/ui/content";
 import { academyCopy } from "@/lib/ui/copy";
+import { fill } from "@/lib/ui/fill";
 import { href, percent, rupees } from "@/lib/ui/i18n";
 import { patternCards } from "@/lib/ui/pattern-cards";
+import { patternCopy } from "@/lib/ui/pattern-copy";
+import { patternStars } from "@/lib/ui/pattern-space";
 import { splitBody } from "@/lib/ui/sections";
 import { getStudy } from "@/lib/ui/study";
-import { Crumb, libraryWords, more, Next } from "./library";
+import { Crumb, more, Next } from "./library";
 
 export function PatternsView({ locale }: { locale: Locale }) {
   const p = academyCopy[locale].patterns;
+  const w = patternCopy[locale];
+  const m = more[locale];
+  const stars = patternStars(locale);
+  const clear = stars.filter((s) => s.verdict === "better-than-chance").length;
+  const above = stars.filter((s) => s.worked > s.chance).length;
   return (
     <div data-room="patterns">
       <JsonLd data={hubBreadcrumbData(locale, "patterns")} />
-      <div className="room-light">
-        <div className="shell pb-24 pt-28 md:pt-36">
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+      <Sky
+        stars={stars}
+        words={{ ...m, ...w, search: p.search, few: p.page.tooFew, casesLabel: p.page.cases, workedLabel: p.page.worked, failedLabel: p.page.failed, average: p.page.average }}
+        head={
+          <>
             <h1>{p.hero}</h1>
-            <div>
-              <p className="lead max-w-[38ch]">{p.sub}</p>
-              <Link href={href(locale, "/academy/guides/we-tested-45-patterns")} className="link mt-4 inline-flex min-h-11 items-center">
-                {more[locale].survived}
-              </Link>
-            </div>
+            <p className="lead mt-5 max-w-[36ch]">{w.lineHelp}</p>
+          </>
+        }
+      />
+      <div className="shell pb-24 pt-10">
+        <section className="tally">
+          <p className="display tally-big">{fill(w.noneBig, { n: clear, all: stars.length })}</p>
+          <div>
+            <p className="lead max-w-[42ch]">{fill(w.noneText, { above, below: stars.length - above })}</p>
+            <Link href={href(locale, "/academy/guides/we-tested-45-patterns")} className="link mt-4 inline-flex min-h-11 items-center text-lg">
+              {m.survived}
+            </Link>
+            <p className="mt-3 text-muted">
+              {p.page.period} {w.faint} {w.rangeHelp}
+            </p>
           </div>
-          <div className="mt-12">
-            <Library patterns={patternCards(locale)} words={libraryWords(locale)} />
-          </div>
-          <p className="mt-10 text-muted">{p.page.period}</p>
-        </div>
+        </section>
       </div>
     </div>
   );

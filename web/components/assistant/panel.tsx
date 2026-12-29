@@ -33,12 +33,17 @@ function pageKind(path: string): keyof typeof en.suggested {
   return "home";
 }
 
-/** The chat lives in this tab only, and belongs to whoever was signed in when it was written. */
+/** 0 for a guest. */
+const owner = () => {
+  const now = accountStore.get();
+  return now.signedIn ? now.tag : 0;
+};
+
+/** The chat lives in this tab only. A guest's chat never shows up in an account, or the other way round. */
 function savedChat(): Turn[] {
   try {
     const { tag, turns } = JSON.parse(sessionStorage.getItem(KEY) ?? "") as { tag: number; turns: Turn[] };
-    const now = accountStore.get();
-    return !tag || (now.signedIn && now.tag === tag) ? turns : [];
+    return tag === owner() ? turns : [];
   } catch {
     return [];
   }
@@ -49,7 +54,8 @@ const heavy = (a: AssistantAnswer | undefined) => a?.topic === "heavy" || a?.top
 export function Panel({ locale, open, status, onStatus, focus, onClose }: { locale: Locale; open: boolean; status: AssistantStatusResponse; onStatus: (s: AssistantStatusResponse) => void; focus: string; onClose: () => void }) {
   const t = copy[locale];
   const path = usePathname();
-  const { signedIn } = accountStore.use();
+  const { signedIn, tag } = accountStore.use();
+  const who = signedIn ? tag : 0;
   const [turns, setTurns] = useState<Turn[]>(savedChat);
   const [text, setText] = useState("");
   const [asking, setAsking] = useState<{ question: string; soFar: string } | null>(null);
@@ -58,9 +64,12 @@ export function Panel({ locale, open, status, onStatus, focus, onClose }: { loca
   const [tooYoung, setTooYoung] = useState(false);
   const [about, setAbout] = useState(focus);
   const [hadChat] = useState(turns.length > 0);
+  const chatOf = useRef(who);
   const box = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const stop = useRef<AbortController | null>(null);
+  /** True after opening or asking: then the newest words come into view wherever the chat was. */
+  const follow = useRef(true);
 
   useEffect(() => {
     if (!open) return;
@@ -78,12 +87,12 @@ export function Panel({ locale, open, status, onStatus, focus, onClose }: { loca
 
   useEffect(() => {
     try {
-      if (turns.length) sessionStorage.setItem(KEY, JSON.stringify({ tag: signedIn ? accountStore.get().tag : 0, turns: turns.slice(-20) }));
+      if (turns.length) sessionStorage.setItem(KEY, JSON.stringify({ tag: chatOf.current, turns: turns.slice(-20) }));
       else sessionStorage.removeItem(KEY);
     } catch {
       // Private mode: the chat then lasts until the page closes.
     }
-  }, [turns, signedIn]);
+  }, [turns]);
 
   const clear = useCallback(() => {
     stop.current?.abort();
@@ -96,12 +105,18 @@ export function Panel({ locale, open, status, onStatus, focus, onClose }: { loca
     window.addEventListener("cp:signed-out", clear);
     return () => window.removeEventListener("cp:signed-out", clear);
   }, [clear]);
+  useEffect(() => {
+    if (chatOf.current === who) return;
+    chatOf.current = who;
+    clear();
+  }, [who, clear]);
 
   // Follow the answer as it grows, unless the reader has scrolled up.
   useEffect(() => {
     const el = log.current;
-    if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 320) el.scrollTop = el.scrollHeight;
-  }, [turns, asking]);
+    if (el && (follow.current || el.scrollHeight - el.scrollTop - el.clientHeight < 320)) el.scrollTop = el.scrollHeight;
+    follow.current = false;
+  }, [turns, asking, open]);
   useEffect(() => {
     if (!asking) return;
     const tick = setInterval(() => setWaited((n) => n + 1), 3000);
@@ -114,6 +129,7 @@ export function Panel({ locale, open, status, onStatus, focus, onClose }: { loca
     if (question.length > MAX) return setProblem(fill(t.input.tooLong, { max: MAX }));
     setProblem("");
     setWaited(0);
+    follow.current = true;
     setAsking({ question, soFar: "" });
     const control = new AbortController();
     stop.current = control;
@@ -177,7 +193,7 @@ export function Panel({ locale, open, status, onStatus, focus, onClose }: { loca
     >
       <header className="flex items-center gap-3 border-b border-rule px-4 py-2">
         <CandleFace awake thinking={asking !== null} className="h-12 w-9" />
-        <p className="display mr-auto text-xl">{t.greeting.title}</p>
+        <p className="display mr-auto text-xl">{turns.length === 0 && t.greeting.title}</p>
         {turns.length > 0 && (
           <button type="button" className="min-h-11 px-2 text-base font-semibold text-muted hover:text-fg" onClick={clear}>
             {t.privacy.clear}

@@ -1,12 +1,29 @@
 /**
- * The only place the brand name, tagline and handles are written.
+ * The only place the brand name, tagline, handles and look are chosen.
  * The name is a working name. PLACEHOLDER values must be replaced by the owner.
  */
-export const brand = {
+export type ThemeName = "laal-farsh" | "holi-subah" | "kadapa-raat";
+
+export const brand: {
+  name: string;
+  tagline: { en: string; hinglish: string };
+  theme: ThemeName;
+  email: string;
+  social: { instagram: string; youtube: string };
+} = {
   name: "Crypto Pattern",
-  tagline: "PLACEHOLDER: tagline",
+  tagline: {
+    en: "Practise on real past charts. See honest results.",
+    hinglish: "Asli purane charts par practice. Sach ke saath.",
+  },
+  /** Visual direction. See docs/design-directions/. */
+  theme: "laal-farsh",
+  email: "PLACEHOLDER: contact email",
   social: {
     instagram: "PLACEHOLDER: Instagram handle",
     youtube: "PLACEHOLDER: YouTube handle",
   },
-} as const;
+};
+
+/** True once the owner has filled a value in. */
+export const isSet = (value: string) => !value.startsWith("PLACEHOLDER");

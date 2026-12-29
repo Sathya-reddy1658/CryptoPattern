@@ -10,7 +10,7 @@ export type SignInMethod = "email" | "google";
 
 export type SessionResponse =
   | { signedIn: false; signInMethods: SignInMethod[] }
-  | { signedIn: true; email: string; createdAt: string; signInMethods: SignInMethod[] };
+  | { signedIn: true; email: string; createdAt: string; pro: boolean; signInMethods: SignInMethod[] };
 
 // POST /api/auth/email/send-code
 

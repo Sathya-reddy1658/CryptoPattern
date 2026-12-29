@@ -1,4 +1,5 @@
 import type { Locale } from "./content";
+import type { WaitlistName } from "./waitlist";
 
 /*
  * Request and response types for the routes in app/api/.
@@ -16,7 +17,6 @@ export type ApiErrorCode =
   | "UNAUTHENTICATED"
   | "FORBIDDEN"
   | "NOT_FOUND"
-  | "ALREADY_ANSWERED"
   | "INVALID_CODE"
   /** New account without the 18+ and privacy confirmations. */
   | "CONSENT_REQUIRED"
@@ -27,7 +27,7 @@ export type ApiErrorCode =
   | "SERVER_ERROR";
 
 // GET /api/market/candles?symbol&interval&from&to
-// Symbols: BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ADAUSDT. At most 1500 candles per request.
+// Symbols: every coin a signal can use (SYMBOLS in server/market/symbols.ts). At most 1500 candles per request.
 // Only finished candles are returned, never the one still forming.
 
 export type CandleInterval = "15m" | "1h" | "4h" | "1d" | "1w";
@@ -59,61 +59,24 @@ export interface CandlesResponse {
   candles: Candle[];
 }
 
-// GET /api/game/round
+// GET /api/market/tickers: 12 major coins, for the ticker bar. Ask at most every 15 seconds.
 
-/**
- * Has no time, and prices are rescaled so the last visible close is 100 (largest visible volume is 100),
- * so a player cannot look the chart up.
- */
-export type GameCandle = Omit<Candle, "openTime">;
-
-export interface GameRoundResponse {
-  roundId: string;
-  interval: CandleInterval;
-  /** Oldest first. The answer is not included. */
-  candles: GameCandle[];
-  /** How many candles are hidden. The question is whether the last one closes above or below the last visible close. */
-  hiddenCount: number;
-  /**
-   * Length of the on-screen countdown. The server accepts answers for 10 minutes, so players who switch the timer
-   * off are scored normally. When the countdown ends, send `guess: null`.
-   */
-  timeLimitSeconds: number;
-}
-
-// POST /api/game/answer
-
-export type GameGuess = "up" | "down";
-
-export interface GameAnswerRequest {
-  roundId: string;
-  /** Null when the player ran out of time. */
-  guess: GameGuess | null;
-}
-
-export interface GameAnswerResponse {
-  roundId: string;
-  correct: boolean;
-  answer: GameGuess;
-  /** What the chart was, shown only after answering. */
+export interface Ticker {
+  /** For example "BTCUSDT". */
   symbol: string;
-  /** The candles that were hidden, oldest first, with real times and prices. */
-  revealed: Candle[];
-  /** Multiply real values by these to draw `revealed` on the same scale as the round's candles. */
-  scale: { price: number; volume: number };
-  /** Score expected from pure guessing. */
-  chanceRate: number;
-  /** Null when the player is not signed in. */
-  totals: GameTotals | null;
+  /** For example "BTC". */
+  coin: string;
+  price: number;
+  /** Change over 24 hours as a fraction: 0.021 means +2.1%. */
+  change24h: number;
 }
 
-export interface GameTotals {
-  played: number;
-  correct: number;
-  currentStreak: number;
-  bestStreak: number;
-  /** Correct answers that pure guessing would be expected to get over the same rounds. */
-  expectedByChance: number;
+export interface TickersResponse {
+  tickers: Ticker[];
+  /** When these prices were fetched. Null when there are none yet. */
+  updatedAt: string | null;
+  /** True when the exchange is not answering: show the prices as old, never as live. */
+  stale: boolean;
 }
 
 // GET and POST /api/progress (401 when not signed in: keep progress on the device instead)
@@ -148,76 +111,7 @@ export interface ProgressUpdateRequest {
 /** POST returns the full updated progress. */
 export type ProgressUpdateResponse = ProgressResponse;
 
-// POST /api/quiz/result
-
-export interface QuizResultRequest {
-  quizId: string;
-  /** Result key, for example a trader type or "passed". */
-  outcome: string;
-  /** Question id to chosen option id. */
-  answers: Record<string, string>;
-}
-
-export interface QuizResultResponse {
-  /** False when the visitor is not signed in, so nothing was stored. */
-  saved: boolean;
-}
-
-// GET /api/signals (404 with ApiError unless the feature flag is on)
-
-/**
- * How a typed price compared with the live market price when the entry was saved.
- * "far-from-market" is more than 1% away. "not-verified" means the live price could not be fetched.
- */
-export type PriceCheck = "near-market" | "far-from-market" | "not-verified";
-
-interface SignalBase {
-  id: string;
-  /** Position in the append-only log, starting at 1. */
-  sequence: number;
-  symbol: string;
-  direction: "long" | "short";
-  /** Prices are decimal strings so hashing never depends on number rounding. */
-  entry: string;
-  stop: string;
-  targets: string[];
-  reason: string;
-  /** Live price fetched by the server when the call was saved. Null when not verified. */
-  marketPrice: string | null;
-  priceCheck: PriceCheck;
-  createdAt: string;
-  /** Hash of the previous log entry. Null for the first entry. */
-  previousHash: string | null;
-  hash: string;
-}
-
-export interface OpenSignal extends SignalBase {
-  status: "open";
-}
-
-export interface ClosedSignal extends SignalBase {
-  status: "closed";
-  closedAt: string;
-  exit: string;
-  /** Round-trip fees used in the result, as a decimal string fraction. */
-  feesRate: string;
-  /** Signed result after fees, as a fraction, with no leverage. */
-  resultAfterFees: number;
-  /** Optional comment written when the call was closed. May be empty. */
-  closeNote: string;
-  /** The same check for the exit price. */
-  exitMarketPrice: string | null;
-  exitPriceCheck: PriceCheck;
-  /** The close is its own entry in the same chain, so the original call is never edited. */
-  closeEntry: { sequence: number; previousHash: string | null; hash: string };
-}
-
-export type Signal = OpenSignal | ClosedSignal;
-
-/** The whole log, open entries included. Deliberately has no win rate. */
-export interface SignalsResponse {
-  signals: Signal[];
-}
+// Signals and results: see signals.ts. Waiting list: see waitlist.ts.
 
 // POST /api/account/delete (signed in)
 // For people without a session, link to GET /api/account/delete: a plain page that emails a deletion link.
@@ -244,16 +138,7 @@ export interface AccountExportResponse {
   exportedAt: string;
   account: { email: string; createdAt: string; signInMethods: string[] };
   progress: ProgressResponse;
-  quizResults: (QuizResultRequest & { createdAt: string })[];
-  gameTotals: GameTotals;
-  gameRounds: {
-    /** Null for a round that was never answered. */
-    symbol: string | null;
-    interval: CandleInterval;
-    guess: GameGuess | null;
-    correct: boolean | null;
-    createdAt: string;
-  }[];
   plans: { plan: string; startsAt: string; endsAt: string | null }[];
+  waitlists: { list: WaitlistName; joinedAt: string }[];
   consents: ConsentRecord[];
 }

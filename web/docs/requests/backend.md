@@ -6,7 +6,7 @@ Version 3, PRO tools. Types and rules are in `lib/contracts/pro.ts` and `lib/con
 
 **Version 4: assistant and Weekly review.** Types: `lib/contracts/assistant.ts`, and the end of `lib/contracts/pro.ts`.
 
-1. **First,** `GET /api/assistant`. 404: hide the button. `consent.needed`: show `first` from `assistant.json` before any question, and with `consent.askAge` a box "I am 18 or older", not ticked. Then `POST /api/assistant/consent` with `noticeVersion` (`config/assistant.ts`) and `ageConfirmed`. Without it every question gets 403 `CONSENT_REQUIRED`.
+1. **First,** `GET /api/assistant`. 404: hide the button. `consent.needed`: show `first` from `assistant.json` before any question, with its two buttons. `first.ok` includes the 18+ statement, so no box is needed: on that button, `POST /api/assistant/consent` with `noticeVersion` (`config/assistant.ts`) and `ageConfirmed: true`. On `first.no`, send nothing and show `first.under18`. Without it every question gets 403 `CONSENT_REQUIRED`.
 2. **Ask** with `Accept: application/x-ndjson` to show the answer as it is written. Each line is one `AssistantEvent`. At "done", replace everything with `answer`: a late check can change it.
 3. **Topic `journalConsent`:** ask with the `journalConsent` words, every time. On yes, send the same question with `allowJournal: true`.
 4. **History:** send at most 6 turns, and copy `fromJournal` from the answer onto its turn.

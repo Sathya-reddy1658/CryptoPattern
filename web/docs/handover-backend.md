@@ -47,7 +47,7 @@ It reads only the key from that file, uses its own temporary database, stops at 
 
 1. The real check passes, every question.
 2. The privacy page names Anthropic (draft ready), and the lawyer has seen it.
-3. The notice, the 18+ box and the journal question are on screen.
+3. The notice with its 18+ button and the journal question are on screen.
 
 New library: `@anthropic-ai/sdk`, the official one from Anthropic. New settings, all optional: `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL`, `ASSISTANT_DAILY_USD`, `ASSISTANT_FAKE` (local only: test answers without AI or cost).
 

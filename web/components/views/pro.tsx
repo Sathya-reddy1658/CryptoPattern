@@ -51,7 +51,7 @@ const words = {
     quiet: "Shaanti. Site par board phir bhi update hota rahega.",
     reason: "Tez chadhai, phir saaf sa pullback. Entry flag ke upar, stop uske neeche.",
     level: "Level {n}",
-    title: "Har signal dekho, sirf kuch nahi.",
+    title: "Saare signal dekho, sirf thode nahi.",
     more: "Kya milega?",
     plain: ["Signal matlab ek trade ka plan: coin kab kharidna hai, kab bechna hai.", "PRO ek paid membership hai. Isme har chalta hua signal poora dikhta hai. Apne trade likho, to yeh dikhata hai kaunsi galti sabse mehngi hai."],
     facts: {

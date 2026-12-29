@@ -137,7 +137,7 @@ export function PhoneNav({ items, tiles, words, locale, text }: { items: NavItem
   // The pictures are small: they come once the page is quiet, so the menu is never empty when it opens.
   useEffect(() => {
     if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const timer = window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(() => void art()) : void art()), 2500);
+    const timer = window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(() => void art(), { timeout: 1500 }) : void art()), 2000);
     return () => window.clearTimeout(timer);
   }, []);
   const [path, setPath] = useState("");

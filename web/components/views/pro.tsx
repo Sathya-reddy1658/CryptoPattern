@@ -168,9 +168,11 @@ export function ProView({ locale }: { locale: Locale }) {
                 <Link href={lessonHref(locale, first.slug)}>{first.title[locale]}</Link>
               </h3>
               <p>{first.opening?.[locale] ?? first.promise[locale]}</p>
-              <p className="pile-rest">
-                <Lock /> {w.lessons[2]}
-              </p>
+              <NotForPro>
+                <p className="pile-rest">
+                  <Lock /> {w.lessons[2]}
+                </p>
+              </NotForPro>
             </article>
           </div>
         </div>

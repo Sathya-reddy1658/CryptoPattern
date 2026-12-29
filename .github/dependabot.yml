@@ -1,0 +1,19 @@
+# Once a week, one request for all small updates together. New versions wait 7 days, so a bad release is usually found first.
+# Security fixes do not wait: GitHub sends those at once when "Dependabot security updates" is on.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly, day: monday, timezone: Asia/Kolkata }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, timezone: Asia/Kolkata }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        patterns: ["*"]

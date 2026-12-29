@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   // The admin overview reads the content files while running, so they must be uploaded with it.
   outputFileTracingIncludes: {
     "/admin": ["./content/**/*.mdx"],
+    "/admin/content": ["./content/**/*.mdx", "./lib/seo/last-check.json"],
     "/api/assistant": ["./content/**/*.mdx"],
     "/api/progress": ["./content/course.json"],
     "/api/account/export": ["./content/course.json"],

@@ -59,7 +59,18 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         {children}
       </main>
       <RiskNote locale={locale} />
-      <footer className="relative z-10 bg-bg">
+      <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-50 border-t border-gold/40 bg-[#07080d]/95 pb-[env(safe-area-inset-bottom)] md:hidden">
+        <ul className="grid grid-cols-3">
+          {links.map(([to, label]) => (
+            <li key={to} className="border-r border-rule last:border-0">
+              <Link href={to} className="flex min-h-14 items-center justify-center font-black active:bg-gold active:text-black">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <footer className="relative z-10 bg-bg max-md:pb-16">
         <div className="shell grid gap-10 py-14 md:grid-cols-[1.3fr_1fr]">
           <div>
             <p className="flex items-center gap-3 text-3xl font-black leading-none">

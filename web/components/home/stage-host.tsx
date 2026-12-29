@@ -35,7 +35,7 @@ export function StageHost({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!live || device?.light) return;
-    const lenis = new Lenis({ lerp: 0.11, anchors: { offset: -40 } });
+    const lenis = new Lenis({ lerp: 0.11, anchors: { offset: 40 } });
     lenis.on("scroll", ScrollTrigger.update);
     const step = (seconds: number) => lenis.raf(seconds * 1000);
     gsap.ticker.add(step);

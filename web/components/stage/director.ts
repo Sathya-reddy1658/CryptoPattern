@@ -1,6 +1,7 @@
 import { BloomEffect, ChromaticAberrationEffect, EffectComposer, EffectPass, RenderPass, VignetteEffect } from "postprocessing";
 import { HalfFloatType, Vector2, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
 import { HITS, shotAt, smooth, storyAt, type StoryState } from "@/lib/ui/trade";
+import { isWide } from "@/lib/ui/wide";
 import { Canyon } from "./canyon";
 import { stage } from "./stage-state";
 import { StoryScene } from "./story-scene";
@@ -24,11 +25,12 @@ function flyHero(camera: PerspectiveCamera, eye: Eye, time: number, tall: boolea
 
 /** Aims the camera for one moment of the story, whatever the shape of the screen. */
 function flyStory(camera: PerspectiveCamera, eye: Eye, width: number, height: number) {
-  const tall = height > width;
+  const tall = !isWide();
   const shot = shotAt(stage.story, tall);
   camera.fov = STORY_FOV;
   const half = Math.tan((STORY_FOV * Math.PI) / 360) * (width / height);
-  const far = shot.width / (2 * half);
+  // Tall shots are framed for a phone. A squarer screen steps back, so every price line still fits.
+  const far = (shot.width * (tall ? Math.max(1, width / height / 0.52) : 1)) / (2 * half);
   const yaw = shot.yaw + eye.x * 0.07;
   const pitch = shot.pitch + eye.y * 0.05;
   camera.position.set(shot.x + Math.sin(yaw) * Math.cos(pitch) * far, shot.y + Math.sin(pitch) * far, Math.cos(yaw) * Math.cos(pitch) * far);

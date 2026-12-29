@@ -324,7 +324,7 @@ export class StoryScene {
     for (const k of PARTS) {
       const el = stage.parts[k];
       if (!el) continue;
-      const shown = k === "breakout" ? s.breakout * (1 - ramp(s.beams, 0.3, 0.9)) : smooth(clamp01(s.lines * 2 - (k === "flag" ? 0.9 : 0.1))) * (1 - s.breakout);
+      const shown = k === "breakout" ? s.breakout * (1 - ramp(s.beams, 0.3, 0.9)) : smooth(clamp01(s.lines * 2 - (k === "flag" ? 0.9 : 0.1))) * (1 - ramp(s.breakout, 0, 0.12)) * (1 - ramp(stage.story, 0.283, 0.297));
       el.style.opacity = shown.toFixed(3);
       if (shown === 0) continue;
       const v = this.spot.set(...PART_AT[k], 0.4).project(camera);

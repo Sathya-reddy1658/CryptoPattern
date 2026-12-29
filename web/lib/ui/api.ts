@@ -96,7 +96,13 @@ export async function syncProgress(locale: Locale): Promise<void> {
 export async function getSignals(query: SignalsQuery = {}): Promise<SignalsResponse> {
   if (!live) return (await import("./mock/signals")).sampleSignals(query);
   const search = new URLSearchParams(Object.entries(query).filter(([, v]) => v));
-  return call(`/api/signals?${search}`);
+  try {
+    return await call(`/api/signals?${search}`);
+  } catch (problem) {
+    // 404 means signals are switched off in the admin settings, so there is nothing to show yet.
+    if (problem instanceof ApiFailure && problem.status === 404) return { signals: [], nextCursor: null, counts: { waiting: 0, active: 0, closed: 0 }, checkedAt: null };
+    throw problem;
+  }
 }
 
 const TICKER_COINS = ["BTC", "ETH", "SOL", "XRP", "BNB", "ADA", "DOGE", "AVAX", "LINK", "DOT", "LTC", "TRX"];

@@ -7,6 +7,7 @@ import { LABELS, PARTS, stage } from "@/components/stage/stage-state";
 import type { HomeCopy } from "@/lib/ui/home-copy";
 import { seeded } from "@/lib/ui/random";
 import { BEATS, clamp01, HITS, ramp, storyAt } from "@/lib/ui/trade";
+import { isWide } from "@/lib/ui/wide";
 import { StoryStill } from "./story-still";
 import { useStage } from "./stage-host";
 
@@ -23,7 +24,7 @@ const numbers = Array.from({ length: 26 }, () => ({
   } as CSSProperties,
 }));
 /** The signals section slides over the end of the story by this share of the screen. Matches `.story-live + section` in the CSS. */
-const OVERLAP = 0.6;
+const OVERLAP = 0.85;
 const toneOf = { entry: "var(--gold)", stop: "var(--down)", tp1: "var(--up)", tp2: "var(--up)", tp3: "var(--up)" } as const;
 const fade = (el: HTMLElement | null, value: number) => {
   if (el) el.style.opacity = value.toFixed(3);
@@ -40,6 +41,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
   const flash = useRef<HTMLDivElement>(null);
   const shout = useRef<HTMLParagraphElement>(null);
   const tape = useRef<HTMLDivElement>(null);
+  const skip = useRef<HTMLAnchorElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
   const badge = useRef<HTMLParagraphElement>(null);
 
@@ -49,14 +51,23 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
     gsap.registerPlugin(ScrollTrigger);
     stage.stopText = { start: copy.lineLabels.stop, moved: copy.stopMovedLabel, hit: copy.stopHitLabel };
     const lines = beats.current;
-    const drive = gsap.to(stage, { story: 1, ease: "none", scrollTrigger: { trigger: section, start: "top top", end: () => `+=${section.offsetHeight - window.innerHeight * (1 + OVERLAP)}`, invalidateOnRefresh: true, scrub: 0.5 } });
+    const drive = gsap.to(stage, {
+      story: 1,
+      ease: "none",
+      scrollTrigger: { trigger: section, start: "top top", end: () => `+=${section.offsetHeight - window.innerHeight * (1 + OVERLAP)}`, invalidateOnRefresh: true, scrub: 0.5 },
+    });
 
     const tick = () => {
-      if (!stage.inStory) return;
+      if (!stage.inStory) return fade(pinned.current, 0);
       const p = stage.story;
       const s = storyAt(p);
-      const leaving = clamp01((window.innerHeight - section.getBoundingClientRect().bottom + window.innerHeight * OVERLAP) / (window.innerHeight * 0.35));
-      fade(pinned.current, 1 - leaving);
+      // The last caption stays until the signals heading rises to meet it.
+      const next = (section.getBoundingClientRect().bottom - window.innerHeight * OVERLAP) / window.innerHeight;
+      const wide = isWide();
+      const leaving = 1 - ramp(next, wide ? 0.5 : 0.2, wide ? 0.66 : 0.32);
+      fade(pinned.current, Math.min(clamp01(stage.enter * 1.6), 1 - leaving));
+      fade(skip.current, ramp(next, 0.96, 1.05));
+      if (skip.current) skip.current.style.visibility = next < 0.96 ? "hidden" : "";
       fade(title.current, stage.enter * (1 - ramp(p, 0.03, 0.045)));
       fade(noise.current, stage.enter * (1 - ramp(p, 0.09, 0.14)));
       fade(badge.current, ramp(p, 0.3, 0.33) * (1 - s.collapse));
@@ -106,21 +117,24 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
   return (
     <section ref={root} id="story" aria-labelledby="story-title" className={`relative z-10 ${live ? "story-live" : "bg-bg py-24"}`}>
       <div className="story-pin">
-        <div ref={pinned} className={live ? "h-full" : "shell grid gap-12"}>
+        <div ref={pinned} className={live ? "h-full opacity-0" : "shell grid gap-12"}>
           {live && (
             <>
               <div ref={noise} aria-hidden className="absolute inset-0 opacity-0">
                 {numbers.map((n, i) => (
-                  <span key={i} className={`noise-number ${n.down ? "text-down" : "text-up"}`} style={n.style}>
+                  <span key={i} className={`noise-number ${i % 2 ? "max-md:hidden" : ""} ${n.down ? "text-down" : "text-up"}`} style={n.style}>
                     {n.text}
                   </span>
                 ))}
               </div>
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#05060a]/75 via-transparent via-35% to-transparent md:bg-gradient-to-r md:from-[#05060a]/95 md:via-[#05060a]/55 md:via-30% md:to-transparent md:to-48%" />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-b from-[#05060a]/75 via-transparent via-35% to-transparent wide:bg-gradient-to-r wide:from-[#05060a]/95 wide:via-[#05060a]/55 wide:via-30% wide:to-transparent wide:to-48%"
+              />
               <div ref={flash} aria-hidden className="absolute inset-0 opacity-0" />
-              <p ref={shout} aria-hidden className="shout absolute left-1/2 top-1/2 whitespace-nowrap text-[56vw] md:left-[64%] font-black leading-none opacity-0 md:text-[42vw]" />
+              <p ref={shout} aria-hidden className="shout absolute left-1/2 top-1/2 whitespace-nowrap text-[56vw] wide:left-[64%] font-black leading-none opacity-0 wide:text-[42vw]" />
               <div ref={tape} aria-hidden className="rewind-tape absolute inset-0 opacity-0">
-                <span className="mono absolute right-6 top-44 text-4xl font-black md:right-12 md:top-24 md:text-6xl">◀◀</span>
+                <span className="mono absolute right-6 top-44 text-4xl font-black wide:right-12 wide:top-24 wide:text-6xl">◀◀</span>
               </div>
               {LABELS.map((k) => (
                 <span key={k} aria-hidden ref={(el) => void (stage.labels[k] = el)} className="price-tag" style={{ "--tone": toneOf[k] } as CSSProperties}>
@@ -132,13 +146,13 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
                   {copy.partLabels[k]}
                 </span>
               ))}
-              <p ref={badge} className="tag tag-example absolute bottom-5 right-4 opacity-0 md:right-12">
+              <p ref={badge} className="tag tag-example absolute bottom-20 right-4 opacity-0 wide:bottom-5 wide:right-12">
                 {example}
               </p>
-              <div aria-hidden className="absolute bottom-16 left-0 top-24 w-1 bg-rule md:left-5">
+              <div aria-hidden className="absolute bottom-32 left-0 top-24 w-1 bg-rule wide:bottom-16 wide:left-5">
                 <div ref={rail} className="h-full w-full origin-top bg-gradient-to-b from-gold to-ember shadow-[0_0_16px_var(--ember)]" />
               </div>
-              <a href="#signals" className="link absolute bottom-3 left-5 z-10 flex min-h-11 items-center text-sm md:left-12">
+              <a ref={skip} href="#signals" className="link absolute bottom-16 left-5 z-10 flex min-h-11 items-center text-sm wide:bottom-3 wide:left-12">
                 {copy.skip}
               </a>
             </>
@@ -152,10 +166,10 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
           {!live && <StoryStill labels={copy.lineLabels} alt={copy.altText} />}
           <ol className={live ? "" : "beats md:grid-cols-2"}>
             {copy.beats.map((b, i) => (
-              <li key={b.id} ref={(el) => void (beats.current[i] = el)} className={live ? "beat inset-x-5 top-20 md:inset-x-auto md:left-12 md:top-[34%] md:w-[27vw] md:max-w-md" : ""}>
+              <li key={b.id} ref={(el) => void (beats.current[i] = el)} className={live ? `beat inset-x-5 top-20 wide:inset-x-auto wide:left-12 ${b.id === "fail" ? "wide:top-[17%]" : "wide:top-[34%]"} wide:w-[27vw] wide:max-w-md` : ""}>
                 <h3 className={live ? "text-4xl font-black uppercase leading-[0.92] [font-stretch:72%] md:text-6xl xl:text-7xl" : ""}>{b.line}</h3>
-                <p className={`mt-2 max-w-[36ch] text-lg md:mt-4 ${live ? "story-text" : "text-muted"}`}>{b.detail}</p>
-                {b.id === "fail" && <p className={`mt-2 max-w-[36ch] text-base text-muted ${live ? "story-text" : ""}`}>{copy.costNote}</p>}
+                <p className={`mt-2 max-w-[36ch] text-lg wide:mt-4 ${live ? "story-text" : "text-muted"}`}>{b.detail}</p>
+                {b.id === "fail" && <p className={`mt-2 max-w-[36ch] text-base text-fg/85 ${live ? "story-text" : ""}`}>{copy.costNote}</p>}
               </li>
             ))}
           </ol>

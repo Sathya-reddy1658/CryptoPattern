@@ -24,10 +24,10 @@ export function HomeView({ locale }: { locale: Locale }) {
     <StageHost>
       <Loader status={copy.scene1Loader.status} skip={copy.scene1Loader.skip} />
       <section className="relative z-10 flex min-h-svh flex-col justify-center pb-6 pt-20">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_44rem_at_8%_45%,rgb(5_6_10/0.86),transparent_72%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_44rem_at_8%_45%,rgb(5_6_10/0.92),rgb(5_6_10/0.6)_45%,transparent_78%)]" />
         <div className="shell grid items-center gap-10 lg:grid-cols-[1.12fr_1fr]">
           <div>
-            <Scramble text={hero.eyebrow} />
+            <Scramble text={hero.eyebrow} className="story-text w-fit bg-bg/70 px-2 py-0.5 -ml-2" />
             <div className="hero-title mt-4">
               <Slam lines={lines} />
             </div>
@@ -35,7 +35,7 @@ export function HomeView({ locale }: { locale: Locale }) {
               <span className="sm:hidden">{hero.subShort}</span>
               <span className="max-sm:hidden">{hero.sub}</span>
             </p>
-            <div className="rise mt-7 flex flex-wrap gap-4" style={{ "--delay": "1.55s" } as React.CSSProperties}>
+            <div className="rise mt-7 flex flex-wrap gap-4" style={{ "--delay": "1.2s" } as React.CSSProperties}>
               <Magnetic className="max-sm:w-full">
                 <a href="#signals" className="btn btn-solid w-full">
                   {hero.primaryButton}

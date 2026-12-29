@@ -17,7 +17,7 @@ export function Loader({ status, skip }: { status: string; skip: string }) {
     if (played) end();
     const events = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
     events.forEach((e) => window.addEventListener(e, end, { once: true, passive: true }));
-    const timer = setTimeout(() => (played = true), 1400);
+    const timer = setTimeout(() => (played = true), 1050);
     return () => {
       clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, end));

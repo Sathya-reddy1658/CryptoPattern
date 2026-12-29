@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition, type CSSProperties } from "react";
@@ -9,12 +10,13 @@ import "@/components/patterns/page.css";
 import { Stage } from "@/components/patterns/stage";
 import type { Locale } from "@/lib/contracts";
 import { articleData, breadcrumbData, datasetData, getPage, toJsonLd } from "@/lib/seo";
-import { getShape, realCase } from "@/lib/ui/cases";
+import { getShape, hangs, realCase } from "@/lib/ui/cases";
 import { getDoc, type PatternDoc } from "@/lib/ui/content";
 import { academyCopy } from "@/lib/ui/copy";
 import { fill } from "@/lib/ui/fill";
 import { href, percent, rupees } from "@/lib/ui/i18n";
 import { patternCopy } from "@/lib/ui/pattern-copy";
+import { pictureName, pictureText } from "@/lib/ui/pattern-picture";
 import { patternStars } from "@/lib/ui/pattern-space";
 import { splitBody } from "@/lib/ui/sections";
 import { partNote } from "@/lib/ui/part-notes";
@@ -57,19 +59,14 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
   // A little road before the pattern, then the pattern up to the candle that completes it.
   const from = Math.max(0, shape.patternCandles[0] - 7);
   // Two labels on the same candle are one chapter.
+  // A name that comes back says so, on the drawing and in its heading.
   const steps = new Map<number, { labels: { text: string; below: boolean }[]; notes: string[] }>();
   const seen = new Map<string, number>();
   for (const x of [...shape.parts].sort((a, b) => a.candle - b.candle)) {
     const nth = seen.get(x.label.en) ?? 0;
     seen.set(x.label.en, nth + 1);
     const step = steps.get(x.candle - from) ?? { labels: [], notes: [] };
-    // A label hangs under a low and stands over a high. Two on one candle take a side each, the wick keeping its own.
-    const twin = shape.parts.some((o) => o !== x && o.candle === x.candle);
-    const upper = shape.parts.some((o) => o.candle === x.candle && o.label.en.includes("upper"));
-    const around = shape.candles.slice(Math.max(0, x.candle - 3), x.candle + 4);
-    const middle = around.reduce((sum, c) => sum + c.high + c.low, 0) / around.length;
-    const { high, low } = shape.candles[x.candle];
-    step.labels.push({ text: x.label[locale], below: twin ? /wick/.test(x.label.en) !== upper : high + low < middle });
+    step.labels.push({ text: nth ? fill(w.again[Math.min(nth, 2) - 1], { x: x.label[locale] }) : x.label[locale], below: hangs(shape, x) });
     const note = partNote(x.label.en, nth);
     if (note) step.notes.push(note[locale]);
     steps.set(x.candle - from, step);
@@ -119,6 +116,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               <p className="num font-semibold">
                 <span className="text-gold">{pointsText(star, w)}</span>. {star.few ? p.tooFew : m.verdict[star.verdict as keyof typeof m.verdict]}
               </p>
+              <p className="num">{fill(w.rate, { worked: percent(star.worked, 1), cases, chance: percent(star.chance, 1) })}</p>
             </div>
             <p className="stage-hint">
               <span aria-hidden>↓</span> {w.scroll}
@@ -226,6 +224,13 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
       )}
 
       <div className="shell pb-8 pt-20 md:pt-28">
+        <div className="read-part">
+          <p className="part-title display">{w.picture}</p>
+          <figure>
+            <Image src={`/pictures/patterns/${pictureName(slug, locale)}`} alt={pictureText(slug, star.name, locale)} width={1200} height={800} loading="lazy" unoptimized className="h-auto w-full" />
+            <figcaption className="mt-3">{pictureText(slug, star.name, locale)}</figcaption>
+          </figure>
+        </div>
         {sections.map((s) => (
           <section key={s.id} className="read-part">
             <h2 id={s.id} className="part-title">

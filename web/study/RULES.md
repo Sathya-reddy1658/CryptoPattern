@@ -96,3 +96,4 @@ ATR here is the ATR of the candle before the breakout. "First close" means no ea
 ## Change log
 
 - First version: 29 December 2026, before any results were seen.
+- 29 December 2026, after the first run: added counts, longest failing run and average stop distance to the output. These describe the same trades. No pattern rule, exit, cost or verdict test was changed.

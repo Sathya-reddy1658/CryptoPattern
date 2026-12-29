@@ -44,6 +44,13 @@ function describe(list) {
   };
 }
 
+/** Most failures in a row, taking both coins together in time order. */
+function longestRun(trades) {
+  let run = 0, best = 0;
+  for (const t of [...trades].sort((a, b) => a.time - b.time || a.symbol.localeCompare(b.symbol))) { run = t.outcome === "failed" ? run + 1 : 0; best = Math.max(best, run); }
+  return best;
+}
+
 const summary = [];
 for (const tf of ["4h", "1d"]) {
   const coins = COINS.map((symbol) => {
@@ -102,6 +109,8 @@ for (const tf of ["4h", "1d"]) {
       successRate95: n ? wilson(q.wins, n).map((v) => r(v)) : null,
       chanceRate: r(q.chance), chanceAverageMove: r(q.chanceMove, 5), trendOnlyRate: r(q.trendOnly),
       pValue: r(q.pValue), pValueCorrected: r(adj[idx]), verdict,
+      workedCount: q.wins, failedCount: trades.filter((t) => t.outcome === "failed").length,
+      longestFailingRun: longestRun(trades), averageStopDistance: n ? r(mean(trades.map((t) => Math.abs(t.stop / t.entry - 1)))) : null,
       signalsFound: q.signals, skippedOverlap: q.skippedOverlap, skippedDataEnd: q.cutOff,
       byCoin: Object.fromEntries(COINS.map((s) => [s, describe(trades.filter((t) => t.symbol === s))])),
       byPeriod: ERAS.map(([from, to]) => ({ from, to, ...describe(trades.filter((t) => day(t.time) >= from && day(t.time) <= to)) })),

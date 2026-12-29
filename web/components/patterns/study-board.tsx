@@ -5,9 +5,6 @@ import { useState } from "react";
 import { percent } from "@/lib/ui/i18n";
 import type { PatternCard } from "./library";
 
-/** The numbers of one pattern, without its drawing. */
-export type BoardRow = Omit<PatternCard, "up" | "down" | "lines">;
-
 export interface BoardWords {
   cases: string;
   worked: string;
@@ -20,7 +17,7 @@ export interface BoardWords {
 const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${percent(Math.abs(v), 2)}`;
 
 /** The whole study as bars: worked from the left, failed from the right, chance as a gold tick. */
-export function StudyBoard({ rows, words: w }: { rows: BoardRow[]; words: BoardWords }) {
+export function StudyBoard({ rows, words: w }: { rows: PatternCard[]; words: BoardWords }) {
   const [by, setBy] = useState<"worked" | "failed" | "average" | "cases">("average");
   const sorted = [...rows].sort((a, b) => (b[by] ?? -9) - (a[by] ?? -9));
   return (

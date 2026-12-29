@@ -1,5 +1,0 @@
-/* Only the old patterns view needs all of it. Goes away with the new patterns pages. */
-@import "./base.css";
-@import "./lesson.css";
-@import "./blocks.css";
-@import "./film.css";

@@ -1,4 +1,4 @@
-import { PatternsView } from "@/components/views/patterns";
+import { PatternsView } from "@/components/views/library";
 import { hubMetadata } from "@/lib/seo";
 
 export const metadata = hubMetadata("en", "patterns");

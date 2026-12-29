@@ -7,7 +7,7 @@ import { Track } from "@/components/academy/kit/track";
 import { libraryWords, more } from "@/components/academy/library-words";
 import { Mdx } from "@/components/content/mdx";
 import { JsonLd, TrustBox } from "@/components/content/trust-box";
-import { StudyBoard } from "@/components/patterns/study-board";
+import { StudyTable } from "@/components/academy/study-table";
 import type { Locale } from "@/lib/contracts";
 import { articleData, breadcrumbData, getPage, hubBreadcrumbData, relatedLinks, toJsonLd } from "@/lib/seo";
 import type { PageType } from "@/lib/seo/site";
@@ -17,7 +17,7 @@ import { homeCopy } from "@/lib/ui/home-copy";
 import { href, shortDate } from "@/lib/ui/i18n";
 import { guideHook } from "@/lib/ui/library-art";
 import { glyphFor } from "@/lib/ui/openings";
-import { boardRows } from "@/lib/ui/pattern-solids";
+import { studyRows } from "@/lib/ui/study-rows";
 import { splitBody } from "@/lib/ui/sections";
 import { skyVars } from "@/lib/ui/sky";
 import "@/components/academy/base.css";
@@ -141,7 +141,7 @@ export function GuideView({ slug, locale }: { slug: string; locale: Locale }) {
                   {s.heading}
                 </h2>
                 <div className="min-w-0">
-                  {board && <StudyBoard rows={boardRows(locale).filter((p) => p.kind === kind)} words={{ ...libraryWords(locale), sort: m.sort }} />}
+                  {board && <StudyTable rows={studyRows(locale).filter((p) => p.kind === kind)} words={{ ...libraryWords(locale), sort: m.sort }} />}
                   {text && <Mdx source={text} designed className={board ? "mt-6" : ""} />}
                 </div>
               </section>

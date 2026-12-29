@@ -2,6 +2,9 @@ import { adminPage } from "@/server/admin/page";
 import { listFlags } from "@/server/flags";
 import { AdminHeader, Field, Submit, Time } from "../ui";
 
+/** Depends on who is asking, so it is built on every visit. */
+export const instant = false;
+
 export default async function FlagsPage() {
   await adminPage("/admin/flags");
   const flags = await listFlags();

@@ -7,6 +7,9 @@ import { listFlags } from "@/server/flags";
 import { checkLog, readLog, toSignals } from "@/server/signals/log";
 import { AdminHeader, Table } from "./ui";
 
+/** Depends on who is asking, so it is built on every visit. */
+export const instant = false;
+
 export default async function OverviewPage() {
   await adminPage("/admin");
   const [[{ total }], flags, log, content] = await Promise.all([

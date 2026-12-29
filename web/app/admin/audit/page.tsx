@@ -2,6 +2,9 @@ import { adminPage } from "@/server/admin/page";
 import { recentAudit } from "@/server/audit";
 import { AdminHeader, Table, Time } from "../ui";
 
+/** Depends on who is asking, so it is built on every visit. */
+export const instant = false;
+
 export default async function AuditPage() {
   await adminPage("/admin/audit");
   const entries = await recentAudit();

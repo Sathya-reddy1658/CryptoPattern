@@ -3,6 +3,9 @@ import { setupKey } from "@/server/admin/mfa";
 import { adminPage } from "@/server/admin/page";
 import { Field, Submit } from "../ui";
 
+/** Depends on who is asking, so it is built on every visit. */
+export const instant = false;
+
 export default async function SetupPage() {
   const admin = await adminPage("/admin/setup");
   const { uri, key } = await setupKey(admin);

@@ -1,6 +1,9 @@
 import { adminPage } from "@/server/admin/page";
 import { Field, Submit } from "../ui";
 
+/** Depends on who is asking, so it is built on every visit. */
+export const instant = false;
+
 export default async function VerifyPage() {
   await adminPage("/admin/verify");
   return (

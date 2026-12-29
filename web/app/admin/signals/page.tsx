@@ -3,6 +3,9 @@ import type { ClosePayload, OpenPayload } from "@/server/signals/hash";
 import { checkLog, readLog, toSignals } from "@/server/signals/log";
 import { AdminHeader, Confirm, Field, Submit, Table, Time } from "../ui";
 
+/** Depends on who is asking, so it is built on every visit. */
+export const instant = false;
+
 export default async function SignalsPage() {
   await adminPage("/admin/signals");
   const log = await readLog();

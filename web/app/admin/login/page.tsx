@@ -1,5 +1,8 @@
 import { Field, Submit } from "../ui";
 
+/** Depends on who is asking, so it is built on every visit. */
+export const instant = false;
+
 export default async function LoginPage({ searchParams }: PageProps<"/admin/login">) {
   const { sent, notadmin } = await searchParams;
   return (

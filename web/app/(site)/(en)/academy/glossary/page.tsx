@@ -1,4 +1,4 @@
-import { GlossaryView } from "@/components/views/library";
+import { GlossaryView } from "@/components/views/glossary";
 import { hubMetadata } from "@/lib/seo";
 
 export const metadata = hubMetadata("en", "glossary");

@@ -1,13 +1,13 @@
 /** A headline the size of a poster. Each sentence rises out of its own slot, tied to the scroll. */
-export function BigTitle({ id, text, className = "" }: { id: string; text: string; className?: string }) {
+export function BigTitle({ id, text, className = "", as: Tag = "h2" }: { id: string; text: string; className?: string; as?: "h1" | "h2" }) {
   return (
-    <h2 id={id} className={`big ${className}`}>
+    <Tag id={id} className={`big ${className}`}>
       {text.split(/(?<=[.!?])\s+/).map((line, i) => (
         <span key={i} className="big-slot">
           <span className="big-line">{line} </span>
         </span>
       ))}
-    </h2>
+    </Tag>
   );
 }
 /** The next section arrives as a row of rising candles in its own colour. */

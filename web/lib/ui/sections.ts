@@ -28,6 +28,9 @@ export interface Section {
   md: string;
 }
 
+/** The part at the end that asks people to do something. */
+export const isTask = (s: Section) => /^(do this now|abhi karo)$/i.test(s.heading);
+
 /** Cuts a page at its H2 headings, so charts and tasks can sit between the parts. */
 export function splitBody(body: string): { intro: string; sections: Section[] } {
   const [intro, ...rest] = withoutOwnerNotes(body).split(/^## /m);
@@ -42,3 +45,6 @@ export function splitBody(body: string): { intro: string; sections: Section[] } 
       .filter((s) => s.md),
   };
 }
+
+/** "Stop loss: the exit you choose first" is the word "Stop loss". */
+export const wordName = (title: string) => title.split(/[:?]/)[0].replace(/ (explained|ka matlab|kya hai|kya hota hai)$/i, "");

@@ -97,7 +97,7 @@ function request(method: string, address: string, cookie: string, body?: string,
 
 const parts = (name: string) => name.split(" ") as [string, string];
 const paramsFor = (address: string): Record<string, string> =>
-  address.includes("/journal/") ? { id: proTrade } : address.includes("/paper/") ? { id: paperTrade } : { id: world.locked, signalId: world.locked, slug: "perpetuals-and-funding" };
+  address.includes("/journal/") ? { id: proTrade } : address.includes("/paper/") ? { id: paperTrade } : { id: world.locked, signalId: world.locked, slug: "perpetuals-and-funding", file: "bull-flag.svg" };
 
 /** Knocks once. What the knock before it did (signed out, deleted its own record, used up a limit) is put back first. */
 async function knock(name: string, who: Role | "nobody", { body, headers, cron }: { body?: string; headers?: Record<string, string>; cron?: string } = {}) {

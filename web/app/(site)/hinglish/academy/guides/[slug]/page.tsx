@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GuideView } from "@/components/views/library";
+import { GuideView } from "@/components/views/guides";
 import { docMetadata, docParams } from "@/lib/ui/lesson-meta";
 
 type Props = { params: Promise<{ slug: string }> };

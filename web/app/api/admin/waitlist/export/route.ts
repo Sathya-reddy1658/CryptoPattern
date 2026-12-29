@@ -11,4 +11,4 @@ export const POST = adminForm(z.object({}), async (_input, admin) => {
       "content-disposition": 'attachment; filename="waiting-list.csv"',
     },
   }));
-});
+}, { freshCodeFor: "/admin/waitlist" });

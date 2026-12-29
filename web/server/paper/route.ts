@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { PaperError } from "@/lib/contracts";
 import { PaperProblem, type Problem } from "@/lib/paper/engine";
-import { enforceLimit, json, parse, route, type Limit } from "../http";
+import { isEnabled } from "../flags";
+import { enforceLimit, HttpError, json, parse, route, type Limit } from "../http";
 import { requireUser } from "../session";
 
 const MESSAGE: Record<Problem, string> = {
@@ -31,6 +32,8 @@ export const paperRoute = <Args extends unknown[]>(
   route<Args>({ name: "paper-ip", max: 900, windowSeconds: 60 }, async (req, ...args) => {
     const user = await requireUser(req.headers);
     await enforceLimit(own ?? (req.method === "GET" ? READ : WRITE), `user:${user.id}`);
+    if (req.method !== "GET" && !(await isEnabled("paper_saves")))
+      throw new HttpError(503, "SWITCHED_OFF", "Changes to paper trades are paused for now. Your trades are safe. Please try again later.");
     try {
       return json(await handler(user.id, req, ...args));
     } catch (error) {

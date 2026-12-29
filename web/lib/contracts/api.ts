@@ -29,6 +29,8 @@ export type ApiErrorCode =
   | "LIMIT_REACHED"
   | "MARKET_DATA_UNAVAILABLE"
   | "EMAIL_UNAVAILABLE"
+  /** The owner paused this for a while. Reading still works. */
+  | "SWITCHED_OFF"
   | "SERVER_ERROR";
 
 // GET /api/market/candles?symbol&interval&from&to

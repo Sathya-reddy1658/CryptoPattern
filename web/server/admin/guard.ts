@@ -1,11 +1,11 @@
-import { HttpError } from "../http";
+import { clientIp, HttpError } from "../http";
 import { requireUser, type CurrentUser } from "../session";
 import { mfaState } from "./mfa";
 
 /** Signed in and has the admin role. Enough only for the two-step pages themselves. */
 export async function requireAdminRole(headers: Headers): Promise<CurrentUser> {
   const user = await requireUser(headers);
-  if (user.role !== "admin") throw new HttpError(403, "FORBIDDEN", "This account is not an admin.");
+  if (user.role !== "admin") throw new HttpError(403, "FORBIDDEN", "This account is not an admin.", {}, { kind: "access-refused", account: `user:${user.id}`, address: clientIp({ headers }), detail: { door: "admin" } });
   return user;
 }
 

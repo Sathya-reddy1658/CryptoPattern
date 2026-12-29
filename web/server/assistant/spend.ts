@@ -2,6 +2,8 @@ import { desc, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { assistantSpend } from "@/db/schema";
 import { env } from "../env";
+import { claimJob } from "../jobs";
+import { record } from "../security/log";
 import { indiaDate } from "../streak";
 import type { Problem, Usage } from "./model";
 
@@ -41,6 +43,8 @@ export async function settle(onDay: string, worst: number, usage: Usage) {
 
 /** For the admin panel. */
 export async function noteProblem(problem: Problem | "daily-stop", now = new Date()) {
+  // Once a day in the security log, not for every question after it.
+  if (problem === "daily-stop" && (await claimJob(`daily-stop-${indiaDate(now)}`, 86_400))) await record({ kind: "assistant-stop" });
   const row = { problem, problemAt: now };
   await getDb()
     .insert(assistantSpend)

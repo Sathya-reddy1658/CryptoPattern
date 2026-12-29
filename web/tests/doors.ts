@@ -42,6 +42,7 @@ export const DOORS: Record<string, Door> = {
   "POST /api/account/delete/confirm": form("open"),
   "POST /api/account/delete/request": form("open"),
   "GET /api/account/export": get("signed-in"),
+  "POST /api/account/sign-out-all": json("signed-in"),
 
   "POST /api/admin/auth/mfa": form("admin-role"),
   "POST /api/admin/auth/send-code": form("open"),
@@ -124,6 +125,7 @@ export const ADMIN_PAGES: Record<string, "open" | "setup" | "verify" | "admin"> 
   "/admin/flags": "admin",
   "/admin/login": "open",
   "/admin/pro": "admin",
+  "/admin/security": "admin",
   "/admin/setup": "setup",
   "/admin/signals": "admin",
   "/admin/signals/[id]": "admin",

@@ -45,10 +45,13 @@ export function createTestDatabase() {
   });
 }
 
+/** Security alerts to the admins. Kept apart, so they do not mix with the emails a test is about. */
+export const alertEmails: string[] = [];
+
 /** Collects emails instead of printing them. */
 export function captureEmails() {
   const emails: string[] = [];
-  vi.spyOn(console, "log").mockImplementation((text: unknown) => void emails.push(String(text)));
+  vi.spyOn(console, "log").mockImplementation((text: unknown) => void (String(text).includes("/admin/security") ? alertEmails : emails).push(String(text)));
   return emails;
 }
 
@@ -85,7 +88,7 @@ export async function requestCode(emails: string[], email: string): Promise<stri
   const { POST } = await import("@/app/api/auth/email/send-code/route");
   const response = await POST(post("/api/auth/email/send-code", { email }));
   if (response.status !== 200) throw new Error(`send-code answered ${response.status}`);
-  return /sign-in code is (\d{6})/.exec(emails.at(-1) ?? "")![1];
+  return /sign-in code is (\d{6})/.exec(emails.findLast((e) => e.startsWith(`[email to ${email.trim().toLowerCase()}]`)) ?? "")![1];
 }
 
 /** Goes through the real sign-in and returns the session cookie. */

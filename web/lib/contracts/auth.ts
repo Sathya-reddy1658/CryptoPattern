@@ -58,3 +58,9 @@ export interface GoogleStartResponse {
 export interface SignOutResponse {
   signedOut: true;
 }
+
+// POST /api/account/sign-out-all: ends every session of this account on every device, this one too. Body: {}
+
+export interface SignOutAllResponse {
+  signedOut: true;
+}

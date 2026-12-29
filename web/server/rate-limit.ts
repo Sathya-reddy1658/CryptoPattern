@@ -23,5 +23,5 @@ export async function hitRateLimit({ name, max, windowSeconds }: Limit, caller: 
       count: rateLimits.count,
       retryAfter: sql<number>`greatest(1, ceil(extract(epoch from ${rateLimits.expiresAt} - now())))::int`,
     });
-  return { allowed: row.count <= max, retryAfterSeconds: row.retryAfter };
+  return { allowed: row.count <= max, justPassed: row.count === max + 1, retryAfterSeconds: row.retryAfter };
 }

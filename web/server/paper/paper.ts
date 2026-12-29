@@ -14,6 +14,7 @@ import { dec, ZERO } from "@/lib/paper/decimal";
 import { cancelTrade, closeTrade, editTrade, followTrade, isActive, placeTrade, reserveFor, type Now } from "@/lib/paper/engine";
 import { replayTrade } from "@/lib/paper/replay";
 import { MAX_ACTIVE, MAX_TRADES, SETTLE_MS, START_BALANCE } from "@/lib/paper/rules";
+import { isEnabled } from "../flags";
 import { HttpError } from "../http";
 import { lockUser } from "../lock";
 import { fetchLivePrice } from "../market/exchange";
@@ -63,6 +64,8 @@ async function follow(list: Saved[], to = Date.now() - SETTLE_MS) {
 async function bringUpToDate(userId: string): Promise<boolean> {
   const active = await readActive(getDb(), userId);
   if (active.length === 0) return true;
+  // Switched off means nothing is saved at all. The next look after that works it out from past prices, with the same result.
+  if (!(await isEnabled("paper_saves"))) return false;
   const { followed, complete } = await follow(active);
   const moved = followed.filter((f, i) => f.trade !== active[i].trade);
   if (moved.length > 0)

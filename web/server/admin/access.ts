@@ -19,12 +19,12 @@ function neededFor(path: string): MfaState | null {
 export async function adminAccess(
   path: string,
   headers: Headers,
-): Promise<{ user: CurrentUser | null } | { redirectTo: string }> {
+): Promise<{ user: CurrentUser | null } | { redirectTo: string; /** The account, when someone who is not an admin tries. */ notAdmin?: string }> {
   const needs = neededFor(path);
   if (needs === null) return { user: null };
   const user = await getUser(headers);
   if (!user) return { redirectTo: "/admin/login" };
-  if (user.role !== "admin") return { redirectTo: "/admin/login?notadmin=1" };
+  if (user.role !== "admin") return { redirectTo: "/admin/login?notadmin=1", notAdmin: user.id };
   const state = await mfaState(user);
   return state === needs ? { user } : { redirectTo: HOME[state] };
 }

@@ -14,4 +14,4 @@ const form = z
 export const POST = adminForm(form, async ({ key, enabled }, admin) => {
   await setFlag(admin.id, key, enabled);
   return seeOther("/admin/flags");
-});
+}, { freshCodeFor: "/admin/flags" });

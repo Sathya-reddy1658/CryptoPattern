@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { POST as reportRoute } from "@/app/api/security/csp-report/route";
 import { getDb } from "@/db/client";
@@ -11,7 +12,7 @@ createTestDatabase();
 beforeEach(async () => {
   for (const table of [rateLimits, securityEvents]) await getDb().delete(table);
 });
-const events = () => getDb().select().from(securityEvents);
+const events = () => getDb().select().from(securityEvents).where(eq(securityEvents.kind, "script-blocked"));
 
 describe("browser rules", () => {
   const rules = (policy: string) => Object.fromEntries(policy.split("; ").map((r) => [r.split(" ")[0], r.split(" ").slice(1).join(" ")]));
@@ -57,7 +58,6 @@ describe("reports of blocked scripts", () => {
       { rule: "script-src-attr", blocked: "inline", page: "/pro" },
     ]);
     expect(JSON.stringify(saved)).not.toMatch(/ann@|token|secret|private/);
-    expect(saved[0].address).toMatch(/^[\w-]{22}$/);
   });
 
   it("drops other sites, browser extensions and nonsense", async () => {

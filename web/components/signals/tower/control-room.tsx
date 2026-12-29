@@ -334,7 +334,7 @@ function EmptyBuilding({ copy, locale }: { copy: TowerCopy; locale: Locale }) {
   return (
     <div className="mt-6 grid lg:grid-cols-[minmax(0,1fr)_26rem]">
       <Tower signals={[]} shown={[]} picked={null} onPick={() => {}} copy={copy} />
-      <div className="panel flex flex-col justify-center p-6 md:p-9">
+      <div className="panel flex flex-col justify-center p-6 max-lg:order-first max-lg:mb-4 md:p-9">
         <h2 className="part-title">{copy.lift.empty.title}</h2>
         <p className="mt-3">{copy.lift.empty.text}</p>
         <Link href={href(locale, "/academy")} className="btn btn-solid mt-6 self-start">

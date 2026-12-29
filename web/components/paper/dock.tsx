@@ -4,7 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { PaperTrade } from "@/lib/contracts";
 import type { PaperState } from "@/lib/paper/session";
 import { exitFor, ifClosed, nextRisk, stopTooClose } from "@/lib/paper/simple";
-import { coinOf, money, showPrice, toneOf } from "./format";
+import { NAMES } from "./coins";
+import { coinOf, money, showPrice, toneOf, whole } from "./format";
 import { useCoinPrice, useIsCurrent, usePaperHost } from "./host";
 import { Icon } from "./parts";
 import { hints, learn, type Hint } from "./prefs";
@@ -18,6 +19,8 @@ interface Props {
   /** More than one is open or waiting, so the sentence names its coin. */
   several: boolean;
   state: PaperState;
+  /** Nobody has traded here yet. */
+  fresh: boolean;
   /** The exact fields are open. */
   adjusting: boolean;
   onAdjust: () => void;
@@ -48,7 +51,7 @@ export function Dock(props: Props) {
   );
 }
 
-function Strip({ panel, trade, several, state, adjusting, onAdjust, onPick, another, onAnother }: Props) {
+function Strip({ panel, trade, several, state, fresh, adjusting, onAdjust, onPick, another, onAnother }: Props) {
   const { order, words: w } = panel;
   const simple = order.mode === "simple";
   const { chosen, room, aim } = order;
@@ -63,7 +66,7 @@ function Strip({ panel, trade, several, state, adjusting, onAdjust, onPick, anot
   if (trade && !another) return trade.status === "open" ? <Running key={trade.id} t={trade} named={several} state={state} simple={simple} onAnother={() => onAnother(true)} words={w} /> : <Waits t={trade} named={several} state={state} simple={simple} onAnother={() => onAnother(true)} words={w} />;
   return (
     <section tabIndex={-1} data-keep-clear data-state="rest" aria-label={w.order} className={`paper-dock ${simple ? "" : "paper-only-phone"}`}>
-      {simple && <Say id="side" words={w} />}
+      {simple && <Say id="side" always={fresh} coin={NAMES[coinOf(panel.order.draft.symbol)] ?? coinOf(panel.order.draft.symbol)} words={w} />}
       <div className="paper-dock-row">
         {(["long", "short"] as const).map((side) => (
           <button key={side} type="button" disabled={panel.market === null} data-side={side} title={side === "long" ? w.upHint : w.downHint} className="paper-way" onClick={() => onPick(side)}>
@@ -81,12 +84,12 @@ function Strip({ panel, trade, several, state, adjusting, onAdjust, onPick, anot
 }
 
 /** One explanation, once. It goes when the thing is done, or on "Got it". */
-function Say({ id, ok = false, words: w }: { id: Hint | undefined; ok?: boolean; words: PaperWords }) {
+function Say({ id, ok = false, always = false, coin = "", words: w }: { id: Hint | undefined; ok?: boolean; always?: boolean; coin?: string; words: PaperWords }) {
   const { seen } = hints.use();
-  if (!id || seen.includes(id)) return null;
+  if (!id || (seen.includes(id) && !always)) return null;
   return (
     <p className="paper-say">
-      {w.hints[id]}
+      {put(w.hints[id], { coin })}
       {ok && (
         <button type="button" className="paper-link" onClick={() => learn(id)}>
           {w.nice}
@@ -96,7 +99,7 @@ function Say({ id, ok = false, words: w }: { id: Hint | undefined; ok?: boolean;
   );
 }
 
-const PLAN: Hint[] = ["stop", "target", "risk"];
+const PLAN: Hint[] = ["usdt", "stop", "target"];
 
 function Plan({ panel, adjusting, onAdjust }: Pick<Props, "panel" | "adjusting" | "onAdjust">) {
   const { order, stale, busy, opening, refusal, onPlace, words: w } = panel;
@@ -106,9 +109,9 @@ function Plan({ panel, adjusting, onAdjust }: Pick<Props, "panel" | "adjusting" 
   const problem = passed ? null : (plan.problem ?? (stale ? "no-price" : null));
   const ready = !problem && !passed && !busy;
   const step = (way: 1 | -1) => {
-    learn("risk");
     setDraft((old) => ({ ...old, amount: nextRisk(old.amount, way) }));
   };
+  const loss = plan.risk ?? (Number(panel.balance) * Number(d.amount || 0)) / 100;
   const wrong = refusal ?? problem;
   let note: ReactNode = null;
   if (passed)
@@ -141,12 +144,16 @@ function Plan({ panel, adjusting, onAdjust }: Pick<Props, "panel" | "adjusting" 
       <div className="paper-dock-row">
         <div className="paper-dock-tools">
           <div role="group" aria-label={w.lose} className="paper-risk">
-            <span>{w.riskWord}</span>
-            <button type="button" aria-label={w.less} disabled={nextRisk(d.amount, -1) === d.amount} className="paper-tool" onClick={() => step(-1)}>
+            <button type="button" aria-label={w.less} title={w.less} disabled={nextRisk(d.amount, -1) === d.amount} className="paper-tool" onClick={() => step(-1)}>
               <Icon name="minus" />
             </button>
-            <output className="num">{Number(Number(d.amount || 0).toFixed(2))}%</output>
-            <button type="button" aria-label={w.more_} disabled={nextRisk(d.amount, 1) === d.amount} className="paper-tool" onClick={() => step(1)}>
+            <output>
+              <span className="num">
+                {w.canLose} <b>{whole(loss)} USDT</b>
+              </span>
+              <small className="num">{put(w.ofMoney, { n: String(Number(((loss / Number(panel.balance)) * 100).toFixed(1))) })}</small>
+            </output>
+            <button type="button" aria-label={w.more_} title={w.more_} disabled={nextRisk(d.amount, 1) === d.amount} className="paper-tool" onClick={() => step(1)}>
               <Icon name="plus" />
             </button>
           </div>
@@ -167,7 +174,7 @@ function Plan({ panel, adjusting, onAdjust }: Pick<Props, "panel" | "adjusting" 
             onPlace();
           }}
         >
-          {opening ? w.opening : busy ? w.sending : w.placeSimple}
+          {opening ? w.opening : busy ? w.sending : put(w.placeSimple, { side: d.side === "long" ? w.up : w.down })}
         </button>
       </div>
     </section>

@@ -110,10 +110,10 @@ export function Figure({ name, term, words: w, children }: { name: string; term?
 }
 
 /** The one figure at rest. That it is not real money stands with it, always. */
-export const Purse = ({ balance, words: w }: { balance: string | null; words: PaperWords }) => (
+export const Purse = ({ balance, live, words: w }: { balance: string | null; live?: React.ReactNode; words: PaperWords }) => (
   <p className="paper-purse">
     <Virtual words={w} />
-    <b className="num">{balance === null ? "…" : usdt(balance)}</b>
+    <b className="num">{live ?? (balance === null ? "…" : usdt(balance))}</b>
   </p>
 );
 

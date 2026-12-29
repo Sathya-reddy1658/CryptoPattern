@@ -121,12 +121,12 @@ export function TradeFilm({ trade, unit, onClose, words: w, children }: { trade:
       <footer className="paper-film-end">
         <div role="status">{(done || found === "failed") && <Verdict t={trade} words={w} />}</div>
         <div className="flex flex-wrap gap-2">
+          <button type="button" className="paper-accent" onClick={close}>
+            {replay ? w.film.close : w.tryAnother}
+          </button>
           {children}
           <button type="button" disabled={!candles} className="paper-quiet" onClick={() => setTurn((n) => n + 1)}>
-            {w.film.again}
-          </button>
-          <button type="button" className="paper-quiet" onClick={close}>
-            {w.film.close}
+            {w.film.watch}
           </button>
         </div>
       </footer>

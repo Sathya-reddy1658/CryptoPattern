@@ -26,7 +26,7 @@ export const LAYOUT = { coins: 216, ticket: 372, desk: 212, coinsOpen: false, de
 export const layout = createStore("cp.paper.layout2", LAYOUT);
 
 /** Explanations that have done their job on this device. */
-export type Hint = "side" | "stop" | "target" | "risk" | "costs";
+export type Hint = "side" | "usdt" | "stop" | "target" | "costs";
 export const hints = createStore<{ seen: Hint[] }>("cp.paper.hints", { seen: [] });
 export const learn = (id: Hint) => {
   const { seen } = hints.get();

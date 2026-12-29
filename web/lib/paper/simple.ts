@@ -191,6 +191,20 @@ export function costsOf(t: PaperTrade): Costs {
   return { fees, gap, move: Number(t.realised) + fees + gap };
 }
 
+/** What ended a trade, for one everyday sentence. "flat": closed by hand before the market had moved more than the costs. */
+export type Why = "target" | "stop" | "with" | "against" | "flat" | "day";
+export function whyOf(t: PaperTrade): { why: Why; rose: boolean } | null {
+  const last = t.fills.at(-1);
+  if (!last || last.kind === "entry" || last.kind === "liquidation") return null;
+  const long = t.side === "long";
+  if (last.kind === "target") return { why: "target", rose: long };
+  if (last.kind === "stop") return { why: "stop", rose: !long };
+  if (last.actionId === "day-over") return { why: "day", rose: long };
+  const { fees, gap, move } = costsOf(t);
+  if (Math.abs(move) <= fees + gap) return { why: "flat", rose: long };
+  return move > 0 ? { why: "with", rose: long } : { why: "against", rose: !long };
+}
+
 /** What "less" and "more" risk step through, in percent of the balance. Typing allows anything between. */
 const RISK_STEPS = [0.25, 0.5, 1, 1.5, 2, 3, 5, 10] as const;
 /** The next step from here. The same amount at the end of the steps. */

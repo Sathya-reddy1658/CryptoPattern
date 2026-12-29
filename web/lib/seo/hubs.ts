@@ -79,8 +79,8 @@ export const SITE_PAGES: Record<SitePage, Record<Locale, Text>> = {
 export type PrivatePage = "account" | "journal" | "journal/weekly-review" | "paper-trading/replay" | "sign-in" | "signal";
 export const PRIVATE_PAGES: Record<PrivatePage, Record<Locale, Text>> = {
   account: {
-    en: { title: "Your account", description: "Your lessons, your plan and your settings in one place. Download or delete everything we hold about you at any time." },
-    hinglish: { title: "Aapka account", description: "Aapke lesson, plan aur settings ek jagah. Hamare paas jo bhi hai, kabhi bhi download ya delete karo." },
+    en: { title: "Your account", description: "Your lessons, your plan and your settings in one place. Download your account data or delete your account at any time." },
+    hinglish: { title: "Aapka account", description: "Aapke lesson, plan aur settings ek jagah. Apna data kabhi bhi download karo, ya account delete karo." },
   },
   journal: {
     en: { title: "Trade journal", description: "Write down every trade and see which habit costs you the most. Only you can open your journal." },

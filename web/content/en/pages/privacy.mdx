@@ -68,7 +68,11 @@ On pages with live prices, your browser connects directly to the crypto exchange
 
 ## Stopping abuse
 
-To block people who send too many requests, we keep a scrambled key for up to an hour, then a daily clean-up removes it. We also keep a permanent record of what our own admins do. It holds an internal number, not your email.
+To block people who send too many requests, we keep a scrambled key for up to an hour, then a daily clean-up removes it.
+
+We also keep a security log for one year. It notes things like a wrong sign-in code, too many requests or a refused page, and when it happened. Your account and network address go in only in scrambled form. The same person always gets the same scrambled letters, so we can spot an attack, but the log never holds your email, your codes or your questions.
+
+What our own admins do is recorded permanently, under an internal number, not your email.
 
 ## What we never store
 
@@ -89,7 +93,7 @@ Your name, photo, phone number, card details, wallet address or exchange keys. W
 ## Take it with you, or delete it
 
 - **See it:** while signed in, you can download everything we hold about you.
-- **Delete it:** delete your account while signed in, or [use the deletion page](/api/account/delete), which works without signing in. It is removed from the live database at once. A backup history can hold it for a short time after that. [OWNER: add the number of days once the database is set up]
+- **Delete it:** delete your account while signed in, or [use the deletion page](/api/account/delete), which works without signing in. Your account and everything in it leaves the live database at once. Two things stay a little longer: daily backup copies, for about two weeks, and the scrambled lines in the security log, for up to one year. The admin record of your account, such as "PRO given", stays under its internal number. [OWNER: check these lengths again once the live database is set up]
 - **Change your mind:** deleting your account also takes back your consent.
 - **Fix it:** you can change journal trades and settings at any time.
 - **Stop the emails:** every signal email has a link that turns them off.

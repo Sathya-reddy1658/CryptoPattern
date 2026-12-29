@@ -53,6 +53,10 @@ export function check(site, now = Date.now()) {
   const noindex = (p) => /noindex|none/.test(`${p.robots},${p.robotsHeader ?? ""}`);
   const indexable = new Set(good.filter(([, p]) => !noindex(p)).map(([path]) => path));
 
+  const kb = (bytes) => Math.round(bytes / 1024);
+  const weights = good.map(([, p]) => p.html.length).sort((a, b) => a - b);
+  const typical = weights[weights.length >> 1] ?? 0;
+
   // Answers, redirects and links
   for (const [path, page] of pages) if (page.status !== 200 && !(page.status === 404 && S.MAY_BE_HIDDEN.has(path))) fail("not-200", path, `answers ${page.status}`);
   for (const [path, { to }] of redirects) if (redirects.has(to)) fail("redirect-chain", path, `goes to ${to}, which redirects again to ${redirects.get(to).to}`);
@@ -177,7 +181,7 @@ export function check(site, now = Date.now()) {
     structuredData(path, page);
 
     for (const [rule, detail] of secretsIn(page)) fail(rule, path, detail);
-    if (page.html.length > S.WARN.htmlBytes && index) warn("page-weight", path, `${Math.round(page.html.length / 1024)} KB of HTML`);
+    if (index && page.html.length > Math.max(S.WARN.htmlBytes, typical * S.WARN.timesTypical)) warn("page-weight", path, `${kb(page.html.length)} KB of HTML, the typical page has ${kb(typical)}`);
   }
   for (const [name, map] of Object.entries(same)) for (const [, paths] of map) if (paths.length > 1) for (const path of paths) fail(`${name}-duplicate`, path, `same ${name} as ${paths.filter((p) => p !== path).slice(0, 3).join(", ")}`);
   for (const path of indexable) if (!linked.has(path) && !S.isHome(path)) warn("no-link-in", path, "no other page links here");
@@ -257,7 +261,7 @@ export function check(site, now = Date.now()) {
   }
   for (const bot of S.TRAINING_BOTS) if (robotsAllows(robotsTxt, bot, "/academy")) fail("robots", "/robots.txt", `lets the training bot ${bot} in`);
 
-  return { problems, warnings, indexable: [...indexable].sort() };
+  return { problems, warnings, indexable: [...indexable].sort(), typicalKb: kb(typical) };
 }
 
 /** Same form for page text and lesson text: letters and digits only. */

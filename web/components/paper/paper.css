@@ -982,6 +982,9 @@
       order: 0;
     }
     .paper-cell[data-area="name"] {
+      flex-wrap: wrap;
+      gap: 0 0.6rem;
+      padding-block: 0.15rem;
       text-align: left;
     }
     .paper-cell[data-area="result"] b {
@@ -1069,7 +1072,7 @@
     --tone: var(--gold);
     border: 1px solid rgb(255 255 255 / 0.16);
     border-top: 3px solid var(--tone);
-    background: #14171ff5;
+    background: #14171f;
     padding: 0.75rem 1rem;
     pointer-events: auto;
     animation: paper-in 0.22s ease-out;
@@ -1429,6 +1432,10 @@
     .paper-grid[data-sheet="ticket"] .paper-stage.paper-stage {
       height: calc(100dvh - var(--top) - 3rem - min(23.5rem, 66dvh));
       min-height: 7rem;
+    }
+    /* Little room: liquidation stands in the panel. */
+    .paper-grid[data-sheet="ticket"] .paper-chip[data-tone="wipe"] {
+      display: none;
     }
     .paper-grid[data-sheet="ticket"]:has([data-mode="full"]) .paper-stage.paper-stage {
       height: calc(38dvh - var(--top) - 3rem);

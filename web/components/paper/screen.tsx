@@ -318,7 +318,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
             </button>
           </p>
         )}
-        {untouched && !guide.offered && !guided && !signal && !given && <GuideOffer onStart={startGuide} onSkip={() => guideStore.set({ offered: true })} words={w} />}
+        {untouched && state.offer === 0 && !guide.offered && !guided && !signal && !given && <GuideOffer onStart={startGuide} onSkip={() => guideStore.set({ offered: true })} words={w} />}
       </div>
 
       <aside data-keep-clear data-name="coins" aria-label={w.coins} className="paper-panel paper-coins">
@@ -351,7 +351,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
           )}
           <div className="paper-corner">
             {moved && movedTrade && <MovedNote key={`${moved.id}${moved.what}`} what={movedTrade.status === "pending" ? "order" : moved.what} trade={movedTrade} onDone={doneMoving} words={w} />}
-            {sheet !== "ticket" && <MomentBox moments={state.moments} state={state} locale={locale} words={w} />}
+            {sheet !== "ticket" && guided !== "trade" && <MomentBox moments={state.moments} state={state} locale={locale} words={w} />}
           </div>
         </div>
         <p className="paper-source">

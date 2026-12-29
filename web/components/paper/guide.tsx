@@ -43,7 +43,9 @@ export function Guide({ step, onNext, onStop, words: w }: { step: GuideStep; onN
       const beside = r.left > bw + 24;
       const left = beside ? r.left - bw - 16 : Math.min(innerWidth - bw - 12, Math.max(12, r.left + r.width / 2 - bw / 2));
       const above = r.top - bh - 14;
-      const top = beside ? Math.min(innerHeight - bh - 12, Math.max(76, r.top)) : above > 72 ? above : Math.min(innerHeight - bh - 12, r.bottom + 14);
+      // On a phone the stop step talks about the red line, so the box leaves the lower half of the chart free.
+      const high = !beside && step === "stop";
+      const top = beside ? Math.min(innerHeight - bh - 12, Math.max(76, r.top)) : high ? 72 : above > 72 ? above : Math.min(innerHeight - bh - 12, r.bottom + 14);
       Object.assign(box.current.style, { left: `${left}px`, top: `${top}px` });
     };
     look();

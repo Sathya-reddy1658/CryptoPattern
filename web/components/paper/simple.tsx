@@ -173,7 +173,7 @@ export function SimplePanel({ order, market, balance, riskPercent, busy, refusal
                 <p className="paper-hint !mt-0">{aim === null ? `${w.aimOwn} ${w.feesIn}` : w.feesIn}</p>
                 <details>
                   <summary className="flex min-h-11 items-center justify-between font-semibold">
-                    {w.behindSimple} <Icon name="down" className="paper-fold" />
+                    {w.behindSimple} <Icon name="down" className="paper-fold size-4" />
                   </summary>
                   <dl className="paper-sum num">
                     <Row name={w.size} value={`${usdt(plan.value)} USDT`} />

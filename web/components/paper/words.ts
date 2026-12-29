@@ -247,11 +247,11 @@ const en = {
 
   guest: "Saved on this device only.",
   guestSignIn: "Sign in to keep it on every device",
-  offer: "Bring {n} practice trades from this device into your account?",
+  offer: "Bring your practice trades from this device into your account? ({n})",
   offerText: "We work out every price again from past candles. This can be done once.",
   offerYes: "Bring them over",
   offerNo: "Not now",
-  broughtDone: "{n} trades are now in your account.",
+  broughtDone: "Done. Trades now in your account: {n}.",
   broughtSkipped: "{n} could not be repeated with past prices, or did not fit your balance.",
 
   terms: {
@@ -580,11 +580,11 @@ const hinglish: PaperWords = {
 
   guest: "Sirf isi device par save hai.",
   guestSignIn: "Har device par rakhne ke liye sign in karo",
-  offer: "Is device ke {n} practice trades apne account mein laayein?",
+  offer: "Is device ke practice trades apne account mein laayein? ({n})",
   offerText: "Har price hum purani candles se dobara nikaalte hain. Yeh ek hi baar ho sakta hai.",
   offerYes: "Le aao",
   offerNo: "Abhi nahi",
-  broughtDone: "{n} trades ab aapke account mein hain.",
+  broughtDone: "Ho gaya. Ab aapke account mein trades: {n}.",
   broughtSkipped: "{n} purane prices se dobara nahi ban paaye, ya balance mein fit nahi hue.",
 
   terms: {

@@ -1,0 +1,14 @@
+{
+  "note": "4-hour Bitcoin and Ethereum candles, 17 Aug 2017 to 30 Sep 2026. Gap rule as in RULES.md. Shares by number of candles after the gap.",
+  "gaps": 2242,
+  "touched": {
+    "10": 0.7333,
+    "30": 0.8189,
+    "100": 0.8858
+  },
+  "fullyFilled": {
+    "10": 0.4112,
+    "30": 0.6075,
+    "100": 0.7569
+  }
+}

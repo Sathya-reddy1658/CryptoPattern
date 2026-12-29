@@ -1,0 +1,199 @@
+{
+  "title": "PRO",
+  "note": "PRO page copy, in page order. {monthly}, {yearly} and {saving} come from config/plan.ts. The button joins the waitlist: no payment, no countdown. Lesson names and openings come from content/course.json, levels 7 and 8.",
+  "hero": {
+    "eyebrow": "Membership",
+    "title": "See the whole board.",
+    "sub": "Every live signal, the two advanced levels, and a journal that tells you the truth.",
+    "button": {
+      "label": "Join the waitlist",
+      "href": "#waitlist"
+    },
+    "second": {
+      "label": "What do I get?",
+      "href": "#compare"
+    },
+    "cardName": "Your name here",
+    "altText": "A black and gold membership card that tilts as you move."
+  },
+  "slider": {
+    "title": "One signal. Two views.",
+    "sub": "Drag the line across.",
+    "free": "What free sees",
+    "pro": "What PRO sees",
+    "note": "Example signal with made-up prices. Some live signals are open to everyone, and every signal opens to everyone once it closes."
+  },
+  "switch": {
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "saves": "Save ₹{saving}"
+  },
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price": "₹0",
+      "line": "Learn to trade before you pay anyone.",
+      "features": [
+        "Levels 1 to 6: 32 full lessons",
+        "45 patterns, glossary, guides and calculators",
+        "A few open signals in full",
+        "Every closed signal, win or lose",
+        "A journal for 20 trades"
+      ],
+      "button": {
+        "label": "Start free",
+        "href": "/academy"
+      }
+    },
+    {
+      "id": "pro",
+      "name": "PRO",
+      "priceMonthly": "₹{monthly} a month",
+      "priceYearly": "₹{yearly} a year",
+      "line": "For people who already know how to use a stop.",
+      "features": [
+        "Everything in Free",
+        "Every open signal: entry, stop, targets, reason",
+        "Levels 7 and 8: futures desk and trade desk",
+        "Email when a signal opens, hits a target or closes",
+        "Unlimited journal, with statistics",
+        "Every trade breakdown",
+        "Saved risk settings in the calculators"
+      ],
+      "button": {
+        "label": "Join the waitlist",
+        "href": "#waitlist"
+      }
+    }
+  ],
+  "table": {
+    "title": "Line by line",
+    "feature": "What",
+    "rows": [
+      [
+        "Course",
+        "Levels 1 to 6, 32 lessons",
+        "All 8 levels, 40 lessons"
+      ],
+      [
+        "45 patterns, glossary, guides, calculators",
+        "Yes",
+        "Yes"
+      ],
+      [
+        "Closed signals and full results",
+        "Yes",
+        "Yes"
+      ],
+      [
+        "Open signals",
+        "A few",
+        "Every one, in full"
+      ],
+      [
+        "Signal alerts",
+        "No",
+        "By email. On your phone once the app is out"
+      ],
+      [
+        "Trade breakdowns",
+        "The latest one",
+        "All of them"
+      ],
+      [
+        "Trade journal",
+        "20 trades",
+        "Unlimited. Results by setup, time and mistake"
+      ],
+      [
+        "Saved risk settings",
+        "No",
+        "Yes"
+      ]
+    ]
+  },
+  "lessons": {
+    "title": "The top two levels",
+    "sub": "Read how each one starts. The rest opens with PRO.",
+    "open": "Read the opening",
+    "locked": "The rest of this lesson is in PRO",
+    "freeFirst": "New to this? Levels 1 to 6 come first, and they're free.",
+    "inside": "Inside this lesson",
+    "data": "content/course.json"
+  },
+  "journal": {
+    "title": "Your journal has no manners",
+    "sub": "Log each trade. After a few weeks it shows which setup, which hour and which mistake costs you most.",
+    "example": "Example journal, made-up trades",
+    "views": {
+      "setup": "By setup",
+      "time": "By time",
+      "mistake": "By mistake"
+    },
+    "keep": "If PRO ends, nothing is deleted. You can still read and download every trade."
+  },
+  "alerts": {
+    "title": "The board taps you on the shoulder",
+    "sub": "One email when a signal opens, hits a target or closes. Turn it off with one click.",
+    "sample": {
+      "subject": "TP1 hit: BTC long",
+      "body": "Half closed at 61,200. Stop moved to entry, 60,000."
+    },
+    "late": "Emails can arrive late. Put your stop on the exchange, not in your inbox."
+  },
+  "honest": {
+    "title": "When you should not pay for PRO",
+    "items": [
+      "You haven't finished level 4, Protect your money. It's free. Do that first.",
+      "The fee is a big slice of your trading money.",
+      "You want it to win back a loss.",
+      "You expect it to pay for itself. It might not."
+    ]
+  },
+  "faq": {
+    "title": "Before you ask",
+    "items": [
+      {
+        "id": "when",
+        "q": "When can I buy it?",
+        "a": "Not yet. Join the waitlist and you'll get one email when it opens."
+      },
+      {
+        "id": "pay",
+        "q": "How will I pay?",
+        "a": "[OWNER: payment methods, once a gateway has approved the account]"
+      },
+      {
+        "id": "cancel",
+        "q": "Can I cancel?",
+        "a": "[OWNER: how to cancel, and whether PRO lasts to the end of the paid period]"
+      },
+      {
+        "id": "refund",
+        "q": "Do you give refunds?",
+        "a": "[OWNER: refund rule, in one sentence]"
+      },
+      {
+        "id": "data",
+        "q": "What happens to my data if I leave?",
+        "a": "Your journal stays readable and you can download it. Delete your account and it all goes."
+      },
+      {
+        "id": "profit",
+        "q": "Will PRO make me profitable?",
+        "a": "Nobody can promise that. You see more signals, and some of them will hit their stop. Closed ones are on the results page, losses included."
+      }
+    ]
+  },
+  "waitlist": {
+    "title": "Get one email when it opens",
+    "text": "No payment now. No spot to lose. Leave whenever you like.",
+    "email": "Your email",
+    "consent": "Email me about this. I am 18 or older.",
+    "button": "Join the waitlist",
+    "done": "You're in. We'll write once.",
+    "error": "That didn't go through. Try again.",
+    "badEmail": "Check that email address"
+  }
+}

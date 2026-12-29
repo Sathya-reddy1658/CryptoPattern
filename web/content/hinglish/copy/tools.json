@@ -1,0 +1,59 @@
+{
+  "title": "Trading calculators",
+  "hero": "Trade hisaab kare, usse pehle tum kar lo.",
+  "note": "Yeh andaza hai. Asli number tumhare exchange ke rules aur fees se tay hota hai.",
+  "items": {
+    "positionSize": {
+      "name": "Kitna lagaun?",
+      "line": "Kitna gaya to chalega, woh likho. Size mil jayega.",
+      "inputs": {
+        "loss": "Zyada se zyada loss (₹)",
+        "entry": "Entry price",
+        "stop": "Stop price",
+        "fees": "Fees, aana jaana (%)"
+      },
+      "output": "Trade ka size",
+      "warning": "Yeh tumhare poore account se bada hai. Loss kam karo ya trade chhodo.",
+      "learn": "/hinglish/academy/risk-and-position-size"
+    },
+    "profitLoss": {
+      "name": "Kitna aaya, kitna gaya?",
+      "line": "Result fees ke baad dekho, pehle nahi.",
+      "inputs": {
+        "amount": "Trade ka size (₹)",
+        "entry": "Entry price",
+        "exit": "Exit price",
+        "side": "Long ya short",
+        "fees": "Fees, aana jaana (%)"
+      },
+      "output": "Fees ke baad result",
+      "warning": "Fees chaal se zyada kha gayi.",
+      "learn": "/hinglish/academy/guides/trading-costs"
+    },
+    "liquidation": {
+      "name": "Kahan saaf ho jaunga?",
+      "line": "Leverage kheencho, dekho khai kitni paas hai.",
+      "inputs": {
+        "entry": "Entry price",
+        "leverage": "Leverage",
+        "side": "Long ya short",
+        "maintenance": "Maintenance margin (%)"
+      },
+      "output": "Liquidation price, lagbhag",
+      "warning": "Aug 2017 se Sep 2026 tak {share} dino mein Bitcoin apne open se itna door gaya.",
+      "learn": "/hinglish/academy/leverage-and-liquidation"
+    },
+    "tax": {
+      "name": "Tax kitna banega?",
+      "line": "Profit par 30% aur cess. Loss se chhoot nahi. Rupaye mein dekho.",
+      "inputs": {
+        "gains": "Jeete trades ka jod (₹)",
+        "losses": "Haare trades ka jod (₹)",
+        "tds": "TDS jo kat chuka (₹)"
+      },
+      "output": "Andazan tax",
+      "warning": "Spot trades ke liye aam jaankari hai, tax advice nahi. CA se poochho.",
+      "learn": "/hinglish/academy/guides/crypto-tax-india"
+    }
+  }
+}

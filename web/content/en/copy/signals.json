@@ -1,0 +1,66 @@
+{
+  "note": "Copy for /signals and /signals/[id]. Status names are in home.json, scene5Signals.status.",
+  "list": {
+    "title": "Live crypto signals",
+    "hero": "What's moving, and what's the plan?",
+    "sub": "Every card has an entry, a stop, three targets and a reason. No reason, no card.",
+    "checked": "Checked against the market {time}",
+    "tabs": {
+      "active": "Active",
+      "waiting": "Waiting",
+      "closed": "Closed"
+    },
+    "loadMore": "Load more",
+    "noMatch": {
+      "title": "Nothing matches that",
+      "text": "Try another coin or clear the filters.",
+      "button": "Clear filters"
+    },
+    "first": {
+      "title": "New here? Read this first.",
+      "text": "Four minutes now beats a wrong trade later.",
+      "button": "How to use a signal",
+      "href": "/how-to-use"
+    }
+  },
+  "detail": {
+    "reason": "Why this trade",
+    "levels": "The plan",
+    "entry": "Get in",
+    "stop": "Get out if wrong",
+    "stopNow": "Stop right now",
+    "tp1": "TP1: close half, stop to entry",
+    "tp2": "TP2: close a quarter, stop to TP1",
+    "tp3": "TP3: close the rest",
+    "timeline": "What happened, in order",
+    "size": {
+      "title": "How much should I put in?",
+      "text": "Start from what you can lose, not what you hope to make.",
+      "button": "Work out my size",
+      "href": "/tools"
+    },
+    "missed": {
+      "title": "Price already past the entry?",
+      "text": "Then this signal is over for you. Chasing changes the stop, the size and the whole sum."
+    },
+    "learn": "Learn the setup behind it",
+    "expires": "Dropped if the entry isn't reached by {time}",
+    "log": "This record can't be edited later. Changes are added as new lines.",
+    "events": {
+      "created": "Signal posted",
+      "entry": "Entry reached",
+      "tp1": "TP1 hit, half closed",
+      "tp2": "TP2 hit, a quarter closed",
+      "tp3": "TP3 hit, all closed",
+      "stopped": "Stop hit",
+      "breakeven": "Rest closed at entry",
+      "trailing_stop": "Rest closed at TP1",
+      "closed_early": "Closed early",
+      "cancelled": "Cancelled",
+      "expired": "Entry never came",
+      "note": "Note"
+    },
+    "unclear": "Target and stop were touched too close together to tell which came first. We count the stop.",
+    "notFound": "This signal doesn't exist. Check the link."
+  }
+}

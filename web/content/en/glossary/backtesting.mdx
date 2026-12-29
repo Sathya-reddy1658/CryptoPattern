@@ -1,0 +1,48 @@
+---
+title: "Backtesting: how good results fool smart people"
+description: "Backtesting means trying rules on old charts. See the four ways a backtest lies, using a real pattern from our study that went from 63.9% to 34.2%."
+slug: "backtesting"
+locale: "en"
+type: "glossary"
+level: "advanced"
+order: 2
+updated: "2026-12-29"
+status: "draft"
+related: ["guides/we-tested-45-patterns", "patterns/shooting-star", "glossary/win-rate", "lessons/backtest-and-practice", "guides/how-we-test-patterns"]
+group: "trade"
+chart: "A results counter shows 63.9% for 2021 to 2023, then the chart scrolls on to 2024 to 2026 and the counter drops to 34.2%."
+---
+
+Give me 50 settings and one evening, and I will show you a strategy that would have made a fortune. It will be useless by breakfast.
+
+**Backtesting means applying fixed rules to old prices to see what would have happened.** It is useful. It is also the easiest way in trading to lie, mostly to yourself.
+
+## A true story from our own data
+
+The [shooting star](/academy/patterns/shooting-star) worked 63.9% of the time in 2021-2023. If we had tested only those years, this page would be an advert. In 2024-2026, the same rules worked 34.2% of the time.
+
+Nobody cheated. The first result was mostly luck in a small group of 36 cases.
+
+## Four ways a backtest lies
+
+**1. Tuning.** Try 50 settings and show the best one. Something always looks good by chance. *Our answer:* rules were written and saved before the first run.
+
+**2. Peeking.** Using information you could not have had. A "swing high" is only known several candles later. *Our answer:* an automatic check that later candles never change an earlier signal.
+
+**3. Forgetting costs.** ₹30 per ₹10,000 trade sounds small. Across 1,156 doji trades it was ₹34,680. *Our answer:* 0.30% on every trade.
+
+**4. No comparison.** "It worked 46% of the time." Is that good? Entering at random moments worked 46% too. *Our answer:* a chance score beside every result.
+
+## Do a small one by hand
+
+1. Write one rule in one sentence.
+2. Hide the future on an old chart. Move one candle at a time.
+3. Record at least 30 cases, including the boring ones.
+4. Subtract costs.
+5. Compare with entering at 30 random candles.
+
+It takes one evening. You will trust loud claims less for the rest of your life.
+
+## Even an honest backtest has limits
+
+It tells you about the past, on those coins, with those rules. Markets change. That is why we say "history", never "prediction".

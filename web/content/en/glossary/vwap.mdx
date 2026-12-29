@@ -1,0 +1,37 @@
+---
+title: "VWAP: the price the crowd actually paid"
+description: "A plain average treats a tiny trade like a giant one. VWAP does not. Build it with two trades and see how day traders use it as a fairness line."
+slug: "vwap"
+locale: "en"
+type: "glossary"
+level: "advanced"
+order: 64
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/volume", "glossary/moving-average", "glossary/slippage", "guides/day-trading-vs-swing-trading", "lessons/volume"]
+group: "volume"
+chart: "Trades of different sizes land on the chart like weights. The line bends toward the heavy ones while a plain average ignores them."
+---
+
+One person pays ₹100. Three hundred people pay ₹104. What was "the average price"? If your answer is ₹102, those three hundred would like a word.
+
+**VWAP** stands for volume weighted average price. It is the average price paid, where bigger trades count for more. Most charts restart it each day.
+
+## Build it
+
+- 10 coins trade at ₹100: ₹1,000
+- 30 coins trade at ₹104: ₹3,120
+
+Total ₹4,120 for 40 coins: VWAP = **₹103**. A plain average of the two prices says ₹102.
+
+## How traders use it
+
+- Price above VWAP: today's average buyer is in profit. Below: the average buyer is losing.
+- As a fairness check. Buying at ₹103 is paying what the crowd paid. Buying at ₹109 is paying extra for being late.
+- Mostly on short timeframes. On a chart of many months it says little, unless you anchor it to one important day.
+
+## The mistake
+
+Treating it as a wall. Price crosses VWAP many times on a normal day, and most crosses mean nothing. We have not tested it, so we give no score.
+
+And because crypto has no single market, each exchange has its *own* VWAP, based only on its own [volume](/academy/glossary/volume).

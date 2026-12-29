@@ -1,0 +1,51 @@
+{
+  "title": "Results",
+  "hero": "Har trade. Dard dene wale bhi.",
+  "sub": "Har khatam signal, fees kaat ke. Kisi bhi row par tap karo, poora trade phir se chalega.",
+  "ranges": {
+    "30": "30 din",
+    "90": "90 din",
+    "all": "Shuru se"
+  },
+  "totals": {
+    "count": "Khatam trades",
+    "wins": "Jeete",
+    "losses": "Haare",
+    "breakeven": "Barabar",
+    "cancelled": "Entry nahi hui",
+    "stillOpen": "Abhi khule",
+    "winRate": "Win rate",
+    "averageWin": "Average jeet",
+    "averageLoss": "Average haar",
+    "averageResult": "Har trade ka average",
+    "totalResult": "Sab results ka jod"
+  },
+  "small": "Abhi sirf {count} trade hue hain. Itne mein kisi ko mat naapo, humein bhi nahi.",
+  "past": "Yeh trades ho chuke. Agla kaisa jayega, inse pata nahi chalta.",
+  "examples": "Example data. Inme se koi asli call nahi thi.",
+  "empty": {
+    "title": "Abhi din zero hai.",
+    "text": "Abhi koi signal khatam nahi hua. Pehla wala yahin aayega, jeete ya haare.",
+    "button": "Open signals dekho",
+    "href": "/hinglish/signals"
+  },
+  "method": {
+    "title": "Ginti kaise hoti hai",
+    "intro": "Dheele rules se koi bhi hero lag sakta hai. Hamare kase hue hain. Yeh rahe.",
+    "rules": [
+      "TP1 par aadha band, TP2 par chauthai, TP3 par chauthai. TP1 ke baad stop entry par. TP2 ke baad stop TP1 par.",
+      "Har trade se 0.2% fees katti hai. Leverage zero. Tax, funding aur slippage isme nahi, to asli account ka result isse kam hoga.",
+      "TP1 chhoona jeet nahi hai. Poora trade fees ke baad 0.05% se zyada upar khatam ho, tab jeet.",
+      "Target aur stop itne paas lage ki pata na chale pehla kaunsa, to hum stop ginte hain.",
+      "Price stop ke upar se kood jaye, to hum kharab wala price lete hain.",
+      "Har khatam signal list mein hai. Cancel wale bhi, cancel likh ke.",
+      "Total maanta hai ki har trade mein barabar paisa laga. Yeh jod hai, bank balance nahi."
+    ],
+    "log": "Har entry ek aise log mein jaati hai jahan har line pichhli line se bandhi hai. Purani line badlo, to uske baad ki har line gadbad dikhegi."
+  },
+  "patterns": {
+    "text": "Yeh page hamare signals ka hai. 45 pattern ka nau saal wala test alag study hai.",
+    "button": "Study padho",
+    "href": "/hinglish/academy/guides/we-tested-45-patterns"
+  }
+}

@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
+import { brand, isSet, taglineIn } from "@/config/brand";
+import type { Locale } from "@/lib/contracts";
+import { homeCopy } from "@/lib/ui/home-copy";
+import { href, langTag } from "@/lib/ui/i18n";
+import { navItems } from "@/lib/ui/nav";
+import { CursorTrail } from "./cursor-trail";
+import { LogoMark } from "./logo";
+import { MotionSwitch } from "./motion-switch";
+import { DesktopNav, PhoneNav } from "./nav";
+import { AccountLink, LanguageSwitch, PageLanguage } from "./page-state";
+import { RiskNote } from "./risk-note";
+
+export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const en = locale === "en";
+  const { nav, skipToContent } = homeCopy[locale].common;
+  const items = navItems(locale);
+  return (
+    <div lang={langTag[locale]} className="flex min-h-dvh flex-col">
+      <a href="#main" className="fixed left-3 top-3 z-[90] -translate-y-24 bg-gold px-4 py-3 font-bold text-black focus:translate-y-0">
+        {skipToContent}
+      </a>
+      <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#05060a] via-[#05060a]/95 via-75% to-transparent">
+        <div className="shell flex min-h-17 items-center justify-between gap-3">
+          <Link href={href(locale, "/")} className="display flex min-h-11 items-center gap-2.5 whitespace-nowrap text-[1.4rem]">
+            <LogoMark className="h-8" />
+            {brand.name}
+          </Link>
+          <Suspense fallback={null}>
+            <DesktopNav items={items.desktop} label={en ? "Main" : "Main menu"} />
+          </Suspense>
+          <div className="flex items-center">
+            <Suspense fallback={null}>
+              <LanguageSwitch locale={locale} />
+            </Suspense>
+            <AccountLink locale={locale} label={nav.signIn} />
+          </div>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
+      <RiskNote locale={locale} />
+      <Suspense fallback={null}>
+        <PhoneNav items={items.phone} more={items.more} words={{ quick: en ? "Quick links" : "Seedhe links", more: nav.more, close: nav.close }} />
+      </Suspense>
+      <footer className="relative z-10 bg-bg max-lg:pb-20">
+        <div className="shell grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">
+          <div>
+            <p className="display flex items-center gap-3 text-3xl">
+              <LogoMark className="h-12" />
+              {brand.name}
+            </p>
+            <p className="mt-5 max-w-[40ch] text-muted">{taglineIn(locale)}</p>
+            <p className="mt-4 max-w-[44ch]">
+              {en
+                ? "18+ only. For education, not financial advice. We never message you first and we never hold your money."
+                : "Sirf 18+ ke liye. Seekhne ke liye hai, financial advice nahi. Hum pehle message nahi karte, aur aapka paisa kabhi nahi lete."}
+            </p>
+          </div>
+          <nav aria-label={en ? "All pages" : "Saare pages"} className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3">
+            {items.footer.map((group, g) => (
+              <ul key={g}>
+                {group.map((l) => (
+                  <li key={l.id}>
+                    <Link href={l.href} className="flex min-h-11 items-center font-semibold hover:text-gold">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+                {g === 2 && process.env.NEXT_PUBLIC_API_MODE === "live" && (
+                  <li>
+                    {/* A backend page that works without signing in, as the app stores ask for. */}
+                    <a href="/api/account/delete" className="flex min-h-11 items-center font-semibold hover:text-gold">
+                      {en ? "Delete my account" : "Mera account delete karo"}
+                    </a>
+                  </li>
+                )}
+                {g === 2 && isSet(brand.social.instagram) && <li className="flex min-h-11 items-center">Instagram: {brand.social.instagram}</li>}
+                {g === 2 && isSet(brand.social.youtube) && <li className="flex min-h-11 items-center">YouTube: {brand.social.youtube}</li>}
+              </ul>
+            ))}
+            <MotionSwitch locale={locale} />
+          </nav>
+        </div>
+      </footer>
+      <CursorTrail />
+      <PageLanguage locale={locale} />
+    </div>
+  );
+}

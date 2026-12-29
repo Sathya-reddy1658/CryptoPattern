@@ -1,0 +1,106 @@
+{
+  "studyId": "tweezer-bottom-1d",
+  "sampleSize": 66,
+  "period": {
+    "from": "2017-08-17",
+    "to": "2026-09-30"
+  },
+  "timeframe": "1d",
+  "feesAssumed": 0.003,
+  "successRate": 0.409091,
+  "failureRate": 0.439394,
+  "averageMove": -0.0151152,
+  "patternName": "Tweezer bottom",
+  "direction": "bullish",
+  "unclearRate": 0.151515,
+  "averageMoveAfterCosts": -0.0181152,
+  "averageMoveAfterCosts95": [
+    -0.0522699,
+    0.0160395
+  ],
+  "successRate95": [
+    0.298672,
+    0.52951
+  ],
+  "chanceRate": 0.492638,
+  "chanceAverageMove": 0.0049106,
+  "trendOnlyRate": 0.444962,
+  "pValue": 0.178371,
+  "pValueCorrected": 1,
+  "verdict": "no-clear-difference",
+  "workedCount": 27,
+  "failedCount": 29,
+  "longestFailingRun": 4,
+  "averageStopDistance": 0.146777,
+  "signalsFound": 79,
+  "skippedOverlap": 13,
+  "skippedDataEnd": 0,
+  "byCoin": {
+    "BTCUSDT": {
+      "sampleSize": 34,
+      "successRate": 0.411765,
+      "failureRate": 0.382353,
+      "unclearRate": 0.205882,
+      "averageMove": -0.0082174,
+      "averageMoveAfterCosts": -0.0112174
+    },
+    "ETHUSDT": {
+      "sampleSize": 32,
+      "successRate": 0.40625,
+      "failureRate": 0.5,
+      "unclearRate": 0.09375,
+      "averageMove": -0.022444,
+      "averageMoveAfterCosts": -0.025444
+    }
+  },
+  "byPeriod": [
+    {
+      "from": "2017-08-17",
+      "to": "2020-12-31",
+      "sampleSize": 21,
+      "successRate": 0.333333,
+      "failureRate": 0.428571,
+      "unclearRate": 0.238095,
+      "averageMove": -0.0280502,
+      "averageMoveAfterCosts": -0.0310502
+    },
+    {
+      "from": "2021-01-01",
+      "to": "2023-12-31",
+      "sampleSize": 24,
+      "successRate": 0.416667,
+      "failureRate": 0.416667,
+      "unclearRate": 0.166667,
+      "averageMove": 0.0071899,
+      "averageMoveAfterCosts": 0.0041899
+    },
+    {
+      "from": "2024-01-01",
+      "to": "2026-09-30",
+      "sampleSize": 21,
+      "successRate": 0.47619,
+      "failureRate": 0.47619,
+      "unclearRate": 0.047619,
+      "averageMove": -0.0276717,
+      "averageMoveAfterCosts": -0.0306717
+    }
+  ],
+  "otherDistances": {
+    "1atr": {
+      "sampleSize": 66,
+      "successRate": 0.515152,
+      "failureRate": 0.469697,
+      "unclearRate": 0.015152,
+      "averageMove": 0.0028623,
+      "averageMoveAfterCosts": -0.0001377
+    },
+    "3atr": {
+      "sampleSize": 66,
+      "successRate": 0.318182,
+      "failureRate": 0.257576,
+      "unclearRate": 0.424242,
+      "averageMove": -0.0071822,
+      "averageMoveAfterCosts": -0.0101822
+    }
+  }
+}

@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
+import { redirects } from "./lib/seo/redirects";
 import { BASE_HEADERS, SITE_CSP } from "./server/security-headers";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The stylesheet is small. Sending it inside the page saves slow phones a whole round trip.
+  experimental: { inlineCss: true },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
@@ -12,6 +14,7 @@ const nextConfig: NextConfig = {
     "/api/progress": ["./content/course.json"],
     "/api/account/export": ["./content/course.json"],
   },
+  redirects: async () => redirects,
   headers: async () => [
     { source: "/:path*", headers: BASE_HEADERS },
     // /api and /admin set their own policy.

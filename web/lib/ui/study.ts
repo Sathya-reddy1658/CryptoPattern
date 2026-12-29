@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { PatternStudyResult } from "@/lib/contracts";
 
-export type TestedStudy = PatternStudyResult & { successRate: number; failureRate: number; averageMove: number; chanceRate?: number; verdict?: "too-few" | "no-clear-difference" | "better-than-chance" | "worse-than-chance" };
+export type TestedStudy = PatternStudyResult & { successRate: number; failureRate: number; averageMove: number; chanceRate?: number; averageMoveAfterCosts?: number; verdict?: "too-few" | "no-clear-difference" | "better-than-chance" | "worse-than-chance" };
 
 const YEAR = 365 * 86_400_000;
 

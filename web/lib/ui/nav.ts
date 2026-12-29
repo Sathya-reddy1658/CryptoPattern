@@ -11,7 +11,7 @@ const paper: Text = { en: "Paper trading", hinglish: "Paper trading" };
 const paperShort: Text = { en: "Practice", hinglish: "Practice" };
 
 /** Pages still being built stay out of every menu. */
-const BUILDING = new Set(["signals", "patterns", "results", "tools", "journal", "howTo", "glossary", "guides", "faq", "account"]);
+const BUILDING = new Set(["signals", "results", "tools", "journal", "howTo", "faq", "account"]);
 const built = (items: NavItem[]) => items.filter((i) => !BUILDING.has(i.id));
 
 /** Every menu on the site is built from this list. */

@@ -73,7 +73,11 @@ export interface Shape {
 }
 
 /** The clean model drawing of a pattern, in made-up price units. */
-export const getShape = (slug: string): Shape | null => (safe(slug) ? read("content", "shapes", `${slug}.json`) : null);
+export function getShape(slug: string): Shape | null {
+  const raw = safe(slug) ? read("content", "shapes", `${slug}.json`) : null;
+  if (!raw) return null;
+  return { ...raw, candles: (raw.candles as { o: number; h: number; l: number; c: number }[]).map((k) => ({ open: k.o, high: k.h, low: k.l, close: k.c })) };
+}
 
 export function shapeChart(slug: string, name: string, locale: Locale): ChartData {
   const s = getShape(slug);

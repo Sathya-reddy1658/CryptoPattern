@@ -32,7 +32,7 @@ const words = {
     level: "Level {n}",
     title: "See every signal, not just a few.",
     more: "What do I get?",
-    plain: "A signal is our plan for one trade: when to buy a coin, and when to sell it. PRO is a paid membership. It shows every signal that is still running, in full. Write down your own trades, and it shows which mistake costs you most.",
+    plain: ["A signal is our plan for one trade: when to buy a coin, and when to sell it.", "PRO is a paid membership. It shows every signal that is still running, in full. Write down your own trades, and it shows which mistake costs you most."],
     facts: {
       wait: ["New to trading? You don't need it yet", "Start with the {n} free lessons in the Academy."],
       free: ["Stays free", "The lessons, 45 chart patterns explained, and every finished signal, win or lose."],
@@ -53,7 +53,7 @@ const words = {
     level: "Level {n}",
     title: "Har signal dekho, sirf kuch nahi.",
     more: "Kya milega?",
-    plain: "Signal matlab ek trade ka plan: coin kab kharidna hai, kab bechna hai. PRO ek paid membership hai. Isme har chalta hua signal poora dikhta hai. Apne trade likho, to yeh dikhata hai kaunsi galti sabse mehngi hai.",
+    plain: ["Signal matlab ek trade ka plan: coin kab kharidna hai, kab bechna hai.", "PRO ek paid membership hai. Isme har chalta hua signal poora dikhta hai. Apne trade likho, to yeh dikhata hai kaunsi galti sabse mehngi hai."],
     facts: {
       wait: ["Naye ho? Abhi iski zaroorat nahi", "Pehle Academy ke {n} free lessons karo."],
       free: ["Free hi rahega", "Lessons, 45 chart pattern samjhaye hue, aur har purana signal, fayda ho ya nuksaan."],
@@ -131,7 +131,12 @@ export function ProView({ locale }: { locale: Locale }) {
     <div data-room="pro" className="pro-page">
       <Gate signs={w.signs} facts={facts} card={{ name: p.hero.cardName, member: w.member, alt: p.hero.altText, brand: brand.name }} locale={locale}>
         <h1 className="big max-w-[12ch]">{w.title}</h1>
-        <p className="lead mt-4 max-w-[42ch]">{w.plain}</p>
+        {/* Two short paragraphs: one long one would count as the main content, and be late when the font arrives. */}
+        {w.plain.map((x) => (
+          <p key={x} className="lead mt-3 max-w-[42ch]">
+            {x}
+          </p>
+        ))}
         <NotForPro
           instead={
             <div className="mt-8">

@@ -54,9 +54,9 @@ Slow 4G, processor slowed 4 times, 412 wide, median of 3, old and new measured a
 
 | Page | Main content before | after | Weight before | after |
 | --- | --- | --- | --- | --- |
-| `/pro` | 2.1 s | 0.8 s | 771 KB | 925 KB |
-| `/results` | 0.8 s | 0.6 s | 682 KB | 922 KB |
-| `/tools` | 0.8 s | 0.6 s | 771 KB | 926 KB |
+| `/pro` | 2.1 s | 1.0 s | 771 KB | 927 KB |
+| `/results` | 0.8 s | 0.8 s | 682 KB | 925 KB |
+| `/tools` | 0.8 s | 0.9 s | 771 KB | 929 KB |
 
 The extra weight is the 3D library. It loads after the fonts, only near the 3D picture, and not at all on weak devices.
-The stand-in fonts in `poster.css` are a little wider than the real one on purpose. If the headline font changes, measure again.
+The stand-in fonts in `poster.css` are a little wider than the real one on purpose. If the headline font changes, measure again. No paragraph on a first screen may cover more than the headline, or it counts as the main content and is late.

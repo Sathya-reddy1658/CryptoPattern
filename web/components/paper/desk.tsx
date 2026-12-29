@@ -9,8 +9,8 @@ import { pastTrades, toJournal, type PaperState } from "@/lib/paper/session";
 import { href } from "@/lib/ui/i18n";
 import { coinOf, share, showPrice, signed, toneOf, usdt, when } from "./format";
 import { useCoinPrice, useIsCurrent, usePaperHost } from "./host";
+import { Lit } from "./guide";
 import { Icon, Term } from "./parts";
-import { prefs } from "./prefs";
 import { put, type PaperWords } from "./words";
 
 export type DeskTab = "open" | "waiting" | "past" | "record";
@@ -25,17 +25,19 @@ interface Props {
   /** Folded on a wide screen: only the tabs are left. */
   folded: boolean;
   onFold: () => void;
+  /** For someone who has never traded here. */
+  start?: React.ReactNode;
   locale: Locale;
   words: PaperWords;
 }
 const TABS: DeskTab[] = ["open", "waiting", "past", "record"];
 
-/** "Up" in simple mode, "Long 3x" in full mode. */
-function SideTag({ t, words: w }: { t: PaperTrade; words: PaperWords }) {
-  const { mode } = prefs.use();
-  const up = t.side === "long";
-  return <span className="text-sm font-semibold text-muted">{mode === "simple" ? (up ? w.up : w.down) : `${up ? w.long : w.short} ${t.leverage}x`}</span>;
-}
+/** "Long", or "Long 3x" when money is borrowed. */
+const SideTag = ({ t, words: w }: { t: PaperTrade; words: PaperWords }) => (
+  <span className="text-sm font-semibold text-muted">
+    {t.side === "long" ? w.long : w.short} {t.leverage > 1 && `${t.leverage}x`}
+  </span>
+);
 
 /**
  * Open result of every running trade together. With `on`, the balance as it would be if all of them were closed now:
@@ -76,7 +78,6 @@ const Level = ({ price, result, tone = "" }: { price: string; result: number | n
 
 function OpenTrade({ t, state, shown, onShow, words: w }: { t: PaperTrade; state: PaperState; shown: boolean; onShow: (t: PaperTrade) => void; words: PaperWords }) {
   const price = useCoinPrice(t.symbol, true);
-  const { mode } = prefs.use();
   const current = useIsCurrent();
   const { act } = usePaperHost();
   const profit = price === null ? null : ifClosed(t, price);
@@ -103,9 +104,9 @@ function OpenTrade({ t, state, shown, onShow, words: w }: { t: PaperTrade; state
       </div>
       <Cell area="size" name={w.size}>
         <b>{usdt(Number(t.remaining) * entry)}</b>
-        {mode === "full" && t.liquidation && <small>{put(w.wipedAt, { price: showPrice(Number(t.liquidation)) })}</small>}
+        {t.leverage > 1 && t.liquidation && <small>{put(w.wipedAt, { price: showPrice(Number(t.liquidation)) })}</small>}
       </Cell>
-      <Cell area="entry" name={w.entry}>
+      <Cell area="entry" name={w.entryPrice}>
         <b>{showPrice(entry)}</b>
       </Cell>
       <Cell area="now" name={w.now}>
@@ -134,14 +135,15 @@ function OpenTrade({ t, state, shown, onShow, words: w }: { t: PaperTrade; state
         <b className={current ? toneOf(profit ?? 0) : "text-muted"}>{profit === null ? "…" : signed(profit)}</b>
       </div>
       <div className="paper-cell" data-area="acts">
-        <div role="group" aria-label={`${w.closeCol} ${coin}`} className="paper-seg">
+        <div role="group" aria-label={`${w.closeCol} ${coin}`} className="paper-close">
           {[25, 50].map((n) => (
             <button key={n} type="button" disabled={busy} aria-label={put(w.closeSome, { n, coin })} onClick={() => void act(`close:${t.id}`, (c) => c.close(t.id, n, crypto.randomUUID()))} className="num">
+              <span className="paper-close-word">{w.closeCol} </span>
               {n}%
             </button>
           ))}
-          <button type="button" disabled={busy} aria-label={put(w.closeIt, { coin })} onClick={() => void act(`close:${t.id}`, (c) => c.close(t.id, 100, crypto.randomUUID()))}>
-            {state.busy === `close:${t.id}` ? "…" : w.all}
+          <button type="button" disabled={busy} data-close aria-label={put(w.closeIt, { coin })} onClick={() => void act(`close:${t.id}`, (c) => c.close(t.id, 100, crypto.randomUUID()))}>
+            {state.busy === `close:${t.id}` ? "…" : w.closeCol}
           </button>
         </div>
       </div>
@@ -238,7 +240,7 @@ export function Verdict({ t, words: w }: { t: PaperTrade; words: PaperWords }) {
   const end = whyOf(t);
   const moved = Math.abs(move / (Number(t.fills[0].price) * Number(t.fills[0].qty))) * 100;
   // These two already say why.
-  const why = kind === "more" || kind === "wide" || end === null ? "" : put(w.ended[end.why === "against" && t.stop === null ? "againstBare" : end.why], { way: end.rose ? w.rose : w.fell, move: moved < 0.01 ? put(w.under, { n: "0.01" }) : put(w.only, { n: moved.toFixed(2) }) });
+  const why = kind === "more" || kind === "wide" || end === null ? "" : put(w.ended[end.why === "against" && t.stop === null ? "againstBare" : end.why === "flat" && move > 0 && result < 0 ? "flatFor" : end.why], { way: end.rose ? w.rose : w.fell, move: moved < 0.01 ? put(w.under, { n: "0.01" }) : put(w.only, { n: moved.toFixed(2) }) });
   const lesson = kind in w.lesson ? put(w.lesson[kind as keyof typeof w.lesson], { plan: usdt(plan ?? 0) }) : "";
   const costs = Number(fees.toFixed(2)) + Number(gap.toFixed(2));
   return (
@@ -273,7 +275,7 @@ function Past({ t, state, locale, onWatch, words: w }: { t: PaperTrade; state: P
         <summary>
           <b className="w-14">{coinOf(t.symbol)}</b>
           <SideTag t={t} words={w} />
-          <span className="text-muted">{done && last ? put(w.fills[last.kind], { n: last.target ?? "" }) : w.cancelled}</span>
+          <span className="text-muted">{done && last ? put(w.fills[last.kind], { n: t.targets.length > 1 ? (last.target ?? "") : "" }) : w.cancelled}</span>
           <span className="num ml-auto text-sm text-muted">{when(t.closedAt!)}</span>
           <b className={`num min-w-22 text-right ${done ? toneOf(Number(t.realised)) : ""}`}>{done ? signed(t.realised) : "–"}</b>
           <Icon name="down" className="paper-fold size-4" />
@@ -287,7 +289,7 @@ function Past({ t, state, locale, onWatch, words: w }: { t: PaperTrade; state: P
                   {t.fills.map((f) => (
                     <tr key={f.number} className="border-t border-white/10">
                       <td className="py-2 pr-3 font-semibold">
-                        {put(w.fills[f.kind], { n: f.target ?? "" })}
+                        {put(w.fills[f.kind], { n: t.targets.length > 1 ? (f.target ?? "") : "" })}
                         {f.unclear && <span className="block text-sm font-normal text-gold">{w.unclear}</span>}
                       </td>
                       <td className="pr-3">{showPrice(Number(f.price))}</td>
@@ -442,7 +444,7 @@ function Record({ state, account, words: w }: Pick<Props, "state" | "account" | 
 
 /** The names above the columns of the wide table. Cards on a phone carry their own. */
 function Columns({ kind, words: w }: { kind: "open" | "waiting"; words: PaperWords }) {
-  const names = kind === "open" ? [w.coin, w.size, w.entry, w.now, w.stop, w.target1, w.result, w.closeCol] : [w.coin, w.type, w.price, w.now, w.stop, w.target1, w.setAside, ""];
+  const names = kind === "open" ? [w.coin, w.size, w.entryPrice, w.now, w.stop, w.target1, w.result, w.closeHead] : [w.coin, w.type, w.price, w.now, w.stop, w.target1, w.setAside, ""];
   const areas = ["name", "size", "entry", "now", "stop", "target", "result", "acts"];
   return (
     <div aria-hidden className="paper-row paper-columns" data-kind={kind}>
@@ -455,7 +457,6 @@ function Columns({ kind, words: w }: { kind: "open" | "waiting"; words: PaperWor
   );
 }
 
-/** Open trades, waiting orders, history and statistics. Always partly visible below the chart. */
 /**
  * Keeps the keyboard where it was. A button that is off while an order is sent loses the focus, and one that is gone
  * afterwards would throw it back to the top of the page: then the open list takes it.
@@ -482,7 +483,7 @@ function useKeptFocus() {
   });
 }
 
-/** Which tabs have something in them. In simple mode the others are not shown. */
+/** Which tabs have something in them. The others say what will appear there. */
 const filled = (account: PaperAccount): Record<DeskTab, boolean> => ({
   open: account.active.some((t) => t.status === "open"),
   waiting: account.active.some((t) => t.status === "pending"),
@@ -492,24 +493,19 @@ const filled = (account: PaperAccount): Record<DeskTab, boolean> => ({
 /** Nobody has traded here yet. */
 export const isFresh = (account: PaperAccount) => account.active.length === 0 && account.recent.length === 0;
 
-export function Desk({ state, account, tab: asked, onTab, onShow, onWatch, shown, folded, onFold, locale, words: w }: Props & { shown: string | null }) {
+export function Desk({ state, account, tab, onTab, onShow, onWatch, shown, folded, onFold, start, locale, words: w }: Props & { shown: string | null }) {
   const { act } = usePaperHost();
   const [sure, setSure] = useState(false);
   useKeptFocus();
   const open = account.active.filter((t) => t.status === "open");
   const waiting = account.active.filter((t) => t.status === "pending");
   const count = { open: open.length, waiting: waiting.length, past: 0, record: 0 };
-  const { mode } = prefs.use();
-  const has = filled(account);
-  const tabs = mode === "simple" ? TABS.filter((t) => has[t]) : TABS;
-  const tab = tabs.includes(asked) ? asked : (tabs[0] ?? asked);
-  const isEmpty = !has[tab];
-  if (tabs.length === 0) return null;
+  const isEmpty = !filled(account)[tab];
   return (
     <section aria-label={w.desk} id="desk" className="flex min-h-0 flex-1 flex-col">
       <div className="paper-tabs">
         <div role="group" aria-label={w.desk} className="paper-tablist">
-          {tabs.map((t) => (
+          {TABS.map((t) => (
             <button
               key={t}
               type="button"
@@ -520,7 +516,7 @@ export function Desk({ state, account, tab: asked, onTab, onShow, onWatch, shown
               }}
               className="paper-tab"
             >
-              {mode === "simple" && tabs.length === 1 ? w.yours : w.tabs[t]}
+              {w.tabs[t]}
               {count[t] > 0 && <span className="num">{count[t]}</span>}
             </button>
           ))}
@@ -548,30 +544,31 @@ export function Desk({ state, account, tab: asked, onTab, onShow, onWatch, shown
             </button>
           </div>
         )}
-        {isEmpty && <p className="px-4 py-6">{w.empty[tab]}</p>}
+        {isEmpty && <p className="paper-empty">{w.empty[tab]}</p>}
+        {tab === "open" && isFresh(account) && start}
         {tab === "open" && !isEmpty && (
-          <>
+          <Lit step="trade" words={w}>
             <Columns kind="open" words={w} />
             <ul>
               {open.map((t) => (
                 <OpenTrade key={t.id} t={t} state={state} shown={shown === t.id} onShow={onShow} words={w} />
               ))}
             </ul>
-          </>
+          </Lit>
         )}
         {tab === "waiting" && !isEmpty && (
-          <>
+          <Lit step="trade" words={w}>
             <Columns kind="waiting" words={w} />
             <ul>
               {waiting.map((t) => (
                 <Waiting key={t.id} t={t} state={state} shown={shown === t.id} onShow={onShow} words={w} />
               ))}
             </ul>
-          </>
+          </Lit>
         )}
         {tab === "past" && !isEmpty && <History state={state} account={account} locale={locale} onWatch={onWatch} words={w} />}
         {tab === "record" && !isEmpty && <Record state={state} account={account} words={w} />}
-        {tab !== "record" && state.guest && (
+        {tab === "past" && state.guest && !isFresh(account) && (
           <p className="px-4 py-3 text-sm text-muted">
             {w.guest}{" "}
             <Link href={href(locale, "/sign-in")} className="link">

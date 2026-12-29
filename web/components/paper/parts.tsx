@@ -98,22 +98,12 @@ export function Term({ id, words: w, children }: { id: string; words: PaperWords
 
 /* ---------- Account ---------- */
 
-export function Figure({ name, term, words: w, children }: { name: string; term?: string; words: PaperWords; children: ReactNode }) {
-  return (
-    <div className="paper-figure">
-      <dt>{term ? <Term id={term} words={w}>{name}</Term> : name}</dt>
-      <dd className="num">
-        {children} <small>USDT</small>
-      </dd>
-    </div>
-  );
-}
-
 /** The one figure at rest. That it is not real money stands with it, always. */
 export const Purse = ({ balance, live, words: w }: { balance: string | null; live?: React.ReactNode; words: PaperWords }) => (
   <p className="paper-purse">
     <Virtual words={w} />
     <b className="num">{live ?? (balance === null ? "…" : usdt(balance))}</b>
+    <small className="paper-only-wide text-muted">USDT</small>
   </p>
 );
 

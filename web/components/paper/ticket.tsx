@@ -1,214 +1,281 @@
 "use client";
 
+import { useState, type InputHTMLAttributes } from "react";
 import type { PaperOrderType, SignalDirection } from "@/lib/contracts";
+import { SHARES, type Draft } from "@/lib/paper/plan";
 import { MAX_LEVERAGE } from "@/lib/paper/rules";
-import { priceText, SHARES, suggest, type Draft, type Sizing } from "@/lib/paper/plan";
-import { coinOf, share, showPrice, signed, usdt } from "./format";
+import { riskShare, stopTooClose } from "@/lib/paper/simple";
+import { readNumber } from "@/lib/ui/money";
+import { coinOf, money, share, showPrice, usdt, whole } from "./format";
+import { Lit } from "./guide";
+import type { Order } from "./order";
 import { Icon, Term } from "./parts";
-import { Row, type PanelProps } from "./simple";
-import { problemText, put } from "./words";
+import { problemText, put, type PaperWords } from "./words";
+
+export interface PanelProps {
+  order: Order;
+  market: number | null;
+  balance: string;
+  available: string;
+  /** From the saved PRO settings, otherwise 1. */
+  riskPercent: string;
+  busy: boolean;
+  /** The practice account is still on its way. */
+  opening?: boolean;
+  /** From the server or the engine, after a tap. */
+  refusal: string | null;
+  stale: boolean;
+  onPlace: () => void;
+  words: PaperWords;
+}
 
 const SIDES: SignalDirection[] = ["long", "short"];
-const TYPES: PaperOrderType[] = ["market", "limit", "stop"];
-const SIZINGS: Sizing[] = ["risk", "usdt", "percent"];
-const QUICK: Record<Sizing, string[]> = { usdt: ["100", "500", "1000"], percent: ["10", "25", "50", "100"], risk: ["0.5", "1", "2"] };
+const PARTS = ["25", "50", "75", "100"];
+const percent = (n: number) => share(Math.abs(n), Math.abs(n) < 0.1 ? 2 : 1).slice(1);
 
-/** Every control of an order, for people who know what they want. */
-export function Ticket({ order, market, swing, riskPercent, busy, opening, refusal, stale, onPlace, words: w }: PanelProps) {
-  const { draft: d, setDraft, plan } = order;
+/**
+ * The order ticket, in the order and with the words of a real exchange. Under every field stands what it does, in everyday
+ * words. What few people need waits behind "More".
+ */
+export function Ticket({ order, market, balance, available, riskPercent, busy, opening, refusal, stale, onPlace, words: w }: PanelProps) {
+  const { draft: d, setDraft, plan, chosen } = order;
   const edit = (next: Partial<Draft>) => setDraft((old) => ({ ...old, ...next }));
-  const add = (kind: "stop" | "target") => {
-    if (market === null) return;
-    const price = suggest(d, kind, market, swing());
-    edit(kind === "stop" ? { stop: price } : { targets: [...d.targets, price] });
-  };
-  /** Turning the trade round puts stop and targets on the other side, at the same distance. */
-  const turn = (side: SignalDirection) => {
-    if (side === d.side) return;
-    const from = d.type === "market" ? market : Number(d.price);
-    const flip = (price: string) => (from && Number(price) > 0 && 2 * from - Number(price) > 0 ? String(Number((2 * from - Number(price)).toPrecision(8))) : "");
-    edit({ side, stop: d.stop && flip(d.stop), targets: d.targets.map(flip).filter(Boolean), signalId: null });
-  };
-  /** A new kind of order starts at another price. Stop and targets move along, at the same distance. */
-  const retype = (type: PaperOrderType) => {
-    if (type === d.type) return;
-    const price = type === "market" || market === null ? "" : first(type, d.side, market, swing());
-    const from = d.type === "market" ? market : Number(d.price);
-    const to = type === "market" ? market : Number(price);
-    const shift = (text: string) => (from && to && Number(text) > 0 && Number(text) + to - from > 0 ? priceText(Number(text) + to - from) : text);
-    edit({ type, price, stop: shift(d.stop), targets: d.targets.map(shift) });
-  };
-  const problem = plan.problem ?? (stale ? "no-price" : null);
-  const move = 1 / d.leverage - 0.005;
-  // The only thing missing is a stop, so the button sets one instead of standing there grey.
+  const long = d.side === "long";
+  const passed = chosen && d.type === "market" && stopTooClose(d, plan);
+  const problem = !chosen ? null : passed ? "stop-passed" : (plan.problem ?? (stale ? "no-price" : null));
   const needsStop = plan.problem === "risk-needs-stop" && market !== null && !stale;
-  const quick = d.sizing === "risk" && !QUICK.risk.includes(riskPercent) ? [...QUICK.risk, riskPercent].sort((a, b) => Number(a) - Number(b)) : QUICK[d.sizing];
+  const setTarget = (i: number, price: string) => edit({ targets: price === "" ? d.targets.filter((_, n) => n !== i) : d.targets.length > i ? d.targets.map((x, n) => (n === i ? price : x)) : [...d.targets, price] });
+  const makes = (i: number) => ((plan.atTarget[i] ?? 0) * (SHARES[d.targets.length][i] ?? 0)) / 100;
+  const targetLine = (i: number) => {
+    if (!chosen || !plan.atTarget[i]) return w.says.target;
+    const n = whole(Math.abs(makes(i)));
+    if (makes(i) <= 0) return put(w.says.targetLoses, { n });
+    const line = put(long ? w.says.targetLong : w.says.targetShort, { n });
+    return d.targets.length > 1 ? `${line} ${put(w.part, { n: SHARES[d.targets.length][i] })}` : line;
+  };
+
+  /* The amount, or what may be lost. Whichever was written last stays, and the other one follows. */
+  const byRisk = d.sizing === "risk";
+  const amount = d.sizing === "usdt" ? d.amount : Number(plan.margin) > 0 ? money(plan.margin) : d.sizing === "percent" && readNumber(d.amount) > 0 ? money((Number(available) * readNumber(d.amount)) / 100) : "";
+  const risked = byRisk && readNumber(d.amount) > 0 ? money((Number(balance) * readNumber(d.amount)) / 100) : "";
+  const typeRisk = (text: string) => {
+    const n = readNumber(text);
+    edit(text.trim() === "" ? { sizing: "percent", amount: "25" } : { sizing: "risk", amount: n > 0 ? riskShare(n, balance) : "" });
+  };
+  const rate = plan.risk !== null && plan.value > 0 ? plan.risk / plan.value : null;
+  const wished = (Number(balance) * readNumber(d.amount)) / 100;
+  const sum = !byRisk || rate === null ? null : plan.capped ? put(w.capped, { need: money(Math.ceil(wished / rate / d.leverage)), n: whole(plan.risk!) }) : `${put(w.says.sum, { lose: money(wished), rate: percent(rate), value: money(plan.value) })}${d.leverage > 1 ? ` ÷ ${d.leverage}x` : ""}`;
 
   return (
     <form
       className="paper-full"
       onSubmit={(e) => {
         e.preventDefault();
-        if (needsStop) add("stop");
-        else if (!problem && !busy) onPlace();
+        if (needsStop) order.suggest("stop");
+        else if (chosen && !problem && !busy) onPlace();
       }}
     >
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label={`${w.long} / ${w.short}`}>
-        {SIDES.map((s) => (
-          <button key={s} type="button" aria-pressed={d.side === s} data-side={s} onClick={() => turn(s)} className="paper-side" data-slim title={s === "long" ? w.longHint : w.shortHint}>
-            <b>
-              <Icon name={s === "long" ? "up" : "down"} /> {s === "long" ? w.long : w.short}
-            </b>
-          </button>
-        ))}
-        <p className="paper-hint col-span-2 !mt-0">{d.side === "long" ? w.longHint : w.shortHint}.</p>
-      </div>
+      <Lit step="side" words={w}>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label={`${w.buy} / ${w.sell}`}>
+          {SIDES.map((s) => (
+            <button key={s} type="button" aria-pressed={chosen && d.side === s} data-side={s} disabled={market === null} onClick={() => order.choose(s)} className="paper-side">
+              <b>
+                <Icon name={s === "long" ? "up" : "down"} /> {s === "long" ? w.buy : w.sell}
+              </b>
+            </button>
+          ))}
+        </div>
+        <p className="paper-hint">{!chosen ? w.says.side : long ? w.longHint : w.shortHint}</p>
+      </Lit>
 
-      <div className="grid gap-2">
-        <Head term="type" name={w.type} words={w} />
+      <Lit step="type" words={w}>
         <div role="group" aria-label={w.type} className="paper-seg">
-          {TYPES.map((t) => (
-            <button key={t} type="button" aria-pressed={d.type === t} disabled={market === null && t !== "market"} onClick={() => retype(t)}>
+          {(d.type === "stop" ? (["market", "limit", "stop"] as const) : (["market", "limit"] as const)).map((t: PaperOrderType) => (
+            <button key={t} type="button" aria-pressed={d.type === t} onClick={() => order.retype(t)}>
               {w.types[t]}
             </button>
           ))}
         </div>
-        {d.type === "market" ? <p className="paper-hint !mt-0">{w.typeHint.market}</p> : <Box label={w.price} value={d.price} onChange={(price) => edit({ price })} unit="USDT" hint={w.typeHint[d.type]} />}
-      </div>
+        {d.type !== "market" && chosen && <Price name={w.price} value={d.price} onType={(price) => edit({ price })} />}
+        <p className="paper-hint">{w.typeHint[d.type]}</p>
+      </Lit>
 
-      <div className="grid gap-2">
-        <Head term="risk" name={w.amount} words={w}>
-          <span className="text-sm text-muted">{w.sizingHint[d.sizing]}</span>
-        </Head>
-        <div className="grid grid-cols-[1fr_auto]">
-          <input id="paper-amount" aria-label={w.amount} inputMode="decimal" autoComplete="off" value={d.amount} onChange={(e) => edit({ amount: e.target.value })} className="paper-input num" />
-          <select aria-label={w.sizing} value={d.sizing} onChange={(e) => edit({ sizing: e.target.value as Sizing, amount: e.target.value === "risk" ? riskPercent : QUICK[e.target.value as Sizing][1] })} className="paper-select">
-            {SIZINGS.map((s) => (
-              <option key={s} value={s}>
-                {w.sizings[s]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div role="group" aria-label={w.amount} className="paper-seg">
-          {quick.map((n) => (
-            <button key={n} type="button" aria-pressed={d.amount === n} onClick={() => edit({ amount: n })} className="num">
-              {n}
-              {d.sizing !== "usdt" && "%"}
+      <Lit step="amount" words={w}>
+        <label className="paper-box">
+          <b>{w.amount}</b>
+          <Typed value={amount} onType={(text) => edit({ sizing: "usdt", amount: text })} aria-label={w.amount} />
+          <small>USDT</small>
+        </label>
+        <div role="group" aria-label={w.parts} className="paper-seg">
+          {PARTS.map((n) => (
+            <button key={n} type="button" aria-pressed={d.sizing === "percent" && d.amount === n} onClick={() => edit({ sizing: "percent", amount: n })} className="num">
+              {n}%
             </button>
           ))}
         </div>
-      </div>
+        <p className="paper-hint">{d.leverage > 1 ? put(w.says.amountBorrowed, { n: d.leverage, value: money(plan.value) }) : w.says.amount}</p>
+        <label className="paper-aid">
+          <span>{w.canLose}</span>
+          <Typed value={risked} onType={typeRisk} placeholder={put(w.example, { n: whole((Number(balance) * Number(riskPercent)) / 100) })} aria-label={`${w.canLose}, USDT`} />
+          <small>USDT</small>
+        </label>
+        <p className="paper-hint num">
+          {sum ?? (byRisk ? w.problems["risk-needs-stop"] : w.says.risk)}
+          {byRisk && readNumber(d.amount) > 5 && ` ${w.loseMuch}`}
+        </p>
+      </Lit>
 
-      <div>
-        <Head term="leverage" name={w.leverage} words={w}>
-          <b className="num">{d.leverage}x</b>
-        </Head>
-        <input type="range" aria-label={w.leverage} aria-valuetext={`${d.leverage}x`} min={1} max={MAX_LEVERAGE} value={d.leverage} onChange={(e) => edit({ leverage: Number(e.target.value) })} className="slider w-full" />
-        <p className="paper-hint !mt-0">{d.leverage === 1 && d.side === "long" ? w.leverageOne : put(w.leverageHint, { n: d.leverage, move: share(move, 1).slice(1) })}</p>
-      </div>
+      <Lit step="stop" words={w}>
+        <Price term="stop" name={w.stop} words={w} value={d.stop} off={!chosen} onType={(stop) => edit({ stop })} onAdd={() => order.suggest("stop")} add={w.addStop} />
+        <p className="paper-hint">{!chosen || rate === null ? w.says.stop : put(long ? w.says.stopLong : w.says.stopShort, { n: whole(plan.risk!) })}</p>
+      </Lit>
 
-      <div className="grid gap-2">
-        {d.stop === "" ? (
-          <button type="button" onClick={() => add("stop")} disabled={market === null} className="paper-add" data-tone="down">
-            <Icon name="plus" className="size-4" /> {w.addStop}
-          </button>
-        ) : (
-          <Box label={w.stop} value={d.stop} onChange={(stop) => edit({ stop })} unit="USDT" tone="down" onRemove={() => edit({ stop: "" })} remove={put(w.remove, { what: w.stop })} />
-        )}
-        {d.targets.map((t, i) => (
-          <Box
-            key={i}
-            label={put(w.target, { n: i + 1 })}
-            note={put(w.part, { n: SHARES[d.targets.length][i] })}
-            value={t}
-            onChange={(price) => edit({ targets: d.targets.map((x, n) => (n === i ? price : x)) })}
-            unit="USDT"
-            tone="up"
-            onRemove={() => edit({ targets: d.targets.filter((_, n) => n !== i) })}
-            remove={put(w.remove, { what: put(w.target, { n: i + 1 }) })}
-          />
-        ))}
-        {d.targets.length < 3 && (
-          <button type="button" onClick={() => add("target")} disabled={market === null} className="paper-add" data-tone="up">
-            <Icon name="plus" className="size-4" /> {w.addTarget}
-          </button>
-        )}
-        {d.stop !== "" && d.targets.length > 1 && (
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem] leading-snug">
-            <input type="checkbox" checked={d.trail} onChange={(e) => edit({ trail: e.target.checked })} className="size-5 shrink-0 accent-[var(--gold)]" />
-            {w.trail}
-          </label>
-        )}
-        {(d.stop !== "" || d.targets.length > 0) && <p className="paper-hint !mt-0">{w.dragHint}</p>}
-      </div>
+      <Lit step="target" words={w}>
+        <Price term="target" name={d.targets.length > 1 ? put(w.target, { n: 1 }) : w.target1} words={w} value={d.targets[0] ?? ""} off={!chosen} onType={(price) => setTarget(0, price)} onAdd={() => order.suggest("target")} add={w.addTarget} />
+        <p className="paper-hint">{targetLine(0)}</p>
+      </Lit>
 
-      <dl className="paper-sum num">
-        <Row name={w.size} value={`${usdt(plan.value)} USDT`} />
-        <Row name={w.setAside} term="margin" value={`${usdt(plan.margin)} USDT`} words={w} />
-        <Row name={w.liquidation} term="liquidation" value={plan.liquidation === null ? w.none : showPrice(plan.liquidation)} words={w} />
-        <Row name={w.fee} value={`${usdt(plan.entryFee)} USDT`} />
-      </dl>
-      {plan.risk === null && plan.value > 0 && <p className="paper-info">{put(w.noStop, { n: usdt(plan.margin) })}</p>}
-      {plan.capped && <p className="paper-info">{w.capped}</p>}
-
-      <div className="paper-place">
-        <dl className="paper-result num">
-          <div>
-            <dt>{w.risk}</dt>
-            <dd className="text-down-soft">{plan.risk === null ? "–" : signed(-plan.risk)}</dd>
+      <details className="paper-more paper-step" data-step="more">
+        <summary>
+          <b>{w.moreOrder}</b>
+          <span className="num">{d.leverage > 1 && `${w.leverage} ${d.leverage}x`}</span>
+          <Icon name="down" className="paper-fold size-4" />
+        </summary>
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <Term id="leverage" words={w}>
+              <b>{w.leverage}</b>
+            </Term>
+            <b className="num">{d.leverage}x</b>
           </div>
+          <input type="range" aria-label={w.leverage} aria-valuetext={`${d.leverage}x`} min={1} max={MAX_LEVERAGE} value={d.leverage} onChange={(e) => edit({ leverage: Number(e.target.value) })} className="slider w-full" />
+          <p className="paper-hint">{d.leverage === 1 ? w.leverageOne : put(w.leverageHint, { n: d.leverage, move: percent(1 / d.leverage - 0.005) })}</p>
+        </div>
+        {d.type !== "stop" && (
           <div>
-            <dt>{w.reward}</dt>
-            <dd className={plan.reward !== null && plan.reward <= 0 ? "text-down-soft" : "text-up"}>{plan.reward === null ? "–" : signed(plan.reward)}</dd>
+            <button type="button" className="paper-link" onClick={() => order.retype("stop")}>
+              {w.useStopOrder}
+            </button>
+            <p className="paper-hint">{w.typeHint.stop}</p>
           </div>
+        )}
+        {chosen && d.targets.length > 0 && (
           <div>
-            <dt>{w.ratioShort}</dt>
-            <dd>{plan.ratio !== null && plan.ratio > 0 ? `${plan.ratio.toFixed(1)}x` : "–"}</dd>
+            {d.targets.slice(1).map((t, i) => (
+              <div key={i}>
+                <Price name={put(w.target, { n: i + 2 })} words={w} value={t} onType={(price) => setTarget(i + 1, price)} />
+                <p className="paper-hint">{targetLine(i + 1)}</p>
+              </div>
+            ))}
+            {d.targets.length < 3 && (
+              <button type="button" onClick={() => order.suggest("target")} disabled={market === null} className="paper-link">
+                {w.anotherTarget}
+              </button>
+            )}
+            {d.stop !== "" && d.targets.length > 1 && (
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 leading-snug">
+                <input type="checkbox" checked={d.trail} onChange={(e) => edit({ trail: e.target.checked })} className="size-5 shrink-0 accent-[var(--gold)]" />
+                {w.trail}
+              </label>
+            )}
           </div>
-        </dl>
-        <p role="status" className="empty:hidden pb-2 font-semibold text-gold">
+        )}
+        {chosen && plan.value > 0 && (
+          <dl className="paper-sum num">
+            <div>
+              <dt>
+                <Term id="liquidation" words={w}>{w.liquidation}</Term>
+              </dt>
+              <dd>{plan.liquidation === null ? w.none : showPrice(plan.liquidation)}</dd>
+            </div>
+            <div>
+              <dt>{w.fee}</dt>
+              <dd>{usdt(plan.entryFee)} USDT</dd>
+            </div>
+          </dl>
+        )}
+      </details>
+
+      <Lit step="place" className="paper-place" words={w}>
+        <p role="status" className="empty:hidden font-semibold text-gold">
           {refusal ? problemText(w, refusal) : problem ? problemText(w, problem) : ""}
         </p>
-        <button type="submit" disabled={needsStop ? false : !!problem || busy} data-side={needsStop ? undefined : d.side} data-last className="paper-go">
-          {opening ? w.opening : busy ? w.sending : needsStop ? w.addStop : put(w.place[d.type], { side: d.side === "long" ? w.long : w.short, coin: coinOf(d.symbol) })}
+        {chosen && !problem && <Outcome plan={plan} words={w} />}
+        <button type="submit" data-place disabled={needsStop ? false : !chosen || !!problem || busy} className="paper-go">
+          {!chosen ? w.chooseFirst : opening ? w.opening : busy ? w.sending : needsStop ? w.addStop : put(w.place, { side: long ? w.buy : w.sell, coin: coinOf(d.symbol) })}
         </button>
-      </div>
+      </Lit>
     </form>
   );
 }
 
-const Head = ({ term, name, words: w, children }: { term: string; name: string; words: PanelProps["words"]; children?: React.ReactNode }) => (
-  <div className="flex items-center justify-between gap-3">
-    <Term id={term} words={w}>
-      <b className="whitespace-nowrap">{name}</b>
-    </Term>
-    {children}
-  </div>
-);
-
-/** A limit starts a little better than now, a stop order a little beyond. */
-function first(type: PaperOrderType, side: SignalDirection, market: number, swing: number) {
-  const away = Math.min(Math.max(swing, market * 0.003), market * 0.05) * ((type === "limit") === (side === "long") ? -1 : 1);
-  return priceText(market + away);
+/** Both ends of the trade in one sentence, before it is placed. */
+function Outcome({ plan, words: w }: { plan: Order["plan"]; words: PaperWords }) {
+  const figure = (text: string, n: number, tone: string) => {
+    const [before, after] = text.split("{n}");
+    return (
+      <>
+        {before}
+        <b className={`num ${tone}`}>{usdt(Math.abs(n))}</b>
+        {after}
+      </>
+    );
+  };
+  return (
+    <p className="paper-outcome">
+      {plan.reward === null ? w.outcome.open : figure(plan.reward > 0 ? w.outcome.right : w.outcome.rightLoses, plan.reward, plan.reward > 0 ? "text-up" : "text-down-soft")}{" "}
+      {plan.risk === null ? figure(w.outcome.bare, Number(plan.margin), "text-down-soft") : figure(w.outcome.wrong, plan.risk, "text-down-soft")} {w.outcome.fees}
+    </p>
+  );
 }
 
-function Box({ label, note, value, onChange, unit, tone, onRemove, remove, hint }: { label: string; note?: string; hint?: string; value: string; onChange: (v: string) => void; unit: string; tone?: "up" | "down"; onRemove?: () => void; remove?: string }) {
+/** The same number, however it is written. Two texts that are no number count as the same. */
+const same = (a: string, b: string) => Object.is(readNumber(a), readNumber(b)) || Math.abs(readNumber(a) - readNumber(b)) < 0.006;
+
+/** What someone types stays as they write it, until the number is changed somewhere else: on the chart, or by another field. */
+function Typed({ value, onType, ...rest }: { value: string; onType: (text: string) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "onBlur">) {
+  const [own, setOwn] = useState<string | null>(null);
   return (
-    <div className="paper-box" data-tone={tone} title={hint}>
-      <label className="grid min-w-0 flex-1">
-        <span className="flex justify-between gap-2 text-sm font-bold">
-          {label} {note && <span className="font-semibold text-muted">{note}</span>}
-        </span>
-        <span className="flex items-baseline gap-2">
-          <input inputMode="decimal" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} className="num min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none" />
-          <span className="text-sm text-muted">{unit}</span>
-        </span>
-      </label>
-      {onRemove && (
-        <button type="button" aria-label={remove} title={remove} onClick={onRemove} className="paper-tool">
+    <input
+      {...rest}
+      inputMode="decimal"
+      autoComplete="off"
+      value={own !== null && same(own, value) ? own : value}
+      onChange={(e) => {
+        setOwn(e.target.value);
+        onType(e.target.value);
+      }}
+      onBlur={() => setOwn(null)}
+      className="num"
+    />
+  );
+}
+
+/** 47,420.81, with every decimal that was given. */
+const grouped = (text: string) => (readNumber(text) > 0 ? readNumber(text).toLocaleString("en-US", { maximumFractionDigits: 8 }) : text);
+
+/** A price with its name. Empty, it offers a sensible first place. Filled, it can be taken away. */
+function Price({ name, term, value, off = false, onType, onAdd, add, words: w }: { name: string; term?: string; value: string; off?: boolean; onType: (text: string) => void; onAdd?: () => void; add?: string; words?: PaperWords }) {
+  return (
+    <div className="paper-box" data-off={off || undefined}>
+      {term && w ? (
+        <Term id={term} words={w}>
+          <b>{name}</b>
+        </Term>
+      ) : (
+        <b>{name}</b>
+      )}
+      <Typed value={grouped(value)} onType={onType} disabled={off} aria-label={name} />
+      {value === "" && onAdd ? (
+        <button type="button" disabled={off} onClick={onAdd} aria-label={add} className="paper-link">
+          {!off && add}
+        </button>
+      ) : w ? (
+        <button type="button" aria-label={put(w.remove, { what: name })} title={put(w.remove, { what: name })} onClick={() => onType("")} className="paper-tool">
           <Icon name="close" className="size-4" />
         </button>
+      ) : (
+        <small>USDT</small>
       )}
     </div>
   );

@@ -18,7 +18,6 @@ export interface Handle extends ChartLine {
   onMove?: (price: number) => void;
   /** After the finger is lifted. */
   onDrop?: (price: number) => void;
-  onRemove?: () => void;
 }
 export interface ChartControls {
   zoom(factor: number): void;
@@ -73,7 +72,7 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chips = useRef(new Map<string, HTMLElement>());
-  const pullBox = useRef<HTMLDivElement>(null);
+
   const scene = useRef<Scene>({
     candles: [],
     lines: [],
@@ -95,8 +94,6 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const grab = useRef<{ id: string; price: number; offset: number } | null>(null);
   const pan = useRef<{ x: number; gap: number; moved: boolean } | null>(null);
-  /** The left side of the shape in someone's hand. */
-  const pulling = useRef<{ x: number; width: number; set: (factor: number, way?: 1 | -1) => void } | null>(null);
   const again = useRef(() => {});
   const pinch = useRef<{ distance: number; span: number } | null>(null);
   const list = useRef(handles);
@@ -108,19 +105,14 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
     const f = drawChart(canvas.current, scene.current);
     frame.current = f;
     if (!f) return;
-    // The candles make room for the shape softly. While the size is pulled they follow the finger at once.
+    // The candles make room for the shape softly.
     const s = scene.current;
     const missing = f.wants - s.room;
     if (Math.abs(missing) > 0.5) {
-      s.room += pulling.current || matchMedia("(prefers-reduced-motion: reduce)").matches ? missing : Math.sign(missing) * Math.max(0.5, Math.abs(missing) * 0.24);
+      s.room += matchMedia("(prefers-reduced-motion: reduce)").matches ? missing : Math.sign(missing) * Math.max(0.5, Math.abs(missing) * 0.24);
       again.current();
     }
     const b = f.block;
-    if (pullBox.current && b) {
-      const ends = [b.entry, b.floor ?? b.entry, b.top ?? b.entry].map((y) => Math.max(0, Math.min(f.plot.height, y)));
-      const [top, bottom] = [Math.min(...ends), Math.max(...ends)];
-      Object.assign(pullBox.current.style, { transform: `translate(${b.left}px, ${top}px) translateX(-50%)`, height: `${bottom - top}px`, visibility: "visible" });
-    }
     // The names are real sliders. Each stands inside its own area, along the edge it moves. Where it does not fit, all of it
     // stands outside, so a name never crosses the side of the shape.
     const shown = [...scene.current.lines].sort((a, b) => b.price - a.price);
@@ -271,15 +263,7 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const p = at(e);
-    if ((e.target as Element).closest("[data-pull]") && shape?.pull && frame.current?.block) {
-      pulling.current = { x: p.x, width: frame.current.block.width, set: shape.pull() };
-      scene.current.range = frame.current.range;
-      scene.current.cross = null;
-      box.current!.setPointerCapture(e.pointerId);
-      return;
-    }
     const chip = (e.target as Element).closest<HTMLElement>("[data-line]");
-    if ((e.target as Element).closest("[data-remove]")) return;
     pointers.current.set(e.pointerId, p);
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
@@ -302,10 +286,6 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
     const p = at(e);
     const f = frame.current;
     if (!f) return;
-    if (pulling.current) {
-      const { x, width, set } = pulling.current;
-      return set(Math.max(0.05, (width + x - p.x) / width));
-    }
     if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, p);
     if (pinch.current && pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
@@ -338,12 +318,6 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
   const up = (e: PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(e.pointerId);
     pinch.current = null;
-    if (pulling.current) {
-      pulling.current = null;
-      scene.current.range = scale ?? null;
-      redraw();
-      return;
-    }
     if (grab.current) drop();
     // A tap shows the numbers of one candle, another tap hides them.
     else if (pan.current && !pan.current.moved && e.pointerType !== "mouse" && e.type === "pointerup") {
@@ -400,28 +374,6 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
       onKeyDown={keys}
     >
       <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
-      {shape?.pull && (
-        <div
-          ref={pullBox}
-          data-pull
-          role="slider"
-          tabIndex={0}
-          aria-label={words.block.pull}
-          aria-orientation="horizontal"
-          aria-valuenow={Math.round(shape.qty * shape.entry)}
-          aria-valuetext={shape.size}
-          title={words.block.pull}
-          className="paper-pull"
-          onKeyDown={(e) => {
-            const way = ({ ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 } as Record<string, 1 | -1>)[e.key];
-            if (!way) return;
-            e.preventDefault();
-            shape.pull!()(way > 0 ? 1.1 : 0.9, way);
-          }}
-        >
-          <i aria-hidden />
-        </div>
-      )}
       {handles.map((h) => (
         <div
           key={h.id}
@@ -450,11 +402,6 @@ export function ChartView({ symbol, coin, interval, studies, handles, marks, sha
             {h.text}
             {h.detail && <b className="num">{h.detail}</b>}
           </span>
-          {h.onRemove && (
-            <button type="button" data-remove aria-label={words.remove.replace("{what}", h.label)} onClick={h.onRemove}>
-              ×
-            </button>
-          )}
         </div>
       ))}
       {empty && (

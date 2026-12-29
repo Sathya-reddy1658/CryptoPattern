@@ -3,7 +3,6 @@ import type { Candle } from "@/lib/contracts";
 import { applyCandle, closeTrade, placeTrade, slipped } from "@/lib/paper/engine";
 import { orderOf, planOf, type Draft } from "@/lib/paper/plan";
 import { filmOf, filmRange, FILM_STEPS, gainArea, lossArea, shapeOfPlan, shapeOfResult, shapeOfTrade, tradeAfter, widthOf } from "@/lib/paper/shape";
-import { resized, simplify } from "@/lib/paper/simple";
 
 const T0 = Date.UTC(2026, 0, 5, 10);
 const money = { balance: "10000", available: "10000" };
@@ -55,7 +54,7 @@ describe("the shape of a trade is its money", () => {
 
   it("gets wider, not larger, when the stop comes closer at the same risk", () => {
     const shapes = ["96", "98", "99"].map((stop) => {
-      const d = simplify(draft({ stop }), 2, 100, money);
+      const d = draft({ stop });
       return shapeOfPlan(d, planOf(d, 100, money))!;
     });
     expect(shapes[1].qty).toBeGreaterThan(shapes[0].qty);
@@ -87,28 +86,6 @@ describe("the shape of a trade is its money", () => {
     const t = place(draft({ stop: "98", targets: ["104"] }));
     const s = shapeOfTrade(t, (key, price) => (key === "stop" ? 97 : key === "t0" ? 106 : Number(price)))!;
     expect([s.floor, s.steps[0].to]).toEqual([97, 106]);
-  });
-});
-
-describe("pulling the size", () => {
-  const usdt = (share: string) => Number(share) * 100;
-  it("goes in whole USDT, and in fives from 50", () => {
-    expect(usdt(resized(draft(), 1.23, "10000"))).toBeCloseTo(125);
-    expect(usdt(resized(draft({ amount: "0.3" }), 1.11, "10000"))).toBeCloseTo(33);
-  });
-  it("always changes something with a key, and comes to an end", () => {
-    for (let amount = 1; amount < 300; amount++) {
-      const d = draft({ amount: String(amount / 100) });
-      expect(usdt(resized(d, 1.1, "10000", 1))).toBeGreaterThan(amount);
-      if (amount > 1) expect(usdt(resized(d, 0.9, "10000", -1))).toBeLessThan(amount);
-    }
-    expect(resized(draft(), 500, "10000")).toBe("10");
-    expect(usdt(resized(draft(), 0.0001, "10000"))).toBeCloseTo(1);
-  });
-  it("leaves an unreadable amount alone and keeps a share of the money within 100", () => {
-    expect(resized(draft({ amount: "" }), 2, "10000")).toBe("");
-    expect(resized(draft({ sizing: "percent", amount: "80" }), 2, "10000")).toBe("100");
-    expect(resized(draft({ sizing: "usdt", amount: "500" }), 1.5, "10000")).toBe("750");
   });
 });
 

@@ -3,8 +3,8 @@ import type { Candle, PaperTrade } from "@/lib/contracts";
 import { binanceFirstPrices } from "@/lib/live-prices/feeds";
 import { accountOf } from "@/lib/paper/account";
 import { applyCandle, closeTrade, editTrade, placeTrade } from "@/lib/paper/engine";
-import { orderOf, planOf, type Draft } from "@/lib/paper/plan";
-import { aimPrice, AIMS, atTargets, costsOf, exitFor, ifClosed, ifStopped, ifTargets, leverageFor, nextRisk, plannedLoss, RISKS, riskShare, ROOM, simplify, stopFor, stopTooClose, usualMove, verdictOf, whyOf, type Room } from "@/lib/paper/simple";
+import { orderOf, planOf, reshaped, suggest, type Draft } from "@/lib/paper/plan";
+import { aimPrice, atTargets, costsOf, exitFor, ifClosed, ifStopped, ifTargets, plannedLoss, riskShare, stopTooClose, targetFor, usualMove, verdictOf, whyOf } from "@/lib/paper/simple";
 
 const T0 = Date.UTC(2026, 0, 5, 10);
 const money = { balance: "10000", available: "10000" };
@@ -14,6 +14,12 @@ const touch = (price: number, from: number, at = T0 + 60_000): Candle => ({ open
 /** Real coins, from large to tiny prices, with how far each may move. */
 const COINS: [number, number][] = [[48_262.01, 210], [3_301.5, 22], [142.37, 1.4], [0.6123, 0.006], [0.071234, 0.0011]];
 
+/** What the ticket fills in when buy or sell is chosen. */
+const filled = (d: Draft, market: number, swing: number, aim = 2): Draft => {
+  const next = { ...d, stop: suggest({ ...d, stop: "" }, "stop", market, swing) };
+  return { ...next, targets: [targetFor(next, market, aim)!] };
+};
+
 /** Places what the panel shows and lets the engine decide the end. */
 function live(d: Draft, market: number, cash = money) {
   const plan = planOf(d, market, cash);
@@ -21,28 +27,29 @@ function live(d: Draft, market: number, cash = money) {
   return { plan, trade };
 }
 
-describe("simple order: the sentence equals what the engine does", () => {
+describe("the ticket says what the engine does", () => {
   for (const [market, swing] of COINS)
     for (const side of ["long", "short"] as const)
-      for (const room of Object.keys(ROOM) as Room[])
-        it(`${side} at ${market}, ${room} stop`, () => {
-          for (const amount of RISKS)
-            for (const aim of AIMS) {
-              const base = draft({ side, amount });
-              const d = simplify({ ...base, stop: stopFor(base, market, swing, room) }, aim, market, money);
+      for (const leverage of [1, 3, 10])
+        it(`${side} at ${market}, ${leverage}x`, () => {
+          for (const [sizing, amount] of [["risk", "0.2"], ["percent", "25"], ["percent", "100"], ["usdt", "1000"]] as const)
+            for (const aim of [1, 2, 3]) {
+              const d = filled(draft({ side, sizing, amount, leverage }), market, swing, aim);
               const { plan, trade } = live(d, market);
               expect(plan.problem).toBeNull();
-              const wanted = Number(amount) * 100;
+              if (sizing === "usdt") expect(plan.value).toBeCloseTo(1000 * leverage);
+              if (sizing === "percent" && amount === "25") expect(Number(plan.margin)).toBe(2500);
 
               const lost = applyCandle(trade, touch(Number(d.stop), market), "1s");
               expect(lost.fills.at(-1)!.kind).toBe("stop");
-              // The panel shows cents. The engine rounds every fee and price against the person, so a cent of difference is allowed.
-              expect(Math.abs(-Number(lost.realised) - plan.risk!)).toBeLessThan(0.011);
-              if (!plan.capped) expect(Math.abs(plan.risk! - wanted)).toBeLessThan(0.02 * Number(amount) + 0.12);
+              // The ticket shows cents. The engine rounds every fee and price against the person, so a cent of difference is allowed.
+              const room = 0.011;
+              expect(Math.abs(-Number(lost.realised) - plan.risk!)).toBeLessThan(room);
+              if (sizing === "risk" && !plan.capped) expect(Math.abs(plan.risk! - 20)).toBeLessThan(0.05);
 
               const won = applyCandle(trade, touch(Number(d.targets[0]), market), "1s");
               expect(won.status).toBe("closed");
-              expect(Math.abs(Number(won.realised) - plan.reward!)).toBeLessThan(0.011);
+              expect(Math.abs(Number(won.realised) - plan.reward!)).toBeLessThan(room);
               // "Twice the risk" is really twice, after fees, apart from rounding the price.
               expect(Math.abs(plan.ratio! - aim)).toBeLessThan(0.02);
             }
@@ -53,50 +60,63 @@ describe("simple order: the sentence equals what the engine does", () => {
     expect(usualMove([])).toBe(0);
     expect(usualMove(bars.slice(0, 1))).toBe(0);
     expect(usualMove(bars)).toBeCloseTo(3);
-    // Without candles the stop stands at the smallest distance, whichever room was asked for.
-    expect(stopFor(draft(), 100, 0, "wide")).toBe(stopFor(draft(), 100, 0, "near"));
-    expect(Number(stopFor(draft(), 100, usualMove(bars), "normal"))).toBeCloseTo(97);
+    // Without candles the stop stands at the smallest distance.
+    expect(Number(suggest(draft({ leverage: 1 }), "stop", 100, 0))).toBeCloseTo(99.6);
+    expect(Number(suggest(draft({ leverage: 1 }), "stop", 100, usualMove(bars)))).toBeCloseTo(97);
   });
 
   it("shows a worked example: 1% of 10,000 with a stop 1% below 100", () => {
-    const d = simplify(draft({ stop: "99" }), 2, 100, money);
+    const d = draft({ stop: "99", leverage: 2, targets: [targetFor(draft({ stop: "99" }), 100)!] });
     const plan = planOf(d, 100, money);
     // Entry 100.02, stop fills at 98.9802: 1.0396% of price, plus 0.05% and 0.0495% in fees = 1.1385% of the position.
     expect(plan.value).toBeCloseTo(100 / 0.011385, -1);
     expect(plan.risk!).toBeCloseTo(100, 1);
     expect(plan.reward!).toBeCloseTo(200, 0);
-    expect(d.leverage).toBe(2);
   });
 
-  it("leaves room for other trades and never lets liquidation come before the stop", () => {
-    expect(leverageFor(8_000, 10_000, 0.01)).toBe(2);
-    expect(leverageFor(500, 10_000, 0.01)).toBe(1);
-    expect(leverageFor(1_000_000, 10_000, 0.01)).toBe(20);
-    expect(leverageFor(1_000_000, 10_000, 0.09)).toBe(10);
-    for (const width of [0.004, 0.02, 0.1, 0.3, 0.6])
-      for (const side of ["long", "short"] as const) {
-        const d = simplify(draft({ side, amount: "50", stop: String(100 * (1 + (side === "long" ? -width : width))) }), 1, 100, money);
-        expect(planOf(d, 100, money).problem, `${side} ${width}`).toBeNull();
-      }
+  it("suggests a stop before liquidation at every leverage", () => {
+    for (let leverage = 1; leverage <= 20; leverage++)
+      for (const side of ["long", "short"] as const) expect(planOf(filled(draft({ side, leverage, amount: "0.5" }), 100, 9), 100, money).problem, `${side} ${leverage}x`).toBeNull();
   });
 
   it("says the true, smaller loss when the money does not allow the whole size", () => {
     const poor = { balance: "10000", available: "200" };
-    const d = simplify(draft({ amount: "2", stop: "99.6" }), 2, 100, poor);
+    const d = draft({ amount: "2", stop: "99.6" });
     const { plan, trade } = live(d, 100, poor);
     expect(plan.capped).toBe(true);
     expect(plan.risk!).toBeLessThan(200);
     expect(-Number(applyCandle(trade, touch(99.6, 100), "1s").realised)).toBeCloseTo(plan.risk!, 1);
   });
 
-  it("keeps a target the person has moved, and does nothing without a stop or a price", () => {
-    expect(simplify(draft({ stop: "99", targets: ["103"] }), null, 100, money).targets).toEqual(["103"]);
-    expect(simplify(draft(), 2, 100, money)).toEqual(draft());
-    expect(simplify(draft({ stop: "99" }), 2, null, money)).toEqual(draft({ stop: "99" }));
+  it("suggests no target without a stop or a price", () => {
+    expect(targetFor(draft(), 100)).toBeNull();
+    expect(targetFor(draft({ stop: "99" }), null)).toBeNull();
+    expect(targetFor(draft({ stop: "101" }), 100)).toBeNull();
+  });
+
+  it("turns the trade round and changes its kind at the same distances", () => {
+    const long = draft({ stop: "98", targets: ["104"] });
+    expect(reshaped(long, { side: "short" }, 100, 1)).toMatchObject({ side: "short", type: "market", price: "", stop: "102", targets: ["96"] });
+    // A limit waits a little below the price, a stop order a little above it.
+    const limit = reshaped(long, { type: "limit" }, 100, 1);
+    expect(limit).toMatchObject({ type: "limit", price: "99", stop: "97", targets: ["103"] });
+    expect(reshaped(long, { type: "stop" }, 100, 1)).toMatchObject({ price: "101", stop: "99", targets: ["105"] });
+    expect(reshaped(limit, { type: "market" }, 100, 1)).toMatchObject({ price: "", stop: "98", targets: ["104"] });
+    // Selling waits above the price.
+    expect(reshaped(limit, { side: "short" }, 100, 1)).toMatchObject({ price: "101", stop: "103", targets: ["97"] });
+    expect(reshaped(long, { side: "long" }, 100, 1)).toBe(long);
+  });
+
+  it("knows the loss and gain of a limit order that fills at its own price", () => {
+    const d = filled(draft({ type: "limit", price: "99", leverage: 1, sizing: "percent", amount: "25" }), 100, 1);
+    const plan = planOf(d, 100, money);
+    expect(plan.entry).toBe(99);
+    expect(plan.problem).toBeNull();
+    expect(Math.abs(plan.ratio! - 2)).toBeLessThan(0.02);
   });
 
   it("turns an amount in USDT into the same loss", () => {
-    const d = simplify(draft({ amount: riskShare(75, "9876.54"), stop: "99" }), 2, 100, { balance: "9876.54", available: "9876.54" });
+    const d = draft({ amount: riskShare(75, "9876.54"), stop: "99" });
     expect(planOf(d, 100, { balance: "9876.54", available: "9876.54" }).risk!).toBeCloseTo(75, 1);
   });
 
@@ -250,7 +270,7 @@ describe("running and finished trades in one sentence", () => {
   for (const [market, swing] of COINS)
     for (const side of ["long", "short"] as const) {
       const base = draft({ side });
-      const d = simplify({ ...base, stop: stopFor(base, market, swing, "normal") }, 2, market, money);
+      const d = filled(base, market, swing);
       const later = Number((market * (side === "long" ? 1.0007 : 0.9993)).toPrecision(8));
       const moved = Math.abs(later - market);
 
@@ -287,14 +307,4 @@ describe("running and finished trades in one sentence", () => {
         expect(c.move - c.fees - c.gap).toBeCloseTo(Number(hit.realised), 6);
       });
     }
-
-  it("less and more risk go in steps and stop at the ends", () => {
-    expect(nextRisk("1", 1)).toBe("1.5");
-    expect(nextRisk("1", -1)).toBe("0.5");
-    expect(nextRisk("1.2", -1)).toBe("1");
-    expect(nextRisk("1.2", 1)).toBe("1.5");
-    expect(nextRisk("10", 1)).toBe("10");
-    expect(nextRisk("0.25", -1)).toBe("0.25");
-    expect(nextRisk("", 1)).toBe("0.25");
-  });
 });

@@ -54,7 +54,8 @@ export async function getRound(): Promise<GameRoundResponse> {
 }
 
 export async function postAnswer(body: GameAnswerRequest): Promise<GameAnswerResponse> {
-  if (live) return call("/api/game/answer", body);
+  // The homepage's first chart is built into the page, so the backend does not know it.
+  if (live && !body.roundId.startsWith("mock-")) return call("/api/game/answer", body);
   const round = (await loadRounds()).find((r) => r.id === body.roundId);
   if (!round) throw new Error("Unknown round");
   return answerFor(round, body.guess);

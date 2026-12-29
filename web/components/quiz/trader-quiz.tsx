@@ -20,7 +20,7 @@ const copy = {
     download: "Download card",
     again: "Take it again",
     card: "Your card for Instagram stories",
-    failed: "The card could not be shared. Try the download button.",
+    failed: "The card could not be shared. Try the download link.",
     alt: (n: string) => `Share card that says ${n}, with the crypto risk warning at the bottom.`,
   },
   hinglish: {
@@ -134,32 +134,35 @@ function Result({
   const t = copy[locale];
   const info = traderTypes[type];
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [canShare, setCanShare] = useState(false);
+  const [card, setCard] = useState<{ file: File; url: string; canShare: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // Make the image before anyone taps: share sheets only open straight after a tap,
+  // and encoding a big picture can take a slow phone a while.
   useEffect(() => {
-    if (canvas.current) void drawShareCard(canvas.current, info, locale);
-    const probe = new File([], "card.png", { type: "image/png" });
-    queueMicrotask(() => setCanShare(Boolean(navigator.canShare?.({ files: [probe] }))));
-  }, [info, locale]);
+    const el = canvas.current;
+    if (!el) return;
+    let gone = false;
+    let url = "";
+    void drawShareCard(el, info, locale).then(() => {
+      if (gone) return;
+      el.toBlob((blob) => {
+        if (gone) return;
+        if (!blob) return setFailed(true);
+        const file = new File([blob], `trader-type-${type}.png`, { type: "image/png" });
+        url = URL.createObjectURL(file);
+        setCard({ file, url, canShare: Boolean(navigator.canShare?.({ files: [file] })) });
+      }, "image/png");
+    });
+    return () => {
+      gone = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [info, locale, type]);
 
-  const toBlob = () => new Promise<Blob | null>((done) => (canvas.current ? canvas.current.toBlob(done, "image/png") : done(null)));
-
-  const download = async () => {
-    const blob = await toBlob();
-    if (!blob) return setFailed(true);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `trader-type-${type}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  };
-  const share = async () => {
-    const blob = await toBlob();
-    if (!blob) return setFailed(true);
+  const share = async (file: File) => {
     try {
-      await navigator.share({ files: [new File([blob], "trader-type.png", { type: "image/png" })] });
+      await navigator.share({ files: [file] });
     } catch (e) {
       // Closing the share sheet is not a failure.
       if ((e as Error).name !== "AbortError") setFailed(true);
@@ -189,15 +192,17 @@ function Result({
       <div>
         <h3>{t.card}</h3>
         <canvas ref={canvas} width={CARD_W} height={CARD_H} role="img" aria-label={t.alt(info.name[locale])} className="mt-3 w-full max-w-72 rounded-md border-2 border-rule" />
-        <div className="mt-4 flex max-w-72 flex-col gap-3">
-          {canShare && (
-            <button type="button" className="btn btn-solid" onClick={() => void share()}>
+        <div className="mt-4 flex min-h-32 max-w-72 flex-col gap-3">
+          {card?.canShare && (
+            <button type="button" className="btn btn-solid" onClick={() => void share(card.file)}>
               <Icon name="share" /> {t.share}
             </button>
           )}
-          <button type="button" className="btn btn-line" onClick={() => void download()}>
-            {t.download}
-          </button>
+          {card && (
+            <a className="btn btn-line" href={card.url} download={card.file.name}>
+              {t.download}
+            </a>
+          )}
           {failed && <p role="alert">{t.failed}</p>}
         </div>
       </div>

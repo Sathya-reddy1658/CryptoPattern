@@ -99,6 +99,13 @@ function TraceBoard({ shape, t }: { shape: PatternShape; t: (typeof copy)["en"] 
     const fit = el && fitCanvas(el);
     if (!el || !fit) return null;
     fit.ctx.scale(fit.w / VIEW_W, fit.w / VIEW_W);
+    // Powder stays on the candles, with a little spill at the edge.
+    fit.ctx.beginPath();
+    shape.core.forEach((c, i) => {
+      const { top, height } = bodyBox(c, l);
+      fit.ctx.rect(l.x(i) - l.body / 2 - 5, top - 5, l.body + 10, height + 10);
+    });
+    fit.ctx.clip();
     const css = getComputedStyle(el);
     pen.current = { ctx: fit.ctx, box: el.getBoundingClientRect(), up: css.getPropertyValue("--p-up").trim(), down: css.getPropertyValue("--p-down").trim() };
     return pen.current;
@@ -106,6 +113,7 @@ function TraceBoard({ shape, t }: { shape: PatternShape; t: (typeof copy)["en"] 
   useEffect(() => {
     setup();
     // Only once: a second setup would wipe the visitor's drawing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const clear = () => {

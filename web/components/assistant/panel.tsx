@@ -52,7 +52,7 @@ function savedChat(): Turn[] {
 
 const heavy = (a: AssistantAnswer | undefined) => a?.topic === "heavy" || a?.topic === "loss" || a?.topic === "debt";
 
-export function Panel({ locale, open, status, onStatus, focus, onClose }: { locale: Locale; open: boolean; status: AssistantStatusResponse; onStatus: (s: AssistantStatusResponse) => void; focus: string; onClose: () => void }) {
+export function Panel({ locale, open, status, onStatus, focus, test, onClose }: { locale: Locale; test: boolean; open: boolean; status: AssistantStatusResponse; onStatus: (s: AssistantStatusResponse) => void; focus: string; onClose: () => void }) {
   const t = copy[locale];
   const path = usePathname();
   const { signedIn, tag } = accountStore.use();
@@ -204,6 +204,9 @@ export function Panel({ locale, open, status, onStatus, focus, onClose }: { loca
           {t.button.close}
         </button>
       </header>
+      {test && (
+        <p className="bg-gold px-4 py-2 text-base font-bold text-black">{locale === "en" ? "Test answers. No AI is answering here." : "Test answer hain. Yahan koi AI jawaab nahi de raha."}</p>
+      )}
 
       {consent.needed ? (
         <div className="flex-1 overflow-y-auto p-5">
@@ -349,6 +352,7 @@ function Answer({ a, t, locale, signedIn, onClose }: { a: AssistantAnswer; t: ty
   return (
     <div className="mt-3">
       {a.mode === "search" && a.reason === "off" && <p className="mb-1 font-semibold text-gold">{t.resting.title}</p>}
+      {a.text.startsWith("Test answer") && <p className="tag-example mb-2 w-fit">{locale === "en" ? "Test answer" : "Test jawaab"}</p>}
       <p className="whitespace-pre-line break-words">{a.text}</p>
       {a.cutOff && <p className="mt-2 text-gold">{t.errors.partial}</p>}
       {calls.length > 0 && (

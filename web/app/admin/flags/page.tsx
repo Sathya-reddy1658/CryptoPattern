@@ -1,17 +1,19 @@
+import { hasFreshCode } from "@/server/admin/fresh-code";
 import { adminPage } from "@/server/admin/page";
 import { listFlags } from "@/server/flags";
 import { getSetting } from "@/server/settings";
-import { AdminHeader, Field, Submit, Time } from "../ui";
+import { AdminHeader, Field, FreshCode, Submit, Time } from "../ui";
 
 /** Depends on who is asking, so it is built on every visit. */
 export const instant = false;
 
 export default async function FlagsPage() {
-  await adminPage("/admin/flags");
+  const fresh = await hasFreshCode(await adminPage("/admin/flags"));
   const [flags, free] = await Promise.all([listFlags(), getSetting("free_active_signals")]);
   return (
     <>
       <AdminHeader title="Settings" />
+      {!fresh && <FreshCode page="/admin/flags" />}
       <main className="space-y-8">
         {flags.map((flag) => (
           <form key={flag.key} method="post" action="/api/admin/flags" className="max-w-xl space-y-3">

@@ -7,6 +7,7 @@ const LINKS = [
   ["/admin/pro", "PRO"],
   ["/admin/waitlist", "Waiting list"],
   ["/admin/flags", "Settings"],
+  ["/admin/security", "Security"],
   ["/admin/audit", "Audit log"],
 ] as const;
 
@@ -82,5 +83,16 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
         <tbody>{children}</tbody>
       </table>
     </div>
+  );
+}
+
+/** Shown when the last code is more than an hour old, before the person fills in a form that would be refused. */
+export function FreshCode({ page }: { page: string }) {
+  return (
+    <form method="post" action="/api/admin/auth/mfa" className="mb-8 max-w-xl space-y-3 rounded border border-neutral-500 p-4">
+      <input type="hidden" name="next" value={page} />
+      <Field label="Enter a new code before you change anything here" hint="Your last code is more than an hour old." name="code" required autoComplete="one-time-code" />
+      <Submit>Continue</Submit>
+    </form>
   );
 }

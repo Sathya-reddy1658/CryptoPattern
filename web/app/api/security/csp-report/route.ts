@@ -14,6 +14,6 @@ export const POST = route({ name: "csp-report", max: 30, windowSeconds: 60 }, as
     throw new HttpError(400, "BAD_REQUEST", "The body is not valid JSON.");
   }
   const found = readReport(value, env().SITE_URL);
-  if (found) await record("script-blocked", { address: clientIp(req), detail: { ...found } });
+  if (found) await record({ kind: "script-blocked", address: clientIp(req), detail: { ...found } });
   return sealed(new Response(null, { status: 204 }));
 });

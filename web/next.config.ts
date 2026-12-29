@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // A second folder lets a test build run beside the one people are looking at.
   distDir: process.env.NEXT_DIST || ".next",
   // The stylesheet is small. Sending it inside the page saves slow phones a whole round trip.
-  experimental: { inlineCss: true },
+  experimental: { inlineCss: process.env.INLINE_CSS !== "off" },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

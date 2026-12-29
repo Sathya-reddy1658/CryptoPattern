@@ -1,7 +1,10 @@
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import type { ApiError, ApiErrorCode } from "@/lib/contracts";
+import { waitUntil } from "@vercel/functions";
+import { env } from "./env";
 import { hitRateLimit } from "./rate-limit";
+import { record, type SecurityNote } from "./security/log";
 
 export class HttpError extends Error {
   constructor(
@@ -9,6 +12,8 @@ export class HttpError extends Error {
     readonly code: ApiErrorCode,
     message: string,
     readonly headers: Record<string, string> = {},
+    /** For the security log, saved when this becomes an answer. */
+    readonly note?: SecurityNote,
   ) {
     super(message);
   }
@@ -31,7 +36,11 @@ export function json<T>(body: T, init: { status?: number; headers?: HeadersInit 
 export function toHttpError(error: unknown): HttpError {
   // Next.js throws its own signals through handlers while building; those must reach it.
   unstable_rethrow(error);
-  if (error instanceof HttpError) return error;
+  if (error instanceof HttpError) {
+    // Saved after answering, so a refusal takes no longer.
+    if (error.note) waitUntil(record(error.note));
+    return error;
+  }
   // Details go to the server log only.
   console.error(error);
   return new HttpError(500, "SERVER_ERROR", "Something went wrong. Please try again.");
@@ -43,26 +52,32 @@ function errorResponse(error: unknown): Response {
 }
 
 /** Vercel sets this header itself, so a visitor cannot fake it. Elsewhere there is no address we can trust. */
-export function clientIp(req: Request): string {
+export function clientIp(req: { headers: Headers }): string {
   // Read before anything else: touching the request tells Next.js never to run a route at build time and save the answer.
   const address = req.headers.get("x-vercel-forwarded-for");
   return (process.env.VERCEL && address) || "local";
 }
 
+/** Our own address, and on a Vercel preview the address Vercel gave it. Never taken from what the visitor sent. */
+function ownOrigins(): string[] {
+  const { VERCEL_ENV, VERCEL_URL, VERCEL_BRANCH_URL } = process.env;
+  const preview = VERCEL_ENV === "preview" ? [VERCEL_URL, VERCEL_BRANCH_URL].filter(Boolean).map((host) => `https://${host}`) : [];
+  return [env().SITE_URL, ...preview];
+}
+
+const fromElsewhere = (req: Request, message: string) =>
+  new HttpError(403, "FORBIDDEN", message, {}, { kind: "cross-site", address: clientIp(req), detail: { page: new URL(req.url).pathname.slice(0, 100) } });
+
 /**
  * Stops other websites from sending requests with a visitor's cookies.
- * Browsers always send Origin on a cross-site POST; tools without cookies may leave it out.
+ * Browsers always send Origin on a cross-site POST; tools without cookies may leave it out, except where `required`.
  */
-export function checkOrigin(req: Request) {
+export function checkOrigin(req: Request, { required = false } = {}) {
   const origin = req.headers.get("origin");
   if (origin === null) {
-    if (req.headers.get("sec-fetch-site") === "cross-site")
-      throw new HttpError(403, "FORBIDDEN", "Request came from another site.");
-    return;
-  }
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? new URL(req.url).host;
-  if (!URL.canParse(origin) || new URL(origin).host !== host)
-    throw new HttpError(403, "FORBIDDEN", "Request came from another site.");
+    if (required) throw fromElsewhere(req, "Send this form from the admin panel.");
+    if (req.headers.get("sec-fetch-site") === "cross-site") throw fromElsewhere(req, "Request came from another site.");
+  } else if (!ownOrigins().includes(origin)) throw fromElsewhere(req, "Request came from another site.");
 }
 
 const MAX_BODY_BYTES = 32 * 1024;
@@ -119,11 +134,17 @@ export interface Limit {
 }
 
 export async function enforceLimit(limit: Limit, caller: string) {
-  const { allowed, retryAfterSeconds } = await hitRateLimit(limit, caller);
-  if (!allowed)
-    throw new HttpError(429, "RATE_LIMITED", "Too many requests. Please wait and try again.", {
-      "retry-after": String(retryAfterSeconds),
-    });
+  const { allowed, justPassed, retryAfterSeconds } = await hitRateLimit(limit, caller);
+  if (allowed) return;
+  const who = caller.startsWith("ip:") ? { address: caller.slice(3) } : { account: caller };
+  throw new HttpError(
+    429,
+    "RATE_LIMITED",
+    "Too many requests. Please wait and try again.",
+    { "retry-after": String(retryAfterSeconds) },
+    // Once per person and period: the log is for noticing, not for counting every try.
+    justPassed ? { kind: limit.name === "send-code" ? "codes-too-often" : "limit-hit", ...who, detail: { limit: limit.name } } : undefined,
+  );
 }
 
 /**

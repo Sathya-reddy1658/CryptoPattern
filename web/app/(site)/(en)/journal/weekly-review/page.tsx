@@ -1,7 +1,7 @@
+import { privateMetadata } from "@/lib/seo";
 import { WeeklyView } from "@/components/views/weekly";
-import { metaFor } from "@/lib/ui/page-meta";
 
-export const metadata = metaFor("weekly-review", "en");
+export const metadata = privateMetadata("en", "journal/weekly-review");
 
 export default function Page() {
   return <WeeklyView locale="en" />;

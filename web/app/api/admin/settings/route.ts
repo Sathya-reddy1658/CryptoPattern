@@ -10,4 +10,4 @@ const form = z.object({
 export const POST = adminForm(form, async ({ free_active_signals }, admin) => {
   await setSetting(admin.id, "free_active_signals", free_active_signals);
   return seeOther("/admin/flags");
-});
+}, { freshCodeFor: "/admin/flags" });

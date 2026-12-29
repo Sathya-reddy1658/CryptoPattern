@@ -53,7 +53,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         <PhoneNav items={items.phone} more={items.more} locale={locale} words={{ signIn: nav.signIn, quick: en ? "Quick links" : "Seedhe links", more: nav.more, close: nav.close }} />
       </Suspense>
       <Suspense fallback={null}>
-        <Assistant locale={locale} words={{ label: assistantCopy[locale].button.label, open: assistantCopy[locale].button.aria }} />
+        <Assistant locale={locale} test={process.env.ASSISTANT_FAKE === "1"} words={{ label: assistantCopy[locale].button.label, open: assistantCopy[locale].button.aria }} />
       </Suspense>
       <footer className="relative z-10 bg-[linear-gradient(rgb(5_6_10/0.82),var(--night)_85%)] max-lg:pb-20">
         <div className="shell grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">

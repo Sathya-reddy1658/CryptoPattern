@@ -1,5 +1,6 @@
 import { createHmac, randomInt } from "node:crypto";
 import { createOTP } from "@better-auth/utils/otp";
+import { waitUntil } from "@vercel/functions";
 import { constantTimeEqual, generateRandomString, symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { brand } from "@/config/brand";
@@ -8,6 +9,7 @@ import { adminMfa, adminSessions } from "@/db/schema";
 import { audit } from "../audit";
 import { env } from "../env";
 import { HttpError } from "../http";
+import { record } from "../security/log";
 import type { CurrentUser } from "../session";
 
 /*
@@ -18,7 +20,7 @@ import type { CurrentUser } from "../session";
 const STEP_SECONDS = 30;
 const MAX_FAILURES = 5;
 const LOCK_MINUTES = 15;
-const VERIFIED_HOURS = 12;
+export const VERIFIED_HOURS = 12;
 const RECOVERY_CODES = 10;
 
 const hashRecovery = (code: string) =>
@@ -64,7 +66,7 @@ async function matchingStep(secret: string, code: string, lastUsedStep: number):
 }
 
 /** Checks a code and marks this session as verified. During setup it also returns the recovery codes, once. */
-export async function verifyMfa(user: CurrentUser, input: string): Promise<{ recoveryCodes: string[] | null }> {
+export async function verifyMfa(user: CurrentUser, input: string, address?: string): Promise<{ recoveryCodes: string[] | null }> {
   const code = input.trim();
   const outcome = await getDb().transaction(async (tx) => {
     // The row lock makes parallel guesses queue up, so the failure count cannot be dodged.
@@ -88,7 +90,7 @@ export async function verifyMfa(user: CurrentUser, input: string): Promise<{ rec
         })
         .where(eq(adminMfa.userId, user.id));
       await audit(tx, user.id, lock ? "mfa.locked" : "mfa.failed");
-      return "wrong" as const;
+      return lock ? ("just-locked" as const) : ("wrong" as const);
     }
 
     const recoveryCodes = mfa.enabledAt ? null : Array.from({ length: RECOVERY_CODES }, newRecoveryCode);
@@ -102,19 +104,26 @@ export async function verifyMfa(user: CurrentUser, input: string): Promise<{ rec
         lockedUntil: null,
       })
       .where(eq(adminMfa.userId, user.id));
+    const [before] = await tx.select({ id: adminSessions.sessionId }).from(adminSessions).where(eq(adminSessions.sessionId, user.sessionId));
     const expiresAt = new Date(Date.now() + VERIFIED_HOURS * 3_600_000);
     await tx
       .insert(adminSessions)
       .values({ sessionId: user.sessionId, expiresAt })
       .onConflictDoUpdate({ target: adminSessions.sessionId, set: { expiresAt } });
     await audit(tx, user.id, recoveryCodes ? "mfa.setup" : usedRecovery ? "mfa.recovery_code_used" : "mfa.verified");
-    return { recoveryCodes };
+    return { recoveryCodes, signedIn: !before, how: recoveryCodes ? "setup" : usedRecovery ? "recovery code" : "app code" };
   });
+  const who = { account: `user:${user.id}`, address };
 
   // Thrown outside the transaction, so the failure count above is saved.
   if (outcome === "no-setup") throw new HttpError(409, "BAD_REQUEST", "Open the setup page first.");
   if (outcome === "locked")
     throw new HttpError(429, "RATE_LIMITED", `Too many wrong codes. Wait ${LOCK_MINUTES} minutes and try again.`);
-  if (outcome === "wrong") throw new HttpError(401, "INVALID_CODE", "That code is not right. Use the newest code in your app.");
-  return outcome;
+  if (outcome === "wrong" || outcome === "just-locked")
+    throw new HttpError(401, "INVALID_CODE", "That code is not right. Use the newest code in your app.", {}, {
+      kind: outcome === "wrong" ? "second-step-failed" : "second-step-locked",
+      ...who,
+    });
+  if (outcome.signedIn) waitUntil(record({ kind: "admin-sign-in", ...who, detail: { how: outcome.how } }));
+  return { recoveryCodes: outcome.recoveryCodes };
 }

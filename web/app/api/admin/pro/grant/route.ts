@@ -12,4 +12,4 @@ const form = z.object({
 export const POST = adminForm(form, async ({ email, days }, admin) => {
   await grantPro(admin.id, email, days);
   return seeOther("/admin/pro");
-});
+}, { freshCodeFor: "/admin/pro" });

@@ -23,6 +23,7 @@ import type {
   PaperTrade,
 } from "@/lib/contracts";
 import { dec } from "@/lib/paper/decimal";
+import { setFlag } from "@/server/flags";
 import { clearCandleBlocks } from "@/server/paper/candles";
 import { FakeMarket } from "./market";
 import { captureEmails, createTestDatabase, get, post, signIn, SITE } from "./setup";
@@ -388,5 +389,50 @@ describe("the rest of the account", () => {
     expect(saved.status, await saved.clone().text()).toBe(200);
     expect((await read()).inJournal).toEqual([id]);
     expect((await read(bob)).inJournal).toEqual([]);
+  });
+});
+
+describe("the emergency switch", () => {
+  afterEach(() => setFlag("test", "paper_saves", true));
+
+  it("stops every write, and a stop passed in the meantime fills once, at the right price, when it is on again", async () => {
+    const [id, twin] = [randomUUID(), randomUUID()];
+    await ok(open({ stop: "95" }, { id }));
+    await ok(open({ stop: "95" }, { id: twin, cookie: bob }));
+    const all = async () => [await getDb().select().from(paperTrades).orderBy(paperTrades.id), await getDb().select().from(paperFills).orderBy(paperFills.tradeId, paperFills.number), await getDb().select().from(paperAccounts).orderBy(paperAccounts.userId)];
+    await setFlag("test", "paper_saves", false);
+    const before = await all();
+    move(94.99, 5 * MINUTE);
+    move(100, 10 * MINUTE);
+    later(HOUR);
+
+    const off = await read();
+    expect(off).toMatchObject({ upToDate: false, account: { active: [{ id, status: "open" }] } });
+    expect((await historyRoute(get("/api/paper/history", ann))).status).toBe(200);
+    const writes = [
+      open(), edit(id, { stop: "96" }), close(id), cancel(id),
+      closeAllRoute(send("POST", { actionId: randomUUID() }, ann)),
+      resetRoute(send("POST", { confirm: true }, ann)),
+      importRoute(send("POST", { trades: [] }, ann)),
+    ];
+    for (const r of await Promise.all(writes)) {
+      expect(r.status).toBe(503);
+      expect((await r.json()).error.code).toBe("SWITCHED_OFF");
+    }
+    expect(await all()).toEqual(before);
+
+    await setFlag("test", "paper_saves", true);
+    const on = await Promise.all([read(), read(), read()]);
+    const again = await read();
+    expect(on.some((r) => r.upToDate)).toBe(true);
+    const mine = find(again, id);
+    expect(mine).toMatchObject({ status: "closed" });
+    expect(kinds(mine)).toEqual(["entry", "stop"]);
+
+    // The same trade, looked at while the switch was never off, gives the same fill.
+    const theirs = find(await read(bob), twin);
+    expect(mine.fills.map(({ price, at }) => ({ price, at }))).toEqual(theirs.fills.map(({ price, at }) => ({ price, at })));
+    expect(Number(mine.fills[1].price)).toBeLessThanOrEqual(95);
+    expect(Number(mine.fills[1].price)).toBeGreaterThan(94);
   });
 });

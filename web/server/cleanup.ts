@@ -1,6 +1,6 @@
 import { lt, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { adminSessions, assistantUsage, deletionTokens, rateLimits, sessions, signalEmails, verifications } from "@/db/schema";
+import { adminSessions, assistantUsage, deletionTokens, rateLimits, securityEvents, sessions, signalEmails, verifications } from "@/db/schema";
 import { indiaDate } from "./streak";
 
 /** Daily job: removes data that is no longer needed. */
@@ -15,6 +15,8 @@ export async function cleanUp() {
     db.delete(assistantUsage).where(lt(assistantUsage.day, indiaDate(new Date()))),
     db.delete(rateLimits).where(lt(rateLimits.expiresAt, now)),
     db.delete(signalEmails).where(lt(signalEmails.claimedAt, sql`now() - interval '30 days'`)),
+    // CERT-In asks for 180 days and the privacy rules for a year.
+    db.delete(securityEvents).where(lt(securityEvents.at, sql`now() - interval '365 days'`)),
   ]);
   return { removed: removed.reduce((sum, r) => sum + (r.rowCount ?? 0), 0) };
 }

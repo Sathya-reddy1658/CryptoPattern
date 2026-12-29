@@ -16,7 +16,7 @@ import { Terminal } from "@/components/home/terminal";
 import { TickerBar } from "@/components/home/ticker";
 import { Wall } from "@/components/home/wall";
 import { MemberCard } from "@/components/pro/member-card";
-import { climbWords } from "@/components/views/academy";
+import { climbWords } from "@/components/academy/words";
 import { brand } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
 import { homeData, toJsonLd } from "@/lib/seo";

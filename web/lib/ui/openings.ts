@@ -6,6 +6,7 @@ import { getShape } from "./cases";
 import { walkThrough } from "./walk";
 import { glyphOf, type Glyph } from "./glyph";
 import { lessons } from "./course";
+import { wordScene } from "./word-scenes";
 
 /** The picture that opens a lesson, when it is not simply the strongest kind. */
 const CHOSEN: Record<string, number> = {
@@ -52,3 +53,40 @@ export const patternScene = (slug: string): Scene | null => {
   const s = getShape(slug);
   return s && { kind: "chart", chart: { candles: s.candles, alt: "" } };
 };
+
+/** Pictures for the guides: a lesson picture, a word picture, or a pattern. A guide that is not listed gets an example chart. */
+const GUIDE_ART: Record<string, ["lesson", string, number] | ["word", string] | ["pattern", string]> = {
+  "altcoin-checklist": ["word", "market-cap"],
+  "beginner-mistakes": ["word", "drawdown"],
+  "candlestick-cheat-sheet": ["pattern", "morning-star"],
+  "chart-pattern-cheat-sheet": ["pattern", "head-and-shoulders"],
+  "choosing-a-crypto-exchange": ["lesson", "exchanges-wallets-and-keys", 0],
+  "crypto-tax-india": ["word", "tds-on-crypto"],
+  "day-trading-vs-swing-trading": ["word", "timeframe"],
+  "how-to-read-a-signal": ["word", "risk-reward-ratio"],
+  "how-we-test-patterns": ["word", "backtesting"],
+  "managing-an-open-trade": ["word", "trailing-stop"],
+  "start-crypto-trading-india": ["word", "candlestick"],
+  "trade-with-a-day-job": ["word", "take-profit"],
+  "trading-costs": ["lesson", "orders-and-costs", 2],
+  "trading-journal": ["word", "win-rate"],
+  "when-not-to-trade": ["word", "sideways-market"],
+  "check-a-crypto-app": ["word", "fake-breakout"],
+  "fake-signal-groups": ["word", "liquidity-sweep"],
+  "what-to-do-if-cheated": ["word", "liquidation"],
+};
+export function guideScene(slug: string, locale: Locale): Scene {
+  const art = GUIDE_ART[slug];
+  const own = !art ? null : art[0] === "lesson" ? lessonScenes(art[1], locale)[art[2]] : art[0] === "word" ? wordScene(art[1], locale) : patternScene(art[1]);
+  return own ?? chart([100, 96, 108, 102, 116, 109, 124], 5, slug.length);
+}
+
+/** The small drawing of any Academy page, found by its address. */
+export function glyphFor(link: string, locale: Locale): Glyph {
+  const parts = link.replace(/^\/hinglish/, "").split("/").filter(Boolean);
+  const slug = parts[parts.length - 1] ?? "";
+  if (parts[1] === "patterns") return glyphOf(patternScene(slug), 1);
+  if (parts[1] === "glossary") return glyphOf(wordScene(slug, locale), slug.length);
+  if (parts[1] === "guides") return glyphOf(guideScene(slug, locale), slug.length);
+  return lessonGlyph(slug, locale);
+}

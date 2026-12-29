@@ -16,6 +16,17 @@ interface PinSpot extends Pin {
   /** When it appears, in the same count as the boxes. */
   at: number;
 }
+export interface Place {
+  side: number;
+  lift: number;
+  /** Share of the height, and on a wide screen of the width, that the picture may use. */
+  room: number;
+  width?: number;
+  /** Turned by hand, in radians. */
+  turn?: { x: number; y: number };
+  /** The camera keeps its place instead of travelling along the chart. */
+  steady?: boolean;
+}
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const rupee = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
@@ -33,7 +44,7 @@ export class Opening {
   private readonly tones: { top: Vec3; mid: Vec3; low: Vec3 };
   private eased = -1;
 
-  constructor(scene: Scene, sky: Sky, small: boolean) {
+  constructor(scene: Scene, sky: Sky, small: boolean, private readonly upright = false) {
     this.room = rgb(sky.room);
     this.tones = { top: rgb(sky.top), mid: rgb(sky.mid), low: rgb(sky.low) };
     if (scene.kind === "build") this.oneCandle(scene);
@@ -50,8 +61,8 @@ export class Opening {
   private floor() {
     const ink = mix3(this.room, [0, 0, 0], 0.82);
     const y = -this.tall / 2 - 0.9;
-    for (let i = -9; i <= 9; i++) this.boxes.add([i * 2.4, y, -6], [0.035, 0.035, 44], ink);
-    for (let i = 0; i < 12; i++) this.boxes.add([0, y, 8 - i * 2.6], [46, 0.035, 0.035], ink);
+    for (let i = -9; i <= 9; i++) this.boxes.add([i * 2.4, y, -6], [0.035, 0.035, 44], ink, -0.72);
+    for (let i = 0; i < 12; i++) this.boxes.add([0, y, 8 - i * 2.6], [46, 0.035, 0.035], ink, -0.72);
   }
 
   /** One real candle: price leaves the open, falls, climbs back and closes. */
@@ -96,12 +107,12 @@ export class Opening {
     );
   }
 
-  private candles(list: Ohlc[], extra: { levels?: { price: number; label: string; tone: Ink; from?: number }[]; zones?: { low: number; high: number; from: number; to?: number; tone: Ink }[]; marks?: { at: number; text: string; below?: boolean }[] }) {
+  private candles(list: Ohlc[], extra: { levels?: { price: number; label: string; tone: Ink; from?: number }[]; zones?: { low: number; high: number; from: number; to?: number; tone: Ink }[]; marks?: { at: number; text: string; below?: boolean }[]; lines?: { from: [number, number]; to: [number, number]; tone?: Ink }[] }) {
     const step = 0.66;
-    const prices = [...list.flatMap((c) => [c.high, c.low]), ...(extra.levels ?? []).map((l) => l.price)];
+    const prices = [...list.flatMap((c) => [c.high, c.low]), ...(extra.lines ?? []).flatMap((l) => [l.from[1], l.to[1]]), ...(extra.levels ?? []).map((l) => l.price)];
     const [low, high] = [Math.min(...prices), Math.max(...prices)];
     this.wide = list.length * step;
-    this.tall = Math.max(6, this.wide * 0.42);
+    this.tall = Math.max(6, this.wide * (this.upright ? 0.85 : 0.5));
     this.follow = true;
     this.length = list.length + 2;
     const y = (p: number) => ((p - low) / (high - low || 1) - 0.5) * this.tall;
@@ -111,6 +122,13 @@ export class Opening {
       this.boxes.add([x(i), (y(c.open) + y(c.close)) / 2, 0], [0.46, Math.max(0.09, Math.abs(y(c.close) - y(c.open))), 0.6], ink, 0.18, i);
       this.boxes.add([x(i), (y(c.high) + y(c.low)) / 2, 0], [0.07, Math.max(0.05, y(c.high) - y(c.low)), 0.07], ink, 0.2, i);
     });
+    // Trend lines are strings of small lights.
+    for (const l of extra.lines ?? []) {
+      const [a, b] = [l.from, l.to];
+      const beads = Math.max(2, Math.round((b[0] - a[0]) * 2.2));
+      const ink = l.tone === "room" ? this.room : INK[l.tone ?? "gold"];
+      for (let i = 0; i <= beads; i++) this.boxes.add([x(mix(a[0], b[0], i / beads)), y(mix(a[1], b[1], i / beads)), 0.45], [0.2, 0.09, 0.09], ink, 0.8, mix(a[0], b[0], i / beads));
+    }
     const band = (from: number, to: number, mid: number, thick: number, ink: Vec3) => this.boxes.add([(x(from) + x(to)) / 2, mid, 0], [Math.max(step, x(to) - x(from)), thick, 1.5], ink, 0.15, from);
     for (const z of extra.zones ?? []) band(z.from, z.to ?? list.length, y(z.low), 0.05, INK[z.tone] === INK.room ? this.room : INK[z.tone]);
     for (const z of extra.zones ?? []) band(z.from, z.to ?? list.length, y(z.high), 0.05, INK[z.tone]);
@@ -125,7 +143,8 @@ export class Opening {
   /** Sizes as towers. */
   private bars(rows: { label: string; value: number; show: string; tone: Ink }[]) {
     const top = Math.max(...rows.map((r) => Math.abs(r.value))) || 1;
-    const gap = rows.length > 4 ? 2.5 : 3.3;
+    const many = rows.length > 12;
+    const gap = many ? 0.36 : rows.length > 4 ? 2.5 : 3.3;
     this.wide = Math.max(10, rows.length * gap + 1);
     this.tall = 6.4;
     this.length = rows.length * 3;
@@ -134,9 +153,10 @@ export class Opening {
       const x = (i - (rows.length - 1) / 2) * gap;
       const ink = r.tone === "room" ? this.room : INK[r.tone];
       // Every tower is a stack, so the build can be watched.
-      const parts = Math.max(1, Math.round(h / 0.8));
-      for (let k = 0; k < parts; k++) this.boxes.add([x, -this.tall / 2 + (h / parts) * (k + 0.5), 0], [1.9, (h / parts) * 0.94, 1.9], ink, 0.12, i * 3 + (k / parts) * 2.4);
-      this.pins.push({ text: r.label, strong: r.show, tone: r.tone, at: i * 3 + 1, pos: () => [x, -this.tall / 2 + h + 0.95, 0] });
+      const parts = many ? 1 : Math.max(1, Math.round(h / 0.8));
+      const foot = many ? 0.27 : 1.9;
+      for (let k = 0; k < parts; k++) this.boxes.add([x, -this.tall / 2 + (h / parts) * (k + 0.5), 0], [foot, (h / parts) * 0.94, many ? 1.1 : foot], ink, 0.12, i * 3 + (k / parts) * 2.4);
+      if (r.label || r.show) this.pins.push({ text: r.label, strong: r.show, tone: r.tone, at: i * 3 + 1, pos: () => [x, -this.tall / 2 + h + 0.95, 0] });
     });
   }
 
@@ -170,7 +190,7 @@ export class Opening {
       this.boxes.add(at, [0.13, 0.13, 0.13], INK.dim, -0.4);
       if (bad) this.boxes.add([at[0], at[1], 0.22], [0.19, 0.19, 0.5], INK.down, 0.5, n);
     });
-    this.pins.push({ text: s.words.result.replace("{move}", `${(stop.move * 100).toFixed(1).replace(/\.0$/, "")}%`).replace("{days}", stop.days.toLocaleString("en-IN")).replace("{total}", s.total.toLocaleString("en-IN")), strong: `${stop.leverage}x`, tone: "down", at: 0, pos: () => [0, this.tall / 2 + 0.7, 0] });
+    this.pins.push({ text: s.words.result.replace("{move}", `${(stop.move * 100).toFixed(1).replace(/\.0$/, "")}%`).replace("{days}", stop.days.toLocaleString("en-IN")).replace("{total}", s.total.toLocaleString("en-IN")), strong: `${stop.leverage}x`, tone: "down", at: 0, pos: () => [0, this.tall / 2 + 1.2, 0] });
   }
 
   private coins() {
@@ -181,7 +201,7 @@ export class Opening {
     for (let i = 0; i < 100; i++) this.boxes.add([((i % 20) - 9.5) * 0.66, (2 - Math.floor(i / 20)) * 1.15, 0], [0.5, 0.5, 0.5], rand() < 0.5 ? INK.up : INK.down, 0.15, i);
   }
 
-  paint(glow: Glow, f: Frame, goal: number, spots: HTMLElement[], place: { side: number; lift: number; room: number }) {
+  paint(glow: Glow, f: Frame, goal: number, spots: HTMLElement[], place: Place) {
     if (this.eased < 0 || f.still) this.eased = goal;
     this.eased += (goal - this.eased) * Math.min(1, f.delta * 7);
     const t = this.eased;
@@ -190,12 +210,12 @@ export class Opening {
     const half = Math.tan((34 * Math.PI) / 360);
     const aspect = f.width / f.height;
     // How far back the camera must stand for the whole picture to fit in the free part of the screen.
-    const fit = Math.max((this.tall * 1.35) / 2 / half / place.room, (this.wide * 1.12) / 2 / half / aspect / (aspect > 1 ? 0.62 : 0.94));
+    const fit = Math.max((this.tall * 1.35) / 2 / half / place.room, (this.wide * 1.12) / 2 / half / aspect / (aspect > 1 ? (place.width ?? 0.52) : 0.94));
     const end = smooth(clamp((t - 0.55) / 0.45));
-    const close = this.follow ? mix(0.5, 1, end) : mix(0.86, 1, smooth(t));
-    const x = this.follow ? mix((clamp(head / this.length) - 0.5) * this.wide * 0.8, 0, end) : 0;
-    const yaw = mix(this.yaw[0], this.yaw[1], smooth(t)) + f.aim.x * 0.12 + (f.still ? 0 : Math.sin(f.time * 0.3) * 0.03);
-    const pitch = mix(0.05, 0.14, t) + f.aim.y * 0.05;
+    const close = place.steady ? 1 : this.follow ? mix(this.upright ? 0.5 : 0.72, 1, end) : mix(0.86, 1, smooth(t));
+    const x = this.follow && !place.steady ? mix((clamp(head / this.length) - 0.5) * this.wide * 0.8, 0, end) : 0;
+    const yaw = mix(this.yaw[0], this.yaw[1], smooth(t)) + (place.turn?.x ?? 0) + f.aim.x * 0.12 + (f.still ? 0 : Math.sin(f.time * 0.3) * 0.03);
+    const pitch = mix(0.05, 0.14, t) + f.aim.y * 0.05 + (place.turn?.y ?? 0);
     const far = fit * close;
     const camera: Camera = { eye: [x + Math.sin(yaw) * Math.cos(pitch) * far, Math.sin(pitch) * far, Math.cos(yaw) * Math.cos(pitch) * far], at: [x, 0, 0], fov: 34, shift: [place.side, place.lift] };
     glow.draw(this.boxes, { camera, time: f.time, head, fog: [far + 4, far + 30], aura: f.light ? 0 : 0.9, drop: 3, sky: { ...this.tones, stars: 0.8, horizon: -0.5 } });

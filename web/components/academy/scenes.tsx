@@ -63,7 +63,7 @@ function Bars({ scene }: { scene: SceneOf<"bars"> }) {
             <span>{r.label}</span>
             <strong className="text-lg">{r.show}</strong>
           </p>
-          <span className="mt-1.5 block h-5 bg-[var(--night-3)]">
+          <span className="scene-bar mt-1.5 block h-5 bg-[var(--night-3)]">
             <span data-v className={`block h-full origin-left ${bg[r.tone]}`} style={{ width: `${(r.value / top) * 100}%` }} />
           </span>
         </li>

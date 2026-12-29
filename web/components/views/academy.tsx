@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
-import { LessonList, type ClimbWords } from "@/components/academy/climb";
-import { Drawing } from "@/components/academy/drawing";
+import { LessonList } from "@/components/academy/climb";
 import { Film } from "@/components/academy/film";
 import { Journey } from "@/components/academy/journey";
+import { Door, Related } from "@/components/academy/door";
+import { cardWords, climbWords, extra } from "@/components/academy/words";
 import { Rail } from "@/components/academy/rail";
 import { SceneView } from "@/components/academy/scenes";
 import { MatchingSignal, TaskDone } from "@/components/academy/task";
@@ -21,31 +22,13 @@ import { courseCards, lessonHref, lessons, levels } from "@/lib/ui/course";
 import { fill } from "@/lib/ui/fill";
 import { homeCopy } from "@/lib/ui/home-copy";
 import { href } from "@/lib/ui/i18n";
-import { glyphOf } from "@/lib/ui/glyph";
-import { lessonGlyph, openingScene, patternScene, proScene } from "@/lib/ui/openings";
+import { lessonGlyph, openingScene, proScene } from "@/lib/ui/openings";
 import { patternCards } from "@/lib/ui/pattern-cards";
 import type { Scene } from "@/lib/ui/scene-types";
 import { lessonScenes } from "@/lib/ui/scenes";
 import { splitBody, withoutTeaser, wordName, type Section } from "@/lib/ui/sections";
 import { skyOf, skyVars } from "@/lib/ui/sky";
-import { wordScene } from "@/lib/ui/word-scenes";
 import "@/components/academy/academy.css";
-
-const extra = {
-  en: { free: "Free", soon: "Being written", minutes: "{n} min", pick: "Pick a level", all: "All 40", pro: "PRO", todo: "Not done yet", none: "You have done them all.", listTitle: "In a hurry? The whole course on one page.", inside: "In this lesson", saved: "Saved as a picture.", paper: "Try it in paper trading", rest: "The rest of this lesson is part of PRO", restText: "You have read how it starts. The full lesson opens for PRO members.", see: "See what PRO includes", missing: "You have PRO. This lesson is being added to your account.", back: "All lessons", words: "Words from this lesson" },
-  hinglish: { free: "Free", soon: "Likha ja raha hai", minutes: "{n} min", pick: "Level chuno", all: "Saare 40", pro: "PRO", todo: "Baaki hain", none: "Sab ho gaye.", listTitle: "Jaldi mein ho? Poora course ek page par.", inside: "Is lesson mein", saved: "Photo save ho gayi.", paper: "Paper trading mein try karo", rest: "Is lesson ka baaki hissa PRO mein hai", restText: "Shuruaat aapne padh li. Poora lesson PRO members ke liye khulta hai.", see: "Dekho PRO mein kya hai", missing: "Aapke paas PRO hai. Yeh lesson aapke account mein joda ja raha hai.", back: "Saare lessons", words: "Is lesson ke shabd" },
-} as const;
-
-const cardWords = (locale: Locale) => {
-  const c = academyCopy[locale].hub.levelCard;
-  return { title: c.title, share: c.share, note: c.note, saved: extra[locale].saved };
-};
-
-export function climbWords(locale: Locale): ClimbWords {
-  const c = academyCopy[locale];
-  const x = extra[locale];
-  return { level: c.hub.level, can: c.hub.can, done: c.hub.done, start: c.hub.start, continue: c.hub.continue, proNote: c.hub.proNote, free: x.free, soon: x.soon, minutes: x.minutes, lessonDone: c.lesson.done, pick: x.pick, card: cardWords(locale) };
-}
 
 export function AcademyView({ locale }: { locale: Locale }) {
   const c = academyCopy[locale].hub;
@@ -168,7 +151,7 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
     <article data-room="academy" className="academy lesson" style={skyVars(lesson.level)}>
       {page && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd([articleData(page), breadcrumbData(page)]) }} />}
       <div aria-hidden className="read-line" />
-      <Film scene={opening} sky={skyOf(lesson.level)} art={lessonGlyph(slug, locale)} tag={sceneTag(opening)}>
+      <Film scene={opening} sky={skyOf(lesson.level)} art={lessonGlyph(slug, locale)} tag={sceneTag(opening, locale)}>
         <LessonTitle locale={locale} level={level} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} />
         {hook && <Mdx source={hook} className="film-hook" />}
       </Film>
@@ -248,27 +231,10 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
       )}
       {next && <NextDoor locale={locale} slug={next.slug} teaser={end?.teaser ?? ""} />}
       <div className="shell py-16 md:py-20">
-        {related.length > 0 && (
-          <>
-            <p className="text-lg font-semibold">{x.words}</p>
-            <ul className="word-row">
-              {related.map(([type, s]) => {
-                const d = getDoc(type, locale, s);
-                const g = type === "patterns" ? glyphOf(patternScene(s), 1) : glyphOf(wordScene(s, locale), 1);
-                return (
-                  d && (
-                    <li key={s}>
-                      <Link href={href(locale, `/academy/${type}/${s}`)} className="word-chip">
-                        <Drawing g={g} />
-                        <span>{d.meta.title.split(":")[0]}</span>
-                      </Link>
-                    </li>
-                  )
-                );
-              })}
-            </ul>
-          </>
-        )}
+        <Related label={x.words} links={related.flatMap(([type, name]) => {
+          const d = getDoc(type, locale, name);
+          return d ? [{ href: href(locale, `/academy/${type}/${name}`), title: d.meta.title.split(":")[0] }] : [];
+        })} locale={locale} />
         <p className="mt-10 text-muted">{homeCopy[locale].common.educationLine}</p>
         <TrustBox type="lessons" locale={locale} slug={slug} className="mt-6" />
       </div>
@@ -277,7 +243,7 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
 }
 
 /** What the opening picture shows: "Example", or where its real prices come from. */
-const sceneTag = (s: Scene | null) => (s?.kind === "chart" || s?.kind === "hide" ? s.chart.tag : s?.kind === "pair" ? s.charts[0].chart.tag : s?.kind === "bars" ? s.note : undefined);
+const sceneTag = (s: Scene | null, locale: Locale) => s?.kind === "build" ? extra[locale].path : (s?.kind === "chart" || s?.kind === "hide" ? s.chart.tag : s?.kind === "pair" ? s.charts[0].chart.tag : s?.kind === "bars" ? s.note : undefined);
 
 function LessonTitle({ locale, level, order, title, promise, pro = false }: { locale: Locale; level: (typeof levels)[number]; order: number; title: string; promise: string; pro?: boolean }) {
   const c = academyCopy[locale];
@@ -303,24 +269,9 @@ function LessonTitle({ locale, level, order, title, promise, pro = false }: { lo
 function NextDoor({ locale, slug, teaser }: { locale: Locale; slug: string; teaser: string }) {
   const next = lessons.find((l) => l.slug === slug)!;
   return (
-    <section className="next" style={skyVars(next.level)}>
-      <div className="next-door">
-        <Drawing g={lessonGlyph(slug, locale)} />
-        <div className="shell">
-          <p className="eyebrow">
-            {academyCopy[locale].lesson.next}
-            {next.access === "pro" && " · PRO"}
-          </p>
-          <h2>
-            <Link href={lessonHref(locale, slug)}>{next.title[locale]}</Link>
-          </h2>
-          {teaser ? <Mdx source={teaser} className="next-tease" /> : <p className="next-tease">{next.promise[locale]}</p>}
-          <span aria-hidden className="next-arrow">
-            →
-          </span>
-        </div>
-      </div>
-    </section>
+    <Door eyebrow={`${academyCopy[locale].lesson.next}${next.access === "pro" ? " · PRO" : ""}`} title={next.title[locale]} to={lessonHref(locale, slug)} art={lessonGlyph(slug, locale)} style={skyVars(next.level)}>
+      {teaser ? <Mdx source={teaser} className="next-tease" /> : <p className="next-tease">{next.promise[locale]}</p>}
+    </Door>
   );
 }
 
@@ -342,7 +293,7 @@ function ProLesson({ slug, locale }: { slug: string; locale: Locale }) {
   const next = lessons[at + 1];
   return (
     <article data-room="pro" className="academy lesson lesson-gold" style={skyVars(lesson.level)}>
-      <Film scene={proScene(slug)} sky={skyOf(lesson.level)} art={lessonGlyph(slug, locale)}>
+      <Film scene={proScene(slug)} sky={skyOf(lesson.level)} art={lessonGlyph(slug, locale)} tag="Example">
         <LessonTitle locale={locale} level={levels[lesson.level - 1]} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} pro />
         <p className="film-hook">{lesson.opening?.[locale]}</p>
       </Film>

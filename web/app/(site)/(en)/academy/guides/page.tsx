@@ -1,4 +1,4 @@
-import { GuidesView } from "@/components/views/library";
+import { GuidesView } from "@/components/views/guides";
 import { hubMetadata } from "@/lib/seo";
 
 export const metadata = hubMetadata("en", "guides");

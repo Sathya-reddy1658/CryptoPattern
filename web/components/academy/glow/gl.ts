@@ -105,7 +105,7 @@ const BOX_F =
     float heat = max(0.0, vHeat);
     float body = 0.035 + 0.11 * height * height + ember * ember * (0.2 + heat * 1.2) + vFace.y * 0.13 + vFace.x * 0.02;
     vec3 c = vColor * (body + exp(-edge * 5.0) * 0.3 + heat * 0.2);
-    c += mix(vColor, vec3(1.0), 0.3) * line * (0.95 + heat * 1.3);
+    c += mix(vColor, vec3(1.0), 0.3) * line * (0.95 + heat * 1.3) * (1.0 + min(0.0, vHeat));
     c *= uGain;
     float seen = (1.0 - smoothstep(uFog.x, uFog.y, vDepth)) * mix(1.0, 0.16, step(0.5, vGhost) * vGhost);
     c = pow(c / (1.0 + max(0.0, max(c.r, max(c.g, c.b)) - 0.9) * 0.55), vec3(1.0 / 2.2));
@@ -144,12 +144,12 @@ const SKY_F =
     c = mix(c, uTop, smoothstep(0.45, 1.5, abs(y)));
     vec2 p = vec2(vAt.x * uAspect, vAt.y);
     float d = length(p - vec2(uSun.x * uAspect, uSun.y));
-    c += uSun.w * (vec3(1.0, 0.72, 0.3) * exp(-d * 1.9) * 0.5 + vec3(1.0, 0.86, 0.55) * smoothstep(uSun.z, uSun.z - 0.02, d) * 0.9);
+    c += uSun.w * (vec3(1.0, 0.6, 0.18) * exp(-d * 2.4) * 0.32 + vec3(1.0, 0.86, 0.55) * smoothstep(uSun.z, uSun.z - 0.02, d) * 0.9);
     vec2 g = p * 26.0 + uLook; vec2 cell = floor(g); float h = hash(cell);
     float star = step(0.93, h) * smoothstep(0.16, 0.0, length(fract(g) - 0.5 - (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5) * 0.6));
     c += star * uStars * (0.55 + 0.45 * sin(uTime * (1.0 + h * 2.0) + h * 90.0)) * smoothstep(-0.1, 0.5, y);
     c += (hash(gl_FragCoord.xy) - 0.5) / 160.0;
-    o = vec4(c, 1.0);
+    o = vec4(pow(c, vec3(0.62)), 1.0);
   }`;
 
 const STRIDE = 12;

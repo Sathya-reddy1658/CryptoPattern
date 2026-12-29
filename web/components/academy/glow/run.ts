@@ -69,13 +69,15 @@ export function run(canvas: HTMLCanvasElement, host: HTMLElement, paint: Paint, 
     wake();
   });
   size.observe(host);
-  if (!still) window.addEventListener("pointermove", move, { passive: true });
+  if (still) window.addEventListener("resize", wake);
+  else window.addEventListener("pointermove", move, { passive: true });
   return () => {
     seen = false;
     cancelAnimationFrame(frame);
     watch.disconnect();
     size.disconnect();
     window.removeEventListener("pointermove", move);
+    window.removeEventListener("resize", wake);
     glow.dispose();
   };
 }

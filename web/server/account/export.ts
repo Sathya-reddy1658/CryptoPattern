@@ -4,6 +4,7 @@ import { accounts, consents, entitlements, signalEmails, signalLog, waitlist } f
 import type { AccountExportResponse } from "@/lib/contracts";
 import { getAlerts } from "../alerts/settings";
 import { allTrades } from "../journal/journal";
+import { exportPaper } from "../paper/store";
 import { getProgress } from "../progress";
 import { getRiskSettings } from "../risk-settings";
 import type { CurrentUser } from "../session";
@@ -11,7 +12,7 @@ import type { CurrentUser } from "../session";
 /** Everything we hold about one person. */
 export async function exportAccount(user: CurrentUser): Promise<AccountExportResponse> {
   const db = getDb();
-  const [progress, linked, plans, waiting, given, journal, alerts, emails, risk] = await Promise.all([
+  const [progress, linked, plans, waiting, given, journal, alerts, emails, risk, paperTrading] = await Promise.all([
     getProgress(user.id),
     db.select({ provider: accounts.providerId }).from(accounts).where(eq(accounts.userId, user.id)),
     db.select().from(entitlements).where(eq(entitlements.userId, user.id)),
@@ -26,6 +27,7 @@ export async function exportAccount(user: CurrentUser): Promise<AccountExportRes
       .where(eq(signalEmails.userId, user.id))
       .orderBy(asc(signalEmails.sequence)),
     getRiskSettings(user.id),
+    exportPaper(user.id),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -46,5 +48,6 @@ export async function exportAccount(user: CurrentUser): Promise<AccountExportRes
     alerts,
     signalEmails: emails.map((e) => ({ signalId: e.signalId, event: e.event, sentAt: e.sentAt?.toISOString() ?? null })),
     riskSettings: risk,
+    paperTrading,
   };
 }

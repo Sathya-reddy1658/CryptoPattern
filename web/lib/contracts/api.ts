@@ -1,4 +1,5 @@
 import type { Locale } from "./content";
+import type { PaperExport } from "./paper";
 import type { AlertSettings, JournalTrade, RiskSettings } from "./pro";
 import type { SignalEventKind } from "./signals";
 import type { WaitlistName } from "./waitlist";
@@ -161,4 +162,6 @@ export interface AccountExportResponse {
   /** Signal emails sent, or tried, in the last 30 days. */
   signalEmails: { signalId: string; event: SignalEventKind; sentAt: string | null }[];
   riskSettings: RiskSettings | null;
+  /** Null if paper trading was never used while signed in. */
+  paperTrading: PaperExport | null;
 }

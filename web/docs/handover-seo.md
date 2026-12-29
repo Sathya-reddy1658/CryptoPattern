@@ -12,9 +12,9 @@
 | Unknown academy addresses that answered 200 | 8 of 8 tried (found later) | 0 |
 
 - The first run was made on `frontend-v2` a57bc68, with drafts shown as reviewed.
-- The last run was made on `frontend-v2` 7ad3c20 merged into `seo-layer`. It compared every page with 603 sentences of the 16 PRO lessons and 29 hidden numbers of 6 locked example signals, and found none.
+- The last run was made on `frontend-v2` b719a24 (with Backend's security work) merged into `seo-layer`. It compared every page with 603 sentences of the 16 PRO lessons and 29 hidden numbers of 6 locked example signals, and found none.
 - In between: 337 after the shared page tags, 237 and then 42 as Frontend changed the pages.
-- HTML size: the median page was over 360 KB and is now about 68 KB (Frontend's work). Six pages are over the 200 KB warning: both homepages (287 and 290 KB), both pattern lists (222 and 225 KB), and `inverse-cup-and-handle` in both languages (201 KB).
+- HTML size: the typical page was over 360 KB and is now 269 KB before compression. **That misses the brief's target of 200 KB.** Frontend measured both ways and kept the stylesheet inside the page, because a slow phone then shows the main content about a second sooner; as a separate file the typical page was 68 KB. The check now warns about pages half again as heavy as the typical one: both homepages (488 and 490 KB) and both pattern lists (422 and 425 KB).
 - With drafts left as drafts, 12 pages may be indexed: home, signals, results, PRO, tools and paper trading, in both languages. The sitemap lists the same 12.
 - Reading the whole site took 8 to 29 seconds on this Mac, depending on what else was running. A build took about a minute, much of it for the share images.
 
@@ -41,7 +41,7 @@
 2. **Terms and contact stay `noindex`** until the owner and a lawyer approve them.
 3. **A single signal has no canonical link.** It is `noindex`, and its address is only known when somebody opens it.
 4. **A long title drops "| Crypto Pattern"**, so that search results do not cut it.
-5. **The privacy page now has the assistant, live price and paper trading sections.** It is still a draft.
+5. **The privacy page now has the assistant, live price, paper trading, security log and backup sections.** It is still a draft.
 6. **Approving a page needs a name and a date** (`reviewedBy`, `reviewedOn`). The content checker refuses it otherwise.
 
 ## Not done

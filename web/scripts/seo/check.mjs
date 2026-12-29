@@ -245,6 +245,7 @@ server.kill();
 const pagesRead = [...site.pages.values()].filter((p) => p.status === 200).length;
 console.log(`Read ${pagesRead} pages, ${site.redirects.size} redirects and ${site.images.size} share images in ${seconds(clock)} s`);
 console.log(`${result.indexable.length} pages may be indexed${has("as-is") ? "" : " once every draft is reviewed"}`);
+console.log(`Typical page: ${result.typicalKb} KB of HTML before compression`);
 console.log(`PRO text: ${site.proNote}\nLocked signals: ${site.lockedNote}`);
 report("Warnings", result.warnings, has("all"));
 report("Problems", result.problems, has("all"));

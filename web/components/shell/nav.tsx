@@ -42,7 +42,7 @@ export function PhoneNav({ items, more, words }: { items: NavItem[]; more: NavIt
   const key = "flex min-h-15 w-full flex-col items-center justify-center gap-1 text-sm font-semibold";
   return (
     <>
-      <nav aria-label={words.quick} className="fixed inset-x-0 bottom-0 z-50 border-t border-gold/30 bg-[#07080d]/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={words.quick} className="fixed inset-x-0 bottom-0 z-50 border-t border-gold/30 bg-[#07080d] pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="grid grid-cols-5">
           {items.map((i) => (
             <li key={i.id}>

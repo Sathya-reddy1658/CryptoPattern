@@ -162,7 +162,7 @@ describe("tracking", () => {
     const call = (secret: string) => cronTrack(new Request(SITE, { headers: { authorization: `Bearer ${secret}` } }));
     expect((await call("wrong")).status).toBe(404);
     expect(await kinds()).toEqual(["created"]);
-    expect(await (await call("test-cron-secret-test-cron-secret")).json()).toEqual({ checked: 1, failed: 0 });
+    expect(await (await call("test-cron-secret-test-cron-secret")).json()).toEqual({ checked: 1, failed: 0, emails: { sent: 0, failed: 0 } });
     expect(await kinds()).toEqual(["created", "entry"]);
   });
 

@@ -3,7 +3,7 @@ import type { CandleInterval } from "@/lib/contracts";
 import { SYMBOL_LIST } from "../market/symbols";
 
 /** A price typed as plain digits, saved without extra zeros so equal prices look equal. */
-const price = z
+export const price = z
   .string()
   .trim()
   .regex(/^\d{1,12}(\.\d{1,12})?$/, "use plain digits, for example 64250.5")

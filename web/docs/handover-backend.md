@@ -1,4 +1,49 @@
-# Backend handover, version 2
+# Backend handover
+
+## Version 3: PRO tools (29 December 2026)
+
+On branch `backend`, committed on this Mac only. **Not pushed, not merged into `main`.**
+
+| Item | Status |
+|---|---|
+| Types for the frontend, first | **Done** |
+| Price in one place | **Done.** ₹499 a month or ₹3,999 a year, in `config/plan.ts` |
+| PRO lessons behind a server check | **Code done, lessons not in yet.** The content session is still writing them |
+| Trade journal: 20 free, no limit with PRO | **Done.** Add, change, delete, export, statistics. Nothing is deleted when PRO ends. Trades can be marked as paper |
+| Signal emails | **Done, except real email.** Tested with a fake sender. There is no email account yet |
+| Trade breakdowns in admin | **Done.** Open a finished signal, then "Write a breakdown" |
+| Level completion | **Done.** Follows `content/course.json` from the content session |
+| Saved risk settings | **Done** |
+| Export and account deletion include all of it | **Done** |
+| Your local database | **Done.** Upgraded after a backup. Your account and all 108,533 saved candles are unchanged |
+
+**What was checked:** 160 automated tests, type check, lint and the production build pass. 16 faults were added on purpose. The tests caught 15, and a new test now catches the last one. Every new address was called on a running build. A lesson with a secret mark was imported: the mark was not in any built file, and only an account with PRO received it. The breakdown form was used in Chrome at phone size.
+
+### Keeping PRO lessons private
+
+The repo is public, so the whole lessons must never be in it. They live on a local branch, `content-pro`, which must never be pushed. This command puts them in the database:
+
+`npm run lessons:import -- /path/to/content-pro`
+
+Run it again after any change. It checks every file first and changes nothing if one is wrong. The live database needs its own import later. The daily database backup on this Mac also contains them.
+
+### Good to know
+
+- **Signal emails** go out when a signal is posted, reaches its entry, hits a target, or ends. A trade that reaches TP3 sends five. They cover real signals only, never examples.
+- **On this Mac**, "sending" writes the email to the site's log. Nobody receives anything until an email account exists.
+- **Emails are only as quick as tracking.** Tracking runs when someone uses the site. For quick alerts with nobody there, something must call `/api/cron/track` every minute.
+- **A failed email** is tried again after 10 minutes, up to 5 times within 23 hours. If the server crashes at the exact moment of sending, the email company recognises the repeat and drops it.
+- **Admins** can open everything in PRO, but get signal emails only if their account also has PRO.
+- **"Unlimited" journal** has a safety stop at 20,000 trades per person, so one account cannot fill the database.
+
+### For you to decide
+
+- Paper trades count towards the 20 free ones. Say if they should not.
+- The privacy policy must name the journal and account size. Show the lawyer `docs/data-map.md`.
+
+Shared files changed: `package.json` (added `lessons:import`) and `next.config.ts` (keeps the course map with the server code). No new libraries.
+
+# Version 2
 
 Branch `backend`, in the worktree `.worktrees/backend/`. Pushed to GitHub on 29 December 2026. The repo stays public, as the owner decided. Not merged into `main`. Nothing was deployed or bought.
 

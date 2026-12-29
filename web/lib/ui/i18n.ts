@@ -4,7 +4,8 @@ export type Text = Record<Locale, string>;
 
 /** Hinglish pages live under /hinglish. */
 export function href(locale: Locale, path: string): string {
-  if (locale === "en") return path;
+  // Links inside Hinglish copy already carry the prefix.
+  if (locale === "en" || path === "/hinglish" || path.startsWith("/hinglish/")) return path;
   return path === "/" ? "/hinglish" : `/hinglish${path}`;
 }
 

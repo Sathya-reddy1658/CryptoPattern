@@ -1,4 +1,5 @@
 import { adminForm } from "@/server/admin/form";
+import { emailSoon } from "@/server/alerts/send";
 import { seeOther } from "@/server/html";
 import { fetchLivePrice } from "@/server/market/exchange";
 import { signalForm } from "@/server/signals/input";
@@ -23,5 +24,6 @@ export const POST = adminForm(signalForm, async (form, admin) => {
     feesRate: FEES_RATE,
     example: false,
   });
+  emailSoon();
   return seeOther(`/admin/signals/${id}`);
 });

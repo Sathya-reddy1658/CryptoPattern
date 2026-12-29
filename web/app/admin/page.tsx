@@ -1,6 +1,6 @@
 import { count } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { users } from "@/db/schema";
+import { proLessons, users } from "@/db/schema";
 import { listContent } from "@/server/admin/content-status";
 import { adminPage } from "@/server/admin/page";
 import { listFlags } from "@/server/flags";
@@ -14,13 +14,14 @@ export const instant = false;
 
 export default async function OverviewPage() {
   await adminPage("/admin");
-  const [[{ total }], flags, check, { counts }, checkedAt, content] = await Promise.all([
+  const [[{ total }], flags, check, { counts }, checkedAt, content, proFiles] = await Promise.all([
     getDb().select({ total: count() }).from(users),
     listFlags(),
     checkLog(),
     listSignals({}, { seesAll: true }),
     lastChecked(),
     listContent(),
+    getDb().$count(proLessons),
   ]);
   const groups = Object.entries(Object.groupBy(content, (p) => `${p.locale} / ${p.type}`));
   const unfinished = content.filter((p) => p.status !== "reviewed");
@@ -46,6 +47,10 @@ export default async function OverviewPage() {
           <tr>
             <td>Signal log check</td>
             <td>{check.ok ? "Intact" : `PROBLEM at entry ${check.brokenAt}: ${check.reason}`}</td>
+          </tr>
+          <tr>
+            <td>PRO lessons in the database (both languages)</td>
+            <td>{proFiles}</td>
           </tr>
           {flags.map((f) => (
             <tr key={f.key}>

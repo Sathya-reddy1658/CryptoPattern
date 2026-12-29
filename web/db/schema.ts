@@ -14,7 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { CandleInterval, LessonStatus, Locale, SignalDirection, SignalStatus, WaitlistName } from "@/lib/contracts";
+import type { CandleInterval, JournalMistake, LessonStatus, Locale, SignalDirection, SignalStatus, WaitlistName } from "@/lib/contracts";
 import type { LogKind, LogPayload } from "@/server/signals/hash";
 
 const time = (name: string) => timestamp(name, { withTimezone: true, precision: 3, mode: "date" });
@@ -167,6 +167,100 @@ export const streaks = pgTable("streaks", {
   freezeDaysLeft: integer("freeze_days_left").notNull(),
 });
 
+/** Levels of the course finished. Kept even if lessons are added to the level later. */
+export const levelCompletions = pgTable(
+  "level_completions",
+  {
+    userId: userId(),
+    level: integer("level").notNull(),
+    completedAt: time("completed_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.level] })],
+);
+
+/**
+ * Whole PRO lessons, added by `npm run lessons:import`. They are kept out of the public code and out of the pages:
+ * only server/lessons/pro.ts reads the body, after checking PRO.
+ */
+export const proLessons = pgTable(
+  "pro_lessons",
+  {
+    slug: text("slug").notNull(),
+    locale: text("locale").$type<Locale>().notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    updatedAt: time("updated_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.slug, t.locale] })],
+);
+
+/* ---------- PRO tools ---------- */
+
+export const journalTrades = pgTable(
+  "journal_trades",
+  {
+    userId: userId(),
+    /** Made by the page, so sending a trade twice saves it once. Unique per person only. */
+    id: uuid("id").notNull(),
+    market: text("market").notNull(),
+    direction: text("direction").$type<SignalDirection>().notNull(),
+    openedAt: time("opened_at").notNull(),
+    closedAt: time("closed_at"),
+    entry: text("entry").notNull(),
+    exit: text("exit"),
+    stop: text("stop"),
+    amount: doublePrecision("amount"),
+    fees: doublePrecision("fees"),
+    setup: text("setup"),
+    mistakes: text("mistakes").array().$type<JournalMistake>().notNull().default(sql`'{}'::text[]`),
+    note: text("note"),
+    signalId: uuid("signal_id"),
+    /** Practice with virtual money. Never mixed with real trades in statistics. */
+    paper: boolean("paper").notNull().default(false),
+    createdAt: time("created_at").notNull().defaultNow(),
+    updatedAt: time("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    index("journal_trades_opened_idx").on(t.userId, t.openedAt),
+    check("journal_trades_closed_check", sql`(${t.closedAt} is null) = (${t.exit} is null)`),
+  ],
+);
+
+export const alertSettings = pgTable("alert_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  signalEmails: boolean("signal_emails").notNull(),
+  locale: text("locale").$type<Locale>().notNull(),
+  /** Last time emails were turned on. Nothing older is sent. */
+  enabledAt: time("enabled_at"),
+});
+
+/** One row per person and signal event, so nobody gets the same email twice. Removed after 30 days. */
+export const signalEmails = pgTable(
+  "signal_emails",
+  {
+    userId: userId(),
+    /** Entry in signal_log. */
+    sequence: integer("sequence").notNull(),
+    attempts: integer("attempts").notNull(),
+    claimedAt: time("claimed_at").notNull(),
+    sentAt: time("sent_at"),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.sequence] }), index("signal_emails_claimed_idx").on(t.claimedAt)],
+);
+
+export const riskSettings = pgTable("risk_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  accountSize: doublePrecision("account_size").notNull(),
+  riskPerTrade: doublePrecision("risk_per_trade").notNull(),
+  feesRate: doublePrecision("fees_rate").notNull(),
+  leverage: integer("leverage").notNull(),
+});
+
 /* ---------- Market data cache ---------- */
 
 export const candles = pgTable(
@@ -253,6 +347,24 @@ export const signals = pgTable(
     checkedUntil: time("checked_until").notNull(),
   },
   (t) => [index("signals_status_idx").on(t.status), index("signals_symbol_idx").on(t.symbol)],
+);
+
+/** What the owner wrote about a finished signal. Unlike the log, it can be edited. */
+export const tradeBreakdowns = pgTable(
+  "trade_breakdowns",
+  {
+    signalId: uuid("signal_id")
+      .primaryKey()
+      .references(() => signals.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    plan: text("plan").notNull(),
+    whatHappened: text("what_happened").notNull(),
+    takeaway: text("takeaway").notNull(),
+    lessonSlug: text("lesson_slug"),
+    publishedAt: time("published_at").notNull().defaultNow(),
+    updatedAt: time("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("trade_breakdowns_published_idx").on(t.publishedAt)],
 );
 
 /* ---------- Operations ---------- */

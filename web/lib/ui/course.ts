@@ -20,6 +20,7 @@ export interface LessonCard {
   pro: boolean;
   title: string;
   promise: string;
+  minutes: number;
   /** Null while the lesson is still being written. */
   href: string | null;
 }
@@ -42,6 +43,7 @@ export const courseCards = (locale: Locale): LevelCardData[] =>
       pro: x.access === "pro",
       title: x.title[locale],
       promise: x.promise[locale],
+      minutes: Math.max(2, Math.round((getDoc("lessons", locale, x.slug)?.body.split(/\s+/).length ?? 1000) / 200)),
       href: canOpen(x, locale) ? lessonHref(locale, x.slug) : null,
     })),
   }));

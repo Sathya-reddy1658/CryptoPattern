@@ -8,7 +8,19 @@ import { GET as cron } from "@/app/api/cron/cleanup/route";
 import { GET as readProgress, POST as writeProgress } from "@/app/api/progress/route";
 import { POST as joinWaitlist } from "@/app/api/waitlist/route";
 import { getDb } from "@/db/client";
-import { deletionTokens, entitlements, plans, rateLimits, users } from "@/db/schema";
+import {
+  alertSettings,
+  deletionTokens,
+  entitlements,
+  journalTrades,
+  levelCompletions,
+  plans,
+  rateLimits,
+  riskSettings,
+  signalEmails,
+  signalLog,
+  users,
+} from "@/db/schema";
 import type { AccountExportResponse } from "@/lib/contracts";
 import { activePlans } from "@/server/billing/entitlements";
 import { billing } from "@/server/billing/provider";
@@ -22,6 +34,20 @@ beforeEach(() => {
   emails = captureEmails();
 });
 
+const SIGNAL = "00000000-0000-4000-8000-000000000001";
+
+/** One row in each table of the PRO tools. */
+async function fillProTables(userId: string) {
+  const db = getDb();
+  const time = new Date("2026-12-01T10:00:00Z");
+  await db.insert(journalTrades).values({ userId, id: SIGNAL, market: "BTC/USDT", direction: "long", openedAt: time, entry: "100", note: "my note" });
+  await db.insert(alertSettings).values({ userId, signalEmails: true, locale: "hinglish", enabledAt: time });
+  await db.insert(signalLog).values({ sequence: 1, kind: "created", signalId: SIGNAL, payload: {} as never, createdAt: time, hash: "h" }).onConflictDoNothing();
+  await db.insert(signalEmails).values({ userId, sequence: 1, attempts: 1, claimedAt: time, sentAt: time });
+  await db.insert(riskSettings).values({ userId, accountSize: 50_000, riskPerTrade: 0.01, feesRate: 0.002, leverage: 3 });
+  await db.insert(levelCompletions).values({ userId, level: 1, completedAt: time });
+}
+
 /** Fills every table that can hold something about a person. */
 async function fullAccount(email: string) {
   const cookie = await signIn(emails, email);
@@ -29,6 +55,7 @@ async function fullAccount(email: string) {
   await writeProgress(post("/", { lessonSlug: "what-is-a-candle", locale: "hinglish", status: "completed" }, cookie));
   await joinWaitlist(post("/", { email, list: "app", locale: "en", consent: true }));
   await getDb().insert(entitlements).values({ userId: id, planKey: "free", source: "manual" });
+  await fillProTables(id);
   await requestCode(emails, email);
   return { cookie, id };
 }
@@ -50,7 +77,7 @@ describe("deletion", () => {
     const { cookie, id } = await fullAccount("gone@example.com");
     const other = await fullAccount("stays@example.com");
     const before = await traces(id, "gone@example.com");
-    expect(before).toEqual(expect.arrayContaining(["users", "sessions", "consents", "lesson_progress", "streaks", "waitlist", "entitlements", "verifications"]));
+    expect(before).toEqual(expect.arrayContaining(["users", "sessions", "consents", "lesson_progress", "streaks", "waitlist", "entitlements", "verifications", "journal_trades", "alert_settings", "signal_emails", "risk_settings", "level_completions"]));
 
     expect((await deleteNow(post("/", { confirm: false }, cookie))).status).toBe(400);
     expect((await deleteNow(post("/", { confirm: true }))).status).toBe(401);
@@ -59,7 +86,7 @@ describe("deletion", () => {
 
     expect(await traces(id, "gone@example.com")).toEqual([]);
     expect((await readProgress(get("/", cookie))).status).toBe(401);
-    expect(await traces(other.id)).toEqual(expect.arrayContaining(["users", "sessions", "lesson_progress", "entitlements"]));
+    expect(await traces(other.id)).toEqual(expect.arrayContaining(["users", "sessions", "lesson_progress", "entitlements", "journal_trades", "signal_emails"]));
   });
 
   it("works from an emailed link without signing in", async () => {
@@ -109,6 +136,12 @@ describe("export", () => {
     expect(data.waitlists).toMatchObject([{ list: "app" }]);
     expect(data.consents.map((c) => c.kind).sort()).toEqual(["age_18_plus", "privacy_policy"]);
     expect(data.plans).toHaveLength(1);
+    expect(data.journal).toMatchObject([{ market: "BTC/USDT", note: "my note", paper: false, result: null }]);
+    expect(data.alerts).toEqual({ signalEmails: true, locale: "hinglish" });
+    expect(data.signalEmails).toEqual([{ signalId: SIGNAL, event: "created", sentAt: "2026-12-01T10:00:00.000Z" }]);
+    expect(data.riskSettings).toEqual({ accountSize: 50_000, riskPerTrade: 0.01, feesRate: 0.002, leverage: 3 });
+    // Whose data it is must not leak an internal id.
+    expect(JSON.stringify(data)).not.toContain("userId");
   });
 });
 
@@ -156,10 +189,15 @@ describe("daily clean-up", () => {
   it("needs the secret and removes only expired data", async () => {
     await getDb().insert(rateLimits).values({ key: "expired", count: 1, expiresAt: new Date(0) });
     const usersBefore = await getDb().$count(users);
+    const emailsBefore = await getDb().$count(signalEmails);
+    expect(emailsBefore).toBeGreaterThan(0);
+    await getDb().update(signalEmails).set({ claimedAt: new Date(Date.now() - 31 * 86_400_000) });
+    await getDb().insert(signalEmails).select(getDb().select({ userId: users.id, sequence: sql<number>`2`.as("sequence"), attempts: sql<number>`1`.as("attempts"), claimedAt: sql<Date>`now()`.as("claimed_at"), sentAt: sql<Date>`now()`.as("sent_at") }).from(users).limit(1));
     expect((await cron(get("/"))).status).toBe(404);
     const run = await cron(new Request(SITE, { headers: { authorization: "Bearer test-cron-secret-test-cron-secret" } }));
     expect(run.status).toBe(200);
     expect(await getDb().$count(rateLimits, eq(rateLimits.key, "expired"))).toBe(0);
     expect(await getDb().$count(users)).toBe(usersBefore);
+    expect((await getDb().select().from(signalEmails)).map((e) => e.sequence)).toEqual([2]);
   });
 });

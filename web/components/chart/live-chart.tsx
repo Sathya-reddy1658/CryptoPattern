@@ -12,7 +12,7 @@ export interface ChartLevel {
   /** Candle where the line starts. */
   from?: number;
 }
-export interface ChartProps {
+export interface ChartData {
   candles: Ohlc[];
   levels?: ChartLevel[];
   zones?: { low: number; high: number; from: number; to?: number; label?: string; tone: Tone }[];
@@ -20,113 +20,131 @@ export interface ChartProps {
   lines?: { from: [number, number]; to: [number, number]; tone?: Tone }[];
   /** Words for people who cannot see the chart. */
   alt: string;
-  replay?: string;
+  /** Shown on the chart: "Example", or where real prices come from. */
   tag?: string;
-  /** Height for a chart 800 wide. */
-  height?: number;
+}
+interface Props extends ChartData {
+  replay?: string;
+  /** Tailwind height classes. */
+  size?: string;
   className?: string;
 }
 
-const color: Record<Tone, string> = { up: "var(--up)", down: "var(--down)", gold: "var(--gold)", room: "var(--room-2)", plain: "var(--fg)" };
-const W = 800;
-const RIGHT = 104;
+const ink: Record<Tone, string> = { up: "var(--up)", down: "var(--down-text)", gold: "var(--gold)", room: "var(--room-2)", plain: "var(--fg)" };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-/** Candles that form one after another as you scroll. The server sends the finished drawing, so it also works without scripts. */
-export function LiveChart({ candles, levels = [], zones = [], marks = [], lines = [], alt, replay, tag, height = 420, className = "" }: ChartProps) {
+/**
+ * Candles that form one after another as you scroll. Candles still to come are always faintly there,
+ * so the picture can be read at any scroll speed. The server sends it finished, so it also works without scripts.
+ * Shapes stretch with the box; words are real text on top, so they stay readable on a phone.
+ */
+export function LiveChart({ candles, levels = [], zones = [], marks = [], lines = [], alt, replay, tag, size = "h-64 md:h-88", className = "" }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const plan = useMemo(() => {
+  const { x, y, slot } = useMemo(() => {
     const prices = [...candles.flatMap((c) => [c.high, c.low]), ...levels.map((l) => l.price), ...zones.flatMap((z) => [z.low, z.high])];
     const [low, high] = [Math.min(...prices), Math.max(...prices)];
-    const pad = (high - low) * 0.12 || 1;
-    const slot = (W - RIGHT) / candles.length;
-    return { slot, x: (i: number) => (i + 0.5) * slot, y: (p: number) => ((high + pad - p) / (high - low + pad * 2)) * height };
-  }, [candles, levels, zones, height]);
-  const { slot, x, y } = plan;
+    const pad = (high - low) * 0.13 || 1;
+    const width = 100 / candles.length;
+    return { slot: width, x: (i: number) => (i + 0.5) * width, y: (p: number) => ((high + pad - p) / (high - low + pad * 2)) * 100 };
+  }, [candles, levels, zones]);
 
-  const paint = (t: number) => {
+  const again = useProgress(box, (t) => {
     const root = box.current;
     if (!root) return;
     const head = t * (candles.length + 3);
     root.querySelectorAll<SVGGElement>("[data-c]").forEach((g) => {
       const grown = clamp(head - Number(g.dataset.c));
-      g.style.transform = `scaleY(${(1 - (1 - grown) ** 3).toFixed(3)})`;
-      g.style.opacity = grown > 0 ? "1" : "0";
+      g.style.transform = grown > 0 ? `scaleY(${(1 - (1 - grown) ** 3).toFixed(3)})` : "none";
+      g.style.opacity = grown > 0 ? "1" : "0.16";
     });
-    root.querySelectorAll<SVGElement>("[data-at]").forEach((g) => {
+    root.querySelectorAll<HTMLElement | SVGElement>("[data-at]").forEach((g) => {
       const seen = clamp((head - Number(g.dataset.at)) / 2.5);
-      g.style.opacity = seen.toFixed(3);
-      if (g.dataset.wipe) g.style.clipPath = `inset(-20px ${((1 - seen) * 100).toFixed(1)}% -20px 0)`;
+      g.style.opacity = (0.28 + 0.72 * seen).toFixed(3);
     });
-  };
-  const again = useProgress(box, paint);
+  });
 
   // Labels on the right may sit close together, so push them apart.
   const spots = levels.map((l, i) => ({ i, at: y(l.price) })).sort((a, b) => a.at - b.at);
-  for (let k = 1; k < spots.length; k++) spots[k].at = Math.max(spots[k].at, spots[k - 1].at + 27);
+  for (let k = 1; k < spots.length; k++) spots[k].at = Math.max(spots[k].at, spots[k - 1].at + 10);
   const labelY = new Map(spots.map((s) => [s.i, s.at]));
 
   return (
-    <div ref={box} className={`relative ${className}`}>
-      <svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={alt} className="num block w-full overflow-visible">
-        {[0.2, 0.4, 0.6, 0.8].map((g) => (
-          <path key={g} d={`M0 ${height * g}H${W - RIGHT}`} stroke="var(--rule)" />
-        ))}
-        {zones.map((z, i) => (
-          <g key={i} data-at={z.from} data-wipe>
-            <rect x={z.from * slot} y={y(z.high)} width={((z.to ?? candles.length) - z.from) * slot} height={y(z.low) - y(z.high)} fill={color[z.tone]} opacity={0.17} />
-            {z.label && (
-              <text x={z.from * slot + 8} y={y(z.high) - 8} fill={color[z.tone]} fontSize={19} fontWeight={650}>
-                {z.label}
-              </text>
-            )}
-          </g>
-        ))}
-        {candles.map((c, i) => {
-          const up = c.close >= c.open;
-          const [top, bottom] = [y(Math.max(c.open, c.close)), y(Math.min(c.open, c.close))];
-          return (
-            <g key={i} data-c={i} style={{ transformOrigin: `${x(i)}px ${y(c.open)}px` }} fill={up ? "var(--up)" : "var(--down)"}>
-              <rect x={x(i) - 1.25} y={y(c.high)} width={2.5} height={Math.max(1, y(c.low) - y(c.high))} opacity={0.8} />
-              <rect x={x(i) - slot * 0.33} y={top} width={slot * 0.66} height={Math.max(2.5, bottom - top)} rx={Math.min(2, slot * 0.1)} />
-            </g>
-          );
-        })}
-        {lines.map((l, i) => (
-          <g key={i} data-at={Math.max(l.from[0], l.to[0]) - 2} data-wipe>
-            <path d={`M${x(l.from[0])} ${y(l.from[1])}L${x(l.to[0])} ${y(l.to[1])}`} stroke={color[l.tone ?? "gold"]} strokeWidth={3} strokeLinecap="round" />
-          </g>
-        ))}
-        {levels.map((l, i) => {
-          const start = l.from ?? 0;
-          return (
-            <g key={i} data-at={start} data-wipe>
-              <path d={`M${start * slot} ${y(l.price)}H${W - RIGHT}`} stroke={color[l.tone]} strokeWidth={2} strokeDasharray={l.tone === "plain" ? "4 6" : undefined} />
-              <text x={W - RIGHT + 10} y={(labelY.get(i) ?? 0) + 6} fill={color[l.tone]} fontSize={18} fontWeight={650}>
+    <figure ref={box} className={className}>
+      <div role="img" aria-label={alt} className={`grid ${levels.length ? "grid-cols-[1fr_auto]" : ""} ${size}`}>
+        <div className="relative">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
+            {[20, 40, 60, 80].map((g) => (
+              <path key={g} d={`M0 ${g}H100`} stroke="var(--rule)" vectorEffect="non-scaling-stroke" />
+            ))}
+            {zones.map((z, i) => (
+              <rect key={i} data-at={z.from} x={z.from * slot} y={y(z.high)} width={((z.to ?? candles.length) - z.from) * slot} height={y(z.low) - y(z.high)} fill={ink[z.tone]} fillOpacity={0.2} />
+            ))}
+            {candles.map((c, i) => {
+              const up = c.close >= c.open;
+              const [top, bottom] = [y(Math.max(c.open, c.close)), y(Math.min(c.open, c.close))];
+              return (
+                <g key={i} data-c={i} style={{ transformOrigin: `${x(i)}px ${y(c.open)}px` }} fill={up ? "var(--up)" : "var(--down)"}>
+                  <path d={`M${x(i)} ${y(c.high)}V${y(c.low)}`} stroke={up ? "var(--up)" : "var(--down)"} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+                  <rect x={x(i) - slot * 0.34} y={top} width={slot * 0.68} height={Math.max(0.6, bottom - top)} />
+                </g>
+              );
+            })}
+            {lines.map((l, i) => (
+              <path key={i} data-at={Math.max(l.from[0], l.to[0]) - 2} d={`M${x(l.from[0])} ${y(l.from[1])}L${x(l.to[0])} ${y(l.to[1])}`} stroke={ink[l.tone ?? "gold"]} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
+            ))}
+            {levels.map((l, i) => (
+              <path key={i} data-at={l.from ?? 0} d={`M${(l.from ?? 0) * slot} ${y(l.price)}H100`} stroke={ink[l.tone]} strokeWidth={2} strokeDasharray={l.tone === "plain" ? "4 6" : undefined} vectorEffect="non-scaling-stroke" />
+            ))}
+          </svg>
+          {zones.map(
+            (z, i) =>
+              z.label && (
+                <span key={i} data-at={z.from} className="chart-word" style={{ left: `${z.from * slot}%`, top: `${y(z.high)}%`, translate: "0 -100%", color: ink[z.tone] }}>
+                  {z.label}
+                </span>
+              ),
+          )}
+          {marks.map((m, i) => {
+            const c = candles[Math.min(m.at, candles.length - 1)];
+            const at = x(m.at);
+            return (
+              <span
+                key={i}
+                data-at={m.at}
+                className="chart-word"
+                style={{ left: `${at}%`, top: `${m.below ? y(c.low) : y(c.high)}%`, translate: `${at < 16 ? "-8%" : at > 84 ? "-92%" : "-50%"} ${m.below ? "15%" : "-115%"}` }}
+              >
+                {m.text}
+              </span>
+            );
+          })}
+        </div>
+        {levels.length > 0 && (
+          <div className="num relative grid pl-2 text-sm font-semibold md:text-base">
+            {levels.map((l, i) => (
+              // Every label also sits in the flow, unseen, so the widest one sets the column.
+              <span key={i} className="invisible col-start-1 row-start-1 whitespace-nowrap">
                 {l.label}
-              </text>
-            </g>
-          );
-        })}
-        {marks.map((m, i) => {
-          const c = candles[Math.min(m.at, candles.length - 1)];
-          const at = m.below ? y(c.low) + 28 : y(c.high) - 16;
-          const cx = Math.min(W - RIGHT - 40, Math.max(44, x(m.at)));
-          return (
-            <text key={i} data-at={m.at} x={cx} y={at} textAnchor="middle" fill="var(--fg)" stroke="var(--night)" strokeWidth={6} paintOrder="stroke" fontSize={19} fontWeight={650}>
-              {m.text}
-            </text>
-          );
-        })}
-      </svg>
-      <div className="mt-2 flex min-h-11 items-center justify-between gap-4">
-        {tag ? <span className="tag tag-example">{tag}</span> : <span />}
-        {replay && (
-          <button type="button" className="link min-h-11 text-base" onClick={again}>
-            {replay}
-          </button>
+              </span>
+            ))}
+            {levels.map((l, i) => (
+              <span key={`${i}t`} data-at={l.from ?? 0} className="absolute left-2 -translate-y-1/2 whitespace-nowrap" style={{ top: `${labelY.get(i)}%`, color: ink[l.tone] }}>
+                {l.label}
+              </span>
+            ))}
+          </div>
         )}
       </div>
-    </div>
+      {(tag || replay) && (
+        <figcaption className="mt-2 flex min-h-11 items-center justify-between gap-4">
+          {tag ? <span className="tag tag-example whitespace-normal">{tag}</span> : <span />}
+          {replay && (
+            <button type="button" className="link min-h-11 shrink-0 text-base" onClick={again}>
+              {replay}
+            </button>
+          )}
+        </figcaption>
+      )}
+    </figure>
   );
 }

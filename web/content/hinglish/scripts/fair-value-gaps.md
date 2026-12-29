@@ -1,4 +1,4 @@
-Episode 13. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 26. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Gap to bharega hi bharega. Pakka? Humne 2,242 check kiye." [SHOW: number meter ki tarah ghoomta hai]
 
@@ -18,4 +18,4 @@ Episode 13. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "RSI tees ke neeche. Poora internet chilla raha hai khareed. Humne 993 baar test kiya aur result accha nahi hai. Agla episode."
+**Aakhri line** "Paanch coin hain, matlab risk bant gaya. Sahi? Agle lesson mein dekhte hain ek hi bure din paanchon ne kya kiya."

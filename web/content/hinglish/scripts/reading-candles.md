@@ -1,4 +1,4 @@
-Episode 1. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 7. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Chaar ghante mein Bitcoin teen hazaar dollar gira aur wapas aa gaya. Poori kahani is ek candle mein hai." [SHOW: ek akeli hammer candle, poori screen par]
 
@@ -18,4 +18,4 @@ Episode 1. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Ab suno. Is candle ka ek judwa bhai hai. Shakal same, matlab bilkul ulta. Episode do mein milte hain."
+**Aakhri line** "Ab suno. Is candle ka ek judwa bhai hai. Shakal same, matlab bilkul ulta. Agle lesson mein milte hain."

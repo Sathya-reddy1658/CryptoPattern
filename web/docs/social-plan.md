@@ -57,7 +57,7 @@ Reels 8, 10 to 13, 16 and 30 quote the study. Put "2017 to 2026, Bitcoin and Eth
 
 ## 10 YouTube lesson outlines
 
-Full scripts for all 20 episodes are in `content/<locale>/scripts/`. These ten are the best order to record first.
+Full scripts for the 32 free lessons are in `content/<locale>/scripts/`. These ten are the best order to record first.
 
 Length: as long as needed, usually 8 to 12 minutes. Use chapter times in the description. For Google video results, the video needs its own watch page. A lesson page with a video in it is still good for readers.
 

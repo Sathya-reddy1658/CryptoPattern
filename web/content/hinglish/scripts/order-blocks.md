@@ -1,4 +1,4 @@
-Episode 12. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 25. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Sab is rocket ko dekh rahe hain. Tum is badsoorat laal candle ko dekho." [SHOW: bada push, phir usse pehle wali laal candle par gola]
 
@@ -20,4 +20,4 @@ Episode 12. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Kabhi price itna tez bhaagta hai ki chart mein chhed ho jaata hai. Sab kasam khaate hain ki chhed hamesha bharta hai. Humne 2,242 gine. Agla episode."
+**Aakhri line** "Kabhi price itna tez bhaagta hai ki chart mein chhed ho jaata hai. Sab kasam khaate hain ki chhed hamesha bharta hai. Humne 2,242 gine. Agla lesson."

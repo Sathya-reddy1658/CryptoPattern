@@ -1,4 +1,4 @@
-Episode 6. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 14. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "No indicators. No lines. Who's winning?" [SHOW: a clean chart, only dots on peaks and valleys]
 
@@ -18,4 +18,4 @@ Episode 6. Talk to one person, not to a crowd. Change any word you would not say
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Your friend says it's falling. You say it's rising. Same coin, same minute, and you're both right. How? Next episode."
+**Last line** "One line can do half this work for you. It has one bad habit: it's always late. Next lesson."

@@ -1,4 +1,4 @@
-Episode 7. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 9. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "5,400 rupaye. Itna bill, aur abhi tak ek bhi trade sahi ya galat nahi hua." [SHOW: calculator par number]
 
@@ -18,4 +18,4 @@ Episode 7. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Par price khaali theatre mein bhi show kar sakta hai. Bheed asli hai ya kiraye ki, kaise pata chale? Agla episode."
+**Aakhri line** "Par price khaali theatre mein bhi show kar sakta hai. Bheed asli hai ya kiraye ki, kaise pata chale? Agla lesson."

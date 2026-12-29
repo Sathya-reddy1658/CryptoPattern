@@ -1,4 +1,4 @@
-Episode 19. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 29. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "This setup worked every single time. That's how I know it's fake." [SHOW: an old chart with green ticks everywhere]
 
@@ -20,4 +20,4 @@ Episode 19. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "One episode left. Everything from the first candle to this moment has to fit on a single sheet of paper. Bring a pen."
+**Last line** "The setup passed. Now the awkward question: do you? Next lesson, ten trades on paper are going to tell on you."

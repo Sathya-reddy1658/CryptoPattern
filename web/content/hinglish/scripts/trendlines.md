@@ -1,4 +1,4 @@
-Episode 5. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 13. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Main is chart se jo chahe bulwa sakta hoon. Dekho." [SHOW: paanch second mein ek hi chart par teen alag trendline]
 

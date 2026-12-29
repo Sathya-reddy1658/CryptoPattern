@@ -1,4 +1,4 @@
-Episode 19. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 29. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Yeh setup har baar chala. Isi liye mujhe pata hai ki yeh jhooth hai." [SHOW: purana chart, har jagah hare tick]
 
@@ -20,4 +20,4 @@ Episode 19. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Bas ek episode bacha hai. Pehli candle se ab tak ka sab kuch ek kaagaz par aayega. Pen le ke aana."
+**Aakhri line** "Setup pass ho gaya. Ab ajeeb sawaal: tum? Agle lesson mein das likhe hue trade tumhari pol kholenge."

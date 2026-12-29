@@ -1,10 +1,10 @@
 {
   "title": "PRO",
-  "note": "PRO page copy, in page order. {monthly}, {yearly} and {saving} come from config/plan.ts. The button joins the waitlist: no payment, no countdown. Lesson names and openings come from content/course.json, levels 7 and 8.",
+  "note": "PRO page copy, in page order. {monthly}, {yearly} and {saving} come from config/plan.ts. The button joins the waitlist: no payment, no countdown. Lesson names and openings come from content/course.json, levels 7 and 8. Everything in whenReady stays hidden until that feature works: then insert its table row after the row named in 'after', add its lines to the plan cards, and show its section and question.",
   "hero": {
     "eyebrow": "Membership",
     "title": "Poora board dekho.",
-    "sub": "Har live signal, do advanced level, aur ek journal jo sach bolta hai.",
+    "sub": "Free mein sambhal ke trade karna seekho. PRO tumhari trading desk hai: har live signal, aur tools jo tumhare hi trade ki padhaai karte hain.",
     "button": {
       "label": "Waitlist mein aao",
       "href": "#waitlist"
@@ -39,7 +39,7 @@
         "45 pattern, glossary, guides aur calculators",
         "Kuch open signals, poore khule",
         "Har band signal, jeeta ya haara",
-        "20 trade tak ka journal"
+        "20 asli trade tak ka journal"
       ],
       "button": {
         "label": "Free shuru karo",
@@ -57,9 +57,9 @@
         "Har open signal: entry, stop, target, wajah",
         "Level 7 aur 8: futures desk aur trade desk",
         "Signal khule, target lage ya band ho, email aayega",
-        "Jitne chaho utne trade ka journal, statistics ke saath",
+        "Journal bina limit ke, statistics ke saath",
         "Saare trade breakdown",
-        "Calculator mein tumhari risk setting yaad rahegi"
+        "Tumhari risk setting pehle se bhari hui"
       ],
       "button": {
         "label": "Waitlist mein aao",
@@ -77,24 +77,24 @@
         "Saare 8 level, 40 lesson"
       ],
       [
-        "45 pattern, glossary, guides, calculators",
-        "Haan",
-        "Haan"
+        "Pattern, glossary, guides, calculators",
+        "Sab kuch",
+        "Sab kuch"
       ],
       [
         "Band signals aur poore results",
-        "Haan",
-        "Haan"
+        "Sab, haare hue bhi",
+        "Sab, haare hue bhi"
       ],
       [
         "Open signals",
         "Kuch",
-        "Har ek, poora"
+        "Har ek: entry, stop, target, wajah"
       ],
       [
         "Signal alert",
         "Nahi",
-        "Email par. App aane ke baad phone par bhi"
+        "Signal khule, target lage ya band ho, email"
       ],
       [
         "Trade breakdown",
@@ -103,13 +103,13 @@
       ],
       [
         "Trade journal",
-        "20 trade",
-        "Unlimited. Setup, time aur galti ke hisaab se result"
+        "20 asli trade",
+        "Koi limit nahi. Setup, time aur galti ke hisaab se statistics"
       ],
       [
         "Risk setting yaad rakhna",
         "Nahi",
-        "Haan"
+        "Pehle se bhari hui"
       ]
     ]
   },
@@ -195,5 +195,95 @@
     "done": "Ho gaya. Ek baar likhenge.",
     "error": "Gaya nahi. Phir try karo.",
     "badEmail": "Email address check karo"
-  }
+  },
+  "safety": {
+    "title": "In par taala kabhi nahi lagega",
+    "text": "Stop loss, position size, risk aur liquidation. Paisa bachane wala har lesson free hai, aur free hi rahega."
+  },
+  "whenReady": [
+    {
+      "feature": "paperTrading",
+      "after": "Trade journal",
+      "row": [
+        "Paper trading",
+        "Live price, har tarah ka order",
+        "Wahi sab"
+      ],
+      "free": "Live price par paper trading",
+      "pro": null,
+      "section": null,
+      "faq": null
+    },
+    {
+      "feature": "marketReplay",
+      "after": "Paper trading",
+      "row": [
+        "Market replay",
+        "Nahi",
+        "Beete hue din par practice, ek ek candle karke"
+      ],
+      "free": null,
+      "pro": "Market replay: beeta hua din, ek ek candle karke trade karo",
+      "section": {
+        "title": "Kal ka match, aaj khelo",
+        "sub": "Koi purana market ka din chuno. Candle ek ek karke aayegi, aur aage kya hua woh tab tak chhupa rahega jab tak tum faisla na lo.",
+        "points": [
+          "Asli purane price, nakli paisa",
+          "Roko, socho, phir agli candle",
+          "Plan ne kya kiya woh dikhega, kaash wali baat nahi"
+        ],
+        "note": "Replay mein achha score practice hai. Kal ke baare mein kuch nahi batata."
+      },
+      "faq": null
+    },
+    {
+      "feature": "weeklyReview",
+      "after": "Trade journal",
+      "row": [
+        "Hafte ka review",
+        "Nahi",
+        "Tumhare trade se bana ek panna, aur theek karne ki ek cheez"
+      ],
+      "free": null,
+      "pro": "Hafte ka review: sabse mehngi galti, aur uska ek ilaaj",
+      "section": {
+        "title": "Sunday. Ek panna. Bahaane band.",
+        "sub": "Tumhare hi journal se bana: kya chala, kaunsi galti sabse mehngi padi, aur agle hafte ek cheez jo theek karni hai.",
+        "points": [
+          "Kya chala",
+          "Sabse mehngi galti",
+          "Agle hafte ka ek sudhaar"
+        ],
+        "note": "Tumne jo trade likhe, unhi ka seedha hisaab. AI nahi, tukka nahi.",
+        "tooFew": "Abhi sirf {count} band trade hain. 10 se pehle yeh panna kuch bhi bolega to galat hoga. Likhte raho."
+      },
+      "faq": null
+    },
+    {
+      "feature": "assistant",
+      "after": "Risk setting yaad rakhna",
+      "row": [
+        "AI assistant",
+        "Din mein {freeQuestions} sawaal",
+        "Din mein {proQuestions}. Open signal aur tumhara journal bhi samjhata hai"
+      ],
+      "free": "AI assistant: din mein {freeQuestions} sawaal",
+      "pro": "AI assistant: din mein {proQuestions} sawaal, aur journal bhi saath baith ke padhega",
+      "section": {
+        "title": "Jo sawaal group mein poochne mein sharam aati hai",
+        "sub": "Lesson, shabd, pattern, ya jis page par ho, sab samjhata hai. PRO mein open signal aur tumhara journal bhi.",
+        "points": [
+          "Jawaab ke saath us lesson ka link",
+          "Hisaab hamare calculator karte hain, AI nahi",
+          "Kya khareedna hai, yeh nahi batayega. Koi sachcha aadmi bhi nahi batata"
+        ],
+        "note": "AI hai, galat ho sakta hai. Seekhne ke liye hai, financial advice nahi."
+      },
+      "faq": {
+        "id": "assistant",
+        "q": "Assistant batayega kya khareedna hai?",
+        "a": "Nahi. Setup, risk aur shabd samjhayega. Faisla tumhara, chahe free ho ya PRO."
+      }
+    }
+  ]
 }

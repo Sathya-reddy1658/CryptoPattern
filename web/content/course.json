@@ -1,5 +1,5 @@
 {
-  "note": "The Zero to Pro course map. A lesson page exists once content/<locale>/lessons/<slug>.mdx exists. content/check.mjs keeps the two in step. PRO lessons: public files hold the preview only.",
+  "note": "The Zero to Pro course map. A lesson page exists once content/<locale>/lessons/<slug>.mdx exists. content/check.mjs keeps the two in step. PRO lessons have no file here: their preview is the promise, opening and inside list in this file, and the full text lives only on the local branch content-pro.",
   "levels": [
     {
       "level": 1,
@@ -439,12 +439,12 @@
           "slug": "news-and-big-moves",
           "access": "free",
           "title": {
-            "en": "The candle nobody saw coming",
-            "hinglish": "Woh candle jo kisi ne aate nahi dekhi"
+            "en": "The biggest candles knocked first",
+            "hinglish": "Sabse badi candle ne pehle khatkhataya tha"
           },
           "promise": {
-            "en": "Have a plan for the days when price jumps past your stop.",
-            "hinglish": "Un dinon ka plan rakho jab price tumhare stop ke upar se kood jaaye."
+            "en": "Know the signs of a wild day, and what your stop cannot do in one.",
+            "hinglish": "Tez din ke nishaan pehchano, aur jaano stop kab kaam nahi aata."
           }
         },
         {

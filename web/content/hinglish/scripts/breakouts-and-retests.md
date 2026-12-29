@@ -1,4 +1,4 @@
-Episode 9. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 22. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Nikal gaya, nikal gaya! Khareed liya? Is jaldi ne tumhara risk double kar diya." [SHOW: price level todta hai, ungli buy button par]
 
@@ -18,4 +18,4 @@ Episode 9. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Flag, triangle, sir, kandha, cup. Bais naam, aur zaroorat sirf teen sawaal ki. Agle episode mein ratta band."
+**Aakhri line** "RSI tees ke neeche. Poora internet chilla raha hai khareed. Humne 993 baar test kiya aur result accha nahi hai. Agla lesson."

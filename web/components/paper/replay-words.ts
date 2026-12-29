@@ -99,6 +99,7 @@ const changed: Record<Locale, (w: PaperWords) => Partial<PaperWords>> = {
     fills: { ...w.fills, manual: "Closed" },
     empty: { ...w.empty, open: "No open trades. Choose long or short and set a stop, then show the next candle." },
     resetSure: "This removes every trade of this day and starts it again from the morning.",
+    problems: { ...w.problems, MARKET_DATA_UNAVAILABLE: "The next candle did not arrive. Please try again.", PRO_REQUIRED: en.pro },
     howList: en.how,
   }),
   hinglish: (w) => ({
@@ -108,6 +109,7 @@ const changed: Record<Locale, (w: PaperWords) => Partial<PaperWords>> = {
     fills: { ...w.fills, manual: "Band hua" },
     empty: { ...w.empty, open: "Koi khula trade nahi. Long ya short chuno, stop lagao, phir agli candle dekho." },
     resetSure: "Is din ke saare trades hat jaayenge aur din subah se phir shuru hoga.",
+    problems: { ...w.problems, MARKET_DATA_UNAVAILABLE: "Agli candle nahi aayi. Phir se try karo.", PRO_REQUIRED: hinglish.pro },
     howList: hinglish.how,
   }),
 };

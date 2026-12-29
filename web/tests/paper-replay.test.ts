@@ -4,7 +4,7 @@ import { GET as replayRoute } from "@/app/api/paper/replay/route";
 import { getDb } from "@/db/client";
 import { entitlements, rateLimits, users } from "@/db/schema";
 import type { PaperOrderInput, ReplayCandle, ReplayResponse } from "@/lib/contracts";
-import { larger, openDay } from "@/lib/paper/day";
+import { larger, openDay, type DayProgress } from "@/lib/paper/day";
 import { endPro, grantPro } from "@/server/billing/entitlements";
 import { clearReplayDays } from "@/server/paper/replay";
 import { FakeMarket } from "./market";
@@ -43,18 +43,27 @@ describe("market replay on the server", () => {
     expect(market.calls).toBe(0);
   });
 
-  it("gives PRO the whole day and the two days before it, once from the exchange", async () => {
+  it("gives PRO the days before, and nothing of the day itself until asked", async () => {
     const response = await ask(pro);
     expect(response.status).toBe(200);
     const body = (await response.json()) as ReplayResponse;
     expect([body.from, body.to]).toEqual([from, from + DAY]);
-    expect(body.candles).toHaveLength(3 * 1440);
+    expect(body.until).toBe(from);
+    expect(body.candles).toHaveLength(2 * 1440);
     expect(body.candles[0][0]).toBe(from - 2 * DAY);
-    expect(body.candles.at(-1)![0]).toBe(from + DAY - MINUTE);
-    expect(new Set(body.candles.map(([at]) => at)).size).toBe(3 * 1440);
+    expect(body.candles.at(-1)![0]).toBe(from - MINUTE);
+    const part = async (more: string) => (await (await ask(pro, `symbol=BTCUSDT&day=${day}${more}`)).json()) as ReplayResponse;
+    const next = await part(`&after=${from}&until=${from + 5 * MINUTE}`);
+    expect(next.candles.map(([at]) => at)).toEqual([0, 1, 2, 3, 4].map((i) => from + i * MINUTE));
+    const back = await part(`&until=${from + HOUR}`);
+    expect([back.candles.length, back.candles.at(-1)![0]]).toEqual([2 * 1440 + 60, from + HOUR - MINUTE]);
+    const last = await part(`&after=${from}&until=${from + 9 * DAY}`);
+    expect([last.until, last.candles.length]).toEqual([from + DAY, 1440]);
+    expect((await ask(pro, `symbol=BTCUSDT&day=${day}&until=soon`)).status).toBe(400);
     const { calls } = market;
     await ask(pro);
-    expect(market.calls).toBe(calls);
+    // The exchange is asked once for the whole day.
+    expect([calls, market.calls]).toEqual([5, 5]);
   });
 
   it("stops the moment PRO ends", async () => {
@@ -90,7 +99,7 @@ describe("a day, candle by candle", () => {
   const flat = (at: number, price = 100): ReplayCandle => [at, price, price, price, price, 1];
   /** The price is 100 all day, except in the minutes given. */
   const make = (special: Record<number, [number, number, number, number]> = {}): ReplayResponse => ({
-    symbol: "BTCUSDT", day: "2026-03-04", from, to: from + DAY,
+    symbol: "BTCUSDT", day: "2026-03-04", from, to: from + DAY, until: from + DAY,
     candles: Array.from({ length: 1500 }, (_, i) => {
       const minute = i - 60;
       const s = special[minute];
@@ -101,8 +110,19 @@ describe("a day, candle by candle", () => {
     symbol: "BTCUSDT", side: "long", type: "market", price: null, margin: "1000", leverage: 1, stop: null, targets: [], trail: false, signalId: null, setup: null, ...o,
   });
 
+  /** Plays a day the way the browser does: each candle is handed over when it is time. */
+  const start = (day: ReplayResponse, saved?: DayProgress) => {
+    const until = saved?.at ?? day.from;
+    const d = openDay({ ...day, until, candles: day.candles.filter(([at]) => at < until) }, saved);
+    const next = (step: number) => {
+      const [a, z] = [d.progress().at, d.end(step)];
+      d.add(day.candles.filter(([at]) => at >= a && at < z), z);
+    };
+    return { ...d, next };
+  };
+
   it("shows only the past, and one more candle at a time", () => {
-    const d = openDay(make());
+    const d = start(make());
     expect(d.shown().at(-1)!.openTime).toBe(from - MINUTE);
     d.next(5 * MINUTE);
     expect(d.shown().at(-1)!.openTime).toBe(from + 4 * MINUTE);
@@ -113,7 +133,7 @@ describe("a day, candle by candle", () => {
   });
 
   it("fills at the shown price, then stop and target like the live engine", async () => {
-    const d = openDay(make({ 3: [100, 111, 100, 105], 7: [100, 100, 89, 95] }));
+    const d = start(make({ 3: [100, 111, 100, 105], 7: [100, 100, 89, 95] }));
     await d.client.open("a", order({ stop: "90", targets: [{ price: "110", share: 50 }, { price: "130", share: 50 }] }));
     expect(d.view().account.active[0].entry).toBe("100.02");
     d.next(5 * MINUTE);
@@ -125,7 +145,7 @@ describe("a day, candle by candle", () => {
   });
 
   it("never fills from a candle that was already on the chart", async () => {
-    const d = openDay(make({ 2: [100, 100, 80, 100] }));
+    const d = start(make({ 2: [100, 100, 80, 100] }));
     d.next(5 * MINUTE);
     await d.client.open("a", order({ stop: "90" }));
     d.next(5 * MINUTE);
@@ -133,7 +153,7 @@ describe("a day, candle by candle", () => {
   });
 
   it("counts the stop when one minute touches both", async () => {
-    const d = openDay(make({ 2: [100, 120, 80, 100] }));
+    const d = start(make({ 2: [100, 120, 80, 100] }));
     await d.client.open("a", order({ stop: "90", targets: [{ price: "110", share: 100 }] }));
     d.next(5 * MINUTE);
     expect(d.view().account.recent[0].fills.at(-1)).toMatchObject({ kind: "stop", unclear: true });
@@ -142,7 +162,7 @@ describe("a day, candle by candle", () => {
   it("gives the same result whatever candle size is used", async () => {
     const special: Record<number, [number, number, number, number]> = { 20: [100, 100, 94, 96], 90: [96, 112, 96, 100], 200: [100, 100, 85, 90] };
     const play = async (step: number) => {
-      const d = openDay(make(special));
+      const d = start(make(special));
       await d.client.open("a", order({ type: "limit", price: "95", stop: "88", targets: [{ price: "110", share: 50 }, { price: "150", share: 50 }] }));
       while (!d.over()) d.next(step);
       const { balance, recent } = d.view().account;
@@ -155,7 +175,7 @@ describe("a day, candle by candle", () => {
   });
 
   it("closes everything when the day ends, and nothing can be opened after", async () => {
-    const d = openDay(make());
+    const d = start(make());
     await d.client.open("a", order());
     await d.client.open("b", order({ type: "limit", price: "50" }));
     for (let i = 0; i < 24; i++) d.next(HOUR);
@@ -169,7 +189,7 @@ describe("a day, candle by candle", () => {
   });
 
   it("refuses what the live engine refuses, and opens a double tap once", async () => {
-    const d = openDay(make());
+    const d = start(make());
     await expect(d.client.open("a", order({ stop: "110" }))).rejects.toMatchObject({ problem: "stop-side" });
     await expect(d.client.open("a", order({ margin: "20000" }))).rejects.toMatchObject({ problem: "balance" });
     await d.client.open("a", order());
@@ -178,14 +198,14 @@ describe("a day, candle by candle", () => {
   });
 
   it("goes on where it was after a reload, but not in another day", async () => {
-    const d = openDay(make());
+    const d = start(make());
     d.next(HOUR);
     await d.client.open("a", order());
     const saved = JSON.parse(JSON.stringify(d.progress()));
-    const again = openDay(make(), saved);
+    const again = start(make(), saved);
     expect(again.shown()).toHaveLength(d.shown().length);
     expect(again.view()).toEqual(d.view());
-    expect(openDay({ ...make(), symbol: "ETHUSDT" }, saved).view().account.active).toEqual([]);
+    expect(start({ ...make(), symbol: "ETHUSDT" }, saved).view().account.active).toEqual([]);
   });
 
   it("puts minutes together into larger candles", () => {

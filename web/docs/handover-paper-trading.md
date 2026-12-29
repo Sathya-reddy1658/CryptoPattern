@@ -64,10 +64,12 @@ One test of the journal limit (`tests/pro.test.ts`, not paper trading) failed on
 
 ## Market replay (PRO)
 
-`/paper-trading/replay`. Pick one of the 24 coins and any finished day since shortly after it started trading. The two days before are on the chart. Then candles come one at a time, by hand or at 1, 3 or 8 a second.
+`/paper-trading/replay`. Pick one of the 24 coins and any finished day since shortly after it started trading. The two days before are on the chart. Then candles come one at a time, by hand or at 1, 2 or 4 a second.
 
 - **PRO is checked on the server.** `GET /api/paper/replay` sends the candles only to PRO. Without PRO it answers 403, to a visitor 401, both without any candles.
-- **What comes next is not on the screen.** The whole day is sent to the browser at once, so somebody with developer tools could look ahead. They would only fool themselves: there is no ranking or prize.
+- **Later candles are not in the browser.** It first gets only the two days before. Each next candle is asked for when the person steps or plays (`after` and `until` in the address). Somebody with PRO could still ask our server for a later moment by hand, or look the day up at an exchange: it is a past day. There is no ranking or prize to win.
+- **If a candle does not arrive**, playing stops, a message says so, and the same candle can be asked for again.
+- **Assistant button:** on this page and on live paper trading it steps aside for the order panel, the sheet, the Long and Short buttons and the replay controls.
 - **Same engine and same order panel** as live, so fees, stops and targets behave the same. One difference: the smallest candle is one minute, not one second. If one minute touches stop and target, the stop counts.
 - **Playing stops by itself** when something happens to a trade. At the end of the day everything still open closes, and the result stands beside what the coin did.
 - **Nothing is saved on the server.** The day lives in that browser tab (`cp.paper.replay`), survives a reload, and is removed on signing out. It does not touch the practice account or the journal.

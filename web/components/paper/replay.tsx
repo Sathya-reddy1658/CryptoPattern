@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Locale, ReplayResponse } from "@/lib/contracts";
 import { openProfit } from "@/lib/paper/account";
+import { PaperFailure } from "@/lib/paper/client";
 import { larger, REPLAY_STEPS, type ReplayInterval } from "@/lib/paper/day";
-import { createRun, savedDay } from "@/lib/paper/day-run";
+import { askReplay, createRun, savedDay } from "@/lib/paper/day-run";
 import { swing } from "@/lib/paper/indicators";
 import { orderOf, planOf, suggest, type Draft } from "@/lib/paper/plan";
 import { MAX_LEVERAGE, REPLAY_BEFORE } from "@/lib/paper/rules";
@@ -26,7 +27,7 @@ import { problemText, put } from "./words";
 const DAY = 86_400_000;
 const STEPS = Object.keys(REPLAY_STEPS) as ReplayInterval[];
 /** Candles a second. */
-const SPEEDS = [1, 3, 8];
+const SPEEDS = [1, 2, 4];
 const dayText = (at: number) => new Date(at).toISOString().slice(0, 10);
 const longDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 /** The latest day that is over, with room for its last candle. */
@@ -49,17 +50,16 @@ export function ReplayScreen({ locale, coins }: { locale: Locale; coins: Record<
   const [loading, setLoading] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
 
-  const load = useCallback(async (symbol: string, day: string) => {
+  const load = useCallback(async (symbol: string, day: string, until?: number) => {
     setLoading(true);
     setTrouble(null);
     try {
-      const response = await fetch(`/api/paper/replay?symbol=${symbol}&day=${day}`, { signal: AbortSignal.timeout(40_000) });
-      if (response.ok) setData((await response.json()) as ReplayResponse);
-      else if (response.status === 401) setGate("signed-out");
-      else if (response.status === 403) setGate("free");
-      else setTrouble(response.status === 404 || response.status === 400 ? "notFound" : response.status === 429 ? "busy" : "failed");
-    } catch {
-      setTrouble("offline");
+      setData(await askReplay(symbol, day, until));
+    } catch (error) {
+      const why = error instanceof PaperFailure ? error.problem : "";
+      if (why === "UNAUTHENTICATED") setGate("signed-out");
+      else if (why === "PRO_REQUIRED") setGate("free");
+      else setTrouble(why === "NOT_FOUND" || why === "BAD_REQUEST" ? "notFound" : why === "RATE_LIMITED" ? "busy" : why === "offline" ? "offline" : "failed");
     }
     setLoading(false);
   }, []);
@@ -72,7 +72,7 @@ export function ReplayScreen({ locale, coins }: { locale: Locale; coins: Record<
           if (!here) return;
           setGate(!s.signedIn ? "signed-out" : s.pro ? "open" : "free");
           const before = savedDay.get();
-          if (s.signedIn && s.pro && before) void load(before.symbol, before.day);
+          if (s.signedIn && s.pro && before) void load(before.symbol, before.day, before.at);
         })
         // The server decides when a day is asked for.
         .catch(() => here && setGate("open"));
@@ -111,7 +111,7 @@ export function ReplayScreen({ locale, coins }: { locale: Locale; coins: Record<
                 {w.connecting}
               </p>
             ) : gate === "open" ? (
-              <Setup coins={coins} loading={loading} trouble={trouble} locale={locale} onStart={load} />
+              <Setup coins={coins} loading={loading} trouble={trouble} locale={locale} onStart={(symbol, day) => void load(symbol, day)} />
             ) : (
               <div className="paper-note mt-8 grid justify-items-start gap-4">
                 <p className="text-lg">{gate === "free" ? r.pro : r.signIn}</p>
@@ -212,7 +212,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
 
   useEffect(() => {
     if (!playing) return;
-    const timer = setInterval(() => run.next(step), 1000 / speed);
+    const timer = setInterval(() => void run.next(step), 1000 / speed);
     return () => clearInterval(timer);
   }, [run, playing, speed, step]);
   const host = useMemo<PaperHost>(() => ({ act: run.act, reset: run.reset, dismissMoment: run.dismissMoment, replay: { price: market } }), [run, market]);
@@ -262,7 +262,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
 
   const state: PaperState = { status: "ready", guest: false, data: now.view, problem, busy: null, moments, away: [], checking: [], offer: 0, brought: null };
   const open = active.filter((t) => t.status === "open").reduce((sum, t) => sum + openProfit(t, market), 0);
-  const first = data.candles.find(([at]) => at >= from)![1];
+  const first = now.shown.find((c) => c.openTime >= from)?.open ?? market;
   const count = account.stats.closed;
   const leave = () => (over || (active.length === 0 && account.recent.length === 0) ? onLeave() : setLeaving(true));
 
@@ -350,7 +350,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             {moments[0] && !over && sheet !== "ticket" && <MomentBox key={moments[0].key} moment={moments[0]} words={w} />}
           </div>
           {!over && (
-          <div role="group" aria-label={r.controls} className="paper-player">
+          <div data-keep-clear role="group" aria-label={r.controls} className="paper-player">
             <button type="button" onClick={() => run.play(!playing)} className="btn btn-line">
               {playing ? r.pause : r.play}
             </button>
@@ -359,7 +359,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
              
               onClick={() => {
                 run.play(false);
-                run.next(step);
+                void run.next(step);
               }}
               className="btn btn-solid"
             >

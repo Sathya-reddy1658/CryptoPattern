@@ -190,9 +190,11 @@ export function SignInView({ locale }: P) {
         <br />
         {en ? "progress" : "sambhalo"}
       </h1>
-      <p className="mb-8 mt-4 max-w-[52ch]">
-        {en ? "Sign-in is only for saving lessons and streaks across phones. Every lesson, game and tool works without it. " : "Sign-in sirf lessons aur streak ko har phone par save rakhne ke liye hai. Lesson, game aur tools iske bina bhi chalte hain. "}
-        <Link className="link" href={href(locale, "/privacy")}>
+      <p className="mb-1 mt-4 max-w-[52ch]">
+        {en ? "Sign-in is only for saving lessons and streaks across phones. Every lesson, game and tool works without it." : "Sign-in sirf lessons aur streak ko har phone par save rakhne ke liye hai. Lesson, game aur tools iske bina bhi chalte hain."}
+      </p>
+      <p className="mb-6">
+        <Link className="link inline-flex min-h-11 items-center" href={href(locale, "/privacy")}>
           {en ? "Privacy page" : "Privacy page"}
         </Link>
       </p>

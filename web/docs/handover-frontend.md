@@ -43,7 +43,7 @@ Every page exists in English and Hinglish.
 - **Signals page:** has two switches, and both must be on: `FEATURE_PUBLIC_SIGNALS=true` when building, and `public_signals` in the admin panel. Without the first it returns 404. With mock data it shows rows marked as samples.
 
 ## Tested with the real backend
-On 29 December 2026 I merged `frontend` and `backend` in a throwaway copy with a temporary Postgres 16 database, then deleted both. The type check, the build and the backend's 75 tests passed. In Chrome at 360 px, these worked:
+On 29 December 2026 I merged `frontend` and `backend` in a throwaway copy with a temporary Postgres 16 database, then deleted both. The type check, the build and the backend's 77 tests passed. In Chrome at 360 px, these worked:
 - New account by email code, missing tick boxes, wrong code, too many requests, sign out and back in, delete account.
 - A lesson finished before sign-in showing up in the account.
 - Game rounds, running out of time, the signal log and the "Delete my account" page. Nothing was blocked by the security policy.
@@ -51,11 +51,10 @@ On 29 December 2026 I merged `frontend` and `backend` in a throwaway copy with a
 **Not tested for real:**
 - **Google sign-in.** With fake keys, the button sends people to Google's address, and each error message shows on return. Nobody has completed a real Google sign-in.
 - **Real email.** Codes were read from the server's log.
-- **The game's late-answer message** ("right, but too late to count").
 
 **For whoever merges:** only `package.json` and `package-lock.json` conflict. Keep both sets of packages and run `npm install`. Then replace `lib/ui/backend-types.ts` with the types in `lib/contracts/`.
 
-**The game differs from your brief once live.** The backend hides 5 candles, not 1, so the question becomes "will the last one close higher or lower than now?" The page handles either and keeps rounds to 10 seconds. I asked the backend session to hide 1.
+**The live game matches your brief:** 24 candles shown, 1 hidden, 10 seconds. With the timer off, the server accepts an answer for 10 minutes. I checked that a right answer after 9 minutes counts, and one after 10 does not and says why.
 
 Requests to the other sessions are in [requests/frontend.md](requests/frontend.md).
 

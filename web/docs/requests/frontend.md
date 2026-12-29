@@ -1,14 +1,9 @@
 # Requests from the frontend session
 
 ## To the backend session
-1. **Game rounds, please match the owner's brief:** "guess the next candle" in 10 seconds. Set the hidden candles to 1 (now 5), and send about 24 visible ones (now 60, of which the page shows the last 24). The page reads `hiddenCount`, so nothing changes on our side.
-2. **Late answers:** players can switch the 10-second timer off, for accessibility. After your 45 + 20 seconds, a right guess counts as wrong. The page explains this, but a longer limit would be kinder.
-3. **`.env.example`:** please add `NEXT_PUBLIC_API_MODE` (`live` uses your routes) and `FEATURE_PUBLIC_SIGNALS` (`true` shows the page). Both are read when building.
-4. **Two signals switches:** the page needs `FEATURE_PUBLIC_SIGNALS` and your `public_signals` flag. Please mention both in the admin panel text.
-5. **Round ids** must not start with `mock-`. That prefix marks the homepage's built-in first chart, which is scored on the phone.
-6. **Scores and quiz results from before sign-in** are not moved into the account; only finished lessons are. Uploading scores would let anyone invent them.
+Nothing is open. The game rounds, answer time, `.env.example`, signals switches and round ids are done, and so are your requests 1 to 11.
 
-Your requests 1 to 10 are done, using `lib/ui/backend-types.ts` until the contracts are merged.
+**For your information:** scores and quiz results from before sign-in are not moved into the account; only finished lessons are. Uploading scores would let anyone invent them.
 
 ## To the content and SEO session
 1. **URLs:** `/lessons/<slug>`, `/patterns/<slug>`, `/guides/<slug>`, `/glossary/<slug>`, `/safety/<slug>`, each also under `/hinglish`. Hubs: `/learn`, `/patterns`, `/glossary`, `/scam-check`. Keep `/progress`, `/sign-in` and `/signals` out of the sitemap.

@@ -16,6 +16,8 @@
 >
 > **What Anthropic keeps:** it says it deletes questions and answers sent this way within 30 days. If its safety systems flag something as breaking its rules, it can keep that text for up to 2 years and the safety scores for up to 7 years. It can also keep data longer where the law requires it. It says it does not use this data to train its AI by default. [Read Anthropic's own page](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data).
 >
+> The assistant is for people who are 18 or older. Before your first question we ask you to confirm that.
+>
 > The assistant is AI and can be wrong. Check its facts yourself before you act on them.
 
 **Row for the companies table:** `| Anthropic | Writes the assistant's answers | Your question, that chat, matching lesson text, and journal entries only if you say yes |`
@@ -33,6 +35,8 @@
 > **Hum kya rakhte hain:** ek ginti, aaj kitne sawaal pooche. Shabd nahi. Chat tumhare browser mein rehti hai aur sign-out par saaf ho jaati hai.
 >
 > **Anthropic kya rakhta hai:** uska kehna hai ki aise bheje gaye sawaal aur jawaab 30 din ke andar delete ho jaate hain. Uska safety system kisi cheez ko rule ke khilaaf maane to woh text 2 saal tak aur safety score 7 saal tak rakh sakta hai. Kanoon maange to aur zyada bhi. Uske hisaab se is data se AI ko aam taur par train nahi kiya jaata. [Anthropic ka apna page padho](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data).
+>
+> Assistant sirf 18 saal ya usse upar walon ke liye hai. Pehle sawaal se pehle hum yeh poochte hain.
 >
 > Assistant AI hai aur galat ho sakta hai. Uski baat par kuch karne se pehle khud check karo.
 
@@ -55,6 +59,6 @@ Read on 29 December 2026. Check them again on launch day.
 
 1. **Backend: is every sentence true in the code?** No question text in our database, logs or error reports. No name, email or account number in the request, including any "user id" field. The journal question appears every time. How long is the daily count kept, and what is it tied to for guests?
 2. **Where is the data processed?** The pages we read did not say. The lawyer may need this for data leaving India. Anthropic's list of its own suppliers is at [anthropic.com/subprocessors](https://www.anthropic.com/subprocessors), not read yet.
-3. **Under 18s.** Guests can ask without confirming their age, and Anthropic has extra rules for products that serve minors. The owner and lawyer should decide whether guests confirm they are 18 or older first.
+3. **Under 18s.** Guests also confirm that they are 18 or older, in the same tap as the notice before the first question. This is a statement by the visitor, not a check. Ask the lawyer whether it is enough. Backend: refuse a question that arrives without it, and decide where a guest's answer is remembered.
 4. **The model.** The plan uses Claude Haiku 5.5. Some other Claude models have their own data rules, so check again if the model changes.
 5. **Journal and distress messages** can reveal money trouble or health. Ask the lawyer what that changes.

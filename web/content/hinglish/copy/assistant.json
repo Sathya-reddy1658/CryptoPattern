@@ -250,6 +250,8 @@
       "label": "Kya bhejte hain",
       "href": "/hinglish/privacy"
     },
-    "ok": "Samajh gaya"
+    "ok": "Main 18 ya usse upar hoon, aur samajh gaya",
+    "under18": "Assistant 18 saal ya usse upar walon ke liye hai. Lesson iske bina bhi khule hain.",
+    "no": "Main 18 se kam hoon"
   }
 }

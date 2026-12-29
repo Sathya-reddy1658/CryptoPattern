@@ -42,7 +42,7 @@ const en = {
   longHint: "You gain if the price rises",
   shortHint: "You gain if the price falls",
   type: "Order type",
-  types: { market: "Market", limit: "Limit", stop: "Stop" },
+  types: { market: "Market", limit: "Limit", stop: "Stop entry" },
   typeHint: {
     market: "Fills now, at the live price.",
     limit: "Waits for a better price than now.",
@@ -247,7 +247,7 @@ const hinglish: PaperWords = {
   longHint: "Price badhe to aapka fayda",
   shortHint: "Price gire to aapka fayda",
   type: "Order ka type",
-  types: { market: "Market", limit: "Limit", stop: "Stop" },
+  types: { market: "Market", limit: "Limit", stop: "Stop entry" },
   typeHint: {
     market: "Abhi ke live price par turant bharta hai.",
     limit: "Abhi se behtar price ka wait karta hai.",

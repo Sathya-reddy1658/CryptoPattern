@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { changed, publicOrigin, readSitemap } from "../scripts/seo/indexnow.mjs";
 import { dateProblem, robotsAllows } from "../scripts/seo/rules.mjs";
 
@@ -75,6 +75,27 @@ describe("tags", () => {
     vi.doUnmock("@/config/owner");
     for (const locale of ["en", "hinglish"] as const) expect(JSON.stringify(seo.contactPage(locale))).not.toMatch(/[{]\w+[}]|undefined|PLACEHOLDER/);
     expect(seo.trustFor(seo.getPage("en", "patterns", "hammer")!)).toMatchObject({ author: { name: "Test Person" }, mistake: { href: expect.stringMatching(/^mailto:hi@test\.test/) } });
+  });
+});
+
+describe("share images", () => {
+  const get = async (path: string[]) => {
+    const { GET, generateStaticParams } = await import("@/app/og/[...path]/route");
+    return { made: generateStaticParams(), answer: await GET(new Request("http://localhost/og"), { params: Promise.resolve({ path }) }) };
+  };
+  beforeAll(async () => void (await load(CHECK)), 30_000);
+  it("draws one small PNG for a page, the same for everyone", async () => {
+    const { made, answer } = await get(["hinglish", "academy", "patterns", "hammer.png"]);
+    expect(made).toContainEqual({ path: ["hinglish", "academy", "patterns", "hammer.png"] });
+    expect(answer.headers.get("content-type")).toBe("image/png");
+    expect(answer.headers.get("cache-control")).toMatch(/^public, /);
+    expect(answer.headers.get("content-security-policy")).toBe("default-src 'none'; frame-ancestors 'none'");
+    const image = Buffer.from(await answer.arrayBuffer());
+    expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect(image.length).toBeLessThan(300 * 1024);
+  });
+  it("never writes text from the address on an image", async () => {
+    for (const path of [["en", "academy", "win-10x-profit.png"], ["en", "academy", "hammer"], ["..", "content"]]) expect((await get(path)).answer.status).toBe(404);
   });
 });
 

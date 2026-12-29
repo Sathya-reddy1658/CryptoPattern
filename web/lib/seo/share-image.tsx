@@ -92,6 +92,6 @@ export function drawShareImage(page: SharePage): ImageResponse {
       </div>
     ),
     // One day, not Next.js's default of forever: a title can change.
-    { width: 1200, height: 630, fonts: load().fonts, headers: { "Cache-Control": "public, max-age=86400" } },
+    { width: 1200, height: 630, fonts: load().fonts, headers: { "Cache-Control": "public, max-age=86400", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" } },
   );
 }

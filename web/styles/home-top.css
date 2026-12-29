@@ -85,7 +85,7 @@
   z-index: 10;
   isolation: isolate;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template: 1fr auto / minmax(0, 1fr);
   min-height: max(42.5rem, 100svh);
   overflow: hidden;
   background: var(--night);
@@ -132,6 +132,7 @@
 .top-veil {
   z-index: -1;
   background:
+    radial-gradient(34rem 9rem at 24% 62%, rgb(5 6 10 / 0.82) 40%, transparent),
     radial-gradient(60% 50% at 20% 34%, rgb(5 6 10 / 0.8), transparent 70%),
     linear-gradient(var(--night) 0, transparent 26%, transparent 78%, var(--night) 100%);
 }
@@ -388,7 +389,7 @@
     font-size: 11.4vw;
   }
   :lang(hi-Latn) .top-title {
-    font-size: 9.3vw;
+    font-size: 8.7vw;
   }
   .top-sub {
     margin: 1.125rem 0 1.375rem;
@@ -526,11 +527,20 @@
   position: relative;
   z-index: 10;
   overflow-x: clip;
-  padding-block: 4rem 6rem;
+  padding-block: 4rem 9rem;
   background:
     radial-gradient(52rem 34rem at 78% 34%, rgb(255 107 26 / 0.1), transparent 70%),
-    radial-gradient(46rem 30rem at 8% 88%, rgb(255 197 61 / 0.05), transparent 70%),
-    var(--night);
+    linear-gradient(var(--night) calc(100% - 9rem), transparent);
+}
+.rooms-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+}
+.rooms-head h2 {
+  max-width: 14em;
 }
 .rooms .wide-title {
   font-size: clamp(2.5rem, 1rem + 4.2vw, 4.75rem);
@@ -649,10 +659,21 @@
 .door .tag {
   border-radius: 99px;
 }
-.house-floor {
+.house-floor,
+.door-way-wide {
   display: none;
 }
+.door-way-small {
+  width: 100%;
+  margin-top: 1.25rem;
+}
 @media (min-width: 1280px) {
+  .door-way-wide {
+    display: inline-flex;
+  }
+  .door-way-small {
+    display: none;
+  }
   .house {
     --shut: 5.25rem;
     display: flex;

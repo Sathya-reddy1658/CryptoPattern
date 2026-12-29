@@ -63,9 +63,17 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
   return (
     <section id="inside" aria-labelledby="platform-title" className="rooms">
       <div className="shell">
-        <div className="grid items-end gap-x-12 gap-y-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className="rooms-head">
           <h2 id="platform-title" className="wide-title">
-            <Lit text={copy.title.replace(/\S+$/, "*$&*")} />
+            {copy.title
+              .replace(/\S+$/, "*$&*")
+              .split(/(?<=\.) /)
+              .map((line) => (
+                <span key={line} className="inline-block">
+                  <Lit text={line} />
+                  &nbsp;
+                </span>
+              ))}
           </h2>
           <p className="rooms-sub">{w.sub}</p>
         </div>
@@ -92,7 +100,7 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
                         </p>
                         <p className="text-lg xl:mt-2">{t.line}</p>
                       </div>
-                      <Link href={href(locale, t.to)} className="pill pill-fire max-xl:hidden">
+                      <Link href={href(locale, t.to)} className="pill pill-fire door-way-wide">
                         {t.button}
                         <span aria-hidden className="pill-arrow">
                           →
@@ -100,7 +108,7 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
                       </Link>
                     </header>
                     <div className="door-scene">{seen.includes(id) && scene(id)}</div>
-                    <Link href={href(locale, t.to)} className="pill pill-fire mt-5 w-full xl:hidden">
+                    <Link href={href(locale, t.to)} className="pill pill-fire door-way-small">
                       {t.button}
                     </Link>
                   </div>

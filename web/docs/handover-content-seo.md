@@ -1,120 +1,78 @@
-# Handover: content and SEO, version 2
+# Handover: content and SEO, version 3
 
-Branch `content-seo`, 29 December 2026. **Nothing was pushed, merged or deployed.** GitHub shows the repo as public, so pushing needs your yes.
+Branch `content-seo`, 29 December 2026. **Nothing was pushed, merged into `main` or deployed.**
 
 ## Read this first
 
-1. **No pattern clearly beat chance.** We tested 45 patterns on Bitcoin and Ethereum, 4-hour candles, August 2017 to September 2026: 9,694 test trades. 30 of 45 lost money after costs. The site says so openly. Please be comfortable with that before launch.
-2. **The popular RSI 30/70 rule did clearly worse than chance.** Order blocks, fair value gaps, sweeps and retests showed no clear difference. The lessons say this too.
-3. **All 308 pages are drafts.** Google cannot index a page until you change it to `reviewed`.
-4. **Nothing about you was invented.** There are 143 `[OWNER: ...]` or `[OWNER VIDEO: ...]` notes to fill in, about half in each language.
+1. **The course is written: 40 lessons in 8 levels, in English and Hinglish, each with a video script.** Lessons 1 to 32 are free and on this branch. Lessons 33 to 40 are PRO and are **not** on this branch.
+2. **Never push or merge the branch `content-pro`.** It holds the full PRO lessons, and the repo is public. A plain `git push` from that branch now fails on purpose. `git push --all` could still send it, so never use that. It exists only on this Mac, so **make a private backup.**
+3. **No pattern clearly beat chance** in our test of 45 patterns, and no exit plan turned them into winners. Four exit plans on 9,694 test trades all lost a little after costs. The pages say so openly.
+4. **All pages are drafts.** Google cannot index one until you change it to `reviewed`.
+5. **Nothing about you was invented.** The public pages hold 85 `[OWNER: ...]` notes to fill in, about half in each language.
 
 ## What you must do
 
 ### Decide
-- [ ] May the branch be pushed while the repo is public, or will you make it private first?
-- [ ] The final name and web address. Until `NEXT_PUBLIC_SITE_URL` is set, search engines are blocked on purpose.
-- [ ] PRO prices, and whether every feature listed in `copy/pro.json` is one you will really deliver.
-- [ ] Who pays for the site today (About page).
-- [ ] Do you hold coins you write about? Confirm the line on the Risk page and in the altcoin guide.
+- [ ] PRO: how people pay, how they cancel, and the refund rule. These three answers are gaps on the PRO page.
+- [ ] May `content-seo` be pushed to the public repo?
+- [ ] The web address. Until `NEXT_PUBLIC_SITE_URL` is set, search engines are blocked on purpose.
+- [ ] Who pays for the site today (About page), and whether you hold coins you write about (Risk page, altcoin guide).
 - [ ] Is this true: "Drafts are prepared with the help of AI tools. A page is published only after the owner has read it"? It is in the guide `how-we-test-patterns`.
-- [ ] Will you publish the study data and code, and under which licence? Prices come from Binance's public data, so check its terms first.
+- [ ] Binance's price data: Backend found that commercial use needs a licence. That also matters for publishing our study and the PRO facts.
 
 ### Record
-20 episodes. Each has a script in English and Hinglish in `content/<locale>/scripts/`, with a hook, what to show on screen, and a last line that leads to the next episode. Read them aloud first and change anything you would not say. The times are estimates: nobody has timed them.
-
-Start with `reading-candles`, `leverage-and-liquidation` and `risk-and-position-size`. Six scripts have a slot for a true story of yours. Cut the slot if it never happened.
+40 lessons, two scripts each. Every lesson works without a video, so you can add them one at a time. Read a script aloud first and change anything you would not say. The times are estimates: nobody has timed them. Good first three: lesson 1, `leverage-and-liquidation`, `risk-and-position-size`.
 
 ### Write or photograph
-Find every note with `grep -rn "\[OWNER" content/en`, then the same for `content/hinglish`.
-
-- [ ] **About:** name, photo, your story, what four years taught you, certificates or "none", every official account, contact email.
-- [ ] **Patterns:** 13 pages have a space for a real chart or trade. If you have none, delete the note. Do not make one up.
-- [ ] **Guides and lessons:** real mistakes with rupee amounts, a journal photo, a signal you followed.
-- [ ] **Privacy:** contact, companies used, regions, backup days.
+Find every note with `grep -rn "\[OWNER" content/en`, then the same for `content/hinglish`. Mainly: your name, photo and story, real mistakes with rupee amounts, a journal photo, contact details. If something never happened, delete the note.
 
 ### Get checked by a professional
-- [ ] **Lawyer, privacy page** (`pages/privacy`). It is a draft written from the backend's `docs/data-map.md`.
-- [ ] **Lawyer, terms.** I did not write `/terms`.
-- [ ] **Lawyer:** whether giving signals and charging for PRO needs any licence or registration. I have not checked this.
-- [ ] **Lawyer or ASCI:** the Hinglish risk line in `content/disclaimer.json`. It is our own translation. The English is the exact official text.
-- [ ] **CA, tax pages** (`guides/crypto-tax-india`, `glossary/tds-on-crypto`, tax lines in Risk and FAQ, both languages). Ask about: sections 194 and 393 of the Income-tax Act 2025, surcharge, whether Circulars 13 and 14 of 2022 still apply, futures, airdrops, and TDS on foreign platforms. The government tax site blocked our tools, so the wording came from a reprint.
-- [ ] **You:** call 1930 and open cybercrime.gov.in to confirm the steps in `safety/what-to-do-if-cheated`. We did not see the live screens.
-- [ ] **You:** the exchange guide links to a news story about WazirX, and the tax guide to an article by CoinSwitch. Neither is a referral. Decide if you want to keep them.
+- [ ] **Lawyer:** the privacy page (it now covers the journal, account size and signal emails), the assistant text in `docs/privacy-assistant-draft.md` with its open questions, the terms (I did not write `/terms`), and whether giving signals and charging for PRO needs a licence or registration. I have not checked that last one.
+- [ ] **Lawyer or ASCI:** the Hinglish risk line in `content/disclaimer.json`. It is our own translation.
+- [ ] **CA:** the tax pages, and the lines saying that tax on crypto futures is not officially settled.
+- [ ] **You:** confirm 1930 and 14416 with a call and 112 on its official page (do not test-call an emergency line), and open cybercrime.gov.in. We did not see the live screens.
 
 ### Read each page, then publish it
-Order: safety, About, Risk, How to use, lessons, study guides, patterns, glossary. Read the Hinglish aloud: no second person has read it, and some jokes are bold. Then replace the notes, set `updated`, set `status: "reviewed"` and run `node content/check.mjs`. It refuses reviewed pages that still have notes.
+Order: safety, About, Risk, How to use, lessons 1 to 32, study guides, patterns, glossary. Read the Hinglish aloud: no second person has read it. Fill in the notes, set `updated`, set `status: "reviewed"`, run `node content/check.mjs`. It refuses reviewed pages that still have notes. Publish in batches.
 
-You do not need all 308 at once. Publish in batches.
-
-## The prompt, line by line
+## The product plan, line by line (content items)
 
 | Item | Status | Notes |
 |---|---|---|
-| 45 patterns, both languages | Done | Look, meaning, use, entry, stop, target, a real failed trade, mistakes, questions, links |
-| Exact candle data for each pattern | Done | `content/shapes/`, one file each. Our own detector recognises all 45 |
-| 65 glossary terms with a chart idea and links | Done | Merges are listed below |
-| 15 guides | Done | 16 guides, plus the 3 scam pages |
-| "Zero to Pro" course | Done | 20 lessons with notes, scripts and animation moments |
-| Homepage and page copy, three headlines | Done | `content/<locale>/copy/`. You chose C: "Read the chart. Run the trade." |
-| How to use, PRO, results method, FAQ, about, risk | Partly done | Written. Your story, PRO prices and contacts are for you to fill in |
-| Remove all quizzes | Done | The checker now fails if one comes back |
-| Hooks, and varied openings | Done | The checker blocks dull and repeated openings. Whether they hook people, only visitors can show |
-| New addresses and redirects | Partly done | Tested in a temporary copy. Frontend must add `lib/seo/redirects.ts` to `next.config.ts` |
-| Titles, descriptions, sitemap, structured data, internal links | Partly done | Built and tested in a temporary copy. Frontend must use them on the real pages |
-| No two pages alike | Done | The closest two share 9.4% of their wording |
-| Checker on every page | Done | 308 pages, 0 errors |
-| Every fact with a number | Partly done | Study numbers, prices and sums were traced to data. Tax details need the CA |
-| This file | Done | |
-
-### Differences from the prompt
-- The Method page became the guide `how-we-test-patterns`. Corrections became a section of About.
-- The privacy page was added because the backend asked for it.
-
-### Glossary terms merged into stronger pages
-
-| Merged | Now in |
-|---|---|
-| Candle, open, high, low, close | `candlestick` |
-| Body, wick | `candle-body-and-wick` |
-| Uptrend, downtrend | `uptrend-and-downtrend` |
-| Swing high, swing low | `swing-high-and-swing-low` |
-| Higher high, higher low | `higher-high-and-higher-low` |
-| Lower high, lower low | `lower-high-and-lower-low` |
-| Equal highs, equal lows | `equal-highs-and-lows` |
-| Long, short | `long-and-short` |
-| Bull market, bear market | `bull-and-bear-market` |
-| Overbought, oversold | `overbought-and-oversold` |
-| Support zone, resistance zone | `support-level`, `resistance-level` |
-| Average volume | `volume` |
-| Hammer, doji, engulfing, marubozu, shooting star | Their pattern pages |
-| A to Z page | The glossary list at `/academy/glossary` |
+| 20 existing lessons renumbered and relinked, same addresses | Done | |
+| 12 new free lessons, both languages, with scripts | Done | Levels 1, 2, 3, 4 and 6 |
+| 8 PRO lessons, both languages, with scripts | Done | On the local branch only. Backend still has to import them |
+| Same parts in every lesson: hook, promise, idea, rupee example, a failure, a task, a 3-line summary, next lesson | Done | The checker tests the promise, summary, task and next lesson. The rest was written in and read, not tested |
+| Animated chart | Partly done | Each lesson describes at least 3 animations. Frontend builds them |
+| `trade-breakdowns` with real closed signals | Partly done | Uses a labelled example and real test trades. Swap in real signals when they exist |
+| Level names and "after this you can" lines | Done | `content/course.json` |
+| No quizzes, no "course makes you profitable" | Done | The checker blocks quizzes and common hype words |
+| 14 homepage sections, PRO page, comparison table | Done | Features that are not ready are marked `whenReady` |
+| Assistant words, both languages | Done | Greeting, suggested questions, refusals, limits, errors, distress replies, notice with 18+, journal question |
+| Assistant privacy text | Partly done | A draft. It must go on the privacy page before visitors can use the assistant |
+| Video, live session, private group | Kept off the page | Waiting for your yes |
 
 ## Checks that were run
 
 | Check | Result |
 |---|---|
-| Study downloaded again and rerun from zero | All 258 files identical |
-| Study tests, including "no future candles" | 16 of 16 pass |
-| Second implementation in Python: 5 patterns, 1 setup | Same numbers. The others were not double-coded |
-| Content checker | 308 pages, 0 errors |
-| Prices and percentages outside the checker's reach | Compared with the data by script, the rest read by hand |
-| Pages compile as MDX | 308 of 308 |
-| Types and lint; build in a temporary copy | Pass |
-| Redirects | 9 tried on a running copy, all correct |
-| Sitemap, robots, metadata, structured data | Read in real build output |
-| Search for hype and forbidden words | Hits read one by one, no rule broken |
-
-**Found and fixed on the way:** 27 study figures were rounded twice and were 0.1 or 0.01 points off (hammer said 46.0% failed, the true figure is 45.9%). The study now keeps more decimals. No result or verdict changed.
+| Content checker, this branch | 332 pages, 0 errors |
+| Content checker, `content-pro` with all 40 lessons | 348 pages, 0 errors. The closest two pages share 9.4% of their wording |
+| Study downloaded again and rerun from zero | All 259 files identical |
+| Study tests | 16 of 16 pass |
+| PRO facts recalculated from the saved data | Identical. Not downloaded a second time |
+| Sums in the new lessons, redone by script | 69 checked, 0 wrong |
+| Pages compile as MDX | 332 public and 16 PRO |
+| Types, lint, and a build in a temporary copy | Pass |
 
 ## Not done or not proven
 
-- **No page has been seen on the real site.** That needs the frontend and content branches together.
-- **Google's Rich Results Test was not run.** It needs a public page.
-- **No link-preview pictures.** Requested from the frontend.
-- **No Indian search volumes.** Steps for Google Keyword Planner are in `docs/seo-plan.md`.
-- Several patterns have too few cases to judge. Their pages say so.
-- `hi-Latn` is a valid language code, but Google does not say how it treats it.
+- **I have not looked at any lesson on the real site.** That needs Frontend's pages with this content.
+- **The order book lesson rests on one half hour of data** for one coin, and says so. The Bitcoin part of that sample was thrown away because the feed did not reach deep enough.
+- **Pages that would not load:** CME's open interest page (the CFTC definition was used instead) and the government press page about crypto provider registration (its numbers were left out).
+- The switch for wild days and the "a tenth of the book" check are rules of thumb. They were not tested for profit, and the lessons say so.
+- Google's Rich Results Test was not run: it needs a public page. No Indian search volumes: the steps are in `docs/seo-plan.md`.
+- Paper trading has no search title yet. Its page is still being built.
 
 ## Where things are
 

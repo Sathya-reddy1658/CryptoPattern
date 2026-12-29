@@ -7,8 +7,11 @@ import { takeFocus } from "./use-hold";
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const paise = (p: number) => `₹${p < 10 ? p.toFixed(2) : Math.round(p)}`;
-/** Equal steps of the hand multiply the price, so ₹0.50 to ₹100 fits under a finger. */
-const priceOf = (t: number) => (t >= 1 ? 100 : 0.5 * 200 ** t);
+/** Equal steps of the hand multiply the price, so ₹0.50 to ₹100 fits under a finger. Every sum uses the price as it is shown. */
+const priceOf = (t: number) => {
+  const p = t >= 1 ? 100 : 0.5 * 200 ** t;
+  return p < 10 ? Math.round(p * 100) / 100 : Math.round(p);
+};
 
 /** The opening: your cousin dreams, and you pull the price to where he wants it. */
 export function Chat({ w, name }: { w: CoinWords["chat"]; name: string }) {

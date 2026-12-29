@@ -35,7 +35,7 @@ const en = {
     alt: "Two lines, ₹100.20 where sellers sell and ₹99.80 where buyers buy. You buy on the upper line and sell on the lower one. ₹10,000 becomes 99.80 coins, then ₹9,960, and ₹9,940 after fees.",
   },
   three: {
-    set: "Three buttons, three ways to say it. Place all three and let the price run.",
+    set: "Three buttons, three ways to say it. Place all three and let the price run. Each small bar is a stretch of time: green went up, red went down.",
     hand: "Let the price run",
     rows: [
       ["Market", "\"Now. Any price.\"", "Bought at once, ₹100"],
@@ -58,7 +58,7 @@ const en = {
     sold: "Sold near ₹93",
     open: "Order open. Not sold",
     end: "One lost ₹700 and went for tea. The other is down ₹1,500 and still waiting.",
-    why: "The stop-limit did exactly what it was told. It was told the wrong thing.",
+    why: "The stop-limit did exactly what it was told. It was told the wrong thing. If getting out matters more than the price, that is the stop-market.",
     tag: "Example prices, before fees. The trap is real.",
     alt: "The price jumps from ₹95.50 to ₹93 and goes on to ₹85. The stop-market order sells near ₹93, a loss of ₹700. The stop-limit order at ₹94.80 finds no buyer, and an hour later the loss is ₹1,500.",
   },
@@ -79,7 +79,7 @@ const en = {
     paid: "Paid in costs",
     left: "Left",
     end: "20 days: ₹1,800 gone. That is 18% of your money.",
-    why: "₹30 is 0.30% of ₹10,000, for going in and coming out.",
+    why: "Here the gap is smaller than in the ₹60 example. In and out cost 0.30% together: ₹30 of ₹10,000.",
     tag: "Example",
     alt: "60 small trades in 20 days cost ₹30 each. Together that is ₹1,800 of ₹10,000, or 18%.",
   },
@@ -121,7 +121,7 @@ const hinglish: OrderWords = {
     alt: "Do line, ₹100.20 jahan bechne wale hain aur ₹99.80 jahan khareedne wale. Tum upar wali par khareedte ho, neeche wali par bechte ho. ₹10,000 se 99.80 coin, phir ₹9,960, aur fees ke baad ₹9,940.",
   },
   three: {
-    set: "Teen button, bolne ke teen tareeke. Teeno laga do aur price ko chalne do.",
+    set: "Teen button, bolne ke teen tareeke. Teeno laga do aur price ko chalne do. Har chhoti bar thoda sa waqt hai: hari upar, laal neeche.",
     hand: "Price ko chalne do",
     rows: [
       ["Market", "\"Abhi do, jo rate ho.\"", "Turant mila, ₹100"],
@@ -144,7 +144,7 @@ const hinglish: OrderWords = {
     sold: "₹93 ke paas bika",
     open: "Order open. Nahi bika",
     end: "Ek ₹700 gawa ke chai pi raha hai. Doosra ₹1,500 neeche hai aur ruka hua hai.",
-    why: "Stop-limit ne wahi kiya jo kaha tha. Kaha hi galat tha.",
+    why: "Stop-limit ne wahi kiya jo kaha tha. Kaha hi galat tha. Price se zyada nikalna zaroori ho to stop-market.",
     tag: "Example ke price, fees se pehle. Jaal asli hai.",
     alt: "Price ₹95.50 se seedha ₹93 par koodta hai aur ₹85 tak jaata hai. Stop-market ₹93 ke paas bikta hai, ₹700 ka loss. ₹94.80 wale stop-limit ko koi nahi milta, ek ghante baad loss ₹1,500.",
   },
@@ -165,7 +165,7 @@ const hinglish: OrderWords = {
     paid: "Kharche mein gaya",
     left: "Bacha",
     end: "20 din: ₹1,800 gaye. Tumhare paise ka 18%.",
-    why: "₹30 matlab ₹10,000 ka 0.30%, aana jaana mila ke.",
+    why: "Yahan gap ₹60 wale example se chhota hai. Aana jaana mila ke 0.30%: ₹10,000 par ₹30.",
     tag: "Example",
     alt: "20 din mein 60 chhote trade, har ek ₹30 ka. Kul ₹1,800, yaani ₹10,000 ka 18%.",
   },

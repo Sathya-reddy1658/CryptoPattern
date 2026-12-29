@@ -132,7 +132,7 @@ export function Seed({ w }: { w: KeyWords["seed"] }) {
   });
   return (
     <figure ref={box} className="seed">
-      <Sums rows={[{ name: w.left, sum: inr(35_000 * (1 - shown / 12)), ink: shown ? "down" : "gold" }]} />
+      <Sums rows={[{ name: w.left, sum: shown === 12 ? "₹0" : "₹35,000", ink: shown === 12 ? "down" : "gold" }]} />
       <ol role="group" aria-label={w.alt}>
         {w.words.map((x, i) => (
           <li key={x} data-shown={i < shown} aria-hidden={i >= shown}>

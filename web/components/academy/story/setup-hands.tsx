@@ -69,8 +69,8 @@ export function Live({ w, name }: { w: SetupWords["live"]; name: string }) {
         </div>
       </div>
       <div className="live-chart">
-        <Evening minute={minute} line={w.line} alt={w.alt} />
         <b className="live-clock num">{hhmm(minute)}</b>
+        <Evening minute={minute} line={w.line} alt={w.alt} />
       </div>
       <div className="open-hand shell">
         {over || did !== null ? (

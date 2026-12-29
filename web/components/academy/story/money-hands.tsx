@@ -120,7 +120,7 @@ export function Loan({ w }: { w: MoneyWords["loan"] }) {
   const max = 65_000;
   return (
     <figure className="loan">
-      <Sums rows={[{ name: gap < 0 ? w.short : gap ? w.over : w.zero, sum: inr(gap), ink: gap < 0 ? "down" : "up" }]} />
+      <Sums rows={[{ name: gap < 0 ? w.short : gap ? w.over : w.zero, sum: inr(gap), ink: gap < 0 ? "down" : gap ? "up" : undefined }]} />
       <div className="loan-bars num" role="img" aria-label={w.alt}>
         <p>
           <i style={{ transform: `scaleX(${has / max})` }} />

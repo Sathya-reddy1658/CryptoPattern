@@ -28,8 +28,8 @@ const css = `
 .pot .say { min-height: 2.8rem; color: var(--down-text); }
 
 .loan-bars { display: grid; gap: 0.6rem; margin-bottom: 1.4rem; }
-.loan-bars p { position: relative; display: flex; align-items: center; gap: 1rem; height: clamp(3.6rem, 10svh, 5.5rem); padding-inline: 1rem; font-weight: 700; }
-.loan-bars i { position: absolute; inset: 0; border-right: 4px solid var(--gold); background: linear-gradient(90deg, rgb(255 197 61 / 0.1), rgb(255 197 61 / 0.42)); transform-origin: 0 50%; }
+.loan-bars p { position: relative; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; font-weight: 700; }
+.loan-bars i { order: 1; width: 100%; height: clamp(2.4rem, 7svh, 4rem); margin-top: 0.2rem; border-right: 4px solid var(--gold); background: linear-gradient(90deg, rgb(255 197 61 / 0.1), rgb(255 197 61 / 0.42)); transform-origin: 0 50%; }
 .loan-bars p + p i { border-color: var(--down); background: linear-gradient(90deg, rgb(227 76 102 / 0.12), rgb(227 76 102 / 0.5)); }
 .loan-bars :is(span, b) { position: relative; }
 .loan-bars b { font-size: 1.4rem; }

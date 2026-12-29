@@ -15,7 +15,7 @@ const en = {
     tag: "The four prices of this candle are real. The way between them is our example.",
     alt: "Bitcoin opens at $64,143, falls to $61,384 and comes back to $64,363 within four hours. On the right one candle grows: a tiny body and a long line below it.",
   },
-  slip: { fell: "Fell by", back: "Closed at", line: "Four hours of panic, and the candle ends green." },
+  slip: { fell: "Fell by", back: "Closed at", line: "A big fall inside, and the candle ends green." },
   build: {
     set: "Four numbers make this candle. Put them in, one by one.",
     hand: "Next number",
@@ -71,7 +71,7 @@ const en = {
   },
   after: {
     line: "Would you buy now? Many people would have.",
-    set: "Pull to see the next day.",
+    set: "Pull to see the next day. Each candle is four hours.",
     hand: "The next day",
     low: "The low of that candle",
     end: "About a day later the price was below that low.",
@@ -80,7 +80,7 @@ const en = {
     alt: "After the candle with the long lower wick the price moves sideways, and about a day later it falls below that candle's low of $61,384.",
   },
   keep: "Keep this one sentence",
-  task: { look: "Five candles, one sentence each. For example:", say: "\"It fell a long way and came all the way back.\"", no: ["bullish", "bearish"], ban: "Two words you may not use:" },
+  task: { look: "Five candles, one sentence each. For example:", say: "\"It fell a long way and came all the way back.\"", no: ["bullish (going up)", "bearish (going down)"], ban: "Two trader words you may not use:" },
   next: { lines: ["The same candle again. Same body, same long line.", "This time it stands somewhere else, and it gets another name."], big: "One is called good news, the other a warning.", ask: "What changed?", go: "Go to lesson 8", alt: "The same candle twice, side by side, exactly alike." },
 };
 export type CandleWords = typeof en;
@@ -99,7 +99,7 @@ const hinglish: CandleWords = {
     tag: "Is candle ke chaaron price asli hain. Beech ka raasta hamara example hai.",
     alt: "Bitcoin $64,143 par khulta hai, $61,384 tak girta hai aur chaar ghante mein $64,363 par wapas. Right mein ek candle banti hai: chhoti body, neeche lambi line.",
   },
-  slip: { fell: "Itna gira", back: "Band hua", line: "Chaar ghante ki ghabrahat, aur candle hari." },
+  slip: { fell: "Itna gira", back: "Band hua", line: "Andar badi girawat, aur candle hari." },
   build: {
     set: "Yeh candle chaar number se bani hai. Ek ek karke daalo.",
     hand: "Agla number",
@@ -155,7 +155,7 @@ const hinglish: CandleWords = {
   },
   after: {
     line: "Ab khareedoge? Bahut log khareed lete.",
-    set: "Kheencho, agla din dekho.",
+    set: "Kheencho, agla din dekho. Har candle chaar ghante ki.",
     hand: "Agla din",
     low: "Us candle ka low",
     end: "Lagbhag ek din baad price us low ke bhi neeche tha.",
@@ -164,7 +164,7 @@ const hinglish: CandleWords = {
     alt: "Lambi wick wali candle ke baad price idhar udhar, aur lagbhag ek din baad uske low $61,384 ke neeche.",
   },
   keep: "Bas yeh ek baat yaad rakho",
-  task: { look: "Paanch candle, har ek par ek line. Jaise:", say: "\"Bahut neeche gaya aur poora wapas aa gaya.\"", no: ["bullish", "bearish"], ban: "Yeh do shabd mana hain:" },
+  task: { look: "Paanch candle, har ek par ek line. Jaise:", say: "\"Bahut neeche gaya aur poora wapas aa gaya.\"", no: ["bullish (upar)", "bearish (neeche)"], ban: "Trader ke yeh do shabd mana hain:" },
   next: { lines: ["Wahi candle phir se. Wahi body, wahi lambi line.", "Is baar kisi aur jagah khadi hai, aur naam badal gaya."], big: "Ek ko khush khabri kehte hain, doosri ko khatra.", ask: "Badla kya?", go: "Lesson 8 kholo", alt: "Wahi candle do baar, saath saath, bilkul ek jaisi." },
 };
 

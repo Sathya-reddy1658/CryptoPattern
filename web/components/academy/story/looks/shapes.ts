@@ -28,7 +28,7 @@ const css = `
 .check li b { display: block; color: #f6f1e8; font-size: 1.2rem; }
 .check li button { min-width: 6.6rem; min-height: 3.1rem; padding-inline: 0.8rem; border: 1.5px solid var(--up); color: var(--up); font-weight: 750; }
 .check li button[data-sure="false"] { border-color: var(--down); background: rgb(227 76 102 / 0.18); color: var(--down-text); }
-.check-end { margin-block: 1.2rem; color: var(--up); font-family: var(--font-display); font-size: clamp(2.5rem, 1.8rem + 3vw, 5rem); font-weight: 900; font-stretch: 66%; line-height: 1; min-height: 2em; }
+.check-end { margin-block: 1.2rem; color: var(--gold); font-family: var(--font-display); font-size: clamp(2.5rem, 1.8rem + 3vw, 5rem); font-weight: 900; font-stretch: 66%; line-height: 1; min-height: 2em; }
 .check-end[data-ok="false"] { color: var(--down-text); }
 @media (min-width: 900px) { .check-end { min-height: 1em; } }
 

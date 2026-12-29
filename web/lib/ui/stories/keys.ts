@@ -31,7 +31,7 @@ const en = {
     alt: "Two places for your coins. If the app is hacked, coins on the exchange are stuck or gone and the wallet is not touched. If you lose the secret words or show them to someone, the wallet is gone and the exchange is not touched.",
   },
   split: {
-    set: "You have ₹50,000 in crypto. Tomorrow the app freezes. Decide today how much stays on it.",
+    set: "Say you have ₹50,000 in crypto. Tomorrow the app freezes. Decide today how much stays on it.",
     hand: "Leave on the app",
     app: "Stuck in the app",
     wallet: "Still yours to move",
@@ -57,7 +57,7 @@ const en = {
     rows: [
       ["A password you use nowhere else", "A leak at another site does not open this one."],
       ["Two-step login from an app, not by SMS", "Whoever takes over your SIM gets your messages."],
-      ["Withdrawal alerts, and a list of approved addresses", "You notice when something moves."],
+      ["Withdrawal alerts, and a list of approved addresses", "You notice when something moves. Coins can go only to places on your list."],
       ["A bookmark for the site", "Ads at the top of a search are a favourite place for fake copies."],
     ],
     end: "Four things, fifteen minutes.",
@@ -131,7 +131,7 @@ const hinglish: KeyWords = {
     alt: "Coin rakhne ki do jagah. App hack ho to exchange wale coin atke ya gaye, wallet ko kuch nahi. Secret shabd kho jaayein ya kisi ko dikha do, to wallet gaya aur exchange ko kuch nahi.",
   },
   split: {
-    set: "₹50,000 ka crypto hai. Kal app freeze ho jaayegi. Aaj tay karo, us par kitna rahega.",
+    set: "Maan lo ₹50,000 ka crypto hai. Kal app freeze ho jaayegi. Aaj tay karo, us par kitna rahega.",
     hand: "App par chhodo",
     app: "App mein atka",
     wallet: "Abhi bhi haath mein",
@@ -157,7 +157,7 @@ const hinglish: KeyWords = {
     rows: [
       ["Aisa password jo kahin aur nahi", "Doosri site leak ho to yeh nahi khulega."],
       ["Two-step login app se, SMS se nahi", "SIM kisi ke haath lagi to message bhi uske."],
-      ["Paisa nikalne par alert, aur address ki list", "Kuch hila to pata chalega."],
+      ["Paisa nikalne par alert, aur address ki list", "Kuch hila to pata chalega. Coin sirf list wali jagah jaayega."],
       ["Site ka bookmark", "Search ka sabse upar wala ad nakli site ki pasandida jagah hai."],
     ],
     end: "Chaar kaam, pandrah minute.",

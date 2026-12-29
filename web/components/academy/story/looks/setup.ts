@@ -3,8 +3,8 @@ const css = `
 .live::after { display: none; }
 .live-chart { position: relative; width: min(100%, 78rem); margin-inline: auto; }
 .evening { display: block; width: 100%; max-height: 46svh; font-size: 24px; font-weight: 700; }
-.live .evening { max-height: 34svh; }
-.live-clock { position: absolute; top: 0; left: 1.25rem; font-family: var(--font-display); font-size: clamp(2.6rem, 1.8rem + 3vw, 5rem); font-weight: 900; font-stretch: 66%; line-height: 1; }
+.live .evening { max-height: 30svh; }
+.live-clock { display: block; padding-inline: 1.25rem; margin-bottom: 0.4rem; font-family: var(--font-display); font-size: clamp(2.6rem, 1.8rem + 3vw, 5rem); font-weight: 900; font-stretch: 66%; line-height: 1; }
 .live[data-stage="asked"] .live-clock { color: var(--gold); }
 .live [data-loss] { color: var(--down-text); }
 @media (scripting: enabled) { .live:not([data-stage="asked"]) .open-then { display: none; } }

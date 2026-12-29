@@ -5,7 +5,7 @@ const en = {
   words: "Read this part in words",
   wordsFirst: "Read the start in words",
   live: {
-    set: "It is 8:50 pm. A 4-hour candle has broken above your line. It looks perfect. Its time ends at 9:30.",
+    set: "Each bar is four hours of price. Traders call it a candle. The last one has jumped over the line you drew. Perfect? It is 8:50 pm, and its time ends at 9:30.",
     line: "Your line",
     buy: "Buy for ₹15,000",
     wait: "Wait 40 minutes",
@@ -18,7 +18,7 @@ const en = {
   },
   slip: { at: "At 8:50 pm", rumour: "a rumour", done: "At 9:30 pm", fact: "a fact", line: "First, a chart that shows you the difference." },
   noodles: {
-    set: "This chart came with nine indicators switched on. Take them away.",
+    set: "This chart came with nine indicators: extra lines, all calculated from the same price. Take them away.",
     hand: "Indicators on the chart",
     end: "Nine opinions? One opinion, nine times.",
     why: "An indicator is a sum made from numbers the chart already has: open, high, low, close, volume. Adding nine does not tell you nine new things.",
@@ -30,9 +30,9 @@ const en = {
     hand: "Next setting",
     again: "Start again",
     saved: "My chart",
-    exchange: "Exchange name",
+    exchange: "Exchange",
     steps: [
-      ["Pair: BTC/USDT", "The longest history and the most trading. Check which exchange the price comes from."],
+      ["Pair: BTC/USDT", "Bitcoin, priced in digital dollars. The longest history and the most trading. Check which exchange the price comes from."],
       ["Candles, not Heikin Ashi", "Heikin Ashi shows averages. That price may never have traded."],
       ["1 day and 4 hours", "Save both. Hide the 1-minute chart from yourself."],
       ["Volume on", "The bars at the bottom: how much was traded."],
@@ -52,7 +52,7 @@ const en = {
     zone: "Your chart's clock",
     zones: ["India", "UTC"],
     end: "At 8:50 it was a rumour. At 9:30 it was a fact.",
-    why: "4-hour candles close at 1:30, 5:30 and 9:30, morning and evening. With a clock from another country you would not even see that this one is unfinished.",
+    why: "4-hour candles close at 1:30, 5:30 and 9:30, morning and evening. 9:30 pm in India is 16:00 UTC, the same moment. With a clock from another country you would not even see that this one is unfinished.",
     tag: "Example",
     alt: "One 4-hour candle through time. At 5:30 pm it opens, at 8:50 it stands high above the line, at 9:30 pm it closes under the line with a long upper wick.",
   },
@@ -99,7 +99,7 @@ const hinglish: SetupWords = {
   words: "Yeh hissa shabdon mein padho",
   wordsFirst: "Shuruaat shabdon mein padho",
   live: {
-    set: "Raat ke 8:50. 4 ghante ki candle tumhari line ke upar nikal gayi. Ekdum hero. Band hogi 9:30 par.",
+    set: "Har bar chaar ghante ka price hai. Trader ise candle bolte hain. Aakhri wali tumhari line ke upar nikal gayi. Ekdum hero? Raat ke 8:50 baje hain, band hogi 9:30 par.",
     line: "Tumhari line",
     buy: "₹15,000 ka khareedo",
     wait: "40 minute ruko",
@@ -112,7 +112,7 @@ const hinglish: SetupWords = {
   },
   slip: { at: "8:50 par", rumour: "afwaah", done: "9:30 par", fact: "sach", line: "Pehle aisa chart banao jo yeh fark dikhaye." },
   noodles: {
-    set: "Is chart par pehle se nau indicator lage hain. Hatao.",
+    set: "Is chart par pehle se nau indicator lage hain: extra line, sab isi price se bani. Hatao.",
     hand: "Chart par indicator",
     end: "Nau salah? Ek hi salah, nau rang mein.",
     why: "Indicator unhi number se banta hai jo chart mein pehle se hain: open, high, low, close, volume. Nau laga lo, nayi baat nau nahi milti.",
@@ -124,9 +124,9 @@ const hinglish: SetupWords = {
     hand: "Agli setting",
     again: "Phir se shuru",
     saved: "Mera chart",
-    exchange: "Exchange ka naam",
+    exchange: "Exchange",
     steps: [
-      ["Pair: BTC/USDT", "Sabse lambi history, sabse zyada trading. Dekho price kis exchange ka hai."],
+      ["Pair: BTC/USDT", "Bitcoin ka price, digital dollar mein. Sabse lambi history, sabse zyada trading. Dekho price kis exchange ka hai."],
       ["Candle, Heikin Ashi nahi", "Heikin Ashi average hai. Us price par shayad sauda hua hi nahi."],
       ["1 din aur 4 ghante", "Dono save karo. 1 minute wala khud se chhupa do."],
       ["Volume on", "Neeche ki bars: kitna trade hua."],

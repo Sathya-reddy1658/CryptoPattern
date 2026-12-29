@@ -30,7 +30,7 @@ function Money({ w, name, title, intro, parts }: StoryProps & { w: MoneyWords })
           <div className="shell">{art}</div>
         </Scene>
       ))}
-      <Answer line={w.answer.line} slip={[[w.answer.safe, "₹81,000"], [w.answer.risk, "₹120–240"], [w.answer.month, "₹1,200"], [w.answer.rest]]} />
+      <Answer line={w.answer.line} slip={["₹81,000", "₹2,000", "₹0", "₹120–240", "₹1,200"].map((sum, i) => [w.answer.rules[i], sum])} />
     </>
   );
 }

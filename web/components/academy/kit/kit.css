@@ -19,6 +19,7 @@
   flex: 1;
 }
 .track a {
+  position: relative;
   display: block;
   padding-block: 0.55rem;
   margin-block: -0.45rem;
@@ -30,6 +31,12 @@
   margin-block: 2px;
   background: rgb(255 255 255 / 0.2);
   transition: background 0.3s;
+}
+/* The bar is thin. The finger gets the line of words below it as well. */
+.track a::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.35rem;
 }
 .track li[data-at="past"] a::before {
   background: var(--room-2);

@@ -45,16 +45,25 @@ const event = (kind: FullSignal["events"][number]["kind"]) => ({ ...long.events[
 
 describe("where it stands now, in one sentence", () => {
   it("names whichever is nearer, the stop or the next target", () => {
-    expect(whereNow(deal(), 108, w)).toBe("In the trade. 1.9% from target 1.");
-    expect(whereNow(deal(), 92, w)).toBe("In the trade. 2.2% from the stop.");
-    expect(whereNow(fall(), 92, w)).toBe("In the trade. 2.2% from target 1.");
-    expect(whereNow(fall(), 108, w)).toBe("In the trade. 1.9% from the stop.");
-    expect(whereNow(deal({ status: "tp1", currentStop: "100", events: [event("tp1")] }), 118, w)).toBe("Target 1 came, half is closed. 1.7% from target 2.");
+    expect(whereNow(deal(), 108, w)).toBe("This trade is running. It takes its first profit if the price rises another 1.9%.");
+    expect(whereNow(deal(), 92, w)).toBe("This trade is running. It ends with a loss if the price falls another 2.2%.");
+    expect(whereNow(fall(), 92, w)).toBe("This trade is running. It takes its first profit if the price falls another 2.2%.");
+    expect(whereNow(fall(), 108, w)).toBe("This trade is running. It ends with a loss if the price rises another 1.9%.");
+    const one = { status: "tp1", events: [event("tp1")], currentStop: "100" } as const;
+    expect(whereNow(deal({ ...one, events: [...one.events] }), 118, w)).toBe("Half of this trade is done, with a profit. It takes more profit if the price rises another 1.7%.");
+    // After the first profit the rest no longer ends with the first loss.
+    expect(whereNow(deal({ ...one, events: [...one.events] }), 102, w)).toBe("Half of this trade is done, with a profit. The rest ends if the price falls another 2.0%.");
+  });
+  it("does not say another 1% when the price is already past a line", () => {
+    expect([whereNow(deal(), 89, w), whereNow(fall(), 111, w)]).toEqual(Array(2).fill(`${w.where.running} ${w.where.atStop}`));
+    expect([whereNow(deal(), 111, w), whereNow(fall(), 89, w)]).toEqual(Array(2).fill(`${w.where.running} ${w.where.atTarget}`));
   });
   it("says so when it waits, when there is no price, and when it is locked", () => {
-    expect(whereNow(deal({ status: "waiting", filledAt: null }), 102, w)).toBe("Not in yet. 2.0% from the entry.");
-    expect(whereNow(deal(), null, w)).toBe("In the trade. No price right now.");
-    expect(whereNow(locked(), 7311, w)).toBe("In the trade. The numbers open for everyone when it ends.");
+    const waits = { status: "waiting", filledAt: null } as const;
+    expect(whereNow(deal(waits), 102, w)).toBe("This trade has not started. It starts if the price falls 2.0%.");
+    expect(whereNow(fall(waits), 98, w)).toBe("This trade has not started. It starts if the price rises 2.0%.");
+    expect(whereNow(deal(), null, w)).toBe("This trade is running. No price right now.");
+    expect(whereNow(locked(), 7311, w)).toBe("This trade is running. The numbers open for everyone when it ends.");
   });
   it("has a sentence for every ending in both languages", () => {
     for (const s of full) for (const l of ["en", "hinglish"] as const) expect(whereNow(s, null, sceneWords[l]).length).toBeGreaterThan(8);
@@ -107,7 +116,7 @@ describe("honest without a price and without JavaScript", () => {
     const page = story(deal({ status: "tp1", currentStop: "100.02", events: [event("entry"), event("tp1")] }));
     expect(page.split(w.stopMoved)).toHaveLength(2);
     expect(page).toContain(w.firstStop);
-    expect(page).not.toContain(`<small>${w.entryNote}`);
+    expect(page).not.toContain(`<b>${w.buys}`);
   });
   it("does not say a trade ended somewhere when it never began", () => {
     expect(story(deal({ status: "cancelled", filledAt: null, currentStop: null, closedAt: long.createdAt, events: [event("expired")] }))).not.toContain(w.endedAt);
@@ -118,6 +127,21 @@ describe("honest without a price and without JavaScript", () => {
   // React hides a large streamed part until JavaScript runs, so the board may not stand in a Suspense.
   it("puts the board into the page itself", () => {
     expect(readFileSync("components/views/signals.tsx", "utf8")).not.toContain("<Suspense");
+  });
+});
+
+describe("the first screen for somebody new", () => {
+  it("has the whole picture in the page, and the explaining sentences only on top of it", () => {
+    for (const s of [deal(), fall()]) {
+      const page = room([s]);
+      for (const text of [w.sub, s.direction === "long" ? w.buys : w.sells, w.givesUp, ...w.profits, w.steps[s.direction], whereNow(s, null, w), w.arrows, w.fresh[1]]) expect(page).toContain(text);
+      expect(page).not.toContain(s.direction === "long" ? w.sells : w.buys);
+    }
+  });
+  it("leads to the newest finished trade, also when that one lost", () => {
+    const lost = { ...full.find((s) => s.status === "stopped")!, id: randomUUID() };
+    expect(room([deal(), lost, full.find((s) => s.status === "tp3")!])).toMatch(new RegExp(`/signals/${lost.id}" class="btn btn-solid|class="btn btn-solid[^>]*/signals/${lost.id}`));
+    expect(room([deal()])).toContain("/how-to-use");
   });
 });
 
@@ -144,12 +168,12 @@ describe("locked signals on the new pages", () => {
 describe("every state", () => {
   it.each(full.map((s) => [s.status, s] as const))("%s is complete in the page without JavaScript, with its label", (_, s) => {
     const page = story(s);
-    for (const text of [boardCopy("en").example, boardCopy("en").education, w.stopNote, w.entryNote, ...w.targetNotes, whereNow(s, null, w)]) expect(page).toContain(text.replaceAll("'", "&#x27;"));
+    for (const text of [w.example, w.kind[s.direction], boardCopy("en").education, w.givesUp, s.direction === "long" ? w.buys : w.sells, ...w.profits, whereNow(s, null, w)]) expect(page).toContain(text.replaceAll("'", "&#x27;"));
     expect(room([s])).toContain(`/signals/${s.id}`);
   });
   it("shows a drawing marked as an example when there is no signal yet", () => {
     const page = room([]);
-    for (const text of [w.empty.title, w.empty.note, boardCopy("en").example, w.stopNote, w.entryNote]) expect(page).toContain(text);
+    for (const text of [w.empty.title, w.empty.note, boardCopy("en").example, w.givesUp, w.buys]) expect(page).toContain(text);
     // The drawing is not a signal, so nothing may lead to it.
     expect(page).not.toContain("/signals/drawing");
   });

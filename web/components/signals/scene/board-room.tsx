@@ -21,6 +21,8 @@ import "@/styles/signals.css";
 const LATE = 10 * 60_000;
 /** Finished rows shown at first, and added with each "Load more". */
 const STEP = 8;
+/** The first screen explains itself once per visit, not again after every way back to the board. */
+let explained = false;
 const GROUPS = ["active", "waiting", "closed"] as const;
 
 export function BoardRoom({ copy: board, scene, locale, first }: { copy: BoardWords; scene: SceneWords; locale: Locale; first: BoardData | null }) {
@@ -63,7 +65,10 @@ export function BoardRoom({ copy: board, scene, locale, first }: { copy: BoardWo
   // The scene shows one open signal. When none can be shown, it shows the last one that ended.
   const running = signals.filter((s) => tabOf(s.status) !== "closed");
   const choice = running.some((s) => !s.locked) ? running : [...signals.filter((s) => tabOf(s.status) === "closed" && s.status !== "cancelled").slice(0, 1), ...running];
-  const pick = choice.find((s) => s.id === chosen) ?? choice.find((s) => !s.locked) ?? choice[0];
+  // A trade that is still between its first two lines is the easiest one to begin with.
+  const pick = choice.find((s) => s.id === chosen) ?? choice.find((s) => !s.locked && s.status === "active") ?? choice.find((s) => !s.locked) ?? choice[0];
+  // The newest finished trade, won or lost, so nobody is shown a picked winner.
+  const lesson = signals.find((s) => tabOf(s.status) === "closed" && s.status !== "cancelled");
   const tabs: [SignalTab | undefined, string, number][] = [[undefined, words.all, total], ...GROUPS.map((t): [SignalTab, string, number] => [t, board.tabs[t], counts[t]])];
   const coinsHere = [...new Set([...coins, ...signals.map((s) => s.coin)])];
   const change = (next: typeof filter) => {
@@ -87,38 +92,42 @@ export function BoardRoom({ copy: board, scene, locale, first }: { copy: BoardWo
   );
   return (
     <>
-      {pick && <Hero key={pick.id} signal={pick} choice={choice} onPick={setChosen} copy={copy} locale={locale} />}
+      {pick && <Hero key={pick.id} signal={pick} choice={choice} intro={chosen === null} lesson={lesson?.id ?? null} onPick={setChosen} copy={copy} locale={locale} />}
       <div ref={list} className="relative">
         <section aria-labelledby="open-title" className="sg-open">
           <div className="shell">
             <BigTitle id="open-title" text={title} />
-            <div className="mt-8 flex items-center gap-x-6 gap-y-3 max-md:-mx-5 max-md:overflow-x-auto max-md:px-5 max-md:pb-1 md:flex-wrap [&>*]:shrink-0">
-              <div role="group" aria-label={scene.state} className="flex gap-1.5">
-                {tabs.map(([id, name, n]) => (
-                  <button key={name} type="button" className="chip num whitespace-nowrap" aria-pressed={filter.status === id} onClick={() => change({ status: id })}>
-                    {name} {n}
-                  </button>
-                ))}
-              </div>
-              <div role="group" aria-label={scene.direction} className="flex gap-1.5">
-                {(["long", "short"] as const).map((d) => (
-                  <button key={d} type="button" className="chip whitespace-nowrap" aria-pressed={filter.direction === d} onClick={() => change({ direction: filter.direction === d ? undefined : d })}>
-                    {d === "long" ? "▲" : "▼"} {board.directions[d]}
-                  </button>
-                ))}
-              </div>
-              <label className="flex items-center gap-3 font-semibold">
-                {words.coin}
-                <select className="field !min-h-11 !w-auto" value={filter.symbol ?? ""} onChange={(e) => change({ symbol: e.target.value || undefined })}>
-                  <option value="">{words.everyCoin}</option>
-                  {coinsHere.map((c) => (
-                    <option key={c} value={`${c}USDT`}>
-                      {c}
-                    </option>
+            <p className="lead mt-5 max-w-[44ch]">{scene.openSub}</p>
+            <details className="mt-4">
+              <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold">{scene.filter}</summary>
+              <div className="mt-3 flex items-center gap-x-6 gap-y-3 max-md:-mx-5 max-md:overflow-x-auto max-md:px-5 max-md:pb-1 md:flex-wrap [&>*]:shrink-0">
+                <div role="group" aria-label={scene.state} className="flex gap-1.5">
+                  {tabs.map(([id, name, n]) => (
+                    <button key={name} type="button" className="chip num whitespace-nowrap" aria-pressed={filter.status === id} onClick={() => change({ status: id })}>
+                      {name} {n}
+                    </button>
                   ))}
-                </select>
-              </label>
-            </div>
+                </div>
+                <div role="group" aria-label={scene.direction} className="flex gap-1.5">
+                  {(["long", "short"] as const).map((d) => (
+                    <button key={d} type="button" className="chip whitespace-nowrap" aria-pressed={filter.direction === d} onClick={() => change({ direction: filter.direction === d ? undefined : d })}>
+                      {d === "long" ? "▲" : "▼"} {board.directions[d]}
+                    </button>
+                  ))}
+                </div>
+                <label className="flex items-center gap-3 font-semibold">
+                  {words.coin}
+                  <select className="field !min-h-11 !w-auto" value={filter.symbol ?? ""} onChange={(e) => change({ symbol: e.target.value || undefined })}>
+                    <option value="">{words.everyCoin}</option>
+                    {coinsHere.map((c) => (
+                      <option key={c} value={`${c}USDT`}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </details>
             {failed && (
               <p role="alert" className="mt-4 font-semibold text-gold">
                 {words.failed}
@@ -143,7 +152,7 @@ export function BoardRoom({ copy: board, scene, locale, first }: { copy: BoardWo
           </ul>
           {covered.length > 0 && (
             <div className="shell mt-14">
-              <h3 className="big-3 text-gold">{fill(scene.wall[0], { n: covered.length })}</h3>
+              <h3 className="big-3 text-gold">{fill(scene.wall[0], { n: covered.length, all: open.length })}</h3>
               <p className="lead mt-3 max-w-[44ch]">{scene.wall[1]}</p>
               <ul className="sg-wall mt-7">
                 {covered.map((s) => (
@@ -157,7 +166,7 @@ export function BoardRoom({ copy: board, scene, locale, first }: { copy: BoardWo
           <div className="shell mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
             <SourceLine words={scene} />
             <p className={`num ${late || !checkedAt ? "font-semibold text-gold" : "text-muted"}`}>
-              {checkedAt ? fill(board.checked, { time: when(checkedAt) }) : words.never} {late && words.late}
+              {checkedAt ? fill(scene.checked, { time: when(checkedAt) }) : words.never} {late && words.late}
             </p>
           </div>
           {over.length === 0 && <div className="shell">{button}</div>}
@@ -185,24 +194,41 @@ export function BoardRoom({ copy: board, scene, locale, first }: { copy: BoardWo
   );
 }
 
+const running = (list: Signal[]) => list.every((s) => tabOf(s.status) !== "closed");
+
 /** One signal, as large as the screen. Drag its price and read what the plan does. */
-function Hero({ signal: s, choice, onPick, copy, locale }: { signal: Signal; choice: Signal[]; onPick: (id: string) => void; copy: SceneCopy; locale: Locale }) {
+function Hero({ signal: s, choice, intro, lesson, onPick, copy, locale }: { signal: Signal; choice: Signal[]; intro: boolean; lesson: string | null; onPick: (id: string) => void; copy: SceneCopy; locale: Locale }) {
   const w = copy.scene;
   const [tryAt, setTryAt] = useState<number | null>(null);
+  const [steps, setSteps] = useState(() => intro && !explained && s.status === "active" && !s.locked);
   const box = useRef<HTMLElement>(null);
   const [awake, setAwake] = useState(true);
   const price = useSignalPrice(s.locked || tryAt === null ? null : s.symbol);
   useEffect(() => {
     const watch = new IntersectionObserver(([e]) => setAwake(e.isIntersecting), { rootMargin: "20%" });
     if (box.current) watch.observe(box.current);
+    explained = true;
     return () => watch.disconnect();
   }, []);
+  const drag = (at: number | null) => {
+    setSteps(false);
+    setTryAt(at);
+  };
   const guess = !s.locked && tryAt !== null ? whatIf(s, tryAt, price, w) : null;
   return (
     <Awake value={awake}>
-      <section ref={box} className="sg-hero">
+      <section ref={box} className={`sg-hero ${steps ? "sg-intro" : ""}`}>
         <ViewTransition name={`signal-${s.id}`} share="step-in" default="none">
-          <div className="sg-hero-scene">{s.locked ? <Gold /> : <Scene signal={s} tryAt={tryAt} onTry={setTryAt} copy={copy} />}</div>
+          <div className="sg-hero-scene">
+            {s.locked ? (
+              <Gold />
+            ) : (
+              <>
+                <Scene signal={s} tryAt={tryAt} onTry={drag} copy={copy} />
+                <p className="sg-key">{w.key}</p>
+              </>
+            )}
+          </div>
         </ViewTransition>
         <div className="shell sg-hero-top">
           <h1 className="big sg-title">
@@ -212,7 +238,7 @@ function Hero({ signal: s, choice, onPick, copy, locale }: { signal: Signal; cho
               </span>
             ))}
           </h1>
-          <p className="lead mt-4 max-w-[34ch] max-md:hidden">{w.sub}</p>
+          <p className="lead mt-4 max-w-[36ch] max-md:mt-2 max-md:text-base">{w.sub}</p>
         </div>
         <div className="shell sg-hero-low">
           <div className="sg-read">
@@ -220,22 +246,45 @@ function Hero({ signal: s, choice, onPick, copy, locale }: { signal: Signal; cho
               <Guess guess={guess} signal={s} words={w} />
             ) : (
               <div>
-                <h2 className="big-3">{s.coin}</h2>
-                <Side signal={s} copy={copy} />
-                <p className="mt-2 max-w-[24ch] text-xl font-bold md:text-2xl">
-                  <Where signal={s} copy={copy} />
-                  {!s.locked && s.resultAfterFees !== null && ` ${resultText(s, w)} ${w.result}.`}
-                </p>
+                <div className="sg-who">
+                  <h2 className="big-3">
+                    {s.coin} <small className="sg-coin-is">{w.coin}</small>
+                  </h2>
+                  <Side signal={s} copy={copy} />
+                </div>
+                <div className="sg-tell mt-2 max-w-[30ch] text-xl font-bold md:text-2xl">
+                  {steps &&
+                    [w.steps.price, w.steps[s.direction], w.steps.stop, w.steps.targets].map((text, i) => (
+                      <p key={text} aria-hidden className="sg-step" style={{ "--i": i } as CSSProperties}>
+                        {fill(text, { coin: s.coin })}
+                      </p>
+                    ))}
+                  <p>
+                    <Where signal={s} copy={copy} />
+                    {!s.locked && s.resultAfterFees !== null && ` ${resultText(s, w)} ${w.result}.`}
+                  </p>
+                </div>
               </div>
             )}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href={s.locked ? href(locale, "/pro") : href(locale, `/signals/${s.id}`)} className="btn btn-solid">
+            <Link href={href(locale, lesson ? `/signals/${lesson}` : "/how-to-use")} className="btn btn-solid sg-fresh">
+              <small>{w.fresh[0]}</small> {w.fresh[1]}
+            </Link>
+            <Link href={s.locked ? href(locale, "/pro") : href(locale, `/signals/${s.id}`)} className="link inline-flex min-h-11 items-center">
               {s.locked ? copy.board.locked.button : w.inside}
             </Link>
+            {lesson && (
+              <Link href={href(locale, "/how-to-use")} className="link inline-flex min-h-11 items-center">
+                {w.how}
+              </Link>
+            )}
             <span className="max-w-[30ch] text-base">{copy.board.education}</span>
           </div>
-          <div role="group" aria-label={w.choose} className="sg-choice">
+          <p className="mt-5 text-base">
+            <strong id="choose">{running(choice) ? w.choose : w.chooseAny}</strong> {w.arrows}
+          </p>
+          <div role="group" aria-labelledby="choose" className="sg-choice">
             {choice.map((c) => (
               <button key={c.id} type="button" aria-pressed={c.id === s.id} onClick={() => onPick(c.id)} className={c.locked ? "sg-choice-gold" : ""}>
                 {c.coin}
@@ -272,7 +321,7 @@ function OpenRow({ signal: s, copy, locale }: { signal: FullSignal; copy: SceneC
   );
 }
 
-/** A locked signal: a gold door with the coin on it. Every door looks the same, whatever is behind it. */
+/** A locked signal: a dark field with the coin on it. Every one looks the same, whatever is behind it. */
 function Door({ signal: s, copy, locale }: { signal: Signal; copy: SceneCopy; locale: Locale }) {
   const w = copy.scene;
   return (
@@ -281,7 +330,7 @@ function Door({ signal: s, copy, locale }: { signal: Signal; copy: SceneCopy; lo
       <span className="sg-door-words">
         <span className="sg-row-coin">{s.coin}</span>
         <span className="font-semibold">
-          {s.direction === "long" ? "▲ Long" : "▼ Short"}
+          {s.direction === "long" ? `▲ ${w.longShort}` : `▼ ${w.shortShort}`}
         </span>
         <span>{tabOf(s.status) === "waiting" ? w.where.waiting : w.where.running}</span>
         {s.example && <span className="tag tag-example mt-1.5 justify-self-start">{copy.board.example}</span>}
@@ -299,7 +348,7 @@ function OverRow({ signal: s, copy, locale }: { signal: FullSignal; copy: SceneC
       <span>
         <span className="sg-row-coin">{s.coin}</span>
         <span className="flex flex-wrap items-center gap-x-3 text-base font-semibold">
-          {s.direction === "long" ? "▲ Long" : "▼ Short"}
+          {s.direction === "long" ? `▲ ${copy.scene.longShort}` : `▼ ${copy.scene.shortShort}`}
           {s.example && <span className="tag tag-example">{copy.board.example}</span>}
         </span>
       </span>

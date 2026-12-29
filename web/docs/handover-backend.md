@@ -11,13 +11,13 @@ Checked on 29 December 2026 against a temporary Postgres 16 on this Mac, with re
 | Database | 21 tables, 2 checked-in migrations |
 | Accounts | 6-digit email code. New accounts must confirm 18+ and the privacy policy |
 | Price history | BTC, ETH, SOL, XRP, ADA in 5 timeframes. Fetched once, then served from our database. Finished candles only |
-| Candle game | Random past chart, scored on the server. Up and down are dealt equally, so guessing scores 50% |
+| Candle game | Guess the next candle: 24 shown, 1 hidden, 10-second countdown. Scored on the server, which accepts answers for 10 minutes so players can switch the timer off. Next candles that move less than 0.2% are skipped. Up and down are dealt equally, so guessing scores 50% |
 | Progress | Lessons, quizzes, daily streak in India time. 2 freeze days, one earned back every 7 days in a row |
 | Signal log | Private. Entries cannot be edited or deleted, each is chained to the one before, and results are after fees. The server saves the live market price with every open and close |
 | Admin | `/admin`: overview, signal log, feature flags, audit log. Needs an email code and an authenticator app |
 | Privacy | Download, delete while signed in, delete from an emailed link, consent records, `docs/data-map.md` |
 
-**Checks run:** 75 automated tests, type check, lint and production build all pass. Every endpoint was called on the running production build, and the full admin flow was clicked through in Chrome. Six faults were added on purpose to confirm the tests catch them; all six were caught.
+**Checks run:** 77 automated tests, type check, lint and production build all pass. Every endpoint was called on the running production build, and the full admin flow was clicked through in Chrome. Six faults were added on purpose to confirm the tests catch them; all six were caught.
 
 ## Not tested, because the accounts do not exist
 
@@ -29,7 +29,7 @@ Checked on 29 December 2026 against a temporary Postgres 16 on this Mac, with re
 ## Stubbed
 
 - **Payments.** The plans table and an empty interface exist (`server/billing/`). There is no payment code.
-- **Public signals.** Built, but the flag is off and the address answers 404.
+- **Public signals.** Built, but off, and the address answers 404. Two switches must both be on to show the page: the `public_signals` flag in `/admin/flags`, and `FEATURE_PUBLIC_SIGNALS=true` in the settings followed by a new build. Leave both off until a lawyer has cleared it.
 
 ## What you need to do
 
@@ -58,6 +58,8 @@ Ask me before any of these if you want help. Each needs your decision or your ac
 | `EMAIL_API_KEY`, `EMAIL_FROM` | From Resend. To test without it, set `EMAIL_TRANSPORT=console` and read codes in the terminal |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google client. `SITE_URL` must match the return address set there |
 | `CRON_SECRET` | Output of `openssl rand -hex 24` |
+| `NEXT_PUBLIC_API_MODE` | `live` to use the real server. Empty shows sample data. Needs a new build |
+| `FEATURE_PUBLIC_SIGNALS` | Leave empty. See "Stubbed" above |
 
 2. Run `npm install`, `npm run db:migrate`, then `npm run market:seed` (about 15 seconds, fills the game's charts).
 3. Sign up on the site with your email, then run `npm run admin -- grant you@example.com`.

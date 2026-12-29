@@ -74,6 +74,10 @@ export interface GameRoundResponse {
   candles: GameCandle[];
   /** How many candles are hidden. The question is whether the last one closes above or below the last visible close. */
   hiddenCount: number;
+  /**
+   * Length of the on-screen countdown. The server accepts answers for 10 minutes, so players who switch the timer
+   * off are scored normally. When the countdown ends, send `guess: null`.
+   */
   timeLimitSeconds: number;
 }
 

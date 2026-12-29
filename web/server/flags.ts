@@ -5,7 +5,7 @@ import { audit } from "./audit";
 
 /** Every flag the code knows. All are off unless switched on in the admin panel. */
 export const FLAGS = {
-  public_signals: "Show the signal log to everyone at /api/signals. Keep off until a lawyer has cleared it.",
+  public_signals: "Shares the signal log publicly. Keep off until a lawyer has cleared it. This is one of two switches: it opens the data at /api/signals, and the public page also needs FEATURE_PUBLIC_SIGNALS=true in the hosting settings, followed by a new build. Turning this one off hides the calls straight away.",
 } as const;
 export type Flag = keyof typeof FLAGS;
 

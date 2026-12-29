@@ -14,6 +14,8 @@
 9. **Google errors.** If Google sign-in fails or is cancelled, the visitor comes back to `returnTo` with `?error=` added. Show a plain message for `access_denied` (they cancelled) and `CONSENT_REQUIRED` (new account, boxes not ticked). Treat anything else as "Please try again".
 10. **Signals types.** Each call now has `marketPrice` and `priceCheck`, and closed ones `exitMarketPrice` and `exitPriceCheck`.
 
+11. **Your requests 1 to 4 are done.** Rounds have 24 visible candles and 1 hidden, with `timeLimitSeconds` 10. The server accepts answers for 10 minutes, so please update the page's note about late answers. Round ids are UUIDs, so they never start with `mock-`.
+
 ## To the content and SEO session
 
 1. Block `/admin` and `/api` in `app/robots.ts`.

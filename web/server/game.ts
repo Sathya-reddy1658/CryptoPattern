@@ -13,11 +13,18 @@ import type {
 import { HttpError } from "./http";
 import { getCandles, INTERVAL_MS, SYMBOLS, type MarketSymbol } from "./market/candles";
 
-export const VISIBLE = 60;
-export const HIDDEN = 5;
-export const TIME_LIMIT_SECONDS = 45;
-/** Extra time for slow mobile networks before an answer counts as late. */
-const GRACE_SECONDS = 20;
+export const VISIBLE = 24;
+/** "Guess the next candle": exactly one is hidden. */
+export const HIDDEN = 1;
+/** What the page counts down from. */
+export const TIME_LIMIT_SECONDS = 10;
+/**
+ * When the server stops accepting an answer. Far longer than the countdown, because players may switch the timer
+ * off (accessibility) and phones can be slow. Nothing is lost: there are no prizes, and the chart cannot be looked up.
+ */
+export const ANSWER_WITHIN_SECONDS = 600;
+/** Smaller moves are too hard to see on the chart to be a fair question. */
+export const MIN_MOVE = 0.002;
 /** Rounds are drawn from windows this long. */
 const WINDOW = 300;
 /** Charts this fresh might still be remembered from the news. */
@@ -35,8 +42,8 @@ export function matchingStarts(history: Candle[], step: number, wanted: GameGues
   for (let i = 0; i + length <= history.length; i++) {
     // A gap from an exchange outage would make the chart misleading.
     if (history[i + length - 1].openTime - history[i].openTime !== (length - 1) * step) continue;
-    const move = history[i + length - 1].close - history[i + VISIBLE - 1].close;
-    if (wanted === "up" ? move > 0 : move < 0) starts.push(i);
+    const move = history[i + length - 1].close / history[i + VISIBLE - 1].close - 1;
+    if (wanted === "up" ? move >= MIN_MOVE : move <= -MIN_MOVE) starts.push(i);
   }
   return starts;
 }
@@ -106,7 +113,7 @@ export async function startRound(userId: string | null): Promise<GameRoundRespon
         hiddenCount: HIDDEN,
         answer: wanted,
         chanceRate: CHANCE_RATE,
-        answerBy: sql`now() + make_interval(secs => ${TIME_LIMIT_SECONDS + GRACE_SECONDS})`,
+        answerBy: sql`now() + make_interval(secs => ${ANSWER_WITHIN_SECONDS})`,
       })
       .returning({ id: gameRounds.id });
     return {

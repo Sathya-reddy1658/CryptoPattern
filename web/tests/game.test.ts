@@ -6,7 +6,7 @@ import { GET as candlesRoute } from "@/app/api/market/candles/route";
 import { getDb } from "@/db/client";
 import { candleChunks, candles, gameRounds, gameScores } from "@/db/schema";
 import type { GameAnswerResponse, GameGuess, GameRoundResponse } from "@/lib/contracts";
-import { HIDDEN, matchingStarts, VISIBLE } from "@/server/game";
+import { ANSWER_WITHIN_SECONDS, HIDDEN, matchingStarts, VISIBLE } from "@/server/game";
 import { getCandles, INTERVAL_MS } from "@/server/market/candles";
 import { captureEmails, get, post, signIn, createTestDatabase } from "./setup";
 
@@ -46,7 +46,8 @@ const opposite = (g: GameGuess): GameGuess => (g === "up" ? "down" : "up");
 describe("a round", () => {
   it("hides the answer, coin, dates and real prices", async () => {
     const round = await start();
-    expect(round.candles).toHaveLength(VISIBLE);
+    expect(round.candles).toHaveLength(24);
+    expect(round).toMatchObject({ hiddenCount: 1, timeLimitSeconds: 10 });
     expect(Object.keys(round).sort()).toEqual(["candles", "hiddenCount", "interval", "roundId", "timeLimitSeconds"]);
     expect(Object.keys(round.candles[0]).sort()).toEqual(["close", "high", "low", "open", "volume"]);
     expect(round.candles.at(-1)!.close).toBe(100);
@@ -58,6 +59,15 @@ describe("a round", () => {
     // Outside this range happens by chance less than once in 100,000 runs.
     expect(ups).toBeGreaterThan(27);
     expect(ups).toBeLessThan(73);
+  });
+
+  it("skips next candles that move too little to see", () => {
+    const chart = (last: number) =>
+      Array.from({ length: VISIBLE + HIDDEN }, (_, i) => ({ openTime: i, open: 1, high: 1, low: 1, close: i < VISIBLE ? 1000 : last, volume: 1 }));
+    expect(matchingStarts(chart(1001), 1, "up")).toEqual([]);
+    expect(matchingStarts(chart(999), 1, "down")).toEqual([]);
+    expect(matchingStarts(chart(1003), 1, "up")).toEqual([0]);
+    expect(matchingStarts(chart(997), 1, "down")).toEqual([0]);
   });
 
   it("skips charts with gaps", () => {
@@ -100,6 +110,17 @@ describe("scoring", () => {
       totals = result.totals;
     }
     expect(totals).toEqual({ played: 6, correct: 4, currentStreak: 0, bestStreak: 2, expectedByChance: 3 });
+  });
+
+  it("accepts an answer long after the countdown, for players who switch the timer off", async () => {
+    const { roundId } = await start();
+    const almostTooLate = ANSWER_WITHIN_SECONDS - 5;
+    await getDb()
+      .update(gameRounds)
+      .set({ answerBy: sql`${gameRounds.answerBy} - make_interval(secs => ${almostTooLate})` })
+      .where(eq(gameRounds.id, roundId));
+    const { answer: right } = await truth(roundId);
+    expect(await (await send(roundId, right)).json()).toMatchObject({ correct: true });
   });
 
   it("counts a late answer as wrong", async () => {

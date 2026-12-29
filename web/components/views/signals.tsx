@@ -1,50 +1,31 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import "@/components/scenes/poster.css";
 import "@/components/results/results.css";
 import { Counting } from "@/components/results/counting";
 import { Results } from "@/components/results/results";
-import { Board } from "@/components/signals/board";
-import { SignalDetail } from "@/components/signals/detail";
+import { BoardRoom } from "@/components/signals/scene/board-room";
+import { guestBoard, guestSignal } from "@/components/signals/scene/guest";
+import { SignalStory } from "@/components/signals/scene/story";
 import type { Locale } from "@/lib/contracts";
 import { boardCopy } from "@/lib/ui/board-copy";
 import { resultsCopy, signalsCopy } from "@/lib/ui/copy";
 import { href } from "@/lib/ui/i18n";
 import { patternCards } from "@/lib/ui/pattern-cards";
-import { signalWords } from "@/lib/ui/signals";
+import { sceneWords } from "@/lib/ui/scene-words";
 
-export function SignalsView({ locale }: { locale: Locale }) {
-  const { list } = signalsCopy[locale];
+/** No Suspense around the board: a large streamed part stays hidden until JavaScript runs, and the board is public. */
+export async function SignalsView({ locale }: { locale: Locale }) {
   return (
-    <div data-room="signals" className="room-light">
-      <div className="shell pb-28 pt-28 md:pt-36">
-        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.7fr_1fr] lg:items-end">
-          <div>
-            <h1 className="max-w-[16ch] !text-[clamp(2.6rem,1.5rem+4.4vw,5.2rem)]">{list.hero}</h1>
-            <p className="lead mt-6 max-w-[46ch]">{list.sub}</p>
-          </div>
-          <aside className="border-l-4 border-gold pl-5">
-            <h2 className="text-xl">{list.first.title}</h2>
-            <p className="mt-1">{list.first.text}</p>
-            <Link href={href(locale, list.first.href)} className="link inline-flex min-h-11 items-center">
-              {list.first.button}
-            </Link>
-          </aside>
-        </div>
-        <Board copy={boardCopy(locale)} locale={locale} />
-      </div>
+    <div data-room="signals" className="sg-page overflow-x-clip">
+      <BoardRoom copy={boardCopy(locale)} scene={sceneWords[locale]} locale={locale} first={await guestBoard()} />
     </div>
   );
 }
 
-export function SignalView({ locale }: { locale: Locale }) {
+export async function SignalView({ locale, id }: { locale: Locale; id: string }) {
   return (
-    <div data-room="signals" className="room-light">
-      <div className="shell min-h-[80svh] pb-28 pt-28 md:pt-36">
-        <Suspense fallback={<h1 className="lesson-title">{signalWords[locale].loading}</h1>}>
-          <SignalDetail copy={boardCopy(locale)} detail={signalsCopy[locale].detail} patterns={Object.fromEntries(patternCards(locale).map((p) => [p.slug, p.name]))} locale={locale} />
-        </Suspense>
-      </div>
+    <div data-room="signals" className="sg-page">
+      <SignalStory id={id} first={await guestSignal(id)} copy={{ board: boardCopy(locale), scene: sceneWords[locale] }} detail={signalsCopy[locale].detail} patterns={Object.fromEntries(patternCards(locale).map((p) => [p.slug, p.name]))} locale={locale} />
     </div>
   );
 }

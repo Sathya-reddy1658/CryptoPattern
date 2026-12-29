@@ -1,0 +1,50 @@
+---
+title: "Market order aur limit order me kya fark hai?"
+description: "Market order jaldi deta hai, limit order price deta hai. Sabzi mandi aur rupaye ke example se samjho, aur woh galti jisme exit chhoot jaata hai."
+slug: "market-order-vs-limit-order"
+locale: "hinglish"
+type: "glossary"
+level: "beginner"
+order: 31
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/slippage", "glossary/bid-ask-spread", "glossary/order-book", "glossary/stop-loss", "lessons/entries-stops-targets"]
+group: "market"
+chart: "Do khareedaar, ek hi line. Ek seedha ₹250.50 de ke nikal jaata hai, doosra ₹249.50 par khada ghadi dekhta hai."
+---
+
+App mein do button hain aur zyada tar log pehla hi daba dete hain, kyunki woh pehle dikhta hai.
+
+**Market order:** "Abhi karo, jo best price mile."
+**Limit order:** "Isi price par ya isse accha mile, tabhi."
+
+Ek mein *kaam ho jaane* ki pakki baat, doosre mein *price* ki. Dono ek saath nahi milte.
+
+## Sabzi mandi chalo
+
+"Bhaiya 1 kilo tamatar do, jo rate ho": market order. "₹40 ya kam mein do to 1 kilo lunga": limit order. Pehla tamatar le ke ghar jaayega. Doosra shayad khaali haath, par ₹55 kabhi nahi dega.
+
+## Rupaye mein
+
+Sabse sasta seller ₹250.50 par, sabse accha buyer ₹249.50 par. Tumhe ₹25,000 ka chahiye.
+
+| | Market buy | Limit buy ₹249.50 par |
+|---|---|---|
+| Price | ₹250.50 ya thoda upar | ₹249.50 ya kam |
+| Milega? | Lagbhag hamesha | Tabhi jab koi tumhe beche |
+| Beech wale price se extra | lagbhag ₹50 | kuch nahi |
+| Fees | Aksar zyada wali "taker" | Aksar kam wali "maker" |
+
+## Kab kaunsa?
+
+- **Aaraam se entry:** limit. Chhoot gaya to chhoot gaya.
+- **Galat nikle, bahar jaana hai:** yahan speed zaroori hai. Bahut log aisa stop lagate hain jo market order bhejta hai.
+- **Chhota, patla coin:** market order se bahut sambhal ke. [Slippage](/hinglish/academy/glossary/slippage) padho.
+
+## Mashhoor galti
+
+Loss mein bechna hai, par limit sell market se *upar* laga di, "bas ₹2 aur mil jaaye". Price girta gaya, order laga hi nahi. ₹2 bachane mein ₹40 gaye. Exit matlab exit.
+
+## Ek kaam ki trick
+
+Limit buy ko abhi ke price se thoda *upar* lagao to woh turant lag jaata hai, market order jaisa, par upar ki seema ke saath. Usi second price uchhle to bacha leta hai.

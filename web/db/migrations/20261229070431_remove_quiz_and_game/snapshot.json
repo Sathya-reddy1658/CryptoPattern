@@ -1,0 +1,223 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "564a3c7d-e270-4617-b765-38d9d63580ce",
+  "prevIds": [
+    "d7ab60c7-95ef-41ef-befc-30319e258d11"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "game_rounds"
+      ],
+      "writes": [
+        "s|tbl|public.game_rounds",
+        "n|tbl|public.game_rounds",
+        "e|tbl|public.game_rounds",
+        "n|rel|public.game_rounds",
+        "n|type|public.game_rounds"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "game_scores"
+      ],
+      "writes": [
+        "s|tbl|public.game_scores",
+        "n|tbl|public.game_scores",
+        "e|tbl|public.game_scores",
+        "n|rel|public.game_scores",
+        "n|type|public.game_scores"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "quiz_results"
+      ],
+      "writes": [
+        "s|tbl|public.quiz_results",
+        "n|tbl|public.quiz_results",
+        "e|tbl|public.quiz_results",
+        "n|rel|public.quiz_results",
+        "n|type|public.quiz_results"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"game_rounds\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"game_scores\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"quiz_results\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"symbol\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"interval\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"start_time\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"visible_count\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"hidden_count\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"answer\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"chance_rate\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"answer_by\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"answered_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"guess\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_rounds\",\"correct\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_scores\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_scores\",\"played\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_scores\",\"correct\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_scores\",\"current_streak\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_scores\",\"best_streak\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"game_scores\",\"expected_by_chance\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"quiz_results\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"quiz_results\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"quiz_results\",\"quiz_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"quiz_results\",\"outcome\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"quiz_results\",\"answers\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"quiz_results\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"game_rounds_user_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"game_rounds_created_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"quiz_results_user_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"game_rounds\",\"game_rounds_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"game_scores\",\"game_scores_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"quiz_results\",\"quiz_results_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"game_rounds\",\"game_rounds_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"game_scores\",\"game_scores_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"quiz_results\",\"quiz_results_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"game_rounds\",\"game_rounds_answer_check\"]"
+    }
+  ]
+}

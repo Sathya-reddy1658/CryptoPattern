@@ -1,0 +1,1432 @@
+/* The trading desk. Type and brand colours come from styles/globals.css; this file lays the desk out.
+   Space and type size keep things apart, not frames. One accent (gold) for what is chosen or can be pressed.
+   Green and red only on the shape of a trade and on its result. */
+@layer components {
+  .text-down-soft {
+    color: var(--down-text);
+  }
+  .paper-room {
+    --s0: #07080c;
+    --s1: #0d0f15;
+    --s2: #161922;
+    --s3: #1f232e;
+    --line: rgb(255 255 255 / 0.1);
+    --top: 4.3125rem;
+    position: relative;
+    background: var(--s0);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .paper-shell {
+    padding-top: var(--top);
+  }
+  .paper-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    scroll-margin-top: var(--top);
+  }
+  .paper-grid fieldset {
+    min-width: 0;
+  }
+
+  /* ---------- Coin and balance ---------- */
+  .paper-head {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+  }
+  .paper-head-end {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+  .paper-virtual {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .paper-purse {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-right: 0.5rem;
+    white-space: nowrap;
+  }
+  .paper-purse b {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .paper-pick {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+  .paper-pick svg,
+  .paper-tool svg {
+    color: var(--muted);
+  }
+  .paper-pick b,
+  .paper-coin-name {
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+  .paper-now {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
+  .paper-big {
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .paper-change {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  /* Prices change many times a second, so only their colour moves. */
+  .paper-tick-up {
+    animation: paper-up 0.9s ease-out;
+  }
+  .paper-tick-down {
+    animation: paper-down 0.9s ease-out;
+  }
+  @keyframes paper-up {
+    from {
+      color: var(--up);
+    }
+  }
+  @keyframes paper-down {
+    from {
+      color: var(--down);
+    }
+  }
+  .paper-live {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .paper-live:empty {
+    display: none;
+  }
+  .paper-figures {
+    display: flex;
+    gap: 1.5rem;
+    margin-right: 1.5rem;
+  }
+  .paper-figure dt {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .paper-figure dd {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .paper-figure small {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  /* ---------- Controls ---------- */
+  .paper-tool {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.65rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .paper-tool:hover {
+    background: rgb(255 255 255 / 0.07);
+  }
+  .paper-tool[aria-pressed="true"] {
+    box-shadow: inset 0 -2px 0 var(--gold);
+    color: var(--gold);
+  }
+  .paper-room :focus-visible {
+    outline-offset: -2px;
+  }
+  .paper-accent,
+  .paper-quiet {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .paper-accent {
+    background: var(--fire);
+    color: #1a0800;
+  }
+  .paper-accent:hover {
+    filter: brightness(1.1);
+  }
+  .paper-accent:focus-visible {
+    outline-color: var(--fg);
+    outline-offset: 2px;
+  }
+  .paper-quiet {
+    background: var(--s3);
+  }
+  .paper-quiet:hover:not(:disabled) {
+    background: #2a2f3c;
+  }
+  .paper-quiet:disabled {
+    color: var(--muted);
+  }
+  .paper-end {
+    color: var(--down-text);
+  }
+  /* A word that can be pressed, inside or beside a sentence. */
+  .paper-link {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .paper-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  /* A row of choices, one of them taken. */
+  .paper-seg {
+    display: flex;
+  }
+  .paper-seg button {
+    display: flex;
+    min-width: 0;
+    min-height: 2.5rem;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .paper-seg small {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .paper-seg button:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.06);
+  }
+  .paper-seg button[aria-pressed="true"] {
+    box-shadow: inset 0 -2px 0 var(--gold);
+    color: var(--gold);
+  }
+  .paper-select,
+  .paper-input {
+    min-height: 2.75rem;
+    min-width: 0;
+    border: 0;
+    background: var(--s2);
+    padding: 0.25rem 0.75rem;
+    font-weight: 600;
+  }
+  .paper-input {
+    width: 100%;
+  }
+  .paper-help {
+    position: relative;
+    display: inline-grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    vertical-align: middle;
+  }
+  /* Small to the eye, large enough for a finger. */
+  .paper-help::before {
+    content: "";
+    position: absolute;
+    inset: -0.65rem;
+  }
+  .paper-help i {
+    display: grid;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    place-items: center;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px currentColor;
+    font-size: 0.8125rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .paper-help:hover i {
+    color: var(--gold);
+  }
+  .paper-pop {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: #1a1d27;
+    color: var(--fg);
+    padding: 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    white-space: normal;
+    text-align: left;
+    opacity: 0;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.6);
+  }
+  .paper-pop[data-placed] {
+    opacity: 1;
+  }
+  .paper-menu {
+    display: grid;
+    min-width: 15rem;
+    padding-block: 0.25rem;
+  }
+  .paper-menu > * {
+    min-height: 2.75rem;
+    align-content: center;
+    padding: 0.25rem 1rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  .paper-menu > *:hover {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  html:not([data-assistant]) .paper-ask {
+    display: none;
+  }
+
+  /* ---------- Messages ---------- */
+  .paper-notes {
+    display: grid;
+  }
+  .paper-notes:empty {
+    display: none;
+  }
+  .paper-note {
+    background: var(--s2);
+    padding: 0.5rem 1rem;
+  }
+  .paper-info {
+    color: var(--gold);
+  }
+
+  /* ---------- Panels ---------- */
+  .paper-panel,
+  .paper-main,
+  .paper-desk {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    background: var(--s1);
+  }
+  .paper-main,
+  .paper-desk {
+    background: transparent;
+  }
+  .paper-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  }
+  .paper-split {
+    position: absolute;
+    z-index: 8;
+    touch-action: none;
+  }
+  .paper-split::after {
+    content: "";
+    position: absolute;
+    background: var(--gold);
+    opacity: 0;
+  }
+  .paper-split:is(:hover, :active, :focus-visible)::after {
+    opacity: 1;
+  }
+  .paper-split[data-panel="coins"],
+  .paper-split[data-panel="ticket"] {
+    inset-block: 0;
+    width: 0.625rem;
+    cursor: col-resize;
+  }
+  .paper-split[data-panel="coins"] {
+    right: -0.3125rem;
+  }
+  .paper-split[data-panel="ticket"] {
+    left: -0.3125rem;
+  }
+  .paper-split[data-panel="desk"] {
+    inset-inline: 0;
+    top: -0.3125rem;
+    height: 0.625rem;
+    cursor: row-resize;
+  }
+  .paper-split:not([data-panel="desk"])::after {
+    inset: 0 auto 0 0.25rem;
+    width: 2px;
+  }
+  .paper-split[data-panel="desk"]::after {
+    inset: 0.25rem 0 auto;
+    height: 2px;
+  }
+
+  /* ---------- Coins ---------- */
+  .paper-coin {
+    display: flex;
+    width: 100%;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.875rem;
+    text-align: left;
+  }
+  .paper-coin:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+  .paper-coin[aria-current] {
+    background: var(--s2);
+    box-shadow: inset 2px 0 0 var(--gold);
+  }
+  .paper-blank {
+    display: inline-block;
+    width: 4rem;
+    height: 0.75rem;
+    background: var(--s3);
+  }
+
+  /* ---------- Chart ---------- */
+  .paper-main {
+    container: chart / inline-size;
+  }
+  .paper-chartmenu {
+    display: grid;
+    width: 19.5rem;
+    max-width: 100%;
+    gap: 0.25rem;
+    padding: 0.5rem 0.5rem 0.75rem;
+  }
+  .paper-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .paper-keys > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.25rem;
+  }
+  .paper-keys dt {
+    min-width: 5rem;
+  }
+  .paper-keys kbd {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: var(--s0);
+    padding: 0.1rem 0.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  /* ---------- A trade, played again ---------- */
+  .paper-film {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    background: var(--s0);
+    outline: none;
+  }
+  .paper-film-top {
+    display: flex;
+    align-items: center;
+    padding-left: 1rem;
+  }
+  .paper-film-stage {
+    min-height: 0;
+    flex: 1;
+  }
+  .paper-film-end {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 6rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+  .paper-film-end > :first-child {
+    flex: 1 1 24rem;
+  }
+  .paper-verdict {
+    display: grid;
+    max-width: 78ch;
+    gap: 0.25rem;
+  }
+  .paper-verdict > p:first-child {
+    font-size: 1.0625rem;
+  }
+  .paper-verdict b {
+    font-size: 1.125rem;
+  }
+  .paper-chart {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* The name on an edge of the shape. It is what a finger takes hold of. */
+  .paper-chip {
+    --tone: var(--fg);
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    visibility: hidden;
+    font-size: 0.875rem;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 0 4px #05060a, 0 0 2px #05060a;
+  }
+  .paper-chip[data-tone="up"] {
+    --tone: color-mix(in oklab, var(--up) 55%, white);
+  }
+  .paper-chip[data-tone="down"] {
+    --tone: color-mix(in oklab, var(--down) 50%, white);
+  }
+  .paper-chip[data-tone="gold"] {
+    --tone: var(--gold);
+  }
+  .paper-chip[data-tone="wipe"] {
+    --tone: var(--muted);
+  }
+  .paper-chip-grab {
+    display: flex;
+    min-height: 1.5rem;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--tone);
+    touch-action: none;
+  }
+  .paper-chip-grab b {
+    font-size: 1rem;
+    font-weight: 750;
+  }
+  .paper-chip-grab[role="slider"] {
+    cursor: ns-resize;
+  }
+  .paper-chip button {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+  }
+  /* Handles: on the edges that can be pulled. A mouse sees them when it comes near, a finger always. */
+  .paper-grip,
+  .paper-pull i {
+    border-radius: 9px;
+    background: var(--fg);
+    box-shadow: 0 0 0 2px #05060a;
+    /* Always there, but quiet, so nobody has to find out by chance that an edge moves. */
+    opacity: 0.6;
+    transition: opacity 0.15s;
+  }
+  .paper-grip {
+    position: absolute;
+    top: var(--grip-y, 0);
+    right: var(--grip-x, 0);
+    width: 1.75rem;
+    height: 0.3125rem;
+    margin-top: -0.15625rem;
+    pointer-events: none;
+  }
+  .paper-chip[data-out="true"] .paper-grip {
+    display: none;
+  }
+  /* A level far off the chart that cannot be moved has nothing to say here. */
+  .paper-chip[data-out="true"]:not([data-line="bare"]):not(:has([role="slider"])) {
+    display: none;
+  }
+  .paper-pull {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 1.5rem;
+    place-items: center;
+    visibility: hidden;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .paper-pull i {
+    width: 0.3125rem;
+    height: 1.75rem;
+  }
+  .paper-chart:hover :is(.paper-grip, .paper-pull i),
+  .paper-chart:focus-within :is(.paper-grip, .paper-pull i) {
+    opacity: 1;
+  }
+  .paper-pull:is(:hover, :active, :focus-visible) i {
+    background: var(--gold);
+  }
+  @media (pointer: coarse) {
+    .paper-grip,
+    .paper-pull i {
+      opacity: 1;
+    }
+    .paper-chip-grab {
+      min-height: 1.75rem;
+    }
+    .paper-pull {
+      width: 2.75rem;
+    }
+    .paper-chip button {
+      width: 2.5rem;
+      height: 2.25rem;
+    }
+  }
+
+  /* ---------- The strip below the chart ---------- */
+  .paper-dock {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+  .paper-dock:focus {
+    outline: none;
+  }
+  .paper-dock-row {
+    display: flex;
+    width: 100%;
+    max-width: 60rem;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .paper-dock-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .paper-say {
+    text-align: center;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .paper-say .paper-link {
+    min-height: 1.75rem;
+  }
+  .paper-way {
+    display: flex;
+    min-height: 3.25rem;
+    flex: 0 1 14rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--s2);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .paper-way svg {
+    color: var(--gold);
+  }
+  .paper-way:hover:not(:disabled) {
+    background: var(--s3);
+  }
+  .paper-way:disabled {
+    color: var(--muted);
+  }
+  .paper-risk {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+  }
+  .paper-risk output {
+    min-width: 3.25rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .paper-tool:disabled {
+    opacity: 0.35;
+  }
+  .paper-dock .paper-go {
+    width: auto;
+    min-height: 3.25rem;
+    padding-inline: 2rem;
+  }
+  .paper-stand {
+    margin-right: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .paper-stand b {
+    font-size: 1.25rem;
+    font-weight: 750;
+  }
+
+  /* ---------- Order panel ---------- */
+  .paper-full {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    padding: 0 1rem;
+  }
+  .paper-full {
+    gap: 1rem;
+    padding-top: 0.875rem;
+  }
+  .paper-adjust {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0.5rem 1rem 1.25rem;
+  }
+  .paper-field {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+  }
+  .paper-value {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--s2);
+    padding-inline: 0.75rem;
+  }
+  .paper-value input {
+    min-width: 0;
+    flex: 1;
+    background: transparent;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    outline: none;
+  }
+  .paper-value small {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .paper-value:focus-within {
+    outline: 2px solid var(--gold);
+  }
+  .paper-picks {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .paper-picks button {
+    min-height: 2.75rem;
+    flex: 1;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .paper-picks button:hover:not(:disabled) {
+    color: var(--fg);
+  }
+  .paper-picks button[aria-pressed="true"] {
+    color: var(--gold);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .paper-side {
+    display: grid;
+    min-height: 2.75rem;
+    place-content: center;
+    background: var(--s2);
+  }
+  .paper-side b {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 1.0625rem;
+  }
+  .paper-side svg {
+    color: var(--muted);
+  }
+  .paper-side:hover:not(:disabled) {
+    background: var(--s3);
+  }
+  .paper-side[aria-pressed="true"] {
+    background: var(--s3);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .paper-side[aria-pressed="true"] svg {
+    color: var(--gold);
+  }
+  .paper-box {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--s2);
+    padding: 0.25rem 0 0.25rem 0.75rem;
+  }
+  .paper-box:focus-within {
+    outline: 2px solid var(--gold);
+  }
+  .paper-hint {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .paper-sum > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.3rem;
+  }
+  .paper-sum dt {
+    color: var(--muted);
+  }
+  .paper-sum dd {
+    font-weight: 600;
+    text-align: right;
+  }
+  .paper-add {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .paper-add:hover:not(:disabled) {
+    background: var(--s2);
+  }
+  .paper-place {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto -1rem 0;
+    background: var(--s1);
+    padding: 0.75rem 1rem;
+  }
+  .paper-result {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+  }
+  .paper-result dt {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .paper-result dd {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .paper-go {
+    display: flex;
+    width: 100%;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--fire);
+    color: #1a0800;
+    padding: 0.4rem 1rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .paper-go:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .paper-go:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .paper-go:focus-visible {
+    outline-color: var(--fg);
+    outline-offset: -4px;
+  }
+  .paper-go:disabled {
+    background: var(--s2);
+    color: var(--muted);
+  }
+
+  /* ---------- Trades ---------- */
+  .paper-tabs {
+    display: flex;
+    flex-shrink: 0;
+    padding-inline: 0.25rem;
+  }
+  .paper-tablist {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .paper-tab {
+    display: flex;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.4rem;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .paper-tab:hover {
+    color: var(--fg);
+  }
+  .paper-tab[aria-pressed="true"] {
+    box-shadow: inset 0 -2px 0 var(--gold);
+    color: var(--fg);
+  }
+  .paper-tab .num {
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .paper-desk .paper-scroll {
+    container: desk / inline-size;
+  }
+  .paper-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    padding: 0.875rem 1rem;
+  }
+  .paper-row[data-shown] {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.045), transparent 60%);
+  }
+  .paper-columns {
+    display: none;
+  }
+  .paper-cell {
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .paper-cell b,
+  .paper-cell small {
+    display: block;
+    white-space: nowrap;
+  }
+  .paper-cell b {
+    font-weight: 650;
+  }
+  .paper-cell small {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .paper-cell-name {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .paper-cell[data-area="name"] {
+    display: flex;
+    grid-column: 1 / 3;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .paper-cell[data-area="result"] {
+    order: -1;
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  .paper-cell[data-area="result"] b {
+    font-size: 1.125rem;
+  }
+  .paper-cell[data-area="acts"] {
+    grid-column: 1 / -1;
+  }
+  .paper-name {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.3);
+    text-underline-offset: 0.25em;
+  }
+  .paper-name:hover {
+    text-decoration-color: var(--gold);
+  }
+  .paper-mini {
+    min-height: 2.25rem;
+    padding-inline: 0.6rem;
+    background: var(--s3);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .paper-mini:hover:not(:disabled) {
+    background: #2a2f3c;
+  }
+  .paper-row-note {
+    grid-column: 1 / -1;
+  }
+  /* From the stop to the next target. The gold mark is the entry, the round one the price. */
+  .paper-track {
+    position: relative;
+    grid-column: 1 / -1;
+    height: 0.25rem;
+    background: linear-gradient(90deg, rgb(255 74 104 / 0.6), rgb(255 74 104 / 0.15) var(--entry), rgb(25 245 140 / 0.15) var(--entry), rgb(25 245 140 / 0.6));
+  }
+  .paper-track i {
+    position: absolute;
+    top: -0.1875rem;
+    left: var(--entry);
+    width: 2px;
+    height: 0.625rem;
+    background: var(--gold);
+  }
+  .paper-track i + i {
+    left: var(--now);
+    width: 0.625rem;
+    margin-left: -0.3125rem;
+    border-radius: 50%;
+    background: var(--down);
+    box-shadow: 0 0 0 2px var(--s1);
+  }
+  .paper-track[data-win="true"] i + i {
+    background: var(--up);
+  }
+  @container desk (min-width: 680px) {
+    .paper-row {
+      --cols: minmax(8rem, 1.3fr) minmax(4.75rem, 1fr) minmax(4.75rem, 1fr) minmax(4.75rem, 1fr) minmax(4.5rem, 1fr) 10.5rem;
+      grid-template-columns: var(--cols);
+      align-items: center;
+      gap: 0 0.5rem;
+      padding: 0.3rem 1rem 0.45rem;
+    }
+    .paper-row[data-kind="waiting"] {
+      padding-bottom: 0.3rem;
+    }
+    .paper-columns.paper-columns {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: grid;
+      background: var(--s1);
+      padding-block: 0.3rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .paper-cell-name,
+    .paper-cell:is([data-area="size"], [data-area="now"]) {
+      display: none;
+    }
+    .paper-cell {
+      text-align: right;
+    }
+    .paper-cell.paper-cell:is([data-area="name"], [data-area="result"], [data-area="acts"]) {
+      grid-column: auto;
+      grid-row: auto;
+      order: 0;
+    }
+    .paper-cell[data-area="name"] {
+      flex-wrap: wrap;
+      gap: 0 0.6rem;
+      padding-block: 0.15rem;
+      text-align: left;
+    }
+    .paper-cell[data-area="result"] b {
+      font-size: 1rem;
+    }
+    .paper-track {
+      grid-column: 1 / -1;
+      margin-top: 0.3rem;
+      height: 0.1875rem;
+    }
+    .paper-track i {
+      top: -0.21875rem;
+    }
+    .paper-cell .paper-seg button {
+      min-height: 2.25rem;
+      padding-inline: 0.35rem;
+    }
+    .paper-row-note {
+      padding-top: 0.45rem;
+    }
+  }
+  @container desk (min-width: 900px) {
+    .paper-row {
+      --cols: minmax(8.5rem, 1.3fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) 10.5rem;
+    }
+    .paper-cell:is([data-area="size"], [data-area="now"]) {
+      display: block;
+    }
+  }
+  .paper-past {
+    border-bottom: 1px solid var(--line);
+  }
+  .paper-past summary {
+    display: flex;
+    min-height: 2.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.25rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .paper-past summary::-webkit-details-marker {
+    display: none;
+  }
+  .paper-past summary:hover {
+    background: rgb(255 255 255 / 0.04);
+  }
+  [open] > summary .paper-fold {
+    rotate: 180deg;
+  }
+  .paper-record {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1rem;
+  }
+  @container desk (min-width: 680px) {
+    .paper-record {
+      grid-template-columns: 1fr 1fr;
+    }
+    .paper-reset {
+      grid-column: 1 / -1;
+    }
+  }
+  .paper-rules {
+    border-top: 1px solid var(--line);
+    padding: 0.5rem 1rem 0;
+    font-size: 1.0625rem;
+    scroll-margin-top: var(--top);
+  }
+
+  /* ---------- What just happened ---------- */
+  .paper-corner {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 6;
+    display: grid;
+    gap: 0.5rem;
+    width: min(21rem, calc(100% - 7rem));
+    pointer-events: none;
+  }
+  .paper-moment,
+  .paper-moved {
+    background: #1a1d27;
+    padding: 0.75rem 1rem;
+    pointer-events: auto;
+    animation: paper-in 0.22s ease-out;
+  }
+  .paper-moment .display {
+    padding-bottom: 0.4rem;
+    font-size: 1.1875rem;
+    line-height: 1.2;
+  }
+  @keyframes paper-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  /* ---------- Market replay ---------- */
+  .paper-setup {
+    width: min(100% - 2rem, 78rem);
+    margin-inline: auto;
+    padding-block: 3rem;
+    font-size: 1.0625rem;
+  }
+  .paper-setup > * {
+    max-width: 44rem;
+  }
+  .paper-setup h1 {
+    font-size: clamp(2.4rem, 1.7rem + 3vw, 4rem);
+  }
+  .paper-player {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem 0;
+  }
+
+  /* ---------- Where everything stands ---------- */
+  .paper-sheet-top {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.25rem 0.25rem 0 1rem;
+  }
+  .paper-sheet-top :is(h2, b) {
+    flex: 1;
+    font-size: 1.0625rem;
+    font-stretch: 100%;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+  /* The same on a phone and on a wide screen: the chart takes what the strip and the line of tabs leave. */
+  .paper-stage {
+    min-height: 9rem;
+  }
+  .paper-grid[data-desk="folded"] .paper-split[data-panel="desk"] {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .paper-only-phone {
+      display: none !important;
+    }
+    .paper-grid {
+      height: max(34rem, calc(100dvh - var(--top)));
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "head head head" "notes notes notes" "coins main ticket" "coins dock ticket" "coins desk ticket";
+    }
+    .paper-coins {
+      grid-area: coins;
+      width: min(var(--coins), 24vw);
+    }
+    .paper-grid[data-coins="folded"] .paper-coins {
+      display: none;
+    }
+    .paper-head {
+      grid-area: head;
+    }
+    .paper-notes {
+      grid-area: notes;
+    }
+    .paper-main {
+      grid-area: main;
+    }
+    .paper-dock {
+      grid-area: dock;
+    }
+    .paper-ticket {
+      grid-area: ticket;
+      width: min(var(--ticket), 40vw);
+    }
+    .paper-ticket[data-mode="simple"] {
+      width: min(20rem, 34vw);
+    }
+    .paper-desk {
+      grid-area: desk;
+      height: min(var(--desk), 45dvh);
+    }
+    .paper-grid[data-desk="folded"] .paper-desk {
+      height: auto;
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .paper-figure:nth-child(2) {
+      display: none;
+    }
+    .paper-grid[data-mode="full"] :is(.paper-dock-row, .paper-stand) {
+      flex-wrap: wrap;
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .paper-only-wide {
+      display: none !important;
+    }
+    .paper-shell {
+      padding-bottom: calc(3.8rem + env(safe-area-inset-bottom));
+    }
+    .paper-grid {
+      overflow-x: clip;
+      --room: calc(100svh - var(--top) - 3.8rem - env(safe-area-inset-bottom));
+      display: flex;
+      height: max(20rem, var(--room));
+      flex-direction: column;
+    }
+    .paper-main {
+      flex: 1;
+    }
+    .paper-desk:not(:has(.paper-scroll[hidden])) {
+      height: min(26rem, 55%);
+    }
+    .paper-figures {
+      display: none;
+    }
+    .paper-head {
+      min-height: 3rem;
+      gap: 0.6rem;
+      padding: 0 0 0 0.75rem;
+    }
+    .paper-head-end {
+      gap: 0;
+    }
+    .paper-head-end > .paper-tool {
+      padding-inline: 0.35rem;
+    }
+    .paper-head-end > .paper-tool .num + svg {
+      display: none;
+    }
+    .paper-pick b,
+    .paper-coin-name,
+    .paper-big {
+      font-size: 1.1875rem;
+    }
+    .paper-purse {
+      display: grid;
+      justify-items: end;
+      gap: 0;
+      margin-right: 0.25rem;
+    }
+    .paper-purse b {
+      font-size: 0.9375rem;
+      line-height: 1.2;
+    }
+    .paper-live {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .paper-dock {
+      padding: 0.35rem 0.75rem 0.25rem;
+    }
+    .paper-way {
+      flex: 1;
+    }
+    /* While someone shapes a trade, the chart gets the room of the tabs too. */
+    .paper-grid:has(.paper-dock[data-state="plan"]) .paper-desk,
+    .paper-grid:has(.paper-film) .paper-desk {
+      display: none;
+    }
+    .paper-tab {
+      padding-inline: 0.65rem;
+    }
+    .paper-player {
+      padding: 0.35rem 0.75rem 0;
+    }
+    .paper-player .paper-quiet {
+      flex: 1;
+    }
+
+    /* Sheets. */
+    .paper-split {
+      display: none;
+    }
+    .paper-panel {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 55;
+      height: 82dvh;
+      visibility: hidden;
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.24s;
+      box-shadow: 0 -24px 60px rgb(0 0 0 / 0.6);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .paper-ticket {
+      --sheet: 62dvh;
+      height: var(--sheet);
+    }
+    .paper-ticket[data-mode="simple"] {
+      --sheet: 50dvh;
+    }
+    .paper-grid[data-sheet="ticket"] .paper-ticket,
+    .paper-grid[data-sheet="coins"] .paper-coins {
+      visibility: visible;
+      transform: none;
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .paper-ticket form {
+      width: 100%;
+      max-width: 36rem;
+      margin-inline: auto;
+    }
+    /* The chart stays above the sheet, so the edges can be pulled while numbers are typed. */
+    .paper-grid[data-sheet="ticket"] {
+      height: max(14rem, calc(50dvh - var(--top)));
+    }
+    .paper-grid[data-sheet="ticket"][data-mode="full"] {
+      height: max(12rem, calc(38dvh - var(--top)));
+    }
+    .paper-grid[data-sheet="ticket"] :is(.paper-notes, .paper-dock, .paper-desk, .paper-player) {
+      display: none;
+    }
+  }
+  /* A phone held upright: one thing below the other. Held sideways, or at 200% zoom, the strip stays one row. */
+  @media (max-width: 599px) {
+    .paper-dock:is([data-state="plan"], [data-state="run"], [data-state="wait"]) .paper-dock-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+    }
+    .paper-dock-tools {
+      justify-content: space-between;
+    }
+    .paper-dock[data-state="plan"] .paper-dock-tools > :nth-child(2) {
+      margin-left: auto;
+    }
+    .paper-stand {
+      margin: 0;
+      text-align: center;
+    }
+    .paper-dock .paper-go {
+      width: 100%;
+      min-height: 3rem;
+    }
+  }
+  /* Narrow phones: the coin list still shows the change of the day. */
+  @media (max-width: 480px) {
+    .paper-change {
+      display: none;
+    }
+    .paper-dock-tools {
+      gap: 0;
+    }
+    .paper-dock-tools .paper-tool {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .paper-panel {
+      transition: none !important;
+    }
+  }
+}

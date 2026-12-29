@@ -1,0 +1,6 @@
+{
+ "about": "Which robots may read the site. Used by app/robots.ts and by npm run seo:check. This is a request that polite robots follow, not a lock: private pages and PRO text are protected by the server. To let a training robot in, move its name to searchBots.",
+ "searchBots": ["Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"],
+ "trainingBots": ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot", "Applebot-Extended", "meta-externalagent"],
+ "closed": ["/admin", "/api/"]
+}

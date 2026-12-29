@@ -1,0 +1,124 @@
+{
+  "note": "Moves are fractions of 1. Daily moves are open to close, in UTC days.",
+  "together": {
+    "from": "2021-01-01",
+    "to": "2026-09-30",
+    "days": 2099,
+    "missingDays": {
+      "ETHUSDT": 0,
+      "SOLUSDT": 0,
+      "XRPUSDT": 0,
+      "DOGEUSDT": 0,
+      "ADAUSDT": 0,
+      "BNBUSDT": 0
+    },
+    "btcFell5": 87,
+    "btcRose5": 101,
+    "coins": {
+      "ETHUSDT": {
+        "correlation": 0.8143,
+        "averageOnBadDays": -0.0865,
+        "alsoFellOnBadDays": 87,
+        "fell10OnBadDays": 26
+      },
+      "SOLUSDT": {
+        "correlation": 0.6157,
+        "averageOnBadDays": -0.083,
+        "alsoFellOnBadDays": 79,
+        "fell10OnBadDays": 30
+      },
+      "XRPUSDT": {
+        "correlation": 0.5857,
+        "averageOnBadDays": -0.0798,
+        "alsoFellOnBadDays": 83,
+        "fell10OnBadDays": 21
+      },
+      "DOGEUSDT": {
+        "correlation": 0.3841,
+        "averageOnBadDays": -0.0924,
+        "alsoFellOnBadDays": 85,
+        "fell10OnBadDays": 31
+      },
+      "ADAUSDT": {
+        "correlation": 0.662,
+        "averageOnBadDays": -0.0882,
+        "alsoFellOnBadDays": 85,
+        "fell10OnBadDays": 29
+      },
+      "BNBUSDT": {
+        "correlation": 0.6421,
+        "averageOnBadDays": -0.0777,
+        "alsoFellOnBadDays": 86,
+        "fell10OnBadDays": 17
+      }
+    },
+    "btcAverageOnBadDays": -0.0729,
+    "worstDay2026": {
+      "day": "2026-02-05",
+      "BTCUSDT": -0.1402,
+      "ETHUSDT": -0.1496,
+      "SOLUSDT": -0.1494,
+      "XRPUSDT": -0.1967,
+      "DOGEUSDT": -0.1477,
+      "ADAUSDT": -0.1428,
+      "fiveEqualParts": -0.1572
+    },
+    "allFiveFellOnBadDays": 76,
+    "allFiveFellAnyDay": 567,
+    "fiveEqualPartsOnBadDays": -0.086
+  },
+  "averages": {
+    "BTC 4h, 20": {
+      "crosses": 2229,
+      "crossedBackWithin": 5,
+      "crossedBack": 1256,
+      "checked": 2226,
+      "shareAbove": 0.5253
+    },
+    "BTC 1d, 20": {
+      "crosses": 366,
+      "crossedBackWithin": 5,
+      "crossedBack": 203,
+      "checked": 366,
+      "shareAbove": 0.5273
+    },
+    "BTC 1d, 50": {
+      "crosses": 176,
+      "crossedBackWithin": 5,
+      "crossedBack": 91,
+      "checked": 176,
+      "shareAbove": 0.5303
+    },
+    "BTC 1d, 200": {
+      "crosses": 64,
+      "crossedBackWithin": 5,
+      "crossedBack": 33,
+      "checked": 64,
+      "shareAbove": 0.5228
+    }
+  },
+  "news": {
+    "typicalRange4h": 0.0146,
+    "candles": 19975,
+    "over5pct": 1080,
+    "over10pct": 161,
+    "biggest100": {
+      "smallest": 0.1167,
+      "quietDayBefore": 4,
+      "quietDayBeforeAnyCandle": 0.5157,
+      "onWeekend": 18
+    },
+    "biggestCandle": {
+      "time": "2020-03-13T00:00:00.000Z",
+      "range": 0.4603,
+      "open": 4800.01,
+      "low": 3782.13,
+      "high": 5523.23,
+      "close": 5167.26
+    },
+    "dayAfter5pctFall": {
+      "cases": 184,
+      "roseNextDay": 105
+    }
+  }
+}

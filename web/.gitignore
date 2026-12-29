@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+/.next-test/
+/.next-seo/
+/.seo-guard/
 /out/
 
 # production
@@ -40,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# PRO lesson text: lives only on the local branch content-pro. Never push it.
+/content-pro/

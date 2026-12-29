@@ -1,0 +1,95 @@
+{
+  "hub": {
+    "title": "Zero to Pro",
+    "hero": "\"Coin kya hai?\" se apni playbook tak.",
+    "sub": "8 level, 40 lesson. Level 1 se 6 free, sign-up bhi nahi. Neeche se shuru karo, upar chadho.",
+    "start": "Lesson 1 shuru karo",
+    "continue": "Lesson {n} jaari rakho",
+    "done": "40 mein se {n} ho gaye",
+    "level": "Level {n}",
+    "can": "Iske baad tum yeh kar paoge",
+    "proNote": "Level 7 aur 8 PRO mein hain. Har lesson ki shuruaat padh sakte ho.",
+    "proButton": {
+      "label": "PRO dekho",
+      "href": "/hinglish/pro"
+    },
+    "levelCard": {
+      "title": "Level {n}: {title}. Ho gaya.",
+      "share": "Card share karo",
+      "note": "Tumhara apna milestone hai, certificate ya qualification nahi.",
+      "next": "Aage: level {n}"
+    },
+    "signInNote": "Sign in karo, progress har phone par milegi",
+    "side": {
+      "patterns": {
+        "title": "45 pattern, 3D mein",
+        "href": "/hinglish/academy/patterns"
+      },
+      "glossary": {
+        "title": "65 shabd, seedhi bhasha",
+        "href": "/hinglish/academy/glossary"
+      },
+      "guides": {
+        "title": "Guides aur scam check",
+        "href": "/hinglish/academy/guides"
+      }
+    }
+  },
+  "lesson": {
+    "number": "Lesson {n}",
+    "promise": "Is lesson ke baad",
+    "task": "Abhi karo",
+    "summary": "Teen line yaad rakho",
+    "markDone": "Kaam kar liya",
+    "done": "Ho gaya",
+    "next": "Agla lesson",
+    "previous": "Pichhla",
+    "notes": "Notes",
+    "replay": "Chart phir se chalao",
+    "signal": "Yahi setup ek asli, band signal mein dekho"
+  },
+  "patterns": {
+    "hero": "45 shape jo market baar baar banata hai",
+    "sub": "Ghumao, banao, phir dekho asli mein kitni baar chala.",
+    "search": "Pattern dhoondho",
+    "page": {
+      "build": "Banao",
+      "flat": "Seedha chart",
+      "model": "Saaf model, asli price nahi",
+      "record": "Hamara nau saal ka test",
+      "cases": "Case",
+      "worked": "Chala",
+      "failed": "Fail",
+      "unclear": "Na idhar na udhar",
+      "chance": "Tukke se",
+      "average": "Kharche ke baad average",
+      "tooFew": "Faisle ke liye case bahut kam",
+      "period": "Bitcoin aur Ethereum, 4-hour candle, Aug 2017 se Sep 2026. Beeta hua kal, vaada nahi.",
+      "realFail": "Asli mein fail hote dekho",
+      "realWork": "Chalte hue dekho",
+      "entry": "Entry",
+      "stop": "Stop",
+      "target": "Target"
+    }
+  },
+  "glossary": {
+    "hero": "Aise baat karo jaise saalon se yahan ho",
+    "sub": "65 trading shabd, har ek ke saath chart aur chhota hisaab.",
+    "search": "Shabd dhoondho",
+    "groups": {
+      "candles": "Candles",
+      "levels": "Levels",
+      "trend": "Trend",
+      "volume": "Volume",
+      "smart-money": "Smart money",
+      "trade": "Trade chalana",
+      "indicators": "Indicators",
+      "market": "Market khud"
+    }
+  },
+  "guides": {
+    "hero": "Jo pehle din koi nahi batata",
+    "sub": "Paisa, tax, time, galtiyan, aur woh scam jo naye logon ko sabse pehle dhoondhte hain.",
+    "safetyTitle": "Kisi par bharosa karne se pehle"
+  }
+}

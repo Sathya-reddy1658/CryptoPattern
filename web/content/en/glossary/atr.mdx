@@ -1,0 +1,47 @@
+---
+title: "ATR explained: the average size of a candle"
+description: "ATR tells you how much a coin normally moves in one candle. Learn to read it, turn it into a stop distance in percent, and see how we use it in every test."
+slug: "atr"
+locale: "en"
+type: "glossary"
+level: "intermediate"
+order: 1
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/stop-loss", "glossary/volatility", "lessons/support-and-resistance", "lessons/risk-and-position-size", "guides/how-we-test-patterns"]
+group: "indicators"
+chart: "Fourteen candles line up and squash into one average-height bar. That bar becomes a ruler and measures two lengths down to a stop."
+---
+
+Your stop was perfect. The coin just sneezed. If that keeps happening, you are measuring in rupees when you should be measuring in candles.
+
+**ATR, or average true range, is the average size of the last 14 candles.** It tells you what "normal" looks like right now. It says nothing about direction.
+
+## Why "a big move" needs a ruler
+
+Is a ₹2,00,000 move in Bitcoin big? On some days, yes. In some weeks, no. ATR changes with the market, so it is a ruler that resizes itself.
+
+"True range" is the candle's high minus its low, but it also counts any jump from the previous close. In crypto, jumps between candles are rare, so both are nearly the same.
+
+## Turn it into something useful
+
+Price ₹500, ATR ₹10.
+
+- ATR as a percent: 10 ÷ 500 = **2%**.
+- A stop ₹4 away is less than half a normal candle. Expect noise to hit it.
+- A stop 2 ATR away is ₹20, or 4%.
+
+If you risk ₹300, the trade is ₹300 ÷ (4% + 0.3%) = about ₹6,977. If ATR doubles, the trade roughly halves. The market is telling you to be smaller.
+
+## What we saw in Bitcoin
+
+Half of all 4-hour Bitcoin candles since August 2017 moved 1.5% or more from low to high. For Ethereum it was 2.0%. A stop 0.5% away is usually inside a single candle.
+
+## How we use it
+
+Every pattern on this site is measured in ATR, so that a pattern from quiet 2023 and one from wild 2017 can be compared fairly. Target and stop in our tests are both 2 ATR.
+
+## Two warnings
+
+- ATR looks backwards. After sudden news it is too small for a few candles.
+- A low ATR does not mean "safe". It means it has been quiet so far.

@@ -1,0 +1,2 @@
+coin,signal_candle_utc,expected,entry,target,stop,exit,exit_candle_utc,outcome,move_before_costs
+ETHUSDT,2025-02-03T00:00Z,up,2879.89,3342.12,2417.66,2417.66,2025-02-25T00:00Z,failed,-0.1605

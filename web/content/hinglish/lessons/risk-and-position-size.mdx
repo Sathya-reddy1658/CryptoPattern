@@ -1,0 +1,89 @@
+---
+title: "Ek trade mein kitna lagaun? 10 second"
+description: "Hamare hi test mein ek pattern lagataar 11 baar fail hua. Position size ka seedha rupaye wala formula seekho, taaki kharab daur chubhe, khatam na kare."
+slug: "risk-and-position-size"
+locale: "hinglish"
+type: "lessons"
+level: "beginner"
+order: 17
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/position-size", "glossary/drawdown", "glossary/stop-loss", "lessons/leverage-and-liquidation", "guides/trading-costs", "patterns/doji"]
+module: 4
+animations: [{"after": "Ek hi insaan, teen trade", "show": "Taraazu. Stop 2% se 10% hota hai to trade ka dabba ₹21,739 se ₹4,854 tak sikudta hai. Doosri taraf loss ka dabba hamesha ₹500."}, {"after": "Lagataar loss sabko aate hain", "show": "₹50,000 ke teen dher. 11 laal tick chalte hain aur dher ₹44,767, ₹28,440 aur ₹15,691 par aa jaate hain."}, {"after": "Girna aasaan, wapas chadhna mushkil", "show": "Gend 50% ki dhalaan se ludhakti hai, phir saamne 100% ki deewar, dugni oonchi."}]
+access: "free"
+promise: "\"₹500 tak ja sakta hai\" ko pakke trade size mein badlo."
+summary: ["Trade size = jitna ja sakta hai ÷ (stop ki doori + kharcha).", "Chart stop chunta hai, stop size chunta hai.", "Loss ke baad agla trade chhota hota hai, bada nahi."]
+videoBrief: "6 se 8 minute. Teen alag stop ke liye hisaab live karo, phone ke calculator par"
+---
+
+"Bhai kitna laga doon?" Jawaab mein koi bolega aadha, koi bolega sab. Sahi jawaab ek sawaal hai: "Galat nikla to kitne rupaye jaane dega?"
+
+Yeh number entry se pehle tum chunte ho. Das second lagte hain.
+
+## Formula
+
+> **Trade ka size = kitne rupaye kho sakte ho ÷ (stop ki doori + kharcha)**
+
+- **Kitne rupaye kho sakte ho:** account ka chhota hissa. Bahut log 1% bolte hain. Yeh aadat hai, kanoon nahi.
+- **Stop ki doori:** entry se exit kitna percent door hai.
+- **Kharcha:** aane jaane ki fees aur slippage. Hum 0.30% lete hain. Apna platform check karo, zyada bhi ho sakta hai.
+
+## Ek hi insaan, teen trade
+
+Maan lo Asha ke paas trading ke ₹50,000 hain. Ek trade mein 1%, yaani ₹500 tak ka loss manzoor.
+
+| Stop kitna door | Hisaab | Sabse bada trade |
+|---|---|---|
+| 2% | 500 ÷ 2.3% | ₹21,739 |
+| 5% | 500 ÷ 5.3% | ₹9,434 |
+| 10% | 500 ÷ 10.3% | ₹4,854 |
+
+Aakhri column dekho. Trade ka size kitna badla. Par galat nikli to loss har baar ₹500 hi.
+
+Poora khel yahi hai. **Sahi hona tumhare haath mein nahi. Galat hone ki keemat tumhare haath mein hai.**
+
+Zyada tar log ulta karte hain. Har trade mein ₹20,000 daal dete hain. Phir kabhi ₹460 jaate hain, kabhi ₹2,060. Kismat tay karti hai.
+
+## Lagataar loss sabko aate hain
+
+Hamari [45 pattern ki study](/hinglish/academy/guides/we-tested-45-patterns) mein ek pattern [lagataar 11 baar fail](/hinglish/academy/patterns/doji) hua. ₹50,000 par 11 loss ka asar:
+
+| Har trade ka risk | 11 loss ke baad bacha | Kitna gaya |
+|---|---|---|
+| 1% | ₹44,767 | 10% |
+| 5% | ₹28,440 | 43% |
+| 10% | ₹15,691 | 69% |
+
+Market wahi, buri kismat wahi. Ek ka mood kharab, doosre ka khel khatam.
+
+## Girna aasaan, wapas chadhna mushkil
+
+| Itna gaya | Wapas aane ke liye itna chahiye |
+|---|---|
+| 10% | 11% |
+| 25% | 33% |
+| 50% | 100% |
+| 80% | 400% |
+
+Isi liye pehle account bachao, badhane ki baad mein socho.
+
+## Formula kahan dhokha de sakta hai
+
+Stop ek request hai, guarantee nahi. Tez girawat mein tumhare maange price se kharab price mil sakta hai. 12 March 2020 ko Bitcoin ek hi din mein apne open se 44% gira tha. To:
+
+- Trading ka paisa alag rakho. Kiraya, fees, ghar ka paisa isme nahi.
+- Teen coin rakhe hain to yaad rakho, aksar saath mein girte hain. 1% wale teen trade, 3% wala ek trade ban sakte hain.
+- Udhaar le ke trade kabhi nahi.
+
+## Galtiyan
+
+- **Pehle size soch lena, phir uske hisaab se stop dhoondhna.** Stop chart batata hai. Size stop batata hai.
+- **Loss ke baad double lagana.** Formula *abhi* ke paise par chalta hai. Loss ke baad trade chhota hota hai, bada nahi.
+- **Kharcha bhool jaana.** Stop 1% ka hai to 0.30% kharcha loss ko lagbhag ek tihaai badha deta hai.
+
+## Abhi karo
+
+Ek number likho: ek trade mein zyada se zyada kitne rupaye jaane doge. Ab 4% stop wala khayali trade nikaalo. ₹300 ke liye 300 ÷ 4.3% = ₹6,977. [Position size tool](/hinglish/tools) se mila lo.
+
+Agla lesson: koi tumhare ₹5,000 ko bees guna karne ka offer de raha hai. Pehle chhote akshar padh lo. [Leverage aur liquidation](/hinglish/academy/leverage-and-liquidation).

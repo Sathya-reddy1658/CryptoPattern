@@ -1,0 +1,781 @@
+{
+  "note": "The Zero to Pro course map. A lesson page exists once content/<locale>/lessons/<slug>.mdx exists. content/check.mjs keeps the two in step. PRO lessons have no file here: their preview is the promise, opening and inside list in this file, and the full text lives only on the local branch content-pro.",
+  "levels": [
+    {
+      "level": 1,
+      "access": "free",
+      "title": {
+        "en": "Start safe",
+        "hinglish": "Pehle bacho"
+      },
+      "can": {
+        "en": "Place a small order without a costly mistake, and spot a scam.",
+        "hinglish": "Bina mehngi galti ke chhota order laga lo, aur thag ko door se pehchaan lo."
+      },
+      "lessons": [
+        {
+          "order": 1,
+          "slug": "what-is-crypto-trading",
+          "access": "free",
+          "title": {
+            "en": "What are you buying when you buy Bitcoin?",
+            "hinglish": "Bitcoin khareeda. Par khareeda kya?"
+          },
+          "promise": {
+            "en": "Know what you own, who is on the other side, and why the price moves at all.",
+            "hinglish": "Tumhare haath kya aaya, saamne kaun hai, aur price hilta kyun hai."
+          }
+        },
+        {
+          "order": 2,
+          "slug": "coins-tokens-and-stablecoins",
+          "access": "free",
+          "title": {
+            "en": "Bitcoin, meme coin, USDT: not the same animal",
+            "hinglish": "Bitcoin, meme coin, USDT: teeno alag jaanwar"
+          },
+          "promise": {
+            "en": "Put any coin in the right box before you put a rupee in it.",
+            "hinglish": "Ek rupaya lagane se pehle coin ko sahi dabbe mein daalo."
+          }
+        },
+        {
+          "order": 3,
+          "slug": "exchanges-wallets-and-keys",
+          "access": "free",
+          "title": {
+            "en": "Who is really holding your coins?",
+            "hinglish": "Coin tumhare hain. Par rakhe kiske paas hain?"
+          },
+          "promise": {
+            "en": "Choose where your coins live, and lock the door properly.",
+            "hinglish": "Coin kahan rakhne hain yeh chuno, aur taala theek se lagao."
+          }
+        },
+        {
+          "order": 4,
+          "slug": "orders-and-costs",
+          "access": "free",
+          "title": {
+            "en": "Why you're down the second you buy",
+            "hinglish": "Khareedte hi minus mein kyun?"
+          },
+          "promise": {
+            "en": "Place market, limit and stop orders, and count the whole cost first.",
+            "hinglish": "Market, limit aur stop order lagao, aur kharcha pehle gino."
+          }
+        },
+        {
+          "order": 5,
+          "slug": "money-rules-first",
+          "access": "free",
+          "title": {
+            "en": "Five money rules before your first trade",
+            "hinglish": "Pehle trade se pehle paanch paise ke rule"
+          },
+          "promise": {
+            "en": "Set the amount you can lose, and the money you will never touch.",
+            "hinglish": "Kitna ja sakta hai woh tay karo, aur kaunsa paisa kabhi nahi chhoona hai."
+          }
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "access": "free",
+      "title": {
+        "en": "Read the chart",
+        "hinglish": "Chart padho"
+      },
+      "can": {
+        "en": "Say what a chart shows, in plain words.",
+        "hinglish": "Chart kya bol raha hai, seedhe shabdon mein bata do."
+      },
+      "lessons": [
+        {
+          "order": 6,
+          "slug": "set-up-your-chart",
+          "access": "free",
+          "title": {
+            "en": "Set up your chart in 10 minutes, then stop fiddling",
+            "hinglish": "10 minute mein chart set karo, phir haath hatao"
+          },
+          "promise": {
+            "en": "Build one clean chart you can use for the rest of the course.",
+            "hinglish": "Ek saaf chart banao jo poore course mein kaam aaye."
+          }
+        },
+        {
+          "order": 7,
+          "slug": "reading-candles",
+          "access": "free",
+          "title": {
+            "en": "Read any candle in 5 minutes",
+            "hinglish": "Candle padhna seekho, 5 minute mein"
+          },
+          "promise": {
+            "en": "Read any candle as a short story with four prices.",
+            "hinglish": "Kisi bhi candle ki kahani chaar price se padho."
+          }
+        },
+        {
+          "order": 8,
+          "slug": "candlestick-patterns",
+          "access": "free",
+          "title": {
+            "en": "Same candle, opposite meaning",
+            "hinglish": "Ek candle, do naam, ulta matlab"
+          },
+          "promise": {
+            "en": "See why the same shape means different things in different places.",
+            "hinglish": "Dekho ek hi shape jagah badalte hi matlab kyun badal deti hai."
+          }
+        },
+        {
+          "order": 9,
+          "slug": "timeframes",
+          "access": "free",
+          "title": {
+            "en": "The timeframe trap: small candles, big bills",
+            "hinglish": "Chhota timeframe, bada bill"
+          },
+          "promise": {
+            "en": "Pick two timeframes and stop hopping between nine.",
+            "hinglish": "Do timeframe chuno, nau ke beech koodna band karo."
+          }
+        },
+        {
+          "order": 10,
+          "slug": "volume",
+          "access": "free",
+          "title": {
+            "en": "Volume: the crowd behind the candle",
+            "hinglish": "Volume: candle ke peeche kitni bheed?"
+          },
+          "promise": {
+            "en": "Tell a crowd from an empty room behind the same move.",
+            "hinglish": "Ek hi move ke peeche bheed hai ya khaali kamra, pehchano."
+          }
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "access": "free",
+      "title": {
+        "en": "Find the level and trend",
+        "hinglish": "Level aur trend dhoondho"
+      },
+      "can": {
+        "en": "Mark where price may react, and say which way it is going.",
+        "hinglish": "Nishaan lagao ki price kahan ruk sakta hai, aur batao kidhar ja raha hai."
+      },
+      "lessons": [
+        {
+          "order": 11,
+          "slug": "support-and-resistance",
+          "access": "free",
+          "title": {
+            "en": "Your support line is a zone",
+            "hinglish": "Support line nahi, ilaaka hota hai"
+          },
+          "promise": {
+            "en": "Draw three useful zones and delete the other twelve.",
+            "hinglish": "Teen kaam ke zone banao, baaki barah mita do."
+          }
+        },
+        {
+          "order": 12,
+          "slug": "trends",
+          "access": "free",
+          "title": {
+            "en": "Up, down or neither? Two quick checks",
+            "hinglish": "Market upar hai ya bas lag raha hai?"
+          },
+          "promise": {
+            "en": "Answer \"up, down or neither?\" the same way every time.",
+            "hinglish": "\"Upar, neeche ya kuch nahi?\" ka jawaab har baar ek jaisa do."
+          }
+        },
+        {
+          "order": 13,
+          "slug": "trendlines",
+          "access": "free",
+          "title": {
+            "en": "Stop bending your trendlines",
+            "hinglish": "Trendline ko modna band karo"
+          },
+          "promise": {
+            "en": "Draw a line the chart agrees with, not one you wish for.",
+            "hinglish": "Woh line kheencho jo chart maane, na ki jo tumhara dil chahe."
+          }
+        },
+        {
+          "order": 14,
+          "slug": "market-structure",
+          "access": "free",
+          "title": {
+            "en": "Read the trend with dots only",
+            "hinglish": "HH, HL, LH, LL: chart ki ABCD"
+          },
+          "promise": {
+            "en": "Read who is winning with nothing but highs and lows.",
+            "hinglish": "Sirf high aur low se padho ki kaun jeet raha hai."
+          }
+        },
+        {
+          "order": 15,
+          "slug": "moving-averages",
+          "access": "free",
+          "title": {
+            "en": "One line that calms a noisy chart",
+            "hinglish": "Ek line jo chart ka shor kam kar de"
+          },
+          "promise": {
+            "en": "Use a moving average as a filter, and know why it is always late.",
+            "hinglish": "Moving average ko chhanni banao, aur jaano ki woh hamesha late kyun hai."
+          }
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "access": "free",
+      "title": {
+        "en": "Protect your money",
+        "hinglish": "Apna paisa bachao"
+      },
+      "can": {
+        "en": "Size any trade, and read a signal properly.",
+        "hinglish": "Kisi bhi trade ka size nikaalo, aur signal ko theek se padho."
+      },
+      "lessons": [
+        {
+          "order": 16,
+          "slug": "entries-stops-targets",
+          "access": "free",
+          "title": {
+            "en": "Five prices that run the whole trade",
+            "hinglish": "Paanch price, poora trade tay"
+          },
+          "promise": {
+            "en": "Write all five prices down before you press buy.",
+            "hinglish": "Buy dabane se pehle paanchon price likh do."
+          }
+        },
+        {
+          "order": 17,
+          "slug": "risk-and-position-size",
+          "access": "free",
+          "title": {
+            "en": "The 10-second sum that keeps you alive",
+            "hinglish": "Ek trade mein kitna lagaun? 10 second"
+          },
+          "promise": {
+            "en": "Turn \"I can lose ₹500\" into an exact trade size.",
+            "hinglish": "\"₹500 tak ja sakta hai\" ko pakke trade size mein badlo."
+          }
+        },
+        {
+          "order": 18,
+          "slug": "leverage-and-liquidation",
+          "access": "free",
+          "title": {
+            "en": "20x leverage: one bad day in eight",
+            "hinglish": "20x liya? Aath mein ek din, khatam"
+          },
+          "promise": {
+            "en": "See how small a move wipes you out at 5x, 10x and 20x.",
+            "hinglish": "5x, 10x, 20x par kitni chhoti chaal mein sab saaf, yeh dekho."
+          }
+        },
+        {
+          "order": 19,
+          "slug": "trading-psychology",
+          "access": "free",
+          "title": {
+            "en": "The ten minutes that empty accounts",
+            "hinglish": "Woh das minute jo account kha jaate hain"
+          },
+          "promise": {
+            "en": "Make three small rules before your temper needs them.",
+            "hinglish": "Gussa aane se pehle teen chhote rule bana lo."
+          }
+        },
+        {
+          "order": 20,
+          "slug": "follow-a-signal",
+          "access": "free",
+          "title": {
+            "en": "A signal lands. Your next five minutes.",
+            "hinglish": "Signal aaya. Ab agle paanch minute."
+          },
+          "promise": {
+            "en": "Check, size, place and manage one signal without guessing.",
+            "hinglish": "Ek signal ko check karo, size nikaalo, lagao aur sambhalo, bina tukke ke."
+          }
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "access": "free",
+      "title": {
+        "en": "Spot the setup",
+        "hinglish": "Setup pakdo"
+      },
+      "can": {
+        "en": "Recognise a setup, and know when to skip it.",
+        "hinglish": "Setup pehchano, aur kab chhodna hai yeh bhi."
+      },
+      "lessons": [
+        {
+          "order": 21,
+          "slug": "chart-patterns",
+          "access": "free",
+          "title": {
+            "en": "Three questions decode any chart pattern",
+            "hinglish": "22 chart pattern, sirf 3 sawaal"
+          },
+          "promise": {
+            "en": "Decode any shape with three questions, no memorising.",
+            "hinglish": "Teen sawaal se koi bhi shape samjho, ratna nahi."
+          }
+        },
+        {
+          "order": 22,
+          "slug": "breakouts-and-retests",
+          "access": "free",
+          "title": {
+            "en": "Breakout! Chase it or wait?",
+            "hinglish": "Breakout ke peeche bhaago ya ruko?"
+          },
+          "promise": {
+            "en": "Decide between chasing and waiting before price does it for you.",
+            "hinglish": "Peeche bhaagna hai ya rukna hai, price se pehle tum tay karo."
+          }
+        },
+        {
+          "order": 23,
+          "slug": "indicators",
+          "access": "free",
+          "title": {
+            "en": "RSI says buy. Our test says careful.",
+            "hinglish": "RSI bola khareed, data bola ruko"
+          },
+          "promise": {
+            "en": "Keep one indicator, and know exactly what it cannot see.",
+            "hinglish": "Ek indicator rakho, aur jaano woh kya nahi dekh sakta."
+          }
+        },
+        {
+          "order": 24,
+          "slug": "liquidity",
+          "access": "free",
+          "title": {
+            "en": "Why price hits your stop, then flies",
+            "hinglish": "Stop laga, phir price bhaaga. Kyun?"
+          },
+          "promise": {
+            "en": "Spot where everyone's stops are, and move yours.",
+            "hinglish": "Sabke stop kahan hain dekho, aur apna wahan se hatao."
+          }
+        },
+        {
+          "order": 25,
+          "slug": "order-blocks",
+          "access": "free",
+          "title": {
+            "en": "The last red candle before lift-off",
+            "hinglish": "Rocket se pehle ki aakhri laal candle"
+          },
+          "promise": {
+            "en": "Find the candle a big move started from, and test it honestly.",
+            "hinglish": "Bade move ki shuruaat wali candle dhoondho, aur use imaandaari se parkho."
+          }
+        },
+        {
+          "order": 26,
+          "slug": "fair-value-gaps",
+          "access": "free",
+          "title": {
+            "en": "Do gaps always get filled? We checked 2,242",
+            "hinglish": "Gap hamesha bharta hai? 2,242 gine"
+          },
+          "promise": {
+            "en": "Mark a gap correctly, and stop assuming it must fill.",
+            "hinglish": "Gap sahi se mark karo, aur \"bharega hi\" maanna band karo."
+          }
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "access": "free",
+      "title": {
+        "en": "Build your system",
+        "hinglish": "Apna system banao"
+      },
+      "can": {
+        "en": "Run a written plan for 30 days on paper.",
+        "hinglish": "Likhe hue plan ko 30 din kaagaz par chalao."
+      },
+      "lessons": [
+        {
+          "order": 27,
+          "slug": "bitcoin-and-altcoins",
+          "access": "free",
+          "title": {
+            "en": "Five altcoins, one bet",
+            "hinglish": "Paanch altcoin, daav ek hi"
+          },
+          "promise": {
+            "en": "See how closely coins move together, and count your real risk.",
+            "hinglish": "Dekho coin kitna saath chalte hain, aur asli risk gino."
+          }
+        },
+        {
+          "order": 28,
+          "slug": "news-and-big-moves",
+          "access": "free",
+          "title": {
+            "en": "The biggest candles knocked first",
+            "hinglish": "Sabse badi candle ne pehle khatkhataya tha"
+          },
+          "promise": {
+            "en": "Know the signs of a wild day, and what your stop cannot do in one.",
+            "hinglish": "Tez din ke nishaan pehchano, aur jaano stop kab kaam nahi aata."
+          }
+        },
+        {
+          "order": 29,
+          "slug": "backtest-and-practice",
+          "access": "free",
+          "title": {
+            "en": "Prove your setup before you fund it",
+            "hinglish": "Paisa baad mein, pehle saboot"
+          },
+          "promise": {
+            "en": "Test one setup on old charts without fooling yourself.",
+            "hinglish": "Purane chart par ek setup test karo, khud ko bewakoof banaye bina."
+          }
+        },
+        {
+          "order": 30,
+          "slug": "keep-a-journal",
+          "access": "free",
+          "title": {
+            "en": "Your worst habit is hiding in ten trades",
+            "hinglish": "Tumhari sabse buri aadat das trade mein chhupi hai"
+          },
+          "promise": {
+            "en": "Write six things per trade, and let the page tell on you.",
+            "hinglish": "Har trade ki chhe baatein likho, phir panna khud pol kholega."
+          }
+        },
+        {
+          "order": 31,
+          "slug": "trading-plan",
+          "access": "free",
+          "title": {
+            "en": "Your whole trading brain on one page",
+            "hinglish": "Poora trading dimaag, ek kaagaz par"
+          },
+          "promise": {
+            "en": "Fit your whole way of trading on one page.",
+            "hinglish": "Apna poora tareeka ek panne par utaar do."
+          }
+        },
+        {
+          "order": 32,
+          "slug": "thirty-day-practice",
+          "access": "free",
+          "title": {
+            "en": "Thirty days. Zero rupees. One plan.",
+            "hinglish": "Tees din. Zero rupaye. Ek plan."
+          },
+          "promise": {
+            "en": "Run your plan for a month and find out if you can follow it.",
+            "hinglish": "Ek mahina plan chalao aur dekho tum us par tikte ho ya nahi."
+          }
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "access": "pro",
+      "title": {
+        "en": "Futures desk",
+        "hinglish": "Futures desk"
+      },
+      "can": {
+        "en": "Understand what futures cost and what the crowd is doing.",
+        "hinglish": "Samjho futures ka kharcha kya hai aur bheed kya kar rahi hai."
+      },
+      "lessons": [
+        {
+          "order": 33,
+          "slug": "perpetuals-and-funding",
+          "access": "pro",
+          "title": {
+            "en": "The trade that charges you rent",
+            "hinglish": "Woh trade jo tumse kiraya leta hai"
+          },
+          "promise": {
+            "en": "Work out what a perpetual costs per day, before you hold one.",
+            "hinglish": "Perpetual rakhne se pehle uska roz ka kharcha nikaalo."
+          },
+          "opening": {
+            "en": "You were right about the coin. You held for a month. The price barely moved, and your balance still shrank. Nobody robbed you. You were paying rent.",
+            "hinglish": "Coin ke baare mein tum sahi the. Mahina bhar pakde rahe. Price wahin ka wahin, phir bhi balance kam. Kisi ne loota nahi. Kiraya kat raha tha."
+          },
+          "inside": {
+            "en": [
+              "What a perpetual is, and who is on the other side",
+              "The rent sum, on your money and not on the position",
+              "A real flat month that cost a long 10%",
+              "Four questions before you hold one overnight"
+            ],
+            "hinglish": [
+              "Perpetual kya hai, aur saamne kaun baitha hai",
+              "Kiraye ka hisaab, position par nahi, tumhare paise par",
+              "Ek asli seedha mahina jisme long 10% haara",
+              "Raat bhar rakhne se pehle chaar sawaal"
+            ]
+          }
+        },
+        {
+          "order": 34,
+          "slug": "open-interest",
+          "access": "pro",
+          "title": {
+            "en": "New money, or just people running for the door?",
+            "hinglish": "Naya paisa aa raha hai, ya log bhaag rahe hain?"
+          },
+          "promise": {
+            "en": "Read price and open interest together, in four simple boxes.",
+            "hinglish": "Price aur open interest ko saath padho, chaar aasaan dabbon mein."
+          },
+          "opening": {
+            "en": "Two rallies look exactly the same on the chart. In one, new traders are piling in. In the other, trapped sellers are buying their way out. One number tells them apart.",
+            "hinglish": "Do rally chart par bilkul judwa. Ek mein naye log aa rahe hain. Doosri mein phanse hue seller khareed ke nikal rahe hain. Ek number dono ka fark batata hai."
+          },
+          "inside": {
+            "en": [
+              "Volume and open interest, told apart with handshakes",
+              "Four boxes for price and open interest",
+              "Three wild days in February 2026, box by box",
+              "Whether the boxes predict anything, on 1,731 real days"
+            ],
+            "hinglish": [
+              "Volume aur open interest ka fark, haath mila ke",
+              "Price aur open interest ke chaar dabbe",
+              "February 2026 ke teen toofani din, dabba dar dabba",
+              "Dabbe aage ka batate hain ya nahi, 1,731 asli dinon par"
+            ]
+          }
+        },
+        {
+          "order": 35,
+          "slug": "reading-the-order-book",
+          "access": "pro",
+          "title": {
+            "en": "That giant buy wall can vanish",
+            "hinglish": "Woh badi si buy wall gayab ho sakti hai"
+          },
+          "promise": {
+            "en": "Judge how much an order will move the price against you.",
+            "hinglish": "Dekho tumhara order price ko tumhare khilaaf kitna hilayega."
+          },
+          "opening": {
+            "en": "A huge buy order sits just below the price. It looks like a floor. You lean on it. Two seconds later it is gone, and nobody broke any glass.",
+            "hinglish": "Price ke theek neeche ek bahut bada buy order. Lagta hai farsh hai. Tum us par khade ho gaye. Do second baad farsh hi gayab."
+          },
+          "inside": {
+            "en": [
+              "How to read both sides of the book",
+              "What your order really costs, step by step",
+              "How long big walls stayed when we timed them",
+              "A check to do before trading a small coin"
+            ],
+            "hinglish": [
+              "Order book ke dono taraf padhna",
+              "Tumhare order ka asli kharcha, step by step",
+              "Badi walls kitni der tiki, ghadi se naapa hua",
+              "Chhote coin se pehle ek check"
+            ]
+          }
+        },
+        {
+          "order": 36,
+          "slug": "trading-volatile-days",
+          "access": "pro",
+          "title": {
+            "en": "The day everything moves 10%",
+            "hinglish": "Jis din sab kuch 10% hile"
+          },
+          "promise": {
+            "en": "Cut size, widen stops or sit out, by a rule you wrote earlier.",
+            "hinglish": "Size ghatao, stop door karo ya baahar baitho, pehle se likhe rule se."
+          },
+          "opening": {
+            "en": "On calm days, everybody is a careful trader. Then one candle covers a week of price in ten minutes, the app starts to lag, and you find out what your plan was made of.",
+            "hinglish": "Shaant dinon mein sab samajhdaar trader hain. Phir ek candle das minute mein hafte bhar ka raasta naap leti hai, app atakne lagta hai, aur pata chalta hai plan mein kitna dum tha."
+          },
+          "inside": {
+            "en": [
+              "Why wild days come in groups",
+              "A three-position switch: normal, small, out",
+              "Position size when the stop has to be wider",
+              "What to do if you're already in a trade"
+            ],
+            "hinglish": [
+              "Tez din jhund mein kyun aate hain",
+              "Teen setting ka switch: normal, chhota, bahar",
+              "Stop door ho to size kaise nikaalein",
+              "Trade pehle se khula ho to kya karein"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "access": "pro",
+      "title": {
+        "en": "The trade desk",
+        "hinglish": "Trade desk"
+      },
+      "can": {
+        "en": "Review your own trades, and improve one thing at a time.",
+        "hinglish": "Apne trade khud parkho, aur ek baar mein ek cheez sudhaaro."
+      },
+      "lessons": [
+        {
+          "order": 37,
+          "slug": "three-timeframe-walkthrough",
+          "access": "pro",
+          "title": {
+            "en": "One trade, three charts, every decision",
+            "hinglish": "Ek trade, teen chart, har faisla"
+          },
+          "promise": {
+            "en": "Follow one idea from the daily chart to the exit, step by step.",
+            "hinglish": "Daily chart se exit tak ek idea ke saath chalo, step by step."
+          },
+          "opening": {
+            "en": "Most lessons show you the perfect moment to enter. This one shows the forty minutes before it, when nothing was clear and three charts disagreed.",
+            "hinglish": "Zyada tar lesson entry ka perfect pal dikhate hain. Yeh wala usse pehle ke chaalis minute dikhata hai, jab kuch saaf nahi tha aur teeno chart alag bol rahe the."
+          },
+          "inside": {
+            "en": [
+              "An example trade, minute by minute",
+              "What each timeframe is allowed to decide",
+              "The sums before the order goes in",
+              "The same steps ending in a loss"
+            ],
+            "hinglish": [
+              "Ek example trade, minute dar minute",
+              "Kaunsa timeframe kya tay karega",
+              "Order se pehle ka poora hisaab",
+              "Wahi kadam, aur haar"
+            ]
+          }
+        },
+        {
+          "order": 38,
+          "slug": "scaling-out",
+          "access": "pro",
+          "title": {
+            "en": "Taking half off: what calm really costs",
+            "hinglish": "Aadha nikaal liya: sukoon ki asli keemat"
+          },
+          "promise": {
+            "en": "Compare four ways to exit the same trade, in rupees.",
+            "hinglish": "Ek hi trade se nikalne ke chaar tareeke, rupaye mein."
+          },
+          "opening": {
+            "en": "Selling half at the first target feels wonderful. It also has a price, and almost nobody works it out. We did.",
+            "hinglish": "Pehle target par aadha bech do, dil khush. Par is khushi ka bhi ek daam hai, jo lagbhag koi nahi nikaalta. Humne nikaala."
+          },
+          "inside": {
+            "en": [
+              "Four exit plans on one trade, in rupees",
+              "A real trade that ran on without us",
+              "The same four plans on 9,694 tested trades",
+              "How to choose the plan you can stick to"
+            ],
+            "hinglish": [
+              "Ek trade ke chaar exit plan, rupaye mein",
+              "Ek asli trade jo hamare bina bhaag gaya",
+              "Wahi chaar plan 9,694 test kiye trade par",
+              "Apne layak plan kaise chunein"
+            ]
+          }
+        },
+        {
+          "order": 39,
+          "slug": "trade-breakdowns",
+          "access": "pro",
+          "title": {
+            "en": "Take a finished trade apart",
+            "hinglish": "Khatam hue trade ka post mortem"
+          },
+          "promise": {
+            "en": "Split any result into plan, execution and luck.",
+            "hinglish": "Har result ko plan, haath aur kismat mein baanto."
+          },
+          "opening": {
+            "en": "You made money on a terrible trade once. It taught you exactly the wrong thing. This is how to catch that before it costs you.",
+            "hinglish": "Kabhi ek bekaar trade mein paisa bana tha. Usne tumhe ulta sabak sikhaya. Mehnga padne se pehle use pakadna seekho."
+          },
+          "inside": {
+            "en": [
+              "Plan, hands and luck: three separate marks",
+              "A win that hid two mistakes, priced in rupees",
+              "A real loss with nothing wrong in it",
+              "A card for taking any trade apart"
+            ],
+            "hinglish": [
+              "Plan, haath, kismat: teen alag number",
+              "Ek jeet jisme do galtiyan chhupi thi, rupaye mein",
+              "Ek asli haar jisme galti nahi thi",
+              "Kisi bhi trade ko kholne ka card"
+            ]
+          }
+        },
+        {
+          "order": 40,
+          "slug": "build-your-playbook",
+          "access": "pro",
+          "title": {
+            "en": "One setup, one page, one change",
+            "hinglish": "Ek setup, ek panna, ek badlaav"
+          },
+          "promise": {
+            "en": "Turn your own records into rules you can follow half asleep.",
+            "hinglish": "Apne record se aise rule banao jo neend mein bhi chal jaayein."
+          },
+          "opening": {
+            "en": "You don't need more setups. You need to know which one of yours is quietly losing money, and the page that tells you already exists. You wrote it.",
+            "hinglish": "Tumhe naye setup nahi chahiye. Yeh jaanna hai ki apna kaunsa setup chupke se paisa kha raha hai. Jawaab wale panne tum likh chuke ho."
+          },
+          "inside": {
+            "en": [
+              "Sorting your journal to find the weak setup",
+              "Is it bad, or just unlucky? A coin test",
+              "A filled-in one-page playbook to copy",
+              "How to change one thing and learn from it"
+            ],
+            "hinglish": [
+              "Journal baant ke kamzor setup dhoondhna",
+              "Kharab hai ya kismat kharab? Sikke wala test",
+              "Bhara hua ek panne ka playbook, copy karne ke liye",
+              "Ek cheez badal ke usse seekhna"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

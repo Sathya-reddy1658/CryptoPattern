@@ -1,0 +1,66 @@
+{
+  "note": "Copy for /signals and /signals/[id]. Status names are in home.json, scene5Signals.status.",
+  "list": {
+    "title": "Live crypto signals",
+    "hero": "Kya hil raha hai, aur plan kya hai?",
+    "sub": "Har card mein entry, stop, teen target aur wajah. Wajah nahi, to card nahi.",
+    "checked": "Market se milaya: {time}",
+    "tabs": {
+      "active": "Chalu",
+      "waiting": "Wait mein",
+      "closed": "Band"
+    },
+    "loadMore": "Aur dikhao",
+    "noMatch": {
+      "title": "Aisa koi signal nahi",
+      "text": "Doosra coin try karo ya filter hatao.",
+      "button": "Filter hatao"
+    },
+    "first": {
+      "title": "Naye ho? Pehle yeh padho.",
+      "text": "Abhi ke chaar minute, baad ke galat trade se saste.",
+      "button": "Signal kaise use karein",
+      "href": "/hinglish/how-to-use"
+    }
+  },
+  "detail": {
+    "reason": "Yeh trade kyun",
+    "levels": "Plan",
+    "entry": "Ghusna",
+    "stop": "Galat nikla to bahar",
+    "stopNow": "Abhi stop",
+    "tp1": "TP1: aadha band, stop entry par",
+    "tp2": "TP2: chauthai band, stop TP1 par",
+    "tp3": "TP3: baaki bhi band",
+    "timeline": "Kya hua, ek ek karke",
+    "size": {
+      "title": "Kitna lagaun?",
+      "text": "Kitna kamana hai se nahi, kitna gaya to chalega se shuru karo.",
+      "button": "Mera size nikaalo",
+      "href": "/hinglish/tools"
+    },
+    "missed": {
+      "title": "Price entry se aage nikal gaya?",
+      "text": "To yeh signal tumhare liye khatam. Peeche bhaagoge to stop, size, poora hisaab badal jayega."
+    },
+    "learn": "Iske peeche ka setup seekho",
+    "expires": "{time} tak entry nahi aayi to cancel",
+    "log": "Yeh record baad mein badla nahi ja sakta. Jo bhi badle, nayi line judti hai.",
+    "events": {
+      "created": "Signal aaya",
+      "entry": "Entry lagi",
+      "tp1": "TP1 laga, aadha band",
+      "tp2": "TP2 laga, chauthai band",
+      "tp3": "TP3 laga, sab band",
+      "stopped": "Stop laga",
+      "breakeven": "Baaki entry par band",
+      "trailing_stop": "Baaki TP1 par band",
+      "closed_early": "Pehle hi band kiya",
+      "cancelled": "Cancel",
+      "expired": "Entry aayi hi nahi",
+      "note": "Note"
+    },
+    "unclear": "Target aur stop itne paas paas lage ki pehla kaunsa tha, pata nahi. Hum stop ginte hain.",
+    "notFound": "Yeh signal hai hi nahi. Link dekho."
+  }
+}

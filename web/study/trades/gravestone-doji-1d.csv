@@ -1,0 +1,2 @@
+coin,signal_candle_utc,expected,entry,target,stop,exit,exit_candle_utc,outcome,move_before_costs
+BTCUSDT,2022-08-11T00:00Z,down,23933.09,22062.84,25803.34,22062.84,2022-08-19T00:00Z,worked,0.07814

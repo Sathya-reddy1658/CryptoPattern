@@ -1,0 +1,1684 @@
+{
+ "": {
+  "en": {
+   "phrase": "crypto signals and trading course"
+  },
+  "hinglish": {
+   "phrase": "crypto signals aur trading course"
+  },
+  "evidence": "others",
+  "note": "Broad and crowded. The homepage mainly has to win searches for our own name."
+ },
+ "signals": {
+  "en": {
+   "phrase": "live crypto signals"
+  },
+  "hinglish": {
+   "phrase": "live crypto signals"
+  },
+  "evidence": "others",
+  "note": "Crowded and full of paid lists. Needs a long public record first."
+ },
+ "results": {
+  "en": {
+   "phrase": "crypto signal results"
+  },
+  "hinglish": {
+   "phrase": "signal results"
+  },
+  "evidence": "judgement"
+ },
+ "pro": {
+  "en": {
+   "phrase": "crypto pattern pro"
+  },
+  "hinglish": {
+   "phrase": "crypto pattern pro"
+  },
+  "evidence": "judgement",
+  "note": "Only for people who already know us."
+ },
+ "tools": {
+  "en": {
+   "phrase": "crypto calculators in rupees"
+  },
+  "hinglish": {
+   "phrase": "crypto calculator rupaye mein"
+  },
+  "evidence": "others",
+  "note": "Several Indian calculators exist. Ours differs by Hinglish and by including costs."
+ },
+ "paper-trading": {
+  "en": {
+   "phrase": "crypto paper trading"
+  },
+  "hinglish": {
+   "phrase": "crypto paper trading"
+  },
+  "evidence": "others",
+  "note": "The pages we saw are mostly about shares. Few are about crypto."
+ },
+ "how-to-use": {
+  "en": {
+   "phrase": "how to use a crypto signal"
+  },
+  "hinglish": {
+   "phrase": "crypto signal kaise use karein"
+  },
+  "evidence": "judgement"
+ },
+ "about": {
+  "en": {
+   "phrase": "who is behind crypto pattern"
+  },
+  "hinglish": {
+   "phrase": "crypto pattern ke peeche kaun hai"
+  },
+  "evidence": "judgement",
+  "note": "Only for people who already know us."
+ },
+ "faq": {
+  "en": {
+   "phrase": "crypto signals faq"
+  },
+  "hinglish": {
+   "phrase": "crypto signals ke sawaal"
+  },
+  "evidence": "judgement",
+  "note": "Holds our only answer to \"is crypto trading legal in India\", see the gaps."
+ },
+ "risk": {
+  "en": {
+   "phrase": "crypto risk"
+  },
+  "hinglish": {
+   "phrase": "crypto ka risk"
+  },
+  "evidence": "judgement"
+ },
+ "privacy": {
+  "en": {
+   "phrase": "crypto pattern privacy"
+  },
+  "hinglish": {
+   "phrase": "crypto pattern privacy"
+  },
+  "evidence": "judgement",
+  "note": "Not meant to be found by a search."
+ },
+ "academy": {
+  "en": {
+   "phrase": "free crypto trading course"
+  },
+  "hinglish": {
+   "phrase": "free crypto trading course hinglish"
+  },
+  "evidence": "others",
+  "note": "Big platforms and video courses compete."
+ },
+ "academy/patterns": {
+  "en": {
+   "phrase": "crypto chart patterns"
+  },
+  "hinglish": {
+   "phrase": "chart pattern 3d"
+  },
+  "evidence": "others"
+ },
+ "academy/guides": {
+  "en": {
+   "phrase": "crypto trading guides"
+  },
+  "hinglish": {
+   "phrase": "crypto trading guides"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary": {
+  "en": {
+   "phrase": "crypto trading words"
+  },
+  "hinglish": {
+   "phrase": "trading shabd"
+  },
+  "evidence": "judgement"
+ },
+ "academy/what-is-crypto-trading": {
+  "en": {
+   "phrase": "what is crypto trading",
+   "title": "What is crypto trading? Start with what you really buy"
+  },
+  "hinglish": {
+   "phrase": "crypto trading kya hai",
+   "title": "Crypto trading kya hai? Khareeda kya, pehle yeh samjho"
+  },
+  "evidence": "others"
+ },
+ "academy/coins-tokens-and-stablecoins": {
+  "en": {
+   "phrase": "types of crypto coins",
+   "title": "Types of crypto coins: Bitcoin, meme coin and USDT"
+  },
+  "hinglish": {
+   "phrase": "crypto coin kitne type ke hote hain",
+   "title": "Crypto coin kitne type ke hote hain? Chaar dabbe"
+  },
+  "evidence": "judgement"
+ },
+ "academy/exchanges-wallets-and-keys": {
+  "en": {
+   "phrase": "crypto exchange vs wallet",
+   "title": "Crypto exchange vs wallet: who really holds your coins?"
+  },
+  "hinglish": {
+   "phrase": "crypto exchange aur wallet mein fark",
+   "title": "Crypto exchange aur wallet mein kya fark hai?"
+  },
+  "evidence": "others"
+ },
+ "academy/orders-and-costs": {
+  "en": {
+   "phrase": "crypto order types",
+   "title": "Crypto order types, and why you start with a small loss"
+  },
+  "hinglish": {
+   "phrase": "crypto order kaise lagaye",
+   "title": "Crypto order kaise lagaye? Khareedte hi minus mein kyun"
+  },
+  "evidence": "judgement"
+ },
+ "academy/money-rules-first": {
+  "en": {
+   "phrase": "crypto trading rules for beginners",
+   "title": "5 crypto trading rules for beginners, before trade one"
+  },
+  "hinglish": {
+   "phrase": "crypto trading ke rules",
+   "title": "Crypto trading ke 5 rules, pehle trade se pehle"
+  },
+  "evidence": "judgement"
+ },
+ "academy/set-up-your-chart": {
+  "en": {
+   "phrase": "how to set up a crypto chart",
+   "title": "How to set up a crypto chart in 10 minutes"
+  },
+  "hinglish": {
+   "phrase": "crypto chart kaise set kare",
+   "title": "Crypto chart kaise set kare? 10 minute, phir haath hatao"
+  },
+  "evidence": "judgement"
+ },
+ "academy/reading-candles": {
+  "en": {
+   "phrase": "how to read candlestick charts",
+   "title": "How to read candlestick charts in 5 minutes"
+  },
+  "hinglish": {
+   "phrase": "candle kaise padhe",
+   "title": "Candle kaise padhe? 5 minute mein seekho"
+  },
+  "evidence": "judgement"
+ },
+ "academy/candlestick-patterns": {
+  "en": {
+   "phrase": "candlestick patterns for beginners",
+   "title": "Candlestick patterns for beginners: same candle, two names"
+  },
+  "hinglish": {
+   "phrase": "candlestick pattern kaise samjhe",
+   "title": "Candlestick pattern kaise samjhe? Ek candle, do naam"
+  },
+  "evidence": "others"
+ },
+ "academy/timeframes": {
+  "en": {
+   "phrase": "best timeframe for crypto trading",
+   "title": "Best timeframe for crypto trading: do this sum first"
+  },
+  "hinglish": {
+   "phrase": "crypto ke liye best timeframe",
+   "title": "Crypto ke liye best timeframe kaunsa? Pehle yeh hisaab"
+  },
+  "evidence": "others"
+ },
+ "academy/volume": {
+  "en": {
+   "phrase": "how to use volume in trading",
+   "title": "How to use volume in crypto trading: read the crowd"
+  },
+  "hinglish": {
+   "phrase": "trading mein volume kaise dekhe",
+   "title": "Trading mein volume kaise dekhe? Candle ke peeche ki bheed"
+  },
+  "evidence": "judgement"
+ },
+ "academy/support-and-resistance": {
+  "en": {
+   "phrase": "support and resistance",
+   "title": "Support and resistance: draw zones, not lines"
+  },
+  "hinglish": {
+   "phrase": "support resistance kya hai",
+   "title": "Support resistance kya hai? Line nahi, ilaaka"
+  },
+  "evidence": "others"
+ },
+ "academy/trends": {
+  "en": {
+   "phrase": "how to identify a trend",
+   "title": "How to identify a trend in crypto: two quick checks"
+  },
+  "hinglish": {
+   "phrase": "trend kaise pehchane",
+   "title": "Trend kaise pehchane? Market upar hai ya bas lag raha hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/trendlines": {
+  "en": {
+   "phrase": "how to draw a trendline",
+   "title": "How to draw a trendline without bending it"
+  },
+  "hinglish": {
+   "phrase": "trendline kaise banaye",
+   "title": "Trendline kaise banaye? Modna band karo"
+  },
+  "evidence": "judgement"
+ },
+ "academy/market-structure": {
+  "en": {
+   "phrase": "market structure in trading",
+   "title": "Market structure in trading: read the trend with dots"
+  },
+  "hinglish": {
+   "phrase": "market structure kya hota hai",
+   "title": "Market structure kya hota hai? HH, HL, LH, LL samjho"
+  },
+  "evidence": "judgement"
+ },
+ "academy/moving-averages": {
+  "en": {
+   "phrase": "how to use moving averages",
+   "title": "How to use moving averages to calm a noisy chart"
+  },
+  "hinglish": {
+   "phrase": "moving average kaise use kare",
+   "title": "Moving average kaise use kare? Chart ka shor kam karo"
+  },
+  "evidence": "judgement"
+ },
+ "academy/entries-stops-targets": {
+  "en": {
+   "phrase": "entry stop loss and target",
+   "title": "Entry, stop loss and target: five prices, one plan"
+  },
+  "hinglish": {
+   "phrase": "entry stop loss target kaise lagaye",
+   "title": "Entry, stop loss, target kaise lagaye? Paanch price"
+  },
+  "evidence": "judgement"
+ },
+ "academy/risk-and-position-size": {
+  "en": {
+   "phrase": "how much to risk per trade",
+   "title": "How much to risk per trade: the 10-second sum"
+  },
+  "hinglish": {
+   "phrase": "ek trade mein kitna paisa lagaye",
+   "title": "Ek trade mein kitna paisa lagaye? 10 second ka hisaab"
+  },
+  "evidence": "judgement"
+ },
+ "academy/leverage-and-liquidation": {
+  "en": {
+   "phrase": "20x leverage crypto",
+   "title": "20x leverage in crypto: one bad day in eight"
+  },
+  "hinglish": {
+   "phrase": "crypto futures me liquidation kya hota hai",
+   "title": "Crypto futures me liquidation kya hota hai? 20x ka sach"
+  },
+  "evidence": "others"
+ },
+ "academy/trading-psychology": {
+  "en": {
+   "phrase": "trading psychology",
+   "title": "Trading psychology: the ten minutes that empty accounts"
+  },
+  "hinglish": {
+   "phrase": "trading psychology",
+   "title": "Trading psychology: das minute jo account kha jaate hain"
+  },
+  "evidence": "judgement"
+ },
+ "academy/follow-a-signal": {
+  "en": {
+   "phrase": "got a crypto signal what to do",
+   "title": "Got a crypto signal? What to do in the next five minutes"
+  },
+  "hinglish": {
+   "phrase": "crypto signal aaye to kya kare",
+   "title": "Crypto signal aaye to kya kare? Agle paanch minute"
+  },
+  "evidence": "judgement",
+  "note": "Close to How to use and to the signal guide. This one is only about the first five minutes."
+ },
+ "academy/chart-patterns": {
+  "en": {
+   "phrase": "how to read chart patterns",
+   "title": "How to read chart patterns: three questions"
+  },
+  "hinglish": {
+   "phrase": "chart pattern kaise samjhe",
+   "title": "Chart pattern kaise samjhe? 22 pattern, sirf 3 sawaal"
+  },
+  "evidence": "others"
+ },
+ "academy/breakouts-and-retests": {
+  "en": {
+   "phrase": "breakout and retest",
+   "title": "Breakout and retest: chase the move or wait?"
+  },
+  "hinglish": {
+   "phrase": "breakout aur retest",
+   "title": "Breakout aur retest: peeche bhaago ya ruko?"
+  },
+  "evidence": "judgement"
+ },
+ "academy/indicators": {
+  "en": {
+   "phrase": "do trading indicators work",
+   "title": "Do trading indicators work? RSI did worse than chance"
+  },
+  "hinglish": {
+   "phrase": "rsi 30 par buy karna chahiye",
+   "title": "RSI 30 par buy karna chahiye? Data bola ruko"
+  },
+  "evidence": "judgement"
+ },
+ "academy/liquidity": {
+  "en": {
+   "phrase": "why price hits my stop loss then reverses",
+   "title": "Why price hits your stop loss, then reverses"
+  },
+  "hinglish": {
+   "phrase": "stop loss hit hone ke baad price",
+   "title": "Stop loss hit hone ke baad price kyun palatta hai?"
+  },
+  "evidence": "judgement"
+ },
+ "academy/order-blocks": {
+  "en": {
+   "phrase": "how to find an order block",
+   "title": "How to find an order block: the last red candle"
+  },
+  "hinglish": {
+   "phrase": "order block kaise dhunde",
+   "title": "Order block kaise dhunde? Aakhri laal candle"
+  },
+  "evidence": "others"
+ },
+ "academy/fair-value-gaps": {
+  "en": {
+   "phrase": "do fair value gaps always get filled",
+   "title": "Do fair value gaps always get filled? We checked 2,242"
+  },
+  "hinglish": {
+   "phrase": "fair value gap kitni baar fill hota hai",
+   "title": "Fair value gap kitni baar fill hota hai? 2,242 gine"
+  },
+  "evidence": "judgement"
+ },
+ "academy/bitcoin-and-altcoins": {
+  "en": {
+   "phrase": "why do altcoins follow bitcoin",
+   "title": "Why do altcoins follow Bitcoin? Five coins, one bet"
+  },
+  "hinglish": {
+   "phrase": "altcoin bitcoin ke saath kyun girte hain",
+   "title": "Altcoin Bitcoin ke saath kyun girte hain? Daav ek hi"
+  },
+  "evidence": "judgement"
+ },
+ "academy/news-and-big-moves": {
+  "en": {
+   "phrase": "trading crypto news",
+   "title": "Trading crypto news: the biggest candles knocked first"
+  },
+  "hinglish": {
+   "phrase": "news par crypto trading",
+   "title": "News par crypto trading: badi candle pehle khatkhatati hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/backtest-and-practice": {
+  "en": {
+   "phrase": "how to backtest a trading strategy",
+   "title": "How to backtest a trading strategy before you fund it"
+  },
+  "hinglish": {
+   "phrase": "backtest kaise kare",
+   "title": "Backtest kaise kare? Paisa baad mein, pehle saboot"
+  },
+  "evidence": "judgement"
+ },
+ "academy/keep-a-journal": {
+  "en": {
+   "phrase": "find your trading mistakes",
+   "title": "Find your trading mistakes: they hide in ten trades"
+  },
+  "hinglish": {
+   "phrase": "trading ki galti kaise pakde",
+   "title": "Trading ki galti kaise pakde? Das trade kaafi hain"
+  },
+  "evidence": "judgement"
+ },
+ "academy/trading-plan": {
+  "en": {
+   "phrase": "how to write a trading plan",
+   "title": "How to write a trading plan on one page"
+  },
+  "hinglish": {
+   "phrase": "trading plan kaise banaye",
+   "title": "Trading plan kaise banaye? Ek kaagaz par"
+  },
+  "evidence": "judgement"
+ },
+ "academy/thirty-day-practice": {
+  "en": {
+   "phrase": "how to practise crypto trading",
+   "title": "How to practise crypto trading: 30 days, zero rupees"
+  },
+  "hinglish": {
+   "phrase": "crypto trading ki practice kaise kare",
+   "title": "Crypto trading ki practice kaise kare? 30 din, ₹0"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/altcoin-checklist": {
+  "en": {
+   "phrase": "how to check an altcoin before buying",
+   "title": "How to check an altcoin before buying: 8 checks"
+  },
+  "hinglish": {
+   "phrase": "altcoin kharidne se pehle",
+   "title": "Altcoin kharidne se pehle 8 check"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/beginner-mistakes": {
+  "en": {
+   "phrase": "crypto beginner mistakes"
+  },
+  "hinglish": {
+   "phrase": "crypto beginners ki galtiyan"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/candlestick-cheat-sheet": {
+  "en": {
+   "phrase": "candlestick patterns cheat sheet",
+   "title": "Candlestick patterns cheat sheet: 23 on one page"
+  },
+  "hinglish": {
+   "phrase": "candlestick pattern cheat sheet",
+   "title": "Candlestick pattern cheat sheet: 23 pattern, ek page"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/chart-pattern-cheat-sheet": {
+  "en": {
+   "phrase": "chart patterns cheat sheet",
+   "title": "Chart patterns cheat sheet: 22 shapes on one page"
+  },
+  "hinglish": {
+   "phrase": "chart pattern cheat sheet",
+   "title": "Chart pattern cheat sheet: 22 shape, dekhte hi pehchano"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/choosing-a-crypto-exchange": {
+  "en": {
+   "phrase": "how to choose a crypto exchange in india"
+  },
+  "hinglish": {
+   "phrase": "crypto exchange kaise chune"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/crypto-tax-india": {
+  "en": {
+   "phrase": "crypto tax in india"
+  },
+  "hinglish": {
+   "phrase": "crypto par tax kitna lagta hai"
+  },
+  "evidence": "others",
+  "note": "Tax sites are strong. Needs the name of a CA before it can be trusted."
+ },
+ "academy/guides/day-trading-vs-swing-trading": {
+  "en": {
+   "phrase": "day trading or swing trading"
+  },
+  "hinglish": {
+   "phrase": "day trading ya swing"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/how-to-read-a-signal": {
+  "en": {
+   "phrase": "how to read a crypto signal",
+   "title": "How to read a crypto signal in 10 seconds"
+  },
+  "hinglish": {
+   "phrase": "crypto signal kaise padhein"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/how-we-test-patterns": {
+  "en": {
+   "phrase": "how we test every pattern"
+  },
+  "hinglish": {
+   "phrase": "pattern test kaise karte hain"
+  },
+  "evidence": "judgement",
+  "note": "Supports trust. Not meant to win a search."
+ },
+ "academy/guides/managing-an-open-trade": {
+  "en": {
+   "phrase": "when to move your stop loss",
+   "title": "When to move your stop loss in an open trade"
+  },
+  "hinglish": {
+   "phrase": "stop loss kab move kare",
+   "title": "Stop loss kab move kare? Trade lagne ke baad"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/start-crypto-trading-india": {
+  "en": {
+   "phrase": "how to start crypto trading in india",
+   "title": "How to start crypto trading in India: the first 7 days"
+  },
+  "hinglish": {
+   "phrase": "crypto trading kaise shuru kare",
+   "title": "Crypto trading kaise shuru kare? Pehle 7 din, 6 din ₹0"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/trade-with-a-day-job": {
+  "en": {
+   "phrase": "crypto trading with a full-time job",
+   "title": "Crypto trading with a full-time job: 15 minutes a day"
+  },
+  "hinglish": {
+   "phrase": "naukri ke saath trading"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/trading-costs": {
+  "en": {
+   "phrase": "crypto trading fees in india",
+   "title": "Crypto trading fees in India: where the money goes"
+  },
+  "hinglish": {
+   "phrase": "crypto trading charges",
+   "title": "Crypto trading charges: profit hua, phir paisa gaya kahan?"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/trading-journal": {
+  "en": {
+   "phrase": "crypto trading journal template"
+  },
+  "hinglish": {
+   "phrase": "trading journal kaise likhe"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/we-tested-45-patterns": {
+  "en": {
+   "phrase": "do chart patterns work",
+   "title": "Do chart patterns work? We tested 45 on Bitcoin"
+  },
+  "hinglish": {
+   "phrase": "chart pattern kaam karte hain",
+   "title": "Chart pattern kaam karte hain kya? 45 test kiye"
+  },
+  "evidence": "others",
+  "note": "Our strongest page: few careful tests exist, and many claims have no source."
+ },
+ "academy/guides/when-not-to-trade": {
+  "en": {
+   "phrase": "when not to trade",
+   "title": "When not to trade: 9 times to put the phone down"
+  },
+  "hinglish": {
+   "phrase": "trading kab nahi karni chahiye",
+   "title": "Trading kab nahi karni chahiye? 9 mauke"
+  },
+  "evidence": "judgement"
+ },
+ "academy/guides/check-a-crypto-app": {
+  "en": {
+   "phrase": "is this crypto app fake"
+  },
+  "hinglish": {
+   "phrase": "crypto app fake hai kya"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/fake-signal-groups": {
+  "en": {
+   "phrase": "telegram crypto signals real or fake"
+  },
+  "hinglish": {
+   "phrase": "telegram crypto signal group asli hai ya nakli"
+  },
+  "evidence": "others"
+ },
+ "academy/guides/what-to-do-if-cheated": {
+  "en": {
+   "phrase": "cheated in a crypto scam"
+  },
+  "hinglish": {
+   "phrase": "crypto scam ho gaya"
+  },
+  "evidence": "others",
+  "note": "Government pages should rank first, and that is right."
+ },
+ "academy/glossary/atr": {
+  "en": {
+   "phrase": "atr"
+  },
+  "hinglish": {
+   "phrase": "atr kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/backtesting": {
+  "en": {
+   "phrase": "backtesting"
+  },
+  "hinglish": {
+   "phrase": "backtesting kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/bid-ask-spread": {
+  "en": {
+   "phrase": "bid ask spread"
+  },
+  "hinglish": {
+   "phrase": "bid ask spread"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/bollinger-bands": {
+  "en": {
+   "phrase": "bollinger bands"
+  },
+  "hinglish": {
+   "phrase": "bollinger bands"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/break-of-structure": {
+  "en": {
+   "phrase": "break of structure"
+  },
+  "hinglish": {
+   "phrase": "bos kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/breakeven-stop": {
+  "en": {
+   "phrase": "breakeven stop"
+  },
+  "hinglish": {
+   "phrase": "breakeven stop"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/breakout": {
+  "en": {
+   "phrase": "breakout or fakeout"
+  },
+  "hinglish": {
+   "phrase": "breakout ya fakeout"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/bull-and-bear-market": {
+  "en": {
+   "phrase": "bull market vs bear market"
+  },
+  "hinglish": {
+   "phrase": "bull aur bear market"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/candle-body-and-wick": {
+  "en": {
+   "phrase": "candle body and wick"
+  },
+  "hinglish": {
+   "phrase": "body aur wick"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/candlestick": {
+  "en": {
+   "phrase": "candlestick"
+  },
+  "hinglish": {
+   "phrase": "candlestick kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/change-of-character": {
+  "en": {
+   "phrase": "change of character"
+  },
+  "hinglish": {
+   "phrase": "choch kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/confluence": {
+  "en": {
+   "phrase": "confluence"
+  },
+  "hinglish": {
+   "phrase": "confluence"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/divergence": {
+  "en": {
+   "phrase": "divergence"
+  },
+  "hinglish": {
+   "phrase": "divergence"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/drawdown": {
+  "en": {
+   "phrase": "drawdown"
+  },
+  "hinglish": {
+   "phrase": "drawdown"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/entry": {
+  "en": {
+   "phrase": "entry in trading"
+  },
+  "hinglish": {
+   "phrase": "entry kahan lein"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/equal-highs-and-lows": {
+  "en": {
+   "phrase": "equal highs and lows"
+  },
+  "hinglish": {
+   "phrase": "equal highs aur lows"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/fair-value-gap": {
+  "en": {
+   "phrase": "what is a fair value gap",
+   "title": "What is a fair value gap? Does price come back?"
+  },
+  "hinglish": {
+   "phrase": "fair value gap kya hai",
+   "title": "Fair value gap kya hai? Teen candle ka khaali hissa"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/fake-breakout": {
+  "en": {
+   "phrase": "fake breakout"
+  },
+  "hinglish": {
+   "phrase": "fake breakout"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/fibonacci-retracement": {
+  "en": {
+   "phrase": "fibonacci retracement"
+  },
+  "hinglish": {
+   "phrase": "fibonacci level"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/funding-rate": {
+  "en": {
+   "phrase": "funding rate"
+  },
+  "hinglish": {
+   "phrase": "funding rate kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/higher-high-and-higher-low": {
+  "en": {
+   "phrase": "higher high higher low"
+  },
+  "hinglish": {
+   "phrase": "hh aur hl"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/leverage": {
+  "en": {
+   "phrase": "leverage in crypto"
+  },
+  "hinglish": {
+   "phrase": "leverage kya hota hai crypto me"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/liquidation": {
+  "en": {
+   "phrase": "liquidation price"
+  },
+  "hinglish": {
+   "phrase": "liquidation price kaise nikale"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/liquidity-sweep": {
+  "en": {
+   "phrase": "liquidity sweep"
+  },
+  "hinglish": {
+   "phrase": "liquidity sweep"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/liquidity": {
+  "en": {
+   "phrase": "liquidity"
+  },
+  "hinglish": {
+   "phrase": "liquidity"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/long-and-short": {
+  "en": {
+   "phrase": "long and short"
+  },
+  "hinglish": {
+   "phrase": "long aur short"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/lower-high-and-lower-low": {
+  "en": {
+   "phrase": "lower high lower low"
+  },
+  "hinglish": {
+   "phrase": "lh aur ll"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/macd": {
+  "en": {
+   "phrase": "macd"
+  },
+  "hinglish": {
+   "phrase": "macd kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/margin": {
+  "en": {
+   "phrase": "margin"
+  },
+  "hinglish": {
+   "phrase": "margin kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/market-cap": {
+  "en": {
+   "phrase": "market cap"
+  },
+  "hinglish": {
+   "phrase": "market cap"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/market-order-vs-limit-order": {
+  "en": {
+   "phrase": "market order vs limit order"
+  },
+  "hinglish": {
+   "phrase": "market order aur limit order me kya fark hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/moving-average": {
+  "en": {
+   "phrase": "moving average"
+  },
+  "hinglish": {
+   "phrase": "moving average"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/open-interest": {
+  "en": {
+   "phrase": "open interest"
+  },
+  "hinglish": {
+   "phrase": "open interest"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/order-block": {
+  "en": {
+   "phrase": "order block"
+  },
+  "hinglish": {
+   "phrase": "order block kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/order-book": {
+  "en": {
+   "phrase": "order book"
+  },
+  "hinglish": {
+   "phrase": "order book"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/overbought-and-oversold": {
+  "en": {
+   "phrase": "overbought"
+  },
+  "hinglish": {
+   "phrase": "overbought matlab"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/perpetual-futures": {
+  "en": {
+   "phrase": "perpetual futures vs spot"
+  },
+  "hinglish": {
+   "phrase": "spot aur futures mein kya fark hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/position-size": {
+  "en": {
+   "phrase": "position size"
+  },
+  "hinglish": {
+   "phrase": "position size ka hisaab"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/private-key-and-seed-phrase": {
+  "en": {
+   "phrase": "seed phrase and private key"
+  },
+  "hinglish": {
+   "phrase": "seed phrase kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/pullback": {
+  "en": {
+   "phrase": "pullback or reversal"
+  },
+  "hinglish": {
+   "phrase": "pullback hai ya"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/resistance-level": {
+  "en": {
+   "phrase": "resistance"
+  },
+  "hinglish": {
+   "phrase": "resistance"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/retest": {
+  "en": {
+   "phrase": "retest"
+  },
+  "hinglish": {
+   "phrase": "retest"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/risk-reward-ratio": {
+  "en": {
+   "phrase": "risk reward ratio"
+  },
+  "hinglish": {
+   "phrase": "risk reward ratio kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/role-reversal": {
+  "en": {
+   "phrase": "role reversal"
+  },
+  "hinglish": {
+   "phrase": "role reversal"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/rsi": {
+  "en": {
+   "phrase": "rsi 30/70 rule"
+  },
+  "hinglish": {
+   "phrase": "rsi ka 30/70 rule"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/sideways-market": {
+  "en": {
+   "phrase": "sideways market"
+  },
+  "hinglish": {
+   "phrase": "sideways market"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/slippage": {
+  "en": {
+   "phrase": "slippage in crypto"
+  },
+  "hinglish": {
+   "phrase": "slippage kya hota hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/smart-money-concepts": {
+  "en": {
+   "phrase": "smart money concepts"
+  },
+  "hinglish": {
+   "phrase": "smart money concepts"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/spot-trading": {
+  "en": {
+   "phrase": "spot trading"
+  },
+  "hinglish": {
+   "phrase": "spot trading"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/stablecoin-usdt": {
+  "en": {
+   "phrase": "what is usdt"
+  },
+  "hinglish": {
+   "phrase": "usdt kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/stop-loss": {
+  "en": {
+   "phrase": "stop loss in crypto"
+  },
+  "hinglish": {
+   "phrase": "stop loss kaise lagaye crypto me"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/support-level": {
+  "en": {
+   "phrase": "support level"
+  },
+  "hinglish": {
+   "phrase": "support"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/swing-high-and-swing-low": {
+  "en": {
+   "phrase": "swing highs and lows"
+  },
+  "hinglish": {
+   "phrase": "swing high aur low"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/take-profit": {
+  "en": {
+   "phrase": "take profit"
+  },
+  "hinglish": {
+   "phrase": "take profit"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/tds-on-crypto": {
+  "en": {
+   "phrase": "1% tds on crypto"
+  },
+  "hinglish": {
+   "phrase": "crypto par 1% tds kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/glossary/timeframe": {
+  "en": {
+   "phrase": "timeframe"
+  },
+  "hinglish": {
+   "phrase": "timeframe"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/top-down-analysis": {
+  "en": {
+   "phrase": "top-down analysis"
+  },
+  "hinglish": {
+   "phrase": "top-down analysis"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/trailing-stop": {
+  "en": {
+   "phrase": "trailing stop"
+  },
+  "hinglish": {
+   "phrase": "trailing stop"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/trendline": {
+  "en": {
+   "phrase": "trendline"
+  },
+  "hinglish": {
+   "phrase": "trendline"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/uptrend-and-downtrend": {
+  "en": {
+   "phrase": "uptrend or downtrend"
+  },
+  "hinglish": {
+   "phrase": "upar ya neeche trend"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/volatility": {
+  "en": {
+   "phrase": "volatility"
+  },
+  "hinglish": {
+   "phrase": "volatility"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/volume-spike": {
+  "en": {
+   "phrase": "volume spike"
+  },
+  "hinglish": {
+   "phrase": "volume spike"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/volume": {
+  "en": {
+   "phrase": "volume"
+  },
+  "hinglish": {
+   "phrase": "volume"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/vwap": {
+  "en": {
+   "phrase": "vwap"
+  },
+  "hinglish": {
+   "phrase": "vwap"
+  },
+  "evidence": "judgement"
+ },
+ "academy/glossary/win-rate": {
+  "en": {
+   "phrase": "win rate"
+  },
+  "hinglish": {
+   "phrase": "win rate"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/ascending-triangle": {
+  "en": {
+   "phrase": "ascending triangle pattern"
+  },
+  "hinglish": {
+   "phrase": "ascending triangle pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bear-flag": {
+  "en": {
+   "phrase": "bear flag pattern"
+  },
+  "hinglish": {
+   "phrase": "bear flag pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/bearish-engulfing": {
+  "en": {
+   "phrase": "bearish engulfing pattern"
+  },
+  "hinglish": {
+   "phrase": "bearish engulfing pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bearish-harami": {
+  "en": {
+   "phrase": "bearish harami pattern"
+  },
+  "hinglish": {
+   "phrase": "bearish harami pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bearish-marubozu": {
+  "en": {
+   "phrase": "bearish marubozu pattern"
+  },
+  "hinglish": {
+   "phrase": "bearish marubozu pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bearish-pennant": {
+  "en": {
+   "phrase": "bearish pennant pattern"
+  },
+  "hinglish": {
+   "phrase": "bearish pennant pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/broadening-formation": {
+  "en": {
+   "phrase": "broadening formation pattern"
+  },
+  "hinglish": {
+   "phrase": "broadening formation pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bull-flag": {
+  "en": {
+   "phrase": "bull flag pattern"
+  },
+  "hinglish": {
+   "phrase": "bull flag pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/bullish-engulfing": {
+  "en": {
+   "phrase": "bullish engulfing pattern"
+  },
+  "hinglish": {
+   "phrase": "bullish engulfing pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bullish-harami": {
+  "en": {
+   "phrase": "bullish harami pattern"
+  },
+  "hinglish": {
+   "phrase": "bullish harami pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bullish-marubozu": {
+  "en": {
+   "phrase": "bullish marubozu pattern"
+  },
+  "hinglish": {
+   "phrase": "bullish marubozu pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/bullish-pennant": {
+  "en": {
+   "phrase": "bullish pennant pattern"
+  },
+  "hinglish": {
+   "phrase": "bullish pennant pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/cup-and-handle": {
+  "en": {
+   "phrase": "cup and handle pattern"
+  },
+  "hinglish": {
+   "phrase": "cup and handle pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/dark-cloud-cover": {
+  "en": {
+   "phrase": "dark cloud cover pattern"
+  },
+  "hinglish": {
+   "phrase": "dark cloud cover pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/descending-triangle": {
+  "en": {
+   "phrase": "descending triangle pattern"
+  },
+  "hinglish": {
+   "phrase": "descending triangle pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/diamond-top": {
+  "en": {
+   "phrase": "diamond top pattern"
+  },
+  "hinglish": {
+   "phrase": "diamond top pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/doji": {
+  "en": {
+   "phrase": "doji pattern"
+  },
+  "hinglish": {
+   "phrase": "doji pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/double-bottom": {
+  "en": {
+   "phrase": "double bottom pattern"
+  },
+  "hinglish": {
+   "phrase": "double bottom pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/double-top": {
+  "en": {
+   "phrase": "double top pattern"
+  },
+  "hinglish": {
+   "phrase": "double top pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/dragonfly-doji": {
+  "en": {
+   "phrase": "dragonfly doji pattern"
+  },
+  "hinglish": {
+   "phrase": "dragonfly doji pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/evening-star": {
+  "en": {
+   "phrase": "evening star pattern"
+  },
+  "hinglish": {
+   "phrase": "evening star pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/falling-wedge": {
+  "en": {
+   "phrase": "falling wedge pattern"
+  },
+  "hinglish": {
+   "phrase": "falling wedge pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/gravestone-doji": {
+  "en": {
+   "phrase": "gravestone doji pattern"
+  },
+  "hinglish": {
+   "phrase": "gravestone doji pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/hammer": {
+  "en": {
+   "phrase": "hammer pattern"
+  },
+  "hinglish": {
+   "phrase": "hammer pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/hanging-man": {
+  "en": {
+   "phrase": "hanging man pattern"
+  },
+  "hinglish": {
+   "phrase": "hanging man pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/head-and-shoulders": {
+  "en": {
+   "phrase": "head and shoulders pattern"
+  },
+  "hinglish": {
+   "phrase": "head and shoulders pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/inverse-cup-and-handle": {
+  "en": {
+   "phrase": "inverse cup and handle pattern"
+  },
+  "hinglish": {
+   "phrase": "ulta cup and handle pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/inverse-head-and-shoulders": {
+  "en": {
+   "phrase": "inverse head and shoulders pattern"
+  },
+  "hinglish": {
+   "phrase": "ulta head and shoulders pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/inverted-hammer": {
+  "en": {
+   "phrase": "inverted hammer pattern"
+  },
+  "hinglish": {
+   "phrase": "inverted hammer pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/long-legged-doji": {
+  "en": {
+   "phrase": "long-legged doji pattern"
+  },
+  "hinglish": {
+   "phrase": "long-legged doji pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/morning-star": {
+  "en": {
+   "phrase": "morning star pattern"
+  },
+  "hinglish": {
+   "phrase": "morning star pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/piercing-line": {
+  "en": {
+   "phrase": "piercing line pattern"
+  },
+  "hinglish": {
+   "phrase": "piercing line pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/rectangle": {
+  "en": {
+   "phrase": "rectangle pattern"
+  },
+  "hinglish": {
+   "phrase": "rectangle pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/rising-wedge": {
+  "en": {
+   "phrase": "rising wedge pattern"
+  },
+  "hinglish": {
+   "phrase": "rising wedge pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/rounding-bottom": {
+  "en": {
+   "phrase": "rounding bottom pattern"
+  },
+  "hinglish": {
+   "phrase": "rounding bottom pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/rounding-top": {
+  "en": {
+   "phrase": "rounding top pattern"
+  },
+  "hinglish": {
+   "phrase": "rounding top pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/shooting-star": {
+  "en": {
+   "phrase": "shooting star pattern"
+  },
+  "hinglish": {
+   "phrase": "shooting star pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/spinning-top": {
+  "en": {
+   "phrase": "spinning top pattern"
+  },
+  "hinglish": {
+   "phrase": "spinning top pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/symmetrical-triangle": {
+  "en": {
+   "phrase": "symmetrical triangle pattern"
+  },
+  "hinglish": {
+   "phrase": "symmetrical triangle pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/three-black-crows": {
+  "en": {
+   "phrase": "three black crows pattern"
+  },
+  "hinglish": {
+   "phrase": "three black crows pattern kya hai"
+  },
+  "evidence": "others"
+ },
+ "academy/patterns/three-white-soldiers": {
+  "en": {
+   "phrase": "three white soldiers pattern"
+  },
+  "hinglish": {
+   "phrase": "three white soldiers pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/triple-bottom": {
+  "en": {
+   "phrase": "triple bottom pattern"
+  },
+  "hinglish": {
+   "phrase": "triple bottom pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/triple-top": {
+  "en": {
+   "phrase": "triple top pattern"
+  },
+  "hinglish": {
+   "phrase": "triple top pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/tweezer-bottom": {
+  "en": {
+   "phrase": "tweezer bottom pattern"
+  },
+  "hinglish": {
+   "phrase": "tweezer bottom pattern kya hai"
+  },
+  "evidence": "judgement"
+ },
+ "academy/patterns/tweezer-top": {
+  "en": {
+   "phrase": "tweezer top pattern"
+  },
+  "hinglish": {
+   "phrase": "tweezer top pattern kya hai"
+  },
+  "evidence": "judgement"
+ }
+}

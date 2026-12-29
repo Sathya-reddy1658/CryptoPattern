@@ -1,0 +1,95 @@
+{
+  "hub": {
+    "title": "Zero to Pro",
+    "hero": "From \"what's a coin?\" to your own playbook.",
+    "sub": "40 lessons in 8 levels. Levels 1 to 6 are free, with no sign-up. Start at the bottom and climb.",
+    "start": "Start lesson 1",
+    "continue": "Continue lesson {n}",
+    "done": "{n} of 40 done",
+    "level": "Level {n}",
+    "can": "After this you can",
+    "proNote": "Levels 7 and 8 are part of PRO. You can read how each lesson starts.",
+    "proButton": {
+      "label": "See PRO",
+      "href": "/pro"
+    },
+    "levelCard": {
+      "title": "Level {n}: {title}. Done.",
+      "share": "Share this card",
+      "note": "A personal milestone, not a certificate or a qualification.",
+      "next": "Next: level {n}"
+    },
+    "signInNote": "Sign in to keep your progress on every device",
+    "side": {
+      "patterns": {
+        "title": "45 patterns in 3D",
+        "href": "/academy/patterns"
+      },
+      "glossary": {
+        "title": "65 words, no jargon",
+        "href": "/academy/glossary"
+      },
+      "guides": {
+        "title": "Guides and scam checks",
+        "href": "/academy/guides"
+      }
+    }
+  },
+  "lesson": {
+    "number": "Lesson {n}",
+    "promise": "After this lesson",
+    "task": "Do this now",
+    "summary": "Three lines to keep",
+    "markDone": "I did the task",
+    "done": "Done",
+    "next": "Next lesson",
+    "previous": "Previous",
+    "notes": "Notes",
+    "replay": "Play the chart again",
+    "signal": "See this setup in a real, closed signal"
+  },
+  "patterns": {
+    "hero": "45 shapes the market keeps drawing",
+    "sub": "Spin it, build it, then see how often it really worked.",
+    "search": "Search a pattern",
+    "page": {
+      "build": "Build it",
+      "flat": "Flat chart",
+      "model": "Clean model, not real prices",
+      "record": "Our nine-year test",
+      "cases": "Cases",
+      "worked": "Worked",
+      "failed": "Failed",
+      "unclear": "Neither",
+      "chance": "By chance",
+      "average": "Average after costs",
+      "tooFew": "Too few cases to judge",
+      "period": "Bitcoin and Ethereum, 4-hour candles, Aug 2017 to Sep 2026. The past, not a promise.",
+      "realFail": "Watch it fail for real",
+      "realWork": "Watch it work",
+      "entry": "Entry",
+      "stop": "Stop",
+      "target": "Target"
+    }
+  },
+  "glossary": {
+    "hero": "Sound like you've been here a while",
+    "sub": "65 trading words, each with a chart and a small sum.",
+    "search": "Search a word",
+    "groups": {
+      "candles": "Candles",
+      "levels": "Levels",
+      "trend": "Trend",
+      "volume": "Volume",
+      "smart-money": "Smart money",
+      "trade": "Running a trade",
+      "indicators": "Indicators",
+      "market": "The market itself"
+    }
+  },
+  "guides": {
+    "hero": "The stuff nobody tells you on day one",
+    "sub": "Money, tax, time, mistakes and the scams that find beginners first.",
+    "safetyTitle": "Before you trust anyone"
+  }
+}

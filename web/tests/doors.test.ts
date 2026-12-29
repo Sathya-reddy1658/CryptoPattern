@@ -34,9 +34,7 @@ const filesIn = (folder: string) => readdirSync(path.join(ROOT, folder), { recur
 /** "app/(site)/api/plan/route.ts" is /api/plan. */
 const addressOf = (file: string) => `/${path.dirname(file).split(path.sep).slice(1).filter((p) => !/^\(.*\)$/.test(p)).join("/")}`;
 const appFiles = filesIn("app");
-// Share images are pictures made during the build, the same for everyone. tests/seo.test.ts tests that route: it cannot draw with the pretend network used here.
-const SHARE_IMAGES = "app/og/[...path]/route.tsx";
-const routeFiles = appFiles.filter((f) => /(^|\/)route\.[cm]?[jt]sx?$/.test(f) && f !== SHARE_IMAGES);
+const routeFiles = appFiles.filter((f) => /(^|\/)route\.[cm]?[jt]sx?$/.test(f));
 const adminPages = appFiles.filter((f) => /(^|\/)page\.[cm]?[jt]sx?$/.test(f) && /^\/admin(\/|$)/.test(addressOf(f)));
 
 const handlers: Record<string, Handler> = {};

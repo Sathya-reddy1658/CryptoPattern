@@ -29,7 +29,7 @@ function artFor(page: SharePage): Art {
     return { candles, lines: shape.lines, label: en ? "Clean model, not real prices" : "Saaf model, asli prices nahi" };
   }
   const { examples } = load();
-  const file = JSON.parse(readFileSync(join(root, "study/examples", examples[(page.seed * 7) % examples.length]), "utf8"));
+  const file = JSON.parse(readFileSync(join(process.cwd(), "study", "examples", examples[(page.seed * 7) % examples.length]), "utf8"));
   const real = file.failed ?? file.worked;
   const coin = real.symbol === "BTCUSDT" ? "Bitcoin" : "Ethereum";
   const when = new Date(real.candles[0].openTime).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });

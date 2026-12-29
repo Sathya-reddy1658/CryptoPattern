@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useLivePrice, type LivePrice } from "@/lib/live-prices";
+import { useLivePrice, useLiveState, type LivePrice } from "@/lib/live-prices";
 import { coinOf, share, showPrice, toneOf } from "./format";
 import type { PaperWords } from "./words";
 
@@ -39,6 +39,7 @@ function CoinRow({ symbol, current, onPick }: { symbol: string; current: boolean
 }
 
 export function CoinList({ coins, current, onPick, words: w }: { coins: readonly string[]; current: string; onPick: (symbol: string) => void; words: PaperWords }) {
+  const { status } = useLiveState();
   const [text, setText] = useState("");
   const want = text.trim().toUpperCase();
   const shown = coins.filter((s) => coinOf(s).includes(want) || (NAMES[coinOf(s)] ?? "").toUpperCase().includes(want));
@@ -56,7 +57,7 @@ export function CoinList({ coins, current, onPick, words: w }: { coins: readonly
           autoComplete="off"
         />
       </div>
-      <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
+      <ul className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 ${status === "reconnecting" || status === "paused" ? "opacity-60" : ""}`}>
         {shown.map((s) => (
           <CoinRow key={s} symbol={s} current={s === current} onPick={onPick} />
         ))}

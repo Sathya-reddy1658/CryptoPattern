@@ -14,7 +14,7 @@ const SIZINGS: Sizing[] = ["risk", "usdt", "percent"];
 const QUICK: Record<Sizing, string[]> = { usdt: ["100", "500", "1000"], percent: ["10", "25", "50", "100"], risk: ["0.5", "1", "2"] };
 
 /** Every control of an order, for people who know what they want. */
-export function Ticket({ order, market, swing, riskPercent, busy, refusal, stale, onPlace, words: w }: PanelProps) {
+export function Ticket({ order, market, swing, riskPercent, busy, opening, refusal, stale, onPlace, words: w }: PanelProps) {
   const { draft: d, setDraft, plan } = order;
   const edit = (next: Partial<Draft>) => setDraft((old) => ({ ...old, ...next }));
   const add = (kind: "stop" | "target") => {
@@ -170,7 +170,7 @@ export function Ticket({ order, market, swing, riskPercent, busy, refusal, stale
           {refusal ? problemText(w, refusal) : problem ? problemText(w, problem) : ""}
         </p>
         <button type="submit" disabled={needsStop ? false : !!problem || busy} data-side={needsStop ? undefined : d.side} data-last className="paper-go">
-          {busy ? w.sending : needsStop ? w.addStop : put(w.place[d.type], { side: d.side === "long" ? w.long : w.short, coin: coinOf(d.symbol) })}
+          {opening ? w.opening : busy ? w.sending : needsStop ? w.addStop : put(w.place[d.type], { side: d.side === "long" ? w.long : w.short, coin: coinOf(d.symbol) })}
         </button>
       </div>
     </form>

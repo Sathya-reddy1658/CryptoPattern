@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useEffectEvent, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import type { PaperTrade } from "@/lib/contracts";
 import { orderOf, planOf, type Draft, type Plan } from "@/lib/paper/plan";
 import { MAX_LEVERAGE } from "@/lib/paper/rules";
@@ -15,7 +15,7 @@ interface Input {
   symbol: string;
   market: number | null;
   money: { balance: string; available: string };
-  /** How far the price usually moves, from the candles on the chart. */
+  /** How far the price usually moves, from the candles on the chart. 0 while they are still loading. */
   swing: () => number;
   act: PaperHost["act"];
 }
@@ -32,6 +32,8 @@ export interface Order {
   /** Null when the stop was dragged or typed. */
   room: Room | null;
   setRoom: (room: Room) => void;
+  /** The stop stands at the smallest distance until the candles are here. Then it moves to the right one. */
+  rough: boolean;
   /** Up or down has been chosen, so there is something to plan. */
   chosen: boolean;
   choose: (side: Draft["side"]) => void;
@@ -52,6 +54,7 @@ export function useOrder({ symbol, market, money, swing, act }: Input): Order {
   const [aim, setAimRaw] = useState<number | null>(savedAim);
   const [room, setRoomRaw] = useState<Room | null>("normal");
   const [chosen, setChosen] = useState(false);
+  const [guessed, setGuessed] = useState(false);
   /** One id for one planned trade: sending it again never opens a second. */
   const [orderId, setOrderId] = useState(() => crypto.randomUUID());
 
@@ -83,16 +86,30 @@ export function useOrder({ symbol, market, money, swing, act }: Input): Order {
   };
   const setRoom = (next: Room) => {
     if (market === null) return;
+    const move = swing();
     setRoomRaw(next);
-    setRaw({ ...used, stop: stopFor(used, market, swing(), next) });
+    setGuessed(move === 0);
+    setRaw({ ...used, stop: stopFor(used, market, move, next) });
   };
+  // Chosen before the candles arrived: place the stop again as soon as they are here, unless it was moved by hand.
+  const rough = simple && chosen && guessed && room !== null;
+  const settle = useEffectEvent(() => {
+    if (room !== null && swing() > 0) setRoom(room);
+  });
+  useEffect(() => {
+    if (!rough) return;
+    const every = setInterval(() => settle(), 150);
+    return () => clearInterval(every);
+  }, [rough]);
   const choose = (side: Draft["side"]) => {
     if (market === null || (chosen && side === draft.side)) return;
     const fresh: Draft = { ...asked, side, type: "market", price: "", stop: "", targets: [], signalId: null, setup: null };
     const next = room ?? "normal";
+    const move = swing();
+    setGuessed(move === 0);
     setRoomRaw(next);
     setAimRaw(aim ?? savedAim());
-    setRaw({ ...fresh, stop: stopFor(fresh, market, swing(), next) });
+    setRaw({ ...fresh, stop: stopFor(fresh, market, move, next) });
     setChosen(true);
   };
   const clear = () => {
@@ -110,7 +127,7 @@ export function useOrder({ symbol, market, money, swing, act }: Input): Order {
   };
 
   return {
-    mode, setMode, draft: used, setDraft, plan, aim, setAim: setAimRaw, room, setRoom, chosen, choose, clear, place,
+    mode, setMode, draft: used, setDraft, plan, aim, setAim: setAimRaw, room, setRoom, rough, chosen, choose, clear, place,
     fill: (make) => {
       const next = make(asked);
       setRaw(next);

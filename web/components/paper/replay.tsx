@@ -7,9 +7,9 @@ import { openProfit } from "@/lib/paper/account";
 import { PaperFailure } from "@/lib/paper/client";
 import { larger, REPLAY_STEPS, type ReplayInterval } from "@/lib/paper/day";
 import { askReplay, createRun, savedDay } from "@/lib/paper/day-run";
-import { swing } from "@/lib/paper/indicators";
 import { suggest } from "@/lib/paper/plan";
 import { REPLAY_BEFORE } from "@/lib/paper/rules";
+import { usualMove } from "@/lib/paper/simple";
 import type { PaperState } from "@/lib/paper/session";
 import { getSession } from "@/lib/ui/api";
 import { href } from "@/lib/ui/i18n";
@@ -222,7 +222,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
 
   /* ---------- The order ---------- */
 
-  const swingNow = useCallback(() => swing(chart.current?.candles() ?? []), []);
+  const swingNow = useCallback(() => usualMove(chart.current?.candles() ?? []), []);
   const order = useOrder({ symbol, market, money: account, swing: swingNow, act: run.act });
   const { draft, plan } = order;
   const [sheet, setSheet] = useState<Sheet>("none");

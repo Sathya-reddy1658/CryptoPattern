@@ -6,10 +6,10 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProper
 import type { FullSignal, LiveInterval, Locale, PaperTrade, RiskSettingsResponse, SignalResponse } from "@/lib/contracts";
 import { LIVE_PRICES_ON, loadFirstPrices, useLivePrice, useLiveState, useSteadyPrice } from "@/lib/live-prices";
 import { FEEDS } from "@/lib/live-prices/feeds";
-import { swing } from "@/lib/paper/indicators";
 import { draftFromLink, readPaperLink } from "@/lib/paper/link";
 import { draftFromSignal, suggest } from "@/lib/paper/plan";
 import { START_BALANCE } from "@/lib/paper/rules";
+import { usualMove } from "@/lib/paper/simple";
 import { act, bringGuest, declineGuest, dismissBrought, dismissProblem, retry, start, usePaper, type PaperState } from "@/lib/paper/session";
 import { href } from "@/lib/ui/i18n";
 import { OPEN_ASSISTANT } from "@/lib/ui/store";
@@ -129,7 +129,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
   const market = live?.price ?? null;
   const riskPercent = useSavedRisk(state.guest);
   const chart = useRef<ChartControls>(null);
-  const swingNow = useCallback(() => swing(chart.current?.candles() ?? []), []);
+  const swingNow = useCallback(() => usualMove(chart.current?.candles() ?? []), []);
   const order = useOrder({ symbol, market, money: data?.account ?? START_MONEY, swing: swingNow, act });
   const { draft, plan } = order;
   // A signal or a link needs the live price first, to know which kind of order it is.
@@ -234,6 +234,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
     swing: swingNow,
     riskPercent,
     busy: state.busy !== null || state.status !== "ready",
+    opening: state.status === "loading",
     refusal: state.problem,
     stale,
     onPlace: () => void place(),

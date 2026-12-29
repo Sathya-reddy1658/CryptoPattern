@@ -1,6 +1,7 @@
-import type { PaperTrade, SignalDirection } from "@/lib/contracts";
+import type { Candle, PaperTrade, SignalDirection } from "@/lib/contracts";
 import { plain } from "./decimal";
 import { slipped } from "./engine";
+import { swing } from "./indicators";
 import { planOf, priceText, suggest, type Draft, type Plan } from "./plan";
 import { MAKER_FEE, MAX_LEVERAGE, TAKER_FEE } from "./rules";
 
@@ -22,6 +23,11 @@ interface Money {
   balance: string;
   available: string;
 }
+
+/** The candles needed before "as much room as usual" means anything. The first live price arrives before the history does. */
+const ENOUGH = 10;
+/** How far the price usually moves, or 0 while the candles are still on their way. */
+export const usualMove = (candles: Candle[]) => (candles.length < ENOUGH ? 0 : swing(candles));
 
 /** A stop at a distance that fits this coin right now. */
 export const stopFor = (d: Draft, market: number, swing: number, room: Room) =>

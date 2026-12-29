@@ -4,7 +4,7 @@ import { binanceFirstPrices } from "@/lib/live-prices/feeds";
 import { accountOf } from "@/lib/paper/account";
 import { applyCandle, closeTrade, editTrade, placeTrade } from "@/lib/paper/engine";
 import { orderOf, planOf, type Draft } from "@/lib/paper/plan";
-import { aimPrice, AIMS, atTargets, exitFor, ifStopped, ifTargets, leverageFor, plannedLoss, RISKS, riskShare, ROOM, simplify, stopFor, stopTooClose, verdictOf, type Room } from "@/lib/paper/simple";
+import { aimPrice, AIMS, atTargets, exitFor, ifStopped, ifTargets, leverageFor, plannedLoss, RISKS, riskShare, ROOM, simplify, stopFor, stopTooClose, usualMove, verdictOf, type Room } from "@/lib/paper/simple";
 
 const T0 = Date.UTC(2026, 0, 5, 10);
 const money = { balance: "10000", available: "10000" };
@@ -47,6 +47,16 @@ describe("simple order: the sentence equals what the engine does", () => {
               expect(Math.abs(plan.ratio! - aim)).toBeLessThan(0.02);
             }
         });
+
+  it("does not call a distance usual before there are candles to judge by", () => {
+    const bars = Array.from({ length: 40 }, (_, i): Candle => ({ openTime: T0 + i * 60_000, open: 100, high: 101, low: 100, close: 100, volume: 1 }));
+    expect(usualMove([])).toBe(0);
+    expect(usualMove(bars.slice(0, 1))).toBe(0);
+    expect(usualMove(bars)).toBeCloseTo(3);
+    // Without candles the stop stands at the smallest distance, whichever room was asked for.
+    expect(stopFor(draft(), 100, 0, "wide")).toBe(stopFor(draft(), 100, 0, "near"));
+    expect(Number(stopFor(draft(), 100, usualMove(bars), "normal"))).toBeCloseTo(97);
+  });
 
   it("shows a worked example: 1% of 10,000 with a stop 1% below 100", () => {
     const d = simplify(draft({ stop: "99" }), 2, 100, money);

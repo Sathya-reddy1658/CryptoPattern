@@ -16,6 +16,8 @@ export interface PanelProps {
   /** From the saved PRO settings, otherwise 1. */
   riskPercent: string;
   busy: boolean;
+  /** The practice account is still on its way. */
+  opening?: boolean;
   /** From the server or the engine, after a tap. */
   refusal: string | null;
   stale: boolean;
@@ -27,7 +29,7 @@ export interface PanelProps {
 export type SimpleStep = 1 | 2 | 3;
 
 /** Three questions, then what the answers mean in money. */
-export function SimplePanel({ order, market, balance, riskPercent, busy, refusal, stale, onPlace, step, onStep, words: w }: PanelProps & { step: SimpleStep; onStep: (step: SimpleStep) => void }) {
+export function SimplePanel({ order, market, balance, riskPercent, busy, opening, refusal, stale, onPlace, step, onStep, words: w }: PanelProps & { step: SimpleStep; onStep: (step: SimpleStep) => void }) {
   const { draft: d, setDraft, plan, aim, room, chosen } = order;
   const [own, setOwn] = useState<string | null>(null);
   const coin = coinOf(d.symbol);
@@ -116,7 +118,7 @@ export function SimplePanel({ order, market, balance, riskPercent, busy, refusal
                 </button>
               ))}
             </div>
-            <p className="paper-hint">{room ? put(w.roomHint[room], { coin }) : w.wrongHint}</p>
+            <p className="paper-hint">{order.rough ? w.roomWait : room ? put(w.roomHint[room], { coin }) : w.wrongHint}</p>
           </fieldset>
 
           <fieldset data-guide="risk" className="paper-q" data-q="2">
@@ -205,10 +207,10 @@ export function SimplePanel({ order, market, balance, riskPercent, busy, refusal
                 <span className="paper-only-phone">{step > 1 ? w.back : w.cancelPlan}</span>
               </button>
               <button type="submit" data-last={step === 3 || undefined} disabled={!ready && step === 3} data-side={step === 3 ? d.side : undefined} className="paper-go paper-only-phone">
-                {step < 3 ? w.next : busy ? w.sending : w.placeSimple}
+                {step < 3 ? w.next : opening ? w.opening : busy ? w.sending : w.placeSimple}
               </button>
               <button type="submit" disabled={!ready} data-last data-side={d.side} className="paper-go paper-only-wide">
-                {busy ? w.sending : w.placeSimple}
+                {opening ? w.opening : busy ? w.sending : w.placeSimple}
               </button>
             </div>
           </div>

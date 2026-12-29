@@ -20,6 +20,31 @@ Written 29 December 2026. Judgements are marked as judgements. Nothing here is a
 | Technical check | `npm run seo:check` |
 | Reviewed lessons | None. All stay out of Google until the owner has read them |
 
+### After the redesign (merged on 29 December 2026, checked at frontend-v2 0385ca5)
+
+No address, lesson text or menu link was lost. No PRO lesson and no hidden number of a locked signal is in a public page.
+
+| Page | Readable words before | now | Weight before | now |
+|---|---|---|---|---|
+| Homepage | 1,541 | 1,596 | 122 KB | 122 KB |
+| Signals | 43 | 242 | 50 KB | 70 KB |
+| Results | 209 | 280 | 52 KB | 68 KB |
+| Tools | 277 | 441 | 52 KB | 59 KB |
+| PRO | 1,144 | 1,764 | 62 KB | 79 KB |
+| Academy, main page | 522 | 1,407 | 61 KB | 85 KB |
+| Lesson 1 | 888 | 1,255 | 60 KB | 75 KB |
+| Pattern gallery | 349 | 1,896 | 97 KB | 71 KB |
+| Paper trading | 6 | 76 | 54 KB | 58 KB |
+
+Weight is the compressed page without pictures and scripts. "Before" is frontend-v2 f24e1d6.
+
+Still open, none of it blocks a launch:
+
+1. Results: the finished trades themselves are only visible with JavaScript.
+2. Signals: the link "How to use a signal" is missing next to the first signal, and the sentence that explains a signal is hidden on phones.
+3. Homepage: the example board shows a win but no loss.
+4. Almost every page loads about 45 to 65 KB more JavaScript than before.
+
 ### Waiting for the owner
 
 1. The Keyword Planner file (steps below). It replaces our guesses.

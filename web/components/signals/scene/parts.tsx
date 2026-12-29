@@ -12,7 +12,7 @@ export interface SceneCopy {
   scene: SceneWords;
 }
 
-/** Long and short with what they mean, never the bare word. */
+/** What the trade earns from. The trading word for it stands on the signal page, with its meaning. */
 export function Side({ signal: s, copy }: { signal: Signal; copy: SceneCopy }) {
   const long = s.direction === "long";
   return (
@@ -23,7 +23,7 @@ export function Side({ signal: s, copy }: { signal: Signal; copy: SceneCopy }) {
         </span>{" "}
         {long ? copy.scene.long : copy.scene.short}
       </span>
-      {s.example && <span className="tag tag-example">{copy.board.example}</span>}
+      {s.example && <span className="tag tag-example">{copy.scene.example}</span>}
     </p>
   );
 }
@@ -53,8 +53,8 @@ export function Road({ signal: s, copy }: { signal: FullSignal; copy: SceneCopy 
         </span>
       </span>
       <span className="sg-road-ends">
-        <span>{copy.scene.stop}</span>
-        <span>{copy.scene.target.replace("{n}", String(Math.min(3, 1 + s.events.filter((e) => e.kind === "tp1" || e.kind === "tp2").length)))}</span>
+        <span>{copy.scene.out}</span>
+        <span>{copy.scene.profit}</span>
       </span>
     </span>
   );

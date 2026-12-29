@@ -99,12 +99,14 @@ function Head({ signal: s, copy, locale }: { signal: FullSignal | LockedSignal; 
       <Back locale={locale} text={copy.board.words.back} />
       <h1 className="big sg-coin">
         {s.coin}
-        <span className="sr-only"> {s.direction}</span>
+        <span className="sr-only"> {s.direction}</span> <small className="sg-coin-is">{copy.scene.coin}</small>
       </h1>
       <Side signal={s} copy={copy} />
-      <p className="mt-3 max-w-[21ch] text-2xl font-bold leading-tight md:text-3xl">
+      {/* With the live price the sentence grows by a line. The room for it is there from the start. */}
+      <p className={`mt-3 max-w-[24ch] text-2xl font-bold leading-tight md:text-3xl ${!s.locked && isOpen(s) ? "max-md:min-h-[3.75em]" : ""}`}>
         <Where signal={s} copy={copy} />
       </p>
+      <p className="mt-3 max-w-[40ch] text-base">{copy.scene.kind[s.direction]}</p>
     </>
   );
 }
@@ -182,9 +184,13 @@ function Story({ signal: s, opened, copy, detail: d, patterns, locale }: Inner &
             </p>
           )}
           <Link href={`${href(locale, "/paper-trading")}?signal=${s.id}`} className="btn btn-solid mt-6">
-            {open ? board.words.paper : board.words.study}
+            {paper.title}
           </Link>
           <p className="mt-3 text-base">{board.education}</p>
+          <details className="max-w-[42ch] text-base">
+            <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold">{w.read[0]}</summary>
+            <p>{w.read[1]}</p>
+          </details>
         </header>
         <div className="sg-chapters">
           <Chapter n={1} on={part === 1} title={w.why}>
@@ -195,11 +201,12 @@ function Story({ signal: s, opened, copy, detail: d, patterns, locale }: Inner &
           </Chapter>
           <Chapter n={2} on={part === 2} title={w.plan}>
             <p>{w.planText}</p>
+            <p className="mt-3 text-base">{w.terms}</p>
             {s.status === "waiting" && <p className="mt-3 font-semibold text-gold">{fill(d.expires, { time: when(s.expiresAt) })}</p>}
             {open && (
               <>
-                <h3 className="mt-6">{d.missed.title}</h3>
-                <p className="mt-1">{d.missed.text}</p>
+                <h3 className="mt-6">{w.missed.title}</h3>
+                <p className="mt-1">{w.missed.text}</p>
                 <h3 className="mt-6">{d.size.title}</h3>
                 <p className="mt-1">{d.size.text}</p>
                 <Link href={`${href(locale, d.size.href)}?entry=${s.entry}&stop=${s.stop}`} className="link inline-flex min-h-11 items-center">

@@ -21,7 +21,7 @@ interface Loaded {
 const TOP = 12;
 const SPAN = 74;
 /** The least distance between two labels, in percent of the height. */
-const GAP = 11.5;
+const GAP = 13;
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
 /**
@@ -91,6 +91,10 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
   const target = hand ?? (story === "all" || !candles.length ? last : spot(story.at));
   const exact = hand === null && story !== "all" ? story.price : null;
 
+  /** What had happened by the candle `i`. At a moment of the story the clock decides: one candle can hold the post and the entry. */
+  const clock = hand === null && story !== "all" ? Date.parse(story.at) : null;
+  const doneBy = useCallback((i: number, settled = true) => s.events.filter((e) => e.kind !== "created" && spot(e.at) <= i && (clock === null || !settled || Date.parse(e.at) <= clock)), [s, spot, clock]);
+
   const paint = useCallback(
     (h: number, settled: boolean) => {
       const el = root.current;
@@ -100,7 +104,7 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
         const o = i <= now ? "1" : "0.1";
         if (g.style.opacity !== o) g.style.opacity = o;
       });
-      const past = s.events.filter((e) => e.kind !== "created" && spot(e.at) <= now);
+      const past = doneBy(now, settled);
       const over = !open && s.closedAt !== null && spot(s.closedAt) <= now;
       const price = settled && exact ? Number(exact) : over && proven ? Number(proven) : now >= last && open && livePrice !== null ? livePrice : candles[now].close;
       el.style.setProperty("--now", String(y(price)));
@@ -112,7 +116,7 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
       const tag = el.querySelector("[data-price]");
       if (tag) tag.textContent = priceText(settled && exact ? exact : over && proven ? proven : likeEntry(s, price));
     },
-    [candles, spot, s, open, y, last, exact, livePrice, proven, filled],
+    [candles, spot, s, open, y, last, exact, livePrice, proven, filled, doneBy],
   );
 
   useEffect(() => {
@@ -142,7 +146,7 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
   const trying = tryAt !== null;
   const past = target < last;
   // Where the stop stands at the moment shown, not where it stands today.
-  const stopHere = past && candles.length ? stopAfter(s, s.events.filter((e) => e.kind !== "created" && spot(e.at) <= target)) : (s.currentStop ?? s.stop);
+  const stopHere = past && candles.length ? stopAfter(s, doneBy(target)) : (s.currentStop ?? s.stop);
   // By distance and not by text: the stop can stand at the price that was really paid, a hair beside the entry.
   const gap = (l: { value: string }) => Math.abs(Number(l.value) - Number(stopHere));
   const stopLevel = levels.reduce((a, l) => (gap(l) < gap(a) ? l : a)).key;
@@ -183,9 +187,9 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
         <i />
       </span>
       <span className="sg-tag num">
-        <small>{trying ? "" : past ? w.then : open ? w.now : s.filledAt ? w.endedAt : w.then}</small>
+        <small>{trying ? "" : past ? w.then : open ? (livePrice === null && !lost ? w.last : w.now) : s.filledAt ? w.endedAt : w.then}</small>
         <b {...(trying ? {} : { "data-price": true })} hidden={lost && !trying}>
-          {shownPrice}
+          {lost && !trying ? "" : shownPrice}
         </b>
         {lost && !trying && <b>?</b>}
       </span>
@@ -198,7 +202,7 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
       <span aria-hidden className="sg-sea" />
       <span aria-hidden className="sg-flood" />
       {levels.map((l) => (
-        <span key={l.key} aria-hidden className={`sg-line tone-${l.tone}`} style={{ "--y": y(Number(l.value)) } as CSSProperties} />
+        <span key={l.key} aria-hidden className={`sg-line tone-${l.tone}`} style={{ "--y": y(Number(l.value)), "--i": l.step } as CSSProperties} />
       ))}
       <div className="sg-plot">
         <Candles candles={candles} start={made ? 0 : start} y={y} alt={`${s.symbol || copy.board.example}. ${levelsText(s, w)}`} />
@@ -242,11 +246,11 @@ export function Scene({ signal: s, moment = "all", tryAt = null, onTry, timeline
       </div>
       <ul className="sg-labels num">
         {labels.map((l) => (
-          <li key={l.key} data-level={l.key === "stop" ? "stopped" : l.key} data-hit={s.events.some((e) => e.kind === (l.key === "stop" ? "stopped" : l.key))} className={`tone-${l.tone}`} style={{ "--y": l.at } as CSSProperties}>
-            <b>
-              {l.name} <span>{priceText(l.value)}</span>
-            </b>
-            <small>{stopLevel === "stop" ? l.note : l.key === "stop" ? w.firstStop : l.key === stopLevel ? w.stopMoved : l.note}</small>
+          <li key={l.key} data-level={l.key === "stop" ? "stopped" : l.key} data-hit={s.events.some((e) => e.kind === (l.key === "stop" ? "stopped" : l.key))} className={`tone-${l.tone}`} style={{ "--y": l.at, "--i": l.step } as CSSProperties}>
+            <b>{stopLevel === "stop" ? l.say : l.key === "stop" ? w.firstStop : l.key === stopLevel ? w.stopMoved : l.say}</b>
+            <small>
+              {l.term} <span>{priceText(l.value)}</span>
+            </small>
           </li>
         ))}
       </ul>
@@ -264,7 +268,7 @@ const Candles = memo(function Candles({ candles, start, y, alt }: { candles: Can
   const width = candles.length ? 100 / candles.length : 0;
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={alt} className="sg-candles">
-      {start > 0 && <path d={`M${start * width} 6V94`} stroke="var(--room-2)" strokeDasharray="4 6" strokeWidth={1.5} strokeOpacity={0.55} vectorEffect="non-scaling-stroke" />}
+      {start > 0 && <path className="sg-posted" d={`M${start * width} 6V94`} stroke="var(--room-2)" strokeDasharray="4 6" strokeWidth={1.5} strokeOpacity={0.55} vectorEffect="non-scaling-stroke" />}
       {candles.map((c, i) => {
         const ink = c.close >= c.open ? "var(--up)" : "var(--down)";
         const x = (i + 0.5) * width;

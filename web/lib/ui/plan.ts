@@ -35,19 +35,25 @@ export function between(s: FullSignal, price: number): number {
   return Math.min(1, Math.max(0, (price - stop) / (next - stop)));
 }
 
-/** One sentence: where this signal stands now. It names whichever is nearer, the stop or the next target. */
+/** "falls another 1.5%": which way the price has to go to a level, and how far. */
+const toLevel = (text: string, price: number, level: string, w: SceneWords) => fill(text, { move: Number(level) > price ? w.where.rises : w.where.falls, gap: awayFrom(price, level) });
+
+/** Where this signal stands now, and what would happen next. It names whichever is nearer, the stop or the next target. */
 export function whereNow(s: Signal, price: number | null, w: SceneWords): string {
   const tab = tabOf(s.status);
   if (s.locked) return `${tab === "waiting" ? w.where.waiting : w.where.running} ${w.where.locked}`;
   if (tab === "closed") return w.ended[endingOf(s)];
-  if (tab === "waiting") return `${w.where.waiting} ${price === null ? w.where.noPrice : fill(w.where.toEntry, { gap: awayFrom(price, s.entry) })}`;
+  if (tab === "waiting") return `${w.where.waiting} ${price === null ? w.where.noPrice : toLevel(w.where.start, price, s.entry, w)}`;
   const hit = targetsHit(s);
   const start = [w.where.running, w.where.hit1, w.where.hit2][Math.min(hit, 2)];
   if (price === null) return `${start} ${w.where.noPrice}`;
   const stop = s.currentStop ?? s.stop;
   const target = s.targets[Math.min(hit, 2)];
-  const near = share(price, stop) < share(price, target) ? fill(w.where.toStop, { gap: awayFrom(price, stop) }) : fill(w.where.toTarget, { gap: awayFrom(price, target), n: hit + 1 });
-  return `${start} ${near}`;
+  // Between two checks of the market the price can already be past a level. "Another 0.3%" would be wrong then.
+  const sign = s.direction === "long" ? 1 : -1;
+  if ((price - Number(stop)) * sign <= 0) return `${start} ${w.where.atStop}`;
+  if ((price - Number(target)) * sign >= 0) return `${start} ${w.where.atTarget}`;
+  return `${start} ${share(price, stop) < share(price, target) ? toLevel(hit ? w.where.out : w.where.loss, price, stop, w) : toLevel(w.where.profits[Math.min(hit, 2)], price, target, w)}`;
 }
 
 export interface WhatIf {
@@ -89,12 +95,12 @@ export function inOrder(signals: Signal[]): Signal[] {
 
 export const matches = (s: Signal, f: SignalsQuery) => (!f.status || tabOf(s.status) === f.status) && (!f.symbol || s.symbol === f.symbol) && (!f.direction || s.direction === f.direction);
 
-/** The five levels with their names and meanings. */
-export function levelsOf(s: Pick<FullSignal, "stop" | "entry" | "targets">, w: SceneWords) {
+/** The five levels: what the plan does there in everyday words, then the trading word. `step` is the order they are explained in. */
+export function levelsOf(s: Pick<FullSignal, "stop" | "entry" | "targets" | "direction">, w: SceneWords) {
   return [
-    { key: "stop", name: w.stop, note: w.stopNote, value: s.stop, tone: "down" },
-    { key: "entry", name: w.entry, note: w.entryNote, value: s.entry, tone: "gold" },
-    ...s.targets.map((value, i) => ({ key: `tp${i + 1}`, name: fill(w.target, { n: i + 1 }), note: w.targetNotes[i], value, tone: "up" })),
+    { key: "stop", say: w.givesUp, term: w.stop, value: s.stop, tone: "down", step: 2 },
+    { key: "entry", say: s.direction === "long" ? w.buys : w.sells, term: w.entry, value: s.entry, tone: "gold", step: 1 },
+    ...s.targets.map((value, i) => ({ key: `tp${i + 1}`, say: w.profits[i], term: `TP${i + 1}`, value, tone: "up", step: 3 })),
   ];
 }
-export const levelsText = (s: FullSignal, w: SceneWords) => levelsOf(s, w).map((l) => `${l.name} ${priceText(l.value)}: ${l.note}`).join(". ");
+export const levelsText = (s: FullSignal, w: SceneWords) => levelsOf(s, w).map((l) => `${l.say}: ${priceText(l.value)} (${l.term})`).join(". ");

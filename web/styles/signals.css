@@ -63,11 +63,12 @@
 
 .sg-labels { right: var(--right); top: 0; width: var(--names); height: 100%; z-index: 2; }
 .sg-labels li { position: absolute; inset: 0 0 auto; transform: translateY(calc(var(--y) * 1cqh - 50%)); transition: transform 0.6s cubic-bezier(0.3, 0.9, 0.25, 1); padding: 0.35rem 0.75rem 0.4rem; background: #090b11; box-shadow: inset 2px 0 0 var(--tone); }
-.sg-labels b { display: flex; white-space: nowrap; justify-content: space-between; gap: 0.75rem; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: var(--tone-text); }
+.sg-labels b { display: flex; white-space: nowrap; gap: 0.4rem; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: var(--tone-text); }
 .sg-labels small { display: block; font-size: 1rem; line-height: 1.25; }
-.sg-labels li[data-hit="true"] b::before { content: "✓"; margin-right: -0.4rem; }
+.sg-labels li[data-hit="true"] b::before { content: "✓"; }
 .sg-labels li[data-level="stopped"][data-hit="true"] b::before { content: "✕"; }
-.sg-labels b span { margin-left: auto; }
+.sg-labels small { display: flex; justify-content: space-between; gap: 0.75rem; }
+.sg-labels small span { font-weight: 700; color: #fff; }
 .sg-time { left: 41%; right: calc(var(--right) + var(--names) + 3rem); bottom: 1.1rem; z-index: 4; display: block; font-weight: 600; text-shadow: 0 0 8px #000; }
 .sg-time input { width: 100%; }
 
@@ -92,6 +93,28 @@
 .sg-choice .sg-choice-gold { color: var(--gold); box-shadow: inset 0 0 0 1px rgb(255 197 61 / 0.32); }
 .sg-choice button[aria-pressed="true"] { color: #1a0800; background: var(--fire); box-shadow: none; }
 
+.sg-choice { margin-top: 0.3rem; }
+.sg-fresh { flex-wrap: wrap; column-gap: 0.45rem; }
+.sg-fresh small { font-size: 1em; font-weight: 500; }
+
+/* The first screen builds up once: the price, where the plan starts, where it gives up, where it takes profit. Then it stays
+   still. With reduced motion, without JavaScript, or after touching the price, everything is there at once. */
+.sg-tell { display: grid; align-items: end; }
+.sg-tell > * { grid-area: 1 / 1; }
+.sg-step { display: none; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .sg-intro {
+    --beat: 2.3s;
+    .sg-step { display: block; opacity: 0; animation: sg-step var(--beat) calc(var(--i) * var(--beat)) both; }
+    .sg-step ~ :last-child, .sg-hint { animation: sg-in 0.5s calc(4 * var(--beat)) both; }
+    .sg-line, .sg-labels li { animation: sg-in 0.6s calc(var(--i) * var(--beat)) both; }
+    .sg-sea { animation: sg-in 0.6s calc(2 * var(--beat)) both; }
+    .sg-sky { animation: sg-in 0.6s calc(3 * var(--beat)) both; }
+  }
+}
+@keyframes sg-in { from { opacity: 0; } }
+@keyframes sg-step { 0%, 100% { opacity: 0; } 14%, 90% { opacity: 1; } }
+
 /* What is not open yet: the same dark plate with one gold line, whatever the signal. */
 .sg-gold { position: absolute; inset: 0; display: grid; place-items: center; overflow: clip; background: radial-gradient(60% 70% at 68% 50%, #1b1509, #08080a 78%); }
 .sg-gold::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(2rem - 1px), rgb(255 197 61 / 0.055) 0 2rem); mask: linear-gradient(90deg, transparent 25%, #000 65%); }
@@ -102,6 +125,11 @@
 @keyframes sg-open { to { clip-path: inset(0 0 0 100%); } }
 .sg-under { padding: 0.45rem 0.9rem; font-weight: 600; background: #0b0a08; box-shadow: inset 0 0 0 1px rgb(255 197 61 / 0.35); }
 .sg-covered { background: #08080a; }
+
+.sg-coin-is { font-family: var(--font-sans); font-size: 1rem; font-weight: 500; font-stretch: 100%; letter-spacing: 0; word-spacing: 0; white-space: nowrap; }
+.sg-key { position: absolute; z-index: 4; left: 58%; bottom: 1.1rem; font-size: 1rem; }
+/* When it was posted: the signal page explains this line, the board does not need it. */
+.sg-hero .sg-posted { display: none; }
 
 /* Open signals: one wide row each. */
 .sg-open { padding-block: clamp(3.5rem, 6vw, 6rem) clamp(3rem, 5vw, 5rem); }
@@ -179,8 +207,11 @@
   .sg-head { grid-area: 1 / 1; min-height: 100svh; padding-block: 5.5rem 3rem; }
   .sg-chapters { grid-area: 2 / 1; padding-bottom: 20svh; }
   :is(.sg-head, .sg-chapters) > * { max-width: 34rem; }
+  /* The chart begins at 41% of the width. */
+  .sg-head > p { max-width: min(28rem, 41vw - 4rem); }
   .sg-chapter { display: flex; min-height: 85svh; flex-direction: column; justify-content: center; }
   .sg-say { left: 41%; top: 5.5rem; max-width: 26rem; }
+  .sg-choice { max-width: 50vw; }
 }
 @media (max-width: 1023px) {
   .sg-scene { --right: 1.25rem; --names: 10.4rem; }
@@ -190,7 +221,6 @@
   .sg-plot, .sg-time { left: 1.25rem; right: calc(var(--right) + var(--names) + 2.3rem); }
   .sg-labels li { padding: 0.15rem 0.5rem 0.25rem; }
   .sg-labels b { font-size: 0.95rem; letter-spacing: -0.01em; gap: 0.3rem; }
-  .sg-labels li[data-hit="true"] b::before { margin-right: -0.2rem; }
   .sg-labels small { font-size: 0.9375rem; line-height: 1.15; }
   /* Above the candle and always inside the picture, so a thumb never hides the number. */
   .sg-now { --p: var(--now); --in: clamp(-1cqw * var(--x), -50%, 100cqw - 1cqw * var(--x) - 100% + 1.4rem); }
@@ -200,13 +230,17 @@
   .sg-candle { scale: 0.85; }
   /* Words and picture no longer overlap here, and the assistant button must see the words to keep off them. */
   .sg-hero-top, .sg-hero-low, .sg-head, .sg-chapters { pointer-events: auto; }
-  .sg-hero-scene { position: relative; inset: auto; height: clamp(24rem, 52svh, 34rem); }
+  .sg-hero-scene { position: relative; inset: auto; height: clamp(20.5rem, 39svh, 34rem); }
+  .sg-key { left: 1.25rem; bottom: 0.4rem; }
+  .sg-who { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.7rem; }
+  .sg-who .big-3 { font-size: 1.9rem; }
   .sg-hero { display: flex; min-height: 0; flex-direction: column; }
   .sg-hero-top { order: 0; padding-block: 4.9rem 0.9rem; }
   .sg-hero-scene { order: 1; }
-  .sg-hero-low { order: 2; padding-block: 1.1rem 1.5rem; }
+  .sg-hero-low { order: 2; padding-block: 0.7rem 1.5rem; }
   .sg-title { font-size: clamp(2.7rem, 11.6vw, 5.2rem); }
-  .sg-read { min-height: 8.2rem; align-items: start; }
+  .sg-read { min-height: 6.4rem; align-items: start; }
+  .sg-read .sg-tell { margin-top: 0.35rem; align-items: start; }
   .sg-read .sg-number { display: flex; align-items: center; gap: 0.8rem; font-size: 3.2rem; }
   .sg-read .sg-number small { margin: 0; font-size: 1rem; }
   .sg-gold-seal { width: 5rem; height: 5rem; margin-left: 0; }
@@ -224,6 +258,7 @@
   .sg-end { grid-template-columns: 1fr auto; }
   .sg-end > :nth-child(2) { grid-column: 1 / -1; order: 4; }
   .sg-bar { grid-column: 1 / -1; order: 3; min-height: 1.4rem; margin-block: 0; }
+  .sg-end[data-result="none"] .sg-bar { display: none; }
 }
 
 @media (scripting: none) {

@@ -1,4 +1,4 @@
-Episode 1. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 7. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Bitcoin fell three thousand dollars and came back in four hours. All of it is inside this one candle." [SHOW: one hammer candle, huge, nothing else]
 
@@ -18,4 +18,4 @@ Episode 1. Talk to one person, not to a crowd. Change any word you would not say
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Now, that candle has an evil twin. Exactly the same shape, exactly the opposite meaning. That's episode two."
+**Last line** "Now, that candle has an evil twin. Exactly the same shape, exactly the opposite meaning. That's the next lesson."

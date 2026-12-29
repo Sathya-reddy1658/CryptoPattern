@@ -1,4 +1,4 @@
-Episode 16. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 17. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Eleven losses in a row. It happened in our own test. Does your account survive it?" [SHOW: eleven red crosses appearing one by one]
 
@@ -20,4 +20,4 @@ Episode 16. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Somebody is now going to offer to multiply your 5,000 rupees by twenty. Before you say yes, I counted the days it would have wiped you out. Next episode."
+**Last line** "Somebody is now going to offer to multiply your 5,000 rupees by twenty. Before you say yes, I counted the days it would have wiped you out. Next lesson."

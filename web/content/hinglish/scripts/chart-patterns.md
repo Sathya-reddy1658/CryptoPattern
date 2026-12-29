@@ -1,4 +1,4 @@
-Episode 10. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 21. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Yeh sab ratna band karo." [SHOW: table par 22 pattern card, phir haath se sab neeche gira do]
 
@@ -20,4 +20,4 @@ Episode 10. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Double bottom ke theek neeche stop rakha na? Baaki sab ne bhi wahin rakha. Us dher ka ek naam hai. Agla episode dekh ke gussa aayega."
+**Aakhri line** "Price dabbe se nikal gaya. Ungli button par hai. Bhaagoge, ya uske lautne ka wait karoge? Iska jawaab rupaye mein hai. Agla lesson."

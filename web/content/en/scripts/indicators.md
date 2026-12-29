@@ -1,4 +1,4 @@
-Episode 14. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 23. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "The most famous buy signal in trading did worse than random. 993 tests." [SHOW: RSI crossing back above 30 with a big green BUY, then a red stamp]
 
@@ -20,4 +20,4 @@ Episode 14. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "You can find the setup now. But the same setup can make money for one person and lose it for another. The difference is five numbers. Next episode."
+**Last line** "You put your stop right under the low. So did everybody else. And that pile of stops has a name. The next lesson might make you angry."

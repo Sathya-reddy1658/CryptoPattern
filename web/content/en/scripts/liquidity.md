@@ -1,4 +1,4 @@
-Episode 11. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 24. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Your stop got hit. Then it flew. It wasn't personal. Let me show you why." [SHOW: price dipping to a stop line, then shooting up]
 
@@ -20,4 +20,4 @@ Episode 11. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Before every big rocket there's one boring red candle that nobody looked at. Some traders wait days for price to come back to it. Next episode, we hunt that candle."
+**Last line** "Before every big rocket there's one boring red candle that nobody looked at. Some traders wait days for price to come back to it. Next lesson, we hunt that candle."

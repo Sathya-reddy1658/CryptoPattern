@@ -1,4 +1,4 @@
-Episode 14. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 23. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Trading ka sabse mashhoor buy signal tukke se bhi kharab nikla. 993 test." [SHOW: RSI 30 se upar, bada hara BUY, phir laal mohar]
 
@@ -20,4 +20,4 @@ Episode 14. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Setup dhoondhna aa gaya. Par ek hi setup mein ek kamaata hai, doosra gawaata hai. Fark sirf paanch number ka hota hai. Agla episode."
+**Aakhri line** "Low ke theek neeche stop rakha na? Baaki sab ne bhi wahin rakha. Us dher ka ek naam hai. Agla lesson dekh ke gussa aa sakta hai."

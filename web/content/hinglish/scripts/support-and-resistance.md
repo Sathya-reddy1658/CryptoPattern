@@ -1,4 +1,4 @@
-Episode 3. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 11. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Tumhare chart ki yeh patli line tumhara paisa khayegi. Mita do isko." [SHOW: ek resistance line, phir eraser]
 
@@ -12,10 +12,10 @@ Episode 3. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 **3:40 Tootne ka natak** "Price is gaddhe ke neeche band hua, 63,344. Logon ne bech diya. Ek din se thoda zyada mein 64,493." [SHOW: candles chalao] "20,000 ke trade par lagbhag 423 rupaye gaye, kharcha jod ke."
 
-**4:40 Farsh ban gaya chhat** "Farsh toot-ta hai to wahi chhat ban sakta hai. Yeh jeb mein rakh lo, episode nau mein kaam aayega."
+**4:40 Farsh ban gaya chhat** "Farsh toot-ta hai to wahi chhat ban sakta hai. Yeh jeb mein rakh lo, breakout wale lesson mein kaam aayega."
 
 **5:10 Homework** "Das purane chart, do do zone, score likho. Galat wale bhi."
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Jagah samajh aa gayi. Ab bheed kis taraf ja rahi hai? Teen doston se poochho, teen jawaab milenge. Yeh jhagda agle episode mein khatam."
+**Aakhri line** "Jagah samajh aa gayi. Ab bheed kis taraf ja rahi hai? Teen doston se poochho, teen jawaab milenge. Yeh jhagda agle lesson mein khatam."

@@ -1,4 +1,4 @@
-Episode 2. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 8. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Khush khabri ya buri khabar? Teen second hain tumhare paas." [SHOW: khaali screen par hammer shape, 3, 2, 1 ki ginti]
 
@@ -18,4 +18,4 @@ Episode 2. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Maine poocha 'kahan bani'. Par chart par kaunsi jagah kaam ki hoti hai? Do dost 64 dollar ke liye lad pade, aur dono galat the. Agla episode."
+**Aakhri line** "Tumhara dost bole gir raha hai. Tum bolo chadh raha hai. Ek hi coin, ek hi minute, aur dono sahi. Kaise? Agla lesson."

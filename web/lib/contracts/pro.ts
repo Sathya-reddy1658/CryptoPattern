@@ -26,10 +26,14 @@ export interface PlanResponse {
   paymentsOpen: boolean;
   free: {
     journalTrades: number;
+    /** Paper trades kept in the journal. The same for everyone. */
+    paperJournalTrades: number;
     /** Open signals everyone sees in full. The owner can change it. */
     openSignals: number;
     breakdowns: number;
   };
+  /** Assistant questions a day. */
+  assistant: { guest: number; free: number; pro: number };
 }
 
 // GET /api/lessons/pro/[slug]?locale=en
@@ -52,10 +56,10 @@ export type ProLessonResult =
   | { access: "missing" }
   | { access: "open"; lesson: ProLessonResponse };
 
-// Journal. 20 trades free, no limit with PRO.
+// Journal. 20 real trades free, no limit with PRO. Paper trades have their own limit of 200, for everyone.
 // GET    /api/journal?cursor&paper  a page of trades. paper=true or false shows only those, left out shows both
 // PUT    /api/journal/[id]          add or replace one. The page makes the id with crypto.randomUUID(), so a
-//                                   double tap or a retry saves one trade. 409 LIMIT_REACHED when the free 20 are used
+//                                   double tap or a retry saves one trade. 409 LIMIT_REACHED when the limit is used up
 // DELETE /api/journal/[id]
 // GET    /api/journal/export        CSV file, for everyone
 // GET    /api/journal/stats?paper   PRO only. Real trades, or only paper trades with paper=true. Never both together
@@ -111,12 +115,14 @@ export interface JournalResponse {
   /** Latest opened first, 50 at a time. */
   trades: JournalTrade[];
   nextCursor: string | null;
-  /** All saved trades, real and paper. Both count towards the limit. */
+  /** Real trades saved. */
   total: number;
-  /** Null means no limit. */
+  /** For real trades. Null means no limit. */
   limit: number | null;
-  /** False once the limit is reached. Existing trades can still be read, changed, deleted and exported. */
+  /** Can a real trade be added? False once the limit is reached. Existing trades can still be read, changed, deleted and exported. */
   canAdd: boolean;
+  /** The same for paper trades, which never use up the real ones. */
+  paper: { total: number; limit: number; canAdd: boolean };
 }
 
 export interface JournalTradeResponse {
@@ -150,6 +156,46 @@ export interface JournalStatsResponse {
   /** By opening time. */
   byWeekday: JournalGroup[];
   byHour: JournalGroup[];
+}
+
+// GET /api/journal/weekly-review?week=2026-12-28   PRO only. Real trades only. Plain calculations, no AI.
+// `week` is any day of the week wanted, in India time. Left out means the last finished week.
+
+export type WeeklyFix =
+  /** At least 3 in 10 trades had no stop. */
+  | "use-a-stop"
+  /** The mistake that cost the most. See costliestMistake. */
+  | "costliest-mistake"
+  /** The average loss is larger than the average win. */
+  | "losses-too-big"
+  /** Fees took a fifth or more of what the winning trades made before fees. */
+  | "fees-too-high"
+  /** Nothing stands out. */
+  | "keep-going";
+
+export interface WeeklyReviewResponse {
+  /** Monday and Sunday, YYYY-MM-DD, India time. Trades belong to the week they closed in. */
+  week: { from: string; to: string; finished: boolean };
+  /** Null when no trade closed in that week. Its key is always null, like previousWeek. */
+  thisWeek: JournalGroup | null;
+  previousWeek: JournalGroup | null;
+  /** The findings look at the 90 days up to the end of the week, because one week is too few trades to judge. */
+  basis: { from: string; to: string; trades: number; needed: number };
+  /** Null when basis.trades is less than basis.needed: say there is not enough to judge yet. */
+  findings: {
+    /** The setup with the best average result, from setups with 3 trades or more. Null if none made money. */
+    worked: JournalGroup | null;
+    /** The mistake whose trades lost the most together. Null if no written mistake lost money. */
+    costliestMistake: (JournalGroup & { key: JournalMistake; totalResult: number }) | null;
+    fix: WeeklyFix;
+    /** The numbers behind `fix`. Each is null when it cannot be worked out. */
+    withoutStop: number;
+    averageWin: number | null;
+    averageLoss: number | null;
+    /** Fees in rupees, and as a fraction of the winning trades' profit before fees. */
+    fees: number | null;
+    feesShare: number | null;
+  } | null;
 }
 
 // GET and POST /api/alerts. Turning on needs PRO, turning off never does.

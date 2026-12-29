@@ -164,4 +164,6 @@ export interface AccountExportResponse {
   riskSettings: RiskSettings | null;
   /** Null if paper trading was never used while signed in. */
   paperTrading: PaperExport | null;
+  /** Questions asked to the assistant today. The words are never kept. */
+  assistantQuestionsToday: number;
 }

@@ -20,7 +20,7 @@ const lines = ["# Internal link map", "", "Made by `node content/link-map.mjs` f
   "**Shape:** Home > Academy > Patterns, Glossary or Guides > page > related pages. Signals link into the academy with `signalLinks()`.", "",
   "- `relatedLinks()` in `lib/seo/links.ts` shows a page's own choices first, then pages that point back to it.",
   "- `node content/check.mjs` fails on a broken link, a link that leaves its language, or a page nothing points to.", "",
-  "## The course and what it connects to", "", "| Episode | Patterns | Glossary |", "|---|---|---|",
+  "## The course and what it connects to", "", "| Lesson | Patterns | Glossary |", "|---|---|---|",
   ...pages.filter((p) => p.fm.type === "lessons").map((p) => `| ${p.fm.order}. ${p.fm.slug} | ${pick(p, "patterns")} | ${pick(p, "glossary")} |`),
   "", "## Every page", "", "| Page | Links out | Links in |", "|---|---|---|", ...pages.map((p) => `| ${p.key} | ${p.out.size} | ${p.in.length} |`)];
 writeFileSync(join(root, "../docs/internal-links.md"), lines.join("\n") + "\n");

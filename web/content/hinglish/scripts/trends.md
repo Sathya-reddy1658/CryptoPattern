@@ -1,4 +1,4 @@
-Episode 4. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 12. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Upar, neeche ya sideways? Jaldi bolo." [SHOW: ek uljha hua asli chart, 2 second sannata]
 
@@ -20,4 +20,4 @@ Episode 4. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Ek line hai jo har beginner banata hai, aur jab tak woh haan na bole, use modta rehta hai. Tumne bhi moda hai. Agla episode."
+**Aakhri line** "Ek line hai jo har beginner banata hai, aur jab tak woh haan na bole, use modta rehta hai. Tumne bhi moda hai. Agla lesson."

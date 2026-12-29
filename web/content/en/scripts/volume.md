@@ -1,4 +1,4 @@
-Episode 8. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 10. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "This coin is up big today. And almost nobody bought it." [SHOW: a big green candle with a tiny volume bar under it]
 
@@ -18,4 +18,4 @@ Episode 8. Talk to one person, not to a crowd. Change any word you would not say
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "Price has finally left the box. Your thumb is on the button. Do you chase it, or wait for it to come back to you? There's a number for that. Next episode."
+**Last line** "Two friends fought about 64 dollars on the same chart, and both were wrong. Next lesson, I'll show you what they missed."

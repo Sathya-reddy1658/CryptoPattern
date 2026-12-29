@@ -1,4 +1,4 @@
-Episode 16. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 17. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Lagataar gyarah loss. Hamare hi test mein hua. Tumhara account bachega?" [SHOW: gyarah laal cross ek ek karke]
 
@@ -20,4 +20,4 @@ Episode 16. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Ab koi tumhare paanch hazaar ko bees guna karne ka offer dega. Haan bolne se pehle suno, humne gina ki kitne din woh tumhe saaf kar deta. Agla episode."
+**Aakhri line** "Ab koi tumhare paanch hazaar ko bees guna karne ka offer dega. Haan bolne se pehle suno, humne gina ki kitne din woh tumhe saaf kar deta. Agla lesson."

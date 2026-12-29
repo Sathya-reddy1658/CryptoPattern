@@ -1,4 +1,4 @@
-Episode 8. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 10. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Yeh coin aaj zor se upar gaya. Aur khareedne wale the hi nahi." [SHOW: badi hari candle, neeche nanhi si volume bar]
 
@@ -18,4 +18,4 @@ Episode 8. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Price dabbe se nikal gaya. Ungli button par hai. Bhaagoge, ya uske lautne ka wait karoge? Iska jawaab rupaye mein hai. Agla episode."
+**Aakhri line** "Do dost ek hi chart par 64 dollar ke liye lad pade, aur dono galat the. Agle lesson mein dekhte hain kya chhoota."

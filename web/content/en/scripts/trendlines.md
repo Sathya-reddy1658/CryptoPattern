@@ -1,4 +1,4 @@
-Episode 5. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 13. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "I can make this chart say anything I want. Watch." [SHOW: draw three different trendlines on the same chart in five seconds]
 

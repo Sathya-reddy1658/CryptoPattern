@@ -1,4 +1,4 @@
-Episode 18. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 19. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Rule pata tha na? Phir toda kyun?" [SHOW: seedha camera mein dekho, music nahi, do second chup]
 
@@ -18,4 +18,4 @@ Episode 18. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Tumhara setup purane chart par hero hai. Sabka hota hai. Agle episode mein dikhata hoon ki tumhari apni aankh kaise cheating karti hai, aur use kaise pakdein."
+**Aakhri line** "Phone baja. Signal aaya hai. Jo kuch seekha, uska imtihaan agle paanch minute mein hai. Agla lesson."

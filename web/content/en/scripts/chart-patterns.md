@@ -1,4 +1,4 @@
-Episode 10. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 21. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Stop memorising these." [SHOW: 22 pattern cards on a table, then sweep them onto the floor]
 
@@ -20,4 +20,4 @@ Episode 10. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "You put your stop right under the double bottom. So did everybody else. And that pile of stops has a name. Next episode is the one that will make you angry."
+**Last line** "Price has finally left the box. Your thumb is on the button. Do you chase it, or wait for it to come back to you? There's a number for that. Next lesson."

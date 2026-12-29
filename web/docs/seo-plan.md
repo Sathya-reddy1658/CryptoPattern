@@ -12,7 +12,7 @@ Written 29 December 2026. Judgements are marked as judgements. Nothing here is a
 
 ## What we launch with
 
-Per language: 45 patterns, 65 glossary terms, 20 course episodes, 16 guides, 3 scam-safety pages, and How to use, About, FAQ and Risk. That is 153 pages in English and 153 in Hinglish. All are `draft` until the owner reviews them, and drafts are hidden from Google.
+Per language: 45 patterns, 65 glossary terms, 40 course lessons (8 of them PRO previews), 16 guides, 3 scam-safety pages, and How to use, About, FAQ and Risk. That is 173 pages in English and 173 in Hinglish. All are `draft` until the owner reviews them, and drafts are hidden from Google.
 
 **What rivals usually lack:** our own nine-year test for every pattern, a real failed example with dates, rupee sums, and Hinglish written fresh.
 
@@ -139,18 +139,18 @@ Day 1 is launch day, not today. Do not launch until the owner's review list in `
 **Before day 1**
 - Settle the name. Set `NEXT_PUBLIC_SITE_URL`.
 - Switch on the redirects in `lib/seo/redirects.ts`.
-- **Wave 1, about 45 pages per language:** How to use, About, FAQ, Risk, 3 scam pages, the study, the 20 episodes, and the 15 most searched patterns. Tax pages wait for a CA.
+- **Wave 1, about 55 pages per language:** How to use, About, FAQ, Risk, 3 scam pages, the study, the 32 free lessons, and the 15 most searched patterns. Tax pages wait for a CA.
 
 **Days 1 to 30: get found**
 - Add the site to Google Search Console and submit `/sitemap.xml`. Use URL inspection on 10 key pages.
 - Put the site link in the Instagram and YouTube profiles.
-- Publish 2 Reels and 1 YouTube episode a week from `docs/social-plan.md`, each pointing to one page.
+- Publish 2 Reels and 1 YouTube lesson a week from `docs/social-plan.md`, each pointing to one page.
 - Weekly, 20 minutes: which pages are indexed, and which searches show them.
 - **Wave 2, from week 3, only if wave 1 is being indexed:** the other 30 patterns and the remaining guides.
 
 **Days 31 to 60: earn a few links honestly**
 - Publish the study data and code where people can download it.
-- **Wave 3:** glossary terms, about 15 a week, starting with the ones episodes link to most.
+- **Wave 3:** glossary terms, about 15 a week, starting with the ones lessons link to most.
 - Send the study to 15 people by hand: Indian crypto and business journalists, college finance clubs, finance educators. Offer the data, not an advert. Never pay for a link.
 - Embed each finished video on its page.
 - Rewrite titles for pages that are shown often but rarely clicked.

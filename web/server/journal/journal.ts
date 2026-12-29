@@ -29,7 +29,9 @@ function toTrade(row: Row): JournalTrade {
   };
 }
 
-const count = (userId: string) => getDb().$count(journalTrades, eq(journalTrades.userId, userId));
+const ofKind = (userId: string, paper: boolean) => and(eq(journalTrades.userId, userId), eq(journalTrades.paper, paper));
+const count = (userId: string, paper: boolean) => getDb().$count(journalTrades, ofKind(userId, paper));
+/** Real trades only. Paper trades have one limit for everyone. */
 const limitFor = async (user: CurrentUser) => ((await hasProAccess(user)) ? null : plan.freeJournalTrades);
 
 export interface Cursor {
@@ -38,7 +40,7 @@ export interface Cursor {
 }
 
 export async function listTrades(user: CurrentUser, { cursor, paper }: { cursor?: Cursor; paper?: boolean }): Promise<JournalResponse> {
-  const [rows, total, limit] = await Promise.all([
+  const [rows, total, limit, paperTotal] = await Promise.all([
     getDb()
       .select()
       .from(journalTrades)
@@ -51,8 +53,9 @@ export async function listTrades(user: CurrentUser, { cursor, paper }: { cursor?
       )
       .orderBy(desc(journalTrades.openedAt), desc(journalTrades.id))
       .limit(PAGE + 1),
-    count(user.id),
+    count(user.id, false),
     limitFor(user),
+    count(user.id, true),
   ]);
   const last = rows.length > PAGE ? rows[PAGE - 1] : null;
   return {
@@ -61,24 +64,35 @@ export async function listTrades(user: CurrentUser, { cursor, paper }: { cursor?
     total,
     limit,
     canAdd: total < (limit ?? SAFETY_LIMIT),
+    paper: { total: paperTotal, limit: plan.paperJournalTrades, canAdd: paperTotal < plan.paperJournalTrades },
   };
 }
 
-/** Adds the trade, or replaces it if this person already has one with this id. Changing a trade is never limited. */
+/**
+ * Adds the trade, or replaces it if this person already has one with this id. Changing a trade is never limited,
+ * except turning a paper trade into a real one or back: that takes a place on the other side.
+ */
 export async function saveTrade(user: CurrentUser, id: string, input: TradeInput): Promise<JournalTrade> {
-  const limit = await limitFor(user);
+  const limit = input.paper ? plan.paperJournalTrades : await limitFor(user);
   const row = await getDb().transaction(async (tx) => {
     await lockUser(tx, user.id);
     const mine = and(eq(journalTrades.userId, user.id), eq(journalTrades.id, id));
-    const [changed] = await tx.update(journalTrades).set({ ...input, updatedAt: new Date() }).where(mine).returning();
-    if (changed) return changed;
-    const total = await tx.$count(journalTrades, eq(journalTrades.userId, user.id));
-    if (total >= (limit ?? SAFETY_LIMIT))
+    const [existing] = await tx.select({ paper: journalTrades.paper }).from(journalTrades).where(mine);
+    const takesPlace = existing?.paper !== input.paper;
+    if (takesPlace && (await tx.$count(journalTrades, ofKind(user.id, input.paper))) >= (limit ?? SAFETY_LIMIT))
       throw new HttpError(
         409,
         "LIMIT_REACHED",
-        limit === null ? "The journal is full." : `The free journal holds ${limit} trades. PRO has no limit.`,
+        limit === null
+          ? "The journal is full."
+          : input.paper
+            ? `The journal holds ${limit} paper trades. Delete some to add more.`
+            : `The free journal holds ${limit} trades. PRO has no limit.`,
       );
+    if (existing) {
+      const [changed] = await tx.update(journalTrades).set({ ...input, updatedAt: new Date() }).where(mine).returning();
+      return changed;
+    }
     const [added] = await tx.insert(journalTrades).values({ userId: user.id, id, ...input }).returning();
     return added;
   });

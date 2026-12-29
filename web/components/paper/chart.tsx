@@ -22,6 +22,8 @@ export interface ChartControls {
   zoom(factor: number): void;
   latest(): void;
   candles(): Candle[];
+  /** Draws these candles. Outside React, so a busy market never re-renders the page. */
+  show(candles: Candle[]): void;
 }
 
 interface Props {
@@ -34,12 +36,31 @@ interface Props {
   words: PaperWords;
   ref?: Ref<ChartControls>;
 }
+interface ViewProps extends Props {
+  /** The last price is still moving. */
+  live: boolean;
+  /** Said when there are no candles to draw. */
+  empty: string | null;
+  /** The person has scrolled close to the oldest candle. */
+  onOlder?: () => void;
+}
 
 /** Room for the line with open, high, low and close. */
 const TOP = 26;
 
-/** The live chart. Candles are drawn outside React, so a busy market never re-renders the page. */
-export function PaperChart({ symbol, coin, interval, studies, handles, marks, words, ref }: Props) {
+/** The chart with live candles. */
+export function PaperChart({ ref, ...props }: Props) {
+  const { symbol, interval, words } = props;
+  const view = useRef<ChartControls>(null);
+  const { status } = useLiveState();
+  const { loading, failed, empty, series } = useSeries(symbol, interval, (s) => view.current?.show(s.candles));
+  useImperativeHandle(ref, () => view.current!, []);
+  const why = failed ? words.chartFailed : status === "off" ? words.chartOff : loading ? words.chartLoading : words.chartFailed;
+  return <ChartView ref={view} {...props} live={status === "live"} empty={empty ? why : null} onOlder={() => void series.current?.loadOlder()} />;
+}
+
+/** The chart itself. It draws what `show` gives it. */
+export function ChartView({ symbol, coin, interval, studies, handles, marks, words, live, empty, onOlder, ref }: ViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chips = useRef(new Map<string, HTMLElement>());
@@ -63,7 +84,6 @@ export function PaperChart({ symbol, coin, interval, studies, handles, marks, wo
   const pinch = useRef<{ distance: number; span: number } | null>(null);
   const list = useRef(handles);
   const older = useRef(() => {});
-  const { status } = useLiveState();
 
   const paint = useCallback(() => {
     wait.current = 0;
@@ -96,16 +116,16 @@ export function PaperChart({ symbol, coin, interval, studies, handles, marks, wo
     wait.current ||= requestAnimationFrame(paint);
   }, [paint]);
 
-  const { loading, failed, empty, series } = useSeries(symbol, interval, (s) => {
+  const show = useCallback((candles: Candle[]) => {
     const old = scene.current.candles;
     const { view } = scene.current;
     // Looking at the past stays where it is when a new candle starts.
-    const added = old.length && s.candles.length ? s.candles.findIndex((c) => c.openTime === old[old.length - 1].openTime) : -1;
-    const fresh = added === -1 ? 0 : s.candles.length - 1 - added;
-    if (view.gap < 0 && fresh > 0) scene.current.view = clampView({ ...view, gap: view.gap - fresh }, s.candles.length);
-    scene.current.candles = s.candles;
+    const added = old.length && candles.length ? candles.findIndex((c) => c.openTime === old[old.length - 1].openTime) : -1;
+    const fresh = added === -1 ? 0 : candles.length - 1 - added;
+    if (view.gap < 0 && fresh > 0) scene.current.view = clampView({ ...view, gap: view.gap - fresh }, candles.length);
+    scene.current.candles = candles;
     redraw();
-  });
+  }, [redraw]);
 
   useEffect(() => {
     list.current = handles;
@@ -116,13 +136,13 @@ export function PaperChart({ symbol, coin, interval, studies, handles, marks, wo
       studies,
       step: INTERVAL_MS[interval],
       words: words.candle,
-      live: status === "live",
+      live,
     });
     redraw();
-  }, [handles, marks, studies, interval, words, status, redraw]);
+  }, [handles, marks, studies, interval, words, live, redraw]);
   useEffect(() => {
-    older.current = () => void series.current?.loadOlder();
-  }, [series]);
+    older.current = onOlder ?? (() => {});
+  }, [onOlder]);
   useEffect(() => {
     scene.current.view = { ...DEFAULT_VIEW, span: (box.current?.clientWidth ?? 900) < 560 ? 45 : 100 };
     redraw();
@@ -148,7 +168,7 @@ export function PaperChart({ symbol, coin, interval, studies, handles, marks, wo
     },
     [look],
   );
-  useImperativeHandle(ref, () => ({ zoom: (f) => zoomAt(f), latest: () => look(scene.current.view.span, DEFAULT_VIEW.gap), candles: () => scene.current.candles }), [zoomAt, look]);
+  useImperativeHandle(ref, () => ({ zoom: (f) => zoomAt(f), latest: () => look(scene.current.view.span, DEFAULT_VIEW.gap), candles: () => scene.current.candles, show }), [zoomAt, look, show]);
 
   useEffect(() => {
     const el = box.current!;
@@ -339,7 +359,7 @@ export function PaperChart({ symbol, coin, interval, studies, handles, marks, wo
       ))}
       {empty && (
         <p role="status" className="absolute inset-0 grid place-content-center px-6 text-center font-semibold">
-          {failed ? words.chartFailed : status === "off" ? words.chartOff : loading ? words.chartLoading : words.chartFailed}
+          {empty}
         </p>
       )}
     </div>

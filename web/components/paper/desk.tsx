@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState, type PointerEvent } from "react";
 import type { Locale, PaperAccount, PaperTrade } from "@/lib/contracts";
-import { useLivePrice, useLiveState } from "@/lib/live-prices";
 import { openProfit } from "@/lib/paper/account";
 import { START_BALANCE } from "@/lib/paper/rules";
-import { act, pastTrades, reset, toJournal, type PaperState } from "@/lib/paper/session";
+import { pastTrades, toJournal, type PaperState } from "@/lib/paper/session";
 import { href } from "@/lib/ui/i18n";
 import { coinOf, share, showPrice, signed, toneOf, usdt, when } from "./format";
+import { useCoinPrice, useIsCurrent, usePaperHost } from "./host";
 import { put, type PaperWords } from "./words";
 
 export type DeskTab = "open" | "waiting" | "past" | "record";
@@ -39,17 +39,18 @@ export function OpenResult({ trades }: { trades: PaperTrade[] }) {
 /** Hooks cannot sit in a loop, so each coin reports to the next. */
 function Total({ symbols, trades, sum = 0, known = true }: { symbols: string[]; trades: PaperTrade[]; sum?: number; known?: boolean }) {
   const [symbol, ...rest] = symbols;
-  const live = useLivePrice(symbol);
-  const next = sum + (live ? trades.filter((t) => t.symbol === symbol).reduce((s, t) => s + openProfit(t, live.price), 0) : 0);
-  const all = known && live !== null;
+  const price = useCoinPrice(symbol);
+  const next = sum + (price !== null ? trades.filter((t) => t.symbol === symbol).reduce((s, t) => s + openProfit(t, price), 0) : 0);
+  const all = known && price !== null;
   if (rest.length > 0) return <Total symbols={rest} trades={trades} sum={next} known={all} />;
   return all ? <span className={toneOf(next)}>{signed(next)}</span> : <>…</>;
 }
 
 function OpenTrade({ t, state, onShow, words: w }: { t: PaperTrade; state: PaperState; onShow: (t: PaperTrade) => void; words: PaperWords }) {
-  const live = useLivePrice(t.symbol, true);
-  const { status } = useLiveState();
-  const profit = live ? openProfit(t, live.price) : null;
+  const price = useCoinPrice(t.symbol, true);
+  const current = useIsCurrent();
+  const { act } = usePaperHost();
+  const profit = price === null ? null : openProfit(t, price);
   const sign = t.side === "long" ? 1 : -1;
   const entry = Number(t.entry);
   const next = t.targets.find((x) => x.hitAt === null);
@@ -65,18 +66,18 @@ function OpenTrade({ t, state, onShow, words: w }: { t: PaperTrade; state: Paper
         <b className="text-2xl leading-none">{coinOf(t.symbol)}</b>
         <SideTag t={t} words={w} />
         {t.imported && <span className="tag tag-plain">{w.brought}</span>}
-        <span className={`num ml-auto text-right text-2xl font-extrabold leading-none ${status === "live" ? toneOf(profit ?? 0) : "text-muted"}`}>
+        <span className={`num ml-auto text-right text-2xl font-extrabold leading-none ${current ? toneOf(profit ?? 0) : "text-muted"}`}>
           {profit === null ? "…" : signed(profit)}
           <span className="ml-2 text-base">{profit === null ? "" : share(profit / Number(t.margin), 1)}</span>
         </span>
       </div>
-      <div aria-hidden className="paper-track" style={{ "--entry": `${place(entry)}%`, "--now": `${place(live?.price ?? entry)}%` } as React.CSSProperties} data-win={(profit ?? 0) >= 0}>
+      <div aria-hidden className="paper-track" style={{ "--entry": `${place(entry)}%`, "--now": `${place(price ?? entry)}%` } as React.CSSProperties} data-win={(profit ?? 0) >= 0}>
         <i />
         <i />
       </div>
       <dl className="paper-facts num">
         <Fact name={w.entry} value={showPrice(entry)} />
-        <Fact name={w.now} value={live ? showPrice(live.price) : "…"} />
+        <Fact name={w.now} value={price === null ? "…" : showPrice(price)} />
         <Fact name={w.stop} value={t.stop ? showPrice(Number(t.stop)) : w.none} tone={t.stop ? "text-down-soft" : "text-gold"} />
         <Fact name={next ? put(w.target, { n: t.targets.indexOf(next) + 1 }) : w.target.replace(" {n}", "")} value={next ? showPrice(Number(next.price)) : w.none} tone={next ? "text-up" : ""} />
         <Fact name={w.liquidation} value={t.liquidation ? showPrice(Number(t.liquidation)) : w.none} />
@@ -119,7 +120,8 @@ function Fact({ name, value, tone = "" }: { name: string; value: string; tone?: 
 }
 
 function Waiting({ t, state, onShow, words: w }: { t: PaperTrade; state: PaperState; onShow: (t: PaperTrade) => void; words: PaperWords }) {
-  const live = useLivePrice(t.symbol);
+  const price = useCoinPrice(t.symbol);
+  const { act } = usePaperHost();
   return (
     <li className="paper-trade">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -128,11 +130,11 @@ function Waiting({ t, state, onShow, words: w }: { t: PaperTrade; state: PaperSt
         <span className="tag tag-plain">{w.types[t.type]}</span>
         <span className="num ml-auto text-xl font-bold">
           {showPrice(Number(t.price))}
-          {live && <span className="ml-2 text-base text-muted">{share(Number(t.price) / live.price - 1, 2)}</span>}
+          {price !== null && <span className="ml-2 text-base text-muted">{share(Number(t.price) / price - 1, 2)}</span>}
         </span>
       </div>
       <dl className="paper-facts num">
-        <Fact name={w.now} value={live ? showPrice(live.price) : "…"} />
+        <Fact name={w.now} value={price === null ? "…" : showPrice(price)} />
         <Fact name={w.stop} value={t.stop ? showPrice(Number(t.stop)) : w.none} tone="text-down-soft" />
         <Fact name={w.setAside} value={`${usdt(t.margin)} USDT`} />
       </dl>
@@ -154,6 +156,7 @@ function Waiting({ t, state, onShow, words: w }: { t: PaperTrade; state: PaperSt
 }
 
 function Past({ t, state, locale, words: w }: { t: PaperTrade; state: PaperState; locale: Locale; words: PaperWords }) {
+  const { replay } = usePaperHost();
   const done = t.status === "closed";
   const saved = state.data?.inJournal.includes(t.id);
   const last = t.fills.at(-1);
@@ -190,7 +193,7 @@ function Past({ t, state, locale, words: w }: { t: PaperTrade; state: PaperState
           </div>
         )}
       </details>
-      {done && (
+      {done && !replay && (
         <div>
           {state.guest ? (
             <Link href={href(locale, "/sign-in")} className="link inline-flex min-h-11 items-center">
@@ -208,6 +211,7 @@ function Past({ t, state, locale, words: w }: { t: PaperTrade; state: PaperState
 }
 
 function History({ state, account, locale, words: w }: Pick<Props, "state" | "account" | "locale" | "words">) {
+  const { replay } = usePaperHost();
   const [older, setOlder] = useState<{ trades: PaperTrade[]; cursor: string | null; busy: boolean; done: boolean }>({ trades: [], cursor: null, busy: false, done: false });
   const known = new Set(account.recent.map((t) => t.id));
   const more = async () => {
@@ -231,7 +235,7 @@ function History({ state, account, locale, words: w }: Pick<Props, "state" | "ac
           <Past key={t.id} t={t} state={state} locale={locale} words={w} />
         ))}
       </ul>
-      {account.recent.length >= 50 && !older.done && (
+      {!replay && account.recent.length >= 50 && !older.done && (
         <button type="button" disabled={older.busy} onClick={() => void more()} className="btn btn-line mt-4">
           {older.busy ? w.sending : w.more}
         </button>
@@ -278,6 +282,7 @@ function Curve({ account, words: w }: { account: PaperAccount; words: PaperWords
 }
 
 function Record({ state, account, words: w }: Pick<Props, "state" | "account" | "words">) {
+  const { reset } = usePaperHost();
   const [sure, setSure] = useState(false);
   const s = account.stats;
   const r = s.averageR;
@@ -328,6 +333,7 @@ function Record({ state, account, words: w }: Pick<Props, "state" | "account" | 
 }
 
 export function Desk({ state, account, tab, onTab, onShow, locale, words: w }: Props) {
+  const { act } = usePaperHost();
   const [sure, setSure] = useState(false);
   const open = account.active.filter((t) => t.status === "open");
   const waiting = account.active.filter((t) => t.status === "pending");

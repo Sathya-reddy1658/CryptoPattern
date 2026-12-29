@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/contracts";
 const en = {
   title: "Paper trading",
   virtual: "Virtual money",
+  replayLink: "Market replay (PRO)",
   virtualLong: "This is practice. The money is not real, and nothing here reaches an exchange.",
   balance: "Balance",
   free: "Free",
@@ -174,6 +175,7 @@ const en = {
     "Good results here do not mean you will make money with real trades. Fear and greed feel different when the money is yours.",
   ],
   problems: {
+    "day-over": "This day is over. Pick another one, or play it again.",
     offline: "No connection. Nothing was changed.",
     MARKET_DATA_UNAVAILABLE: "The live price did not arrive, so nothing was changed. Please try again.",
     LIMIT_REACHED: "You have the most trades allowed. Close or cancel some first, or start again.",
@@ -209,6 +211,7 @@ export type PaperWords = typeof en;
 const hinglish: PaperWords = {
   title: "Paper trading",
   virtual: "Virtual paisa",
+  replayLink: "Market replay (PRO)",
   virtualLong: "Yeh practice hai. Paisa asli nahi hai, aur yahan ka kuch bhi exchange tak nahi jaata.",
   balance: "Balance",
   free: "Khaali paisa",
@@ -379,6 +382,7 @@ const hinglish: PaperWords = {
     "Yahan achha result aane ka matlab yeh nahi ki asli trade mein paisa banega. Apna paisa ho to dar aur laalach alag lagte hain.",
   ],
   problems: {
+    "day-over": "Yeh din khatam ho gaya. Doosra din chuno, ya isi ko phir se khelo.",
     offline: "Internet nahi hai. Kuch badla nahi.",
     MARKET_DATA_UNAVAILABLE: "Live price nahi aaya, isliye kuch nahi badla. Phir se try karo.",
     LIMIT_REACHED: "Isse zyada trades nahi rakh sakte. Pehle kuch band ya cancel karo, ya phir se shuru karo.",

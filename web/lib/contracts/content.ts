@@ -1,3 +1,5 @@
+import type { LessonAccess } from "./course";
+
 /** Frontmatter for content/<locale>/<type>/<slug>.mdx */
 
 /** English is served at `/...`, Hinglish at `/hinglish/...`. */
@@ -43,6 +45,10 @@ export interface PatternFrontmatter extends BaseFrontmatter {
 
 export interface ArticleFrontmatter extends BaseFrontmatter {
   type: Exclude<ContentType, "patterns">;
+  /** Lessons only: the course level, 1 to 8. */
+  module?: number;
+  /** Lessons only. A "pro" file holds the preview, never the whole lesson. */
+  access?: LessonAccess;
 }
 
 export type ContentFrontmatter = PatternFrontmatter | ArticleFrontmatter;

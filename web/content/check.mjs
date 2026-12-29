@@ -101,6 +101,17 @@ for (const [key, p] of pages) {
   p.runs = new Set(w.slice(3).map((_, i) => w.slice(i, i + 4).join(" ")));
 }
 
+// Openings: every page starts with its own hook, and no trick is used again and again.
+const DULL = /^(in this (lesson|guide|article|page)|this (lesson|guide|page) (will|covers|explains)|is lesson mein|is guide mein|let'?s (learn|look at|dive)|welcome|have you ever|imagine|aaj hum|.{3,40} (is|refers to) an? .{0,40}(pattern|term|candle|indicator|tool)\b)/i;
+const openings = new Map();
+for (const p of pages.values()) {
+  const first = p.body.split("\n").map((l) => l.trim()).find((l) => l && !l.startsWith("[OWNER") && !l.startsWith("#")) ?? "", plain = first.replace(/\*\*|\[([^\]]*)\]\([^)]*\)/g, "$1").toLowerCase();
+  if (DULL.test(plain)) err(p.id, `dull opening: "${plain.slice(0, 60)}"`);
+  const k = `${p.loc}/${p.type}/${plain.replace(/[^a-z0-9₹$ ]/g, "").split(" ").slice(0, 2).join(" ")}`;
+  openings.set(k, [...(openings.get(k) ?? []), p.id]);
+}
+for (const [k, ids] of openings) if (ids.length > 3) err(ids[0], `${ids.length} pages open with "${k.split("/")[2]}": ${ids.slice(1, 4).join(", ")}`);
+
 const list = [...pages.values()]; let closest = { v: 0 };
 for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
   const [a, b] = [list[i], list[j]];

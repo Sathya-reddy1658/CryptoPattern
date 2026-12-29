@@ -4,16 +4,53 @@
     "exampleLabel": "Example",
     "exampleNote": "Made-up prices, to show how a signal works",
     "educationLine": "For education, not financial advice",
-    "nav": { "signals": "Signals", "results": "Results", "academy": "Academy", "howToUse": "How to use", "tools": "Tools", "pro": "PRO", "signIn": "Sign in", "menu": "Menu", "close": "Close", "language": "Hinglish" },
+    "nav": {
+      "signals": "Signals",
+      "results": "Results",
+      "academy": "Academy",
+      "howToUse": "How to use",
+      "tools": "Tools",
+      "pro": "PRO",
+      "signIn": "Sign in",
+      "menu": "Menu",
+      "close": "Close",
+      "language": "Hinglish"
+    },
     "skipToContent": "Skip to content"
   },
-  "scene1Loader": { "status": "Lighting the first candle", "skip": "Skip" },
+  "scene1Loader": {
+    "status": "Lighting the first candle",
+    "skip": "Skip"
+  },
   "scene2Hero": {
     "eyebrow": "Crypto signals + free trading course",
+    "chosenHeadline": "c",
     "headlineOptions": [
-      { "id": "a", "lines": ["See the whole trade", "before you take it."], "recommended": true, "why": "Says what a signal gives you, and the terminal beside it proves the line." },
-      { "id": "b", "lines": ["Entry. Stop.", "Three targets. Go."], "why": "Shortest and loudest. Best if the letters slam in one word at a time." },
-      { "id": "c", "lines": ["Read the chart.", "Run the trade."], "why": "Puts learning and signals on equal footing." }
+      {
+        "id": "a",
+        "lines": [
+          "See the whole trade",
+          "before you take it."
+        ],
+        "why": "Says what a signal gives you, and the terminal beside it proves the line."
+      },
+      {
+        "id": "b",
+        "lines": [
+          "Entry. Stop.",
+          "Three targets. Go."
+        ],
+        "why": "Shortest and loudest. Best if the letters slam in one word at a time."
+      },
+      {
+        "id": "c",
+        "lines": [
+          "Read the chart.",
+          "Run the trade."
+        ],
+        "why": "Puts learning and signals on equal footing.",
+        "chosen": true
+      }
     ],
     "sub": "Every signal shows where to get in, where to get out and why. The free course teaches you to spot the setup yourself.",
     "subShort": "Where to get in, where to get out, and why.",
@@ -24,37 +61,131 @@
       "title": "BTC/USDT · 4h",
       "direction": "LONG",
       "pattern": "Bull flag",
-      "labels": { "entry": "Entry", "stop": "Stop", "tp1": "TP1", "tp2": "TP2", "tp3": "TP3", "price": "Price" },
-      "values": { "entry": 60000, "stop": 58800, "tp1": 61200, "tp2": 62400, "tp3": 64200 },
+      "labels": {
+        "entry": "Entry",
+        "stop": "Stop",
+        "tp1": "TP1",
+        "tp2": "TP2",
+        "tp3": "TP3",
+        "price": "Price"
+      },
+      "values": {
+        "entry": 60000,
+        "stop": 58800,
+        "tp1": 61200,
+        "tp2": 62400,
+        "tp3": 64200
+      },
       "log": [
-        { "at": "waiting", "text": "Waiting for 60,000" },
-        { "at": "active", "text": "Entry filled. Stop at 58,800" },
-        { "at": "tp1", "text": "TP1 hit. Stop moves to entry" },
-        { "at": "tp2", "text": "TP2 hit. Stop moves to TP1" },
-        { "at": "tp3", "text": "TP3 hit. Trade closed" }
+        {
+          "at": "waiting",
+          "text": "Waiting for 60,000"
+        },
+        {
+          "at": "active",
+          "text": "Entry filled. Stop at 58,800"
+        },
+        {
+          "at": "tp1",
+          "text": "TP1 hit. Stop moves to entry"
+        },
+        {
+          "at": "tp2",
+          "text": "TP2 hit. Stop moves to TP1"
+        },
+        {
+          "at": "tp3",
+          "text": "TP3 hit. Trade closed"
+        }
       ],
       "replay": "Replay",
       "altText": "Example Bitcoin trade. Price enters at 60,000, hits three targets at 61,200, 62,400 and 64,200, and the stop moves up after each one."
     }
   },
-  "scene3Ticker": { "label": "Live prices", "change": "24h", "paused": "Prices paused", "error": "Prices are taking a breather. Retrying.", "updated": "Updated {time}" },
+  "scene3Ticker": {
+    "label": "Live prices",
+    "change": "24h",
+    "paused": "Prices paused",
+    "error": "Prices are taking a breather. Retrying.",
+    "updated": "Updated {time}"
+  },
   "scene4Story": {
     "eyebrow": "One signal, start to finish",
     "title": "Scroll. You're driving.",
     "beats": [
-      { "id": "chaos", "line": "This is the market.", "detail": "Thousands of trades a minute. Everyone has an opinion.", "short": "This is the market. Loud." },
-      { "id": "candles", "line": "Now squint.", "detail": "Every bit of noise fits inside a candle. Open, high, low, close.", "short": "Same noise, in candles." },
-      { "id": "flag", "line": "There. See it?", "detail": "A hard run up, then a small, tidy pullback. Traders call it a bull flag.", "short": "A run up. A tidy pullback. Bull flag." },
-      { "id": "levels", "line": "Five lines. That's the plan.", "detail": "One entry. One stop. Three targets. All set before the price moves.", "short": "One entry. One stop. Three targets." },
-      { "id": "tp1", "line": "TP1. Stop goes to entry.", "detail": "Part of the profit is booked. The rest now has its exit at the price you paid.", "short": "TP1. Stop goes to entry." },
-      { "id": "tp2", "line": "TP2. Stop climbs again.", "detail": "No guessing. The next move was written down at the start.", "short": "TP2. Stop climbs again." },
-      { "id": "tp3", "line": "TP3. Done.", "detail": "Trade closed. Phone down. Go eat something.", "short": "TP3. Done." },
-      { "id": "rewind", "line": "Hold on. Rewind.", "detail": "Same coin. Same flag. Same five lines.", "short": "Same setup. Again." },
-      { "id": "fail", "line": "This happens too.", "detail": "That is why there is a stop. You lose the amount you chose, and you're still here for the next one.", "short": "This happens too. That is why there is a stop." },
-      { "id": "card", "line": "All of that, on one card.", "detail": "Coin, direction, entry, stop, targets, reason.", "short": "All of that, on one card." }
+      {
+        "id": "chaos",
+        "line": "This is the market.",
+        "detail": "Thousands of trades a minute. Everyone has an opinion.",
+        "short": "This is the market. Loud."
+      },
+      {
+        "id": "candles",
+        "line": "Now squint.",
+        "detail": "Every bit of noise fits inside a candle. Open, high, low, close.",
+        "short": "Same noise, in candles."
+      },
+      {
+        "id": "flag",
+        "line": "There. See it?",
+        "detail": "A hard run up, then a small, tidy pullback. Traders call it a bull flag.",
+        "short": "A run up. A tidy pullback. Bull flag."
+      },
+      {
+        "id": "levels",
+        "line": "Five lines. That's the plan.",
+        "detail": "One entry. One stop. Three targets. All set before the price moves.",
+        "short": "One entry. One stop. Three targets."
+      },
+      {
+        "id": "tp1",
+        "line": "TP1. Stop goes to entry.",
+        "detail": "Part of the profit is booked. The rest now has its exit at the price you paid.",
+        "short": "TP1. Stop goes to entry."
+      },
+      {
+        "id": "tp2",
+        "line": "TP2. Stop climbs again.",
+        "detail": "No guessing. The next move was written down at the start.",
+        "short": "TP2. Stop climbs again."
+      },
+      {
+        "id": "tp3",
+        "line": "TP3. Done.",
+        "detail": "Trade closed. Phone down. Go eat something.",
+        "short": "TP3. Done."
+      },
+      {
+        "id": "rewind",
+        "line": "Hold on. Rewind.",
+        "detail": "Same coin. Same flag. Same five lines.",
+        "short": "Same setup. Again."
+      },
+      {
+        "id": "fail",
+        "line": "This happens too.",
+        "detail": "That is why there is a stop. You lose the amount you chose, and you're still here for the next one.",
+        "short": "This happens too. That is why there is a stop."
+      },
+      {
+        "id": "card",
+        "line": "All of that, on one card.",
+        "detail": "Coin, direction, entry, stop, targets, reason.",
+        "short": "All of that, on one card."
+      }
     ],
-    "lineLabels": { "entry": "Entry 60,000", "stop": "Stop 58,800", "tp1": "TP1 61,200", "tp2": "TP2 62,400", "tp3": "TP3 64,200" },
-    "partLabels": { "pole": "Pole", "flag": "Flag", "breakout": "Breakout candle" },
+    "lineLabels": {
+      "entry": "Entry 60,000",
+      "stop": "Stop 58,800",
+      "tp1": "TP1 61,200",
+      "tp2": "TP2 62,400",
+      "tp3": "TP3 64,200"
+    },
+    "partLabels": {
+      "pole": "Pole",
+      "flag": "Flag",
+      "breakout": "Breakout candle"
+    },
     "stopMovedLabel": "Stop moved to entry",
     "stopHitLabel": "Stop hit. Trade over.",
     "costNote": "Fees and fast markets can make a real exit worse than the line.",
@@ -65,12 +196,51 @@
     "eyebrow": "Live signals",
     "title": "On the board right now",
     "sub": "Open one. The chart, the levels and the reason are all inside.",
-    "filters": { "all": "All", "active": "Active", "waiting": "Waiting", "closed": "Closed", "long": "Long", "short": "Short", "coin": "Coin" },
-    "status": { "waiting": "Waiting for entry", "active": "Active", "tp1": "TP1 hit", "tp2": "TP2 hit", "tp3": "TP3 hit", "stopped": "Stop hit", "breakeven": "Closed at entry", "closed": "Closed", "cancelled": "Cancelled" },
-    "card": { "entry": "Entry", "stop": "Stop", "targets": "Targets", "now": "Now", "reason": "Why", "posted": "Posted {time}", "open": "Open signal" },
-    "locked": { "badge": "PRO", "title": "This one is for PRO", "text": "You'll see it here in full once it closes, win or lose.", "button": "See PRO" },
-    "empty": { "title": "No open signals. That's normal.", "text": "No clean setup, no signal. Here is what one looks like when it lands.", "button": "See an example signal" },
-    "error": { "title": "The board didn't load", "text": "Check your connection and try again.", "button": "Try again" },
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "waiting": "Waiting",
+      "closed": "Closed",
+      "long": "Long",
+      "short": "Short",
+      "coin": "Coin"
+    },
+    "status": {
+      "waiting": "Waiting for entry",
+      "active": "Active",
+      "tp1": "TP1 hit",
+      "tp2": "TP2 hit",
+      "tp3": "TP3 hit",
+      "stopped": "Stop hit",
+      "breakeven": "Closed at entry",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "card": {
+      "entry": "Entry",
+      "stop": "Stop",
+      "targets": "Targets",
+      "now": "Now",
+      "reason": "Why",
+      "posted": "Posted {time}",
+      "open": "Open signal"
+    },
+    "locked": {
+      "badge": "PRO",
+      "title": "This one is for PRO",
+      "text": "You'll see it here in full once it closes, win or lose.",
+      "button": "See PRO"
+    },
+    "empty": {
+      "title": "No open signals. That's normal.",
+      "text": "No clean setup, no signal. Here is what one looks like when it lands.",
+      "button": "See an example signal"
+    },
+    "error": {
+      "title": "The board didn't load",
+      "text": "Check your connection and try again.",
+      "button": "Try again"
+    },
     "allButton": "See all signals"
   }
 }

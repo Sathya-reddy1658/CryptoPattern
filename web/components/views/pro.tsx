@@ -293,20 +293,20 @@ export function ProView({ locale }: { locale: Locale }) {
         </table>
       </section>
 
-      <section className="pro-honest bg-[#f5f1e8] text-[#17130c]">
+      <section className="pro-honest">
         <div className="shell band grid gap-x-16 gap-y-12 lg:grid-cols-[1.6fr_1fr]">
           <div>
             <BigTitle id="honest-title" text={p.honest.title} className="max-w-[11ch]" />
             <ol className="mt-8 grid gap-5">
               {p.honest.items.map((x, i) => (
                 <li key={x} className="flex gap-5 text-xl md:text-2xl">
-                  <span className="display num w-8 shrink-0 text-3xl text-[#b0410a]">{i + 1}</span>
+                  <span className="display num w-8 shrink-0 text-3xl text-gold">{i + 1}</span>
                   {x}
                 </li>
               ))}
             </ol>
           </div>
-          <div className="self-end border-t-4 border-[#17130c] pt-5">
+          <div className="self-end border-t border-gold pt-5">
             <h3 className="text-3xl">{p.safety.title}</h3>
             <p className="mt-3">{p.safety.text}</p>
           </div>

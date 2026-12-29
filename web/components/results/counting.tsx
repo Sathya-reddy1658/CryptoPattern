@@ -58,7 +58,7 @@ export function Counting({ children, rules, locale }: { children: ReactNode; rul
     <section className="shell count">
       <div className="count-box">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h3 className="text-2xl md:text-3xl">{t.title}</h3>
+          <h2 className="!text-2xl md:!text-3xl">{t.title}</h2>
           <span className="tag tag-example">{t.tag}</span>
         </div>
         <p className="mt-2 max-w-[44ch] text-muted">{t.text}</p>

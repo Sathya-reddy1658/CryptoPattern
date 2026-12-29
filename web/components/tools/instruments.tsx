@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Bars } from "@/components/scenes/bars";
 import { rupees } from "@/lib/ui/i18n";
 import { priceText } from "@/lib/ui/signals";
@@ -109,7 +109,7 @@ export function StopChart({ entry, stop, names, tag, onEntry, onStop }: { entry:
   );
 }
 
-/** Your account is the glass. The trade is poured in. The red at the bottom is the loss, and it never changes. */
+/** A gauge: the dashed mark is your account, gold is the trade, red at the bottom is the loss, and that part never changes. */
 export function Tank({ amount, account, loss, words }: { amount: number; account: number; loss: number; words: { account: string; loss: string } }) {
   const known = account > 0;
   const fill = known ? amount / account : 0.6;
@@ -118,94 +118,99 @@ export function Tank({ amount, account, loss, words }: { amount: number; account
     <div aria-hidden className="vat" data-over={over || undefined}>
       <div className="vat-glass">
         <span className="vat-gold" style={{ transform: `scaleY(${clamp(fill * 0.78, 0.012, 1)})` }} />
-        <span className="vat-top" style={{ transform: `translateY(${-clamp(fill * 78, 1.2, 100)}%)` }} />
         <span className="vat-loss" style={{ transform: `scaleY(${clamp((loss / (known ? account : amount)) * 0.78, 0.008, 1)})` }} />
         {known && <i className="vat-line" />}
       </div>
-      {over && (
-        <>
-          <span className="vat-spill" />
-          <span className="vat-spill" />
-        </>
-      )}
       {known && <p className="vat-word">{`${words.account} ${rupees(account)}`}</p>}
     </div>
   );
 }
 
-/** Fees on one side, the price move on the other. Level means you made nothing. */
-export function Balance({ gross, cost, words }: { gross: number; cost: number; words: { fees: string; gross: string } }) {
-  // How far one side outweighs the other. A losing move adds to the fees' side.
-  const tilt = clamp(((gross - cost) / Math.max(Math.abs(gross) + cost, 1e-9)) * 1.25, -1, 1) * 13;
-  const [big, small] = [Math.max(Math.abs(gross), cost, 1e-9), 0.34];
-  const size = (v: number) => clamp(Math.sqrt(Math.abs(v) / big), small, 1);
+/** The result at every exit price. Dashed is before fees, solid is after, and the gold between them is the fee. */
+export function ProfitLine({ entry, exit, span, fees, amount, long, words }: { entry: number; exit: number; span: number; fees: number; amount: number; long: boolean; words: { before: string; after: string; fees: string; entry: string } }) {
+  const way = long ? 1 : -1;
+  const top = span + fees;
+  const x = (move: number) => 50 + (clamp(move, -span, span) / span) * 50;
+  const y = (result: number) => 50 - (result / top) * 46;
+  const move = exit / entry - 1;
+  const [gross, net] = [move * way, move * way - fees];
+  const even = fees * way;
+  const line = (cut: number) => [-span, span].map((m) => `${x(m)},${y(m * way - cut)}`);
+  const [before, after] = [line(0), line(fees)];
+  // The solid line changes colour where the fee is earned back.
+  const loss = long ? `${after[0]} ${x(even)},50` : `${x(even)},50 ${after[1]}`;
+  const gain = long ? `${x(even)},50 ${after[1]}` : `${after[0]} ${x(even)},50`;
+  const at = x(move);
   return (
-    <div className="balance num" style={{ "--tilt": `${tilt}deg` } as CSSProperties}>
-      <span aria-hidden className="balance-post" />
-      <span aria-hidden className="balance-beam" />
-      <div className="balance-arm balance-left">
-        <span aria-hidden className="balance-chain" />
-        <div className="balance-plate">
-          <span aria-hidden className="balance-weight bg-gold" style={{ transform: `scale(${size(cost)})` }} />
-        </div>
-        <p>
-          {words.fees}
-          <b>{rupees(-cost)}</b>
-        </p>
+    <div className="pl num">
+      <div aria-hidden className="pl-chart">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          {[4, 27, 73, 96].map((v) => (
+            <line key={v} x1="0" x2="100" y1={v} y2={v} className="pl-grid" />
+          ))}
+          <line x1="50" x2="50" y1="0" y2="100" className="pl-grid" />
+          <polygon points={`${before.join(" ")} ${after[1]} ${after[0]}`} className="pl-fee" />
+          <line x1="0" x2="100" y1="50" y2="50" className="pl-zero" />
+          <polyline points={before.join(" ")} className="pl-before" />
+          {fees < span && <polyline points={loss} className="pl-loss" />}
+          {fees < span && <polyline points={gain} className="pl-gain" />}
+          {fees >= span && <polyline points={after.join(" ")} className="pl-loss" />}
+          <line x1={at} x2={at} y1="0" y2="100" className="pl-at" />
+        </svg>
+        <span className="pl-name pl-entry">
+          {words.entry} {priceText(entry)}
+        </span>
+        <span className="pl-name pl-nil">₹0</span>
+        <span className="pl-dot" style={{ left: `${at}%`, top: `${y(net)}%` }} data-side={net < 0 ? "down" : "up"}>
+          <b data-left={at > 60 || undefined}>
+            {net > 0 && "+"}
+            {rupees(net * amount)}
+          </b>
+        </span>
+        <span className="pl-gross" style={{ left: `${at}%`, top: `${y(gross)}%` }} />
       </div>
-      <div className="balance-arm balance-right">
-        <span aria-hidden className="balance-chain" />
-        <div className="balance-plate">
-          <span aria-hidden className={`balance-weight ${gross < 0 ? "balance-lift bg-down" : "bg-up"}`} style={{ transform: `scale(${size(gross)})` }} />
-        </div>
-        <p>
-          {words.gross}
-          <b>{rupees(gross)}</b>
-        </p>
-      </div>
+      <ul className="pl-key">
+        <li data-of="before">{words.before}</li>
+        <li data-of="after">{words.after}</li>
+        <li data-of="fee">
+          {words.fees} {rupees(fees * amount)}
+        </li>
+      </ul>
     </div>
   );
 }
 
-const NOTES = 32;
-/** 31.2% of 32 notes is ten of them. */
-const CUT = 10;
-/** Gains as a stack of notes. The tax takes its slice, and the losses beside it change nothing. */
-export function Notes({ gains, losses, due, words }: { gains: number; losses: number; due: number; words: { gains: string; losses: string; tax: string } }) {
-  const most = Math.max(gains, losses, 1);
-  const high = (v: number) => (v > 0 ? clamp(v / most, 0.12, 1) : 0);
-  const stack = (from: number, to: number, look: string, scale: number) => (
-    <div aria-hidden className="stack" style={{ "--tall": scale } as CSSProperties}>
-      {Array.from({ length: to - from }, (_, i) => (
-        <i key={i} className={look} style={{ "--i": i, "--turn": `${(((i * 37) % 7) - 3) * 0.7}deg` } as CSSProperties} />
-      ))}
-    </div>
-  );
+/** Step by step from what you won to what is left. The tax is cut from the whole win, before the losses are looked at. */
+export function TaxSteps({ gains, losses, due, words }: { gains: number; losses: number; due: number; words: { gains: string; losses: string; tax: string; left: string } }) {
+  const rest = gains - due - losses;
+  const high = Math.max(gains, 1);
+  const low = Math.min(0, rest, gains - due - losses);
+  const y = (v: number) => ((high - v) / (high - low)) * 100;
+  const steps = [
+    { key: "won", from: 0, to: gains, name: words.gains, value: gains },
+    { key: "tax", from: gains, to: gains - due, name: words.tax, value: -due },
+    { key: "lost", from: gains - due, to: rest, name: words.losses, value: -losses },
+    { key: rest < 0 ? "minus" : "left", from: 0, to: rest, name: words.left, value: rest },
+  ];
   return (
-    <div className="notes num">
-      <div>
-        <div className="notes-pile">
-          {gains > 0 && stack(0, NOTES - CUT, "note-gain", high(gains))}
-        </div>
-        <p>
-          {words.gains}
-          <b>{rupees(gains)}</b>
-        </p>
+    <div className="steps num">
+      <div aria-hidden className="steps-chart">
+        <span className="steps-zero" style={{ top: `${y(0)}%` }} />
+        {steps.map((s, i) => (
+          <div key={i}>
+            <span className="steps-bar" data-of={s.key} style={{ top: `${y(Math.max(s.from, s.to))}%`, height: `max(2px, ${(Math.abs(s.from - s.to) / (high - low)) * 100}%)` }} />
+            {i < 3 && <span className="steps-join" style={{ top: `${y(s.to)}%` }} />}
+          </div>
+        ))}
       </div>
-      <div className="notes-tax">
-        <div className="notes-pile">{due > 0 && stack(0, CUT, "note-tax", high(gains))}</div>
-        <p>
-          {words.tax}
-          <b>{rupees(due)}</b>
-        </p>
-      </div>
-      <div className="notes-lost">
-        <div className="notes-pile">{losses > 0 && stack(0, NOTES, "note-loss", high(losses))}</div>
-        <p>
-          {words.losses}
-          <b>{rupees(losses)}</b>
-        </p>
-      </div>
+      <dl>
+        {steps.map((s) => (
+          <div key={s.key}>
+            <dt>{s.name}</dt>
+            <dd data-of={s.key}>{rupees(s.value)}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

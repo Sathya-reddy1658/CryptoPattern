@@ -262,50 +262,36 @@
 .grip:active .grip-knob {
   scale: 1.12;
 }
+/* A gauge with fine marks: the account, the trade and the loss on one scale. */
 .vat {
-  position: relative;
-  width: min(100%, 13rem);
+  width: min(100%, 9rem);
   margin-inline: auto;
 }
 .vat-glass {
   position: relative;
   height: 20rem;
   overflow: hidden;
-  border: 2px solid rgb(255 233 190 / 0.6);
-  border-top: 0;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.14), transparent 18% 82%, rgb(255 255 255 / 0.08));
+  border-bottom: 1px solid rgb(255 255 255 / 0.5);
+  background: repeating-linear-gradient(to top, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 7.8%) left / 0.9rem 100% no-repeat;
 }
 .vat-gold,
 .vat-loss {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 1.5rem;
   transform-origin: bottom;
-  transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .vat-gold {
-  background: linear-gradient(90deg, #a86a10, #ffd873 30%, #f0a928 62%, #8b5509);
+  background: linear-gradient(rgb(255 197 61 / 0.75), rgb(255 197 61 / 0.22));
 }
 .vat-loss {
   background: var(--down);
-}
-.vat-top {
-  position: absolute;
-  inset: 0;
-  transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
-}
-.vat-top::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -3px;
-  height: 6px;
-  background: #fff2c9;
 }
 .vat-line {
   position: absolute;
   inset-inline: 0;
   bottom: 78%;
-  border-top: 2px dashed var(--fg);
+  border-top: 1px dashed var(--fg);
 }
 .vat-word {
   margin-top: 0.6rem;
@@ -313,27 +299,8 @@
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.vat-spill {
-  position: absolute;
-  top: 0;
-  left: -0.9rem;
-  width: 0.9rem;
-  height: 20rem;
-  background: linear-gradient(#ffd873, #c17d16 70%, transparent);
-  transform-origin: top;
-  animation: spill 0.6s ease-in both;
-}
-.vat-spill + .vat-spill {
-  left: auto;
-  right: -0.9rem;
-}
-@keyframes spill {
-  from {
-    transform: scaleY(0);
-  }
-}
 
-/* Profit and loss: a balance. */
+/* Profit and loss: the result at every exit price. */
 .tool-profit-loss {
   background: radial-gradient(50rem 40rem at 26% 45%, rgb(25 245 140 / 0.13), transparent 70%), #050a08;
 }
@@ -347,142 +314,129 @@
     align-items: center;
   }
 }
-.balance {
+.pl-chart {
   position: relative;
-  height: 24rem;
-  --half: 14rem;
+  height: clamp(18rem, 30vw, 25rem);
+  border-block: 1px solid rgb(255 255 255 / 0.14);
 }
-.balance-post {
+.pl-chart svg {
   position: absolute;
-  left: calc(50% - 5px);
-  top: 3rem;
-  bottom: 0;
-  width: 10px;
-  background: linear-gradient(90deg, #6b4610, #ffdf94 45%, #7a5012);
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.balance-post::after {
+.pl-chart svg * {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.pl-grid {
+  stroke: rgb(255 255 255 / 0.09);
+}
+.pl-zero {
+  stroke: rgb(255 255 255 / 0.55);
+}
+.pl-chart svg .pl-fee {
+  fill: rgb(255 197 61 / 0.55);
+}
+.pl-before {
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-dasharray: 5 5;
+}
+.pl-loss {
+  stroke: var(--down);
+  stroke-width: 3;
+}
+.pl-gain {
+  stroke: var(--up);
+  stroke-width: 3;
+}
+.pl-at {
+  stroke: var(--fg);
+}
+.pl-name {
+  position: absolute;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pl-entry {
+  left: calc(50% + 0.5rem);
+  bottom: 0.4rem;
+}
+.pl-nil {
+  left: 0;
+  top: calc(50% - 1.6rem);
+}
+.pl-dot,
+.pl-gross {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pl-dot::before,
+.pl-gross::before {
   content: "";
   position: absolute;
-  left: -4.5rem;
-  right: -4.5rem;
-  bottom: 0;
-  height: 12px;
-  background: linear-gradient(90deg, #3a2505, #ffdf94 50%, #3a2505);
-}
-.balance-beam {
-  position: absolute;
-  left: calc(50% - var(--half));
-  right: calc(50% - var(--half));
-  top: 2.7rem;
-  height: 12px;
-  background: linear-gradient(#ffe7ae, #b17d22 60%, #5e3d0a);
-  rotate: var(--tilt);
-  transition: rotate 0.6s cubic-bezier(0.3, 1.7, 0.45, 1);
-}
-.balance-beam::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 0.8rem);
-  top: calc(50% - 0.8rem);
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 13px;
+  height: 13px;
+  translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff3cf, #c98f2b 60%, #5e3d0a);
+  background: var(--up);
+  box-shadow: 0 0 0 3px #050a08;
 }
-.balance-arm {
+.pl-dot[data-side="down"]::before {
+  background: var(--down);
+}
+.pl-gross::before {
+  width: 7px;
+  height: 7px;
+  background: var(--fg);
+}
+.pl-dot b {
   position: absolute;
-  top: 3rem;
-  width: 9.5rem;
-  margin-left: -4.75rem;
-  text-align: center;
-  transition: translate 0.6s cubic-bezier(0.3, 1.7, 0.45, 1);
-}
-/* The plates hang from the ends of the beam, so they move by its sine. */
-.balance-left {
-  left: calc(50% - var(--half));
-  translate: 0 calc(sin(var(--tilt)) * var(--half) * -1);
-}
-.balance-right {
-  left: calc(50% + var(--half));
-  translate: 0 calc(sin(var(--tilt)) * var(--half));
-}
-.balance-chain {
-  position: absolute;
-  inset: 0 1rem auto;
-  height: 9.6rem;
-  background:
-    linear-gradient(to bottom left, transparent calc(50% - 1px), #d6a64a calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat,
-    linear-gradient(to bottom right, transparent calc(50% - 1px), #d6a64a calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat;
-}
-.balance-plate {
-  position: relative;
-  display: grid;
-  height: 10rem;
-  align-items: end;
-  justify-items: center;
-  padding-bottom: 8px;
-}
-.balance-plate::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 9px;
-  background: linear-gradient(#ffe7ae, #9a6a18);
-}
-.balance-weight {
-  width: 5.6rem;
-  height: 5.6rem;
-  transform-origin: bottom;
-  transition: transform 0.35s;
-  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
-}
-.balance-lift {
-  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
-}
-.balance-arm p {
-  margin-top: 0.5rem;
-  line-height: 1.3;
-}
-.balance-arm b {
-  display: block;
+  left: 1rem;
+  top: 0.4rem;
+  white-space: nowrap;
   font-size: 1.25rem;
+  color: var(--up);
+  text-shadow: 0 0 8px #050a08;
 }
-@media (max-width: 599px) {
-  .balance {
-    height: 21rem;
-    --half: min(6.8rem, 29vw);
-  }
-  .balance-arm {
-    width: 7.4rem;
-    margin-left: -3.7rem;
-  }
-  .balance-weight {
-    width: 4.4rem;
-    height: 4.4rem;
-  }
+.pl-dot b[data-left] {
+  left: auto;
+  right: 1rem;
+  top: -2.2rem;
+}
+.pl-dot[data-side="down"] b {
+  color: var(--down-text);
+}
+.pl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.pl-key li::before {
+  content: "";
+  display: inline-block;
+  width: 1.4rem;
+  height: 0;
+  margin-right: 0.5rem;
+  vertical-align: 0.28em;
+  border-top: 3px solid var(--up);
+}
+.pl-key [data-of="before"]::before {
+  border-top: 2px dashed rgb(255 255 255 / 0.7);
+}
+.pl-key [data-of="fee"]::before {
+  border-top: 8px solid rgb(255 197 61 / 0.7);
+  vertical-align: 0.1em;
 }
 
-/* Tax: a stack of notes, on paper. */
+/* Tax: from what you won to what is left. */
 .tool-tax {
-  background: #f3ecdd;
-  color: #17120a;
-}
-.tool-tax .text-muted {
-  color: #5c5341;
-}
-.tool-tax .field {
-  background: #fffdf6;
-  color: #17120a;
-  border-color: rgb(60 40 10 / 0.5);
-}
-.tool-tax .tool-fields {
-  border-color: rgb(60 40 10 / 0.25);
-}
-.tool-tax .slider {
-  accent-color: #b3261e;
-}
-.tool-tax :focus-visible {
-  outline-color: #8a3b00;
+  background: radial-gradient(48rem 34rem at 78% 40%, rgb(255 172 50 / 0.12), transparent 70%), #0b0906;
 }
 .tax-play {
   display: grid;
@@ -494,63 +448,72 @@
     align-items: center;
   }
 }
-.notes {
+.steps-chart,
+.steps dl {
   display: grid;
-  grid-template-columns: 1.1fr 1.1fr 1fr;
-  gap: clamp(0.75rem, 2vw, 2rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.notes > div {
-  min-width: 0;
-}
-.notes-pile {
+.steps-chart {
   position: relative;
-  height: clamp(17rem, 30vw, 23rem);
-  border-bottom: 3px solid #17120a;
-  --step: calc((clamp(17rem, 30vw, 23rem) - 4rem) / 32);
+  height: clamp(16rem, 28vw, 23rem);
 }
-.stack {
+.steps-chart > div {
+  position: relative;
+}
+.steps-zero {
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.55);
 }
-.stack i {
+.steps-bar {
   position: absolute;
-  inset-inline: 4%;
-  bottom: 0;
-  height: 3.2rem;
-  transform: translateY(calc(var(--i) * var(--step) * var(--tall) * -1)) perspective(500px) rotateX(58deg) rotateZ(var(--turn));
-  transition: transform 0.4s cubic-bezier(0.2, 1.2, 0.4, 1);
-  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+  inset-inline: 12% 26%;
+  transition:
+    top 0.2s,
+    height 0.2s;
+  background: linear-gradient(rgb(25 245 140 / 0.5), rgb(25 245 140 / 0.12));
+  border-top: 2px solid var(--up);
 }
-.note-gain {
-  background: radial-gradient(circle at 50% 50%, #d9f3dc 0 18%, transparent 19%), linear-gradient(90deg, #2f8f5b, #5fbf83 50%, #2f8f5b);
+.steps-bar[data-of="tax"] {
+  background: rgb(255 197 61 / 0.45);
+  border-block: 2px solid var(--gold);
 }
-.note-tax {
-  background: radial-gradient(circle at 50% 50%, #fff1c4 0 18%, transparent 19%), linear-gradient(90deg, #c98412, #ffc53d 50%, #c98412);
+.steps-bar[data-of="lost"],
+.steps-bar[data-of="minus"] {
+  background: rgb(255 74 104 / 0.28);
+  border-top: 0;
+  border-bottom: 2px solid var(--down);
 }
-.note-loss {
-  background: repeating-linear-gradient(135deg, #c9566a 0 7px, #e9b8bf 7px 14px);
+.steps-join {
+  position: absolute;
+  left: 74%;
+  width: 38%;
+  border-top: 1px dashed rgb(255 255 255 / 0.45);
 }
-/* The slice is lifted off the top of the stack beside it. */
-.notes-tax .stack {
-  animation: slice 0.8s cubic-bezier(0.2, 1, 0.3, 1) both;
+.steps dl {
+  margin-top: 0.9rem;
 }
-@keyframes slice {
-  from {
-    transform: translate(-105%, -45%);
-  }
+.steps dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 0.5rem;
 }
-.notes-lost {
-  padding-left: clamp(0.75rem, 2vw, 2rem);
-  border-left: 2px dashed rgb(60 40 10 / 0.45);
-}
-.notes p {
-  margin-top: 0.75rem;
+.steps dt {
   font-size: 0.9375rem;
   line-height: 1.35;
 }
-.notes b {
-  display: block;
-  font-size: clamp(1.1rem, 0.9rem + 0.9vw, 1.6rem);
+.steps dd {
+  margin-top: 0.25rem;
+  font-size: clamp(0.95rem, 0.7rem + 1vw, 1.6rem);
+  font-weight: 800;
+}
+.steps dd[data-of="tax"] {
+  color: var(--gold);
+}
+.steps dd[data-of="lost"],
+.steps dd[data-of="minus"] {
+  color: var(--down-text);
 }
 @media (prefers-reduced-motion: reduce) {
   .tools-page * {

@@ -41,7 +41,7 @@ const own = {
   },
 };
 
-/** One block on the zero line. The fee bites its piece off, and sometimes that is all of it. */
+/** One measured bar on the zero line. The fee takes its part, and sometimes that is all of it. */
 export function FeeBite({ locale }: { locale: Locale }) {
   const t = own[locale];
   const [move, setMove] = useState(0.006);

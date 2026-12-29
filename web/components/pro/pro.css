@@ -101,6 +101,9 @@
 .pro-journal {
   background: radial-gradient(50rem 32rem at 80% 30%, rgb(25 160 110 / 0.16), transparent 70%), #06100d;
 }
+.pro-honest {
+  background: radial-gradient(44rem 30rem at 12% 30%, rgb(255 197 61 / 0.1), transparent 70%), #0c0a07;
+}
 .pro-week {
   background: linear-gradient(160deg, #4a2c0a, #1f1205 60%);
 }
@@ -631,7 +634,7 @@
 .piles-line {
   position: absolute;
   inset: var(--zero) 0 auto;
-  height: 2px;
+  height: 1px;
   background: rgb(255 255 255 / 0.6);
 }
 .piles-bed {
@@ -653,23 +656,16 @@
   transform: translate3d(calc(100cqw / var(--n) * (var(--col) + 0.19) - 0.2rem), var(--y), 0);
   transition: transform 0.75s cubic-bezier(0.3, 0.9, 0.25, 1);
 }
-.pile::after {
-  content: "";
-  position: absolute;
-  inset: 0 -7px 0 100%;
-  transform-origin: left;
-  transform: skewY(-35deg);
-  filter: brightness(0.45);
-  background: inherit;
-}
 .pile-up {
-  background: linear-gradient(100deg, #6dffbe, var(--up) 40%, #0fae62);
+  background: rgb(25 245 140 / 0.28);
+  border-left: 3px solid var(--up);
 }
 .pile-down {
-  background: linear-gradient(100deg, #ff97a8, var(--down) 40%, #b81c3a);
+  background: rgb(255 74 104 / 0.28);
+  border-left: 3px solid var(--down);
 }
 .pile[data-on="true"] {
-  outline: 3px solid #fff;
+  outline: 2px solid #fff;
   z-index: 2;
 }
 .piles-names {

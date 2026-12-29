@@ -12,7 +12,7 @@ import { priceText } from "@/lib/ui/signals";
 import { accountStore } from "@/lib/ui/store";
 import { BigTitle } from "@/components/home/lower/big-title";
 import { NumberField } from "./field";
-import { Balance, neat, Notes, StopChart, Tank } from "./instruments";
+import { ProfitLine, neat, TaxSteps, StopChart, Tank } from "./instruments";
 import { Wall } from "./wall";
 
 type Items = (typeof toolsCopy)["en"]["items"];
@@ -32,7 +32,9 @@ const own = {
     short: "Short",
     loss: "Loss if the stop hits",
     ofAccount: "{p} of your account",
-    gross: "Price move",
+    before: "Before fees",
+    after: "After fees",
+    remains: "Left for you",
     fees: "Fees",
     none: "With 1x there's no forced exit on a long.",
     taxed: "Taxed gains",
@@ -48,7 +50,7 @@ const own = {
     glass: "Your account",
     even: "You only start making money at {p}.",
     exit: "Drag the exit price",
-    tilt: "Drag the exit and watch which side wins.",
+    tilt: "Drag the exit. The gold strip is what the fees keep.",
     losses: "Drag your losses",
     still: "Pull it all the way. The tax doesn't move.",
     sign: "{p} down: {share} of days",
@@ -76,7 +78,9 @@ const own = {
     short: "Short",
     loss: "Stop laga to loss",
     ofAccount: "account ka {p}",
-    gross: "Price ka farak",
+    before: "Fees se pehle",
+    after: "Fees ke baad",
+    remains: "Tumhare paas bacha",
     fees: "Fees",
     none: "1x par long mein forced exit nahi hota.",
     taxed: "Jis kamai par tax",
@@ -92,7 +96,7 @@ const own = {
     glass: "Tumhara account",
     even: "Kamai {p} ke baad hi shuru hoti hai.",
     exit: "Exit price kheencho",
-    tilt: "Exit kheencho aur dekho kaunsa palda bhaari hai.",
+    tilt: "Exit kheencho. Sunehri patti woh hai jo fees rakh leti hai.",
     losses: "Apna loss kheencho",
     still: "Poora kheench do. Tax hilta hi nahi.",
     sign: "{p} neeche: {share} din",
@@ -360,7 +364,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
       <Tool id="profit-loss" name={items.profitLoss.name} line={items.profitLoss.line}>
         <div className="scale-play">
           <div className="min-w-0">
-            {Number.isFinite(net) ? <Balance gross={gross} cost={cost} words={t} /> : <p className="lead min-h-64">{t.bad}</p>}
+            {Number.isFinite(net) ? <ProfitLine entry={p.entry} exit={p.exit} span={span} fees={p.fees} amount={p.amount} long={profit.side === "long"} words={{ before: t.before, after: t.after, fees: t.fees, entry: items.profitLoss.inputs.entry }} /> : <p className="lead min-h-64">{t.bad}</p>}
             {p.entry > 0 && p.exit > 0 && (
               <label className="mt-4 block font-semibold">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -401,7 +405,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
 
       <Tool id="tax" name={items.tax.name} line={items.tax.line}>
         <div className="tax-play">
-          <Notes gains={gains} losses={losses} due={due} words={{ gains: t.taxed, losses: t.ignored, tax: `31.2% ${t.cess}` }} />
+          <TaxSteps gains={gains} losses={losses} due={due} words={{ gains: t.taxed, losses: t.ignored, left: t.remains, tax: `31.2% ${t.cess}` }} />
           <div>
             <Big name={items.tax.output} value={rupees(due)} />
             <p className="say num mt-3">{fill(t.taxedSay, { gains: rupees(gains), losses: rupees(losses), due: rupees(due) })}</p>

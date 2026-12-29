@@ -41,7 +41,8 @@ a:is(:hover, :focus-visible) > .drawing path,
 .journey {
   position: relative;
   isolation: isolate;
-  overflow-x: clip;
+  /* Both ways: the pinned scene must not reach over the links below. */
+  overflow: clip;
 }
 .journey[data-named="true"] {
   cursor: pointer;

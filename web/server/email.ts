@@ -1,0 +1,36 @@
+import { brand } from "@/config/brand";
+import { env } from "./env";
+import { HttpError } from "./http";
+
+/** Sends a plain-text email. Resend is called over plain HTTPS, so changing provider means changing this file only. */
+export async function sendEmail(message: { to: string; subject: string; text: string; headers?: Record<string, string> }) {
+  const { EMAIL_TRANSPORT, EMAIL_API_KEY, EMAIL_FROM } = env();
+  if (EMAIL_TRANSPORT === "console") {
+    console.log(`[email to ${message.to}] ${message.subject}\n${message.text}`);
+    return;
+  }
+  const unavailable = new HttpError(503, "EMAIL_UNAVAILABLE", "Email is not available right now. Please try again later.");
+  if (!EMAIL_API_KEY || !EMAIL_FROM) {
+    console.error("EMAIL_API_KEY and EMAIL_FROM are not set, so no email was sent.");
+    throw unavailable;
+  }
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${EMAIL_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from: `${brand.name} <${EMAIL_FROM}>`,
+      to: [message.to],
+      subject: message.subject,
+      text: message.text,
+      headers: message.headers,
+    }),
+    signal: AbortSignal.timeout(8_000),
+  }).catch((error: unknown) => {
+    console.error("Email provider could not be reached:", error);
+    throw unavailable;
+  });
+  if (!response.ok) {
+    console.error(`Email provider answered ${response.status}`);
+    throw unavailable;
+  }
+}

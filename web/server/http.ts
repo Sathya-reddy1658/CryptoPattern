@@ -1,0 +1,139 @@
+import { unstable_rethrow } from "next/navigation";
+import type { z } from "zod";
+import type { ApiError, ApiErrorCode } from "@/lib/contracts";
+import { hitRateLimit } from "./rate-limit";
+
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: ApiErrorCode,
+    message: string,
+    readonly headers: Record<string, string> = {},
+  ) {
+    super(message);
+  }
+}
+
+export function json<T>(body: T, init: { status?: number; headers?: HeadersInit } = {}): Response {
+  const headers = new Headers(init.headers);
+  if (!headers.has("cache-control")) headers.set("cache-control", "no-store");
+  return Response.json(body, { status: init.status, headers });
+}
+
+export function toHttpError(error: unknown): HttpError {
+  // Next.js throws its own signals through handlers while building; those must reach it.
+  unstable_rethrow(error);
+  if (error instanceof HttpError) return error;
+  // Details go to the server log only.
+  console.error(error);
+  return new HttpError(500, "SERVER_ERROR", "Something went wrong. Please try again.");
+}
+
+function errorResponse(error: unknown): Response {
+  const { code, message, status, headers } = toHttpError(error);
+  return json<ApiError>({ error: { code, message } }, { status, headers });
+}
+
+/** Vercel sets this header itself, so a visitor cannot fake it. Elsewhere there is no address we can trust. */
+export function clientIp(req: Request): string {
+  // Read before anything else: touching the request tells Next.js never to run a route at build time and save the answer.
+  const address = req.headers.get("x-vercel-forwarded-for");
+  return (process.env.VERCEL && address) || "local";
+}
+
+/**
+ * Stops other websites from sending requests with a visitor's cookies.
+ * Browsers always send Origin on a cross-site POST; tools without cookies may leave it out.
+ */
+export function checkOrigin(req: Request) {
+  const origin = req.headers.get("origin");
+  if (origin === null) {
+    if (req.headers.get("sec-fetch-site") === "cross-site")
+      throw new HttpError(403, "FORBIDDEN", "Request came from another site.");
+    return;
+  }
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? new URL(req.url).host;
+  if (!URL.canParse(origin) || new URL(origin).host !== host)
+    throw new HttpError(403, "FORBIDDEN", "Request came from another site.");
+}
+
+const MAX_BODY_BYTES = 32 * 1024;
+
+async function readBody(req: Request): Promise<string> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new HttpError(413, "BAD_REQUEST", "The request is too large.");
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+export function parse<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  const issue = result.error.issues[0];
+  const field = issue.path.join(".");
+  throw new HttpError(400, "BAD_REQUEST", field ? `${field}: ${issue.message}` : issue.message);
+}
+
+export async function readJson<S extends z.ZodType>(req: Request, schema: S): Promise<z.output<S>> {
+  if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
+    throw new HttpError(415, "BAD_REQUEST", "Send JSON with Content-Type: application/json.");
+  let value: unknown;
+  try {
+    value = JSON.parse(await readBody(req));
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(400, "BAD_REQUEST", "The body is not valid JSON.");
+  }
+  return parse(schema, value);
+}
+
+export async function readForm<S extends z.ZodType>(req: Request, schema: S): Promise<z.output<S>> {
+  if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/x-www-form-urlencoded"))
+    throw new HttpError(415, "BAD_REQUEST", "Send this form from the website.");
+  return parse(schema, Object.fromEntries(new URLSearchParams(await readBody(req))));
+}
+
+export interface Limit {
+  name: string;
+  max: number;
+  windowSeconds: number;
+}
+
+export async function enforceLimit(limit: Limit, caller: string) {
+  const { allowed, retryAfterSeconds } = await hitRateLimit(limit, caller);
+  if (!allowed)
+    throw new HttpError(429, "RATE_LIMITED", "Too many requests. Please wait and try again.", {
+      "retry-after": String(retryAfterSeconds),
+    });
+}
+
+/**
+ * Wraps an API handler: same-site check on writes, a per-address limit, and one error format.
+ * Many Indian mobile users share one address, so per-address limits are generous;
+ * tighter limits use the account or email instead.
+ */
+export function route<Args extends unknown[]>(
+  ipLimit: Limit,
+  handler: (req: Request, ...args: Args) => Promise<Response>,
+) {
+  return async (req: Request, ...args: Args): Promise<Response> => {
+    try {
+      if (req.method !== "GET" && req.method !== "HEAD") checkOrigin(req);
+      await enforceLimit(ipLimit, `ip:${clientIp(req)}`);
+      return await handler(req, ...args);
+    } catch (error) {
+      return errorResponse(error);
+    }
+  };
+}

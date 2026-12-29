@@ -1,0 +1,17 @@
+import { lt, sql } from "drizzle-orm";
+import { getDb } from "@/db/client";
+import { adminSessions, deletionTokens, rateLimits, sessions, verifications } from "@/db/schema";
+
+/** Daily job: removes data that is no longer needed. */
+export async function cleanUp() {
+  const db = getDb();
+  const now = sql`now()`;
+  const removed = await Promise.all([
+    db.delete(sessions).where(lt(sessions.expiresAt, now)),
+    db.delete(adminSessions).where(lt(adminSessions.expiresAt, now)),
+    db.delete(verifications).where(lt(verifications.expiresAt, now)),
+    db.delete(deletionTokens).where(lt(deletionTokens.expiresAt, now)),
+    db.delete(rateLimits).where(lt(rateLimits.expiresAt, now)),
+  ]);
+  return { removed: removed.reduce((sum, r) => sum + (r.rowCount ?? 0), 0) };
+}

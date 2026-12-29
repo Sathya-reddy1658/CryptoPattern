@@ -12,7 +12,7 @@ import { paperLink } from "@/lib/paper/link";
 import { fill } from "@/lib/ui/fill";
 import { href } from "@/lib/ui/i18n";
 import { accountStore } from "@/lib/ui/store";
-import { CandleFace } from "./candle";
+import { Candle } from "./candle";
 import "./panel.css";
 
 const copy = { en, hinglish };
@@ -306,7 +306,7 @@ export function Panel({
         style={room ?? undefined}
       >
         <header className="chat-head">
-          <CandleFace near thinking={asking !== null} className="h-11 w-8" />
+          <Candle state={!asking ? "rest" : asking.soFar ? "answering" : "thinking"} className="h-11 w-8" />
           <div className="mr-auto min-w-0">
             <p className="display text-lg">{name}</p>
             {!consent.needed && !calm && <p className="chat-left num">{left}</p>}
@@ -380,7 +380,7 @@ export function Panel({
             <div ref={log} className="chat-body overscroll-contain" onWheel={() => (follow.current = false)} onTouchMove={() => (follow.current = false)}>
               {fresh && (
                 <div className="my-auto">
-                  <CandleFace near className="chat-face" />
+                  <Candle state="near" className="chat-face" />
                   <h2 className="chat-hello mt-4">{t.greeting.title}</h2>
                   <p className="mt-2 text-lg leading-snug">{t.greeting.text}</p>
                   <ul className="mt-6">
@@ -422,8 +422,6 @@ export function Panel({
                     </p>
                   ) : (
                     <p className="chat-thinking" aria-hidden>
-                      <i />
-                      <i />
                       <i />
                       <span>{t.thinking[Math.min(waited, t.thinking.length - 1)]}</span>
                     </p>

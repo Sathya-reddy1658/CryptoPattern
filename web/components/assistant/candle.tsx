@@ -3,38 +3,41 @@
 import { useEffect, useRef } from "react";
 import { motionAllowed } from "@/lib/ui/motion";
 
-/** The helper: a small gold candle. It blinks now and then, looks up when someone comes near, and thinks with its wick. */
-export function CandleFace({ near = false, thinking = false, className = "" }: { near?: boolean; thinking?: boolean; className?: string }) {
-  const eyes = useRef<SVGGElement>(null);
-  // One short animation per blink. An endless one would keep the browser drawing also while the eyes are still.
+/** Where the price rests, one after the other. */
+const REST = [0.52, 0.6, 0.47, 0.56, 0.42];
+
+/**
+ * The helper: one candle with a lit price inside. The price moves a little now and then, rises when someone comes near,
+ * runs up and down while an answer is on its way, and fills the candle while the answer is being written.
+ */
+export function Candle({ state = "rest", className = "" }: { state?: "rest" | "near" | "thinking" | "answering"; className?: string }) {
+  const candle = useRef<SVGSVGElement>(null);
+  // One short move at a time. An endless animation would keep the browser drawing also while nothing changes.
   useEffect(() => {
-    const blink = setInterval(() => {
-      if (document.hidden || !eyes.current?.getClientRects().length || !motionAllowed()) return;
-      eyes.current.animate([{ transform: "none" }, { transform: "scaleY(0.08)" }, { transform: "none" }], 320);
-    }, 6500);
-    return () => clearInterval(blink);
+    let step = 0;
+    const move = setInterval(() => {
+      if (document.hidden || !candle.current?.getClientRects().length || !motionAllowed()) return;
+      candle.current.style.setProperty("--rest", String(REST[++step % REST.length]));
+    }, 5000);
+    return () => clearInterval(move);
   }, []);
   return (
-    <svg viewBox="0 0 48 64" aria-hidden className={`candle ${near ? "candle-near" : ""} ${thinking ? "candle-thinking" : ""} ${className}`}>
+    <svg ref={candle} viewBox="0 0 48 64" aria-hidden className={`candle candle-${state} ${className}`}>
       <defs>
-        <linearGradient id="candle-front" x1="0" x2="1">
-          <stop offset="0" stopColor="#ffe9a8" />
-          <stop offset=".55" stopColor="#ffc53d" />
-          <stop offset="1" stopColor="#e2951a" />
+        <linearGradient id="candle-fire" x1="0" y1="1" x2="0" y2="0">
+          <stop stopColor="#c4490c" />
+          <stop offset="1" stopColor="#ffc53d" />
         </linearGradient>
+        <radialGradient id="candle-glow">
+          <stop stopColor="#ffb52e" stopOpacity=".55" />
+          <stop offset="1" stopColor="#ffb52e" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <path className="candle-wick" d="M22 1h4v14h-4z" fill="#ffd977" />
-      <path d="M22 52h4v11h-4z" fill="#ffd977" />
-      <path d="M38 13l6-5v40l-6 6z" fill="#9a5c08" />
-      <path d="M6 13l6-5h32l-6 5z" fill="#fff3cc" />
-      <path d="M6 13h32v41H6z" fill="url(#candle-front)" />
-      <g ref={eyes} className="candle-eyes" fill="#1d1000">
-        <rect x="13" y="25" width="6" height="11" rx="3" />
-        <rect x="25" y="25" width="6" height="11" rx="3" />
-        <circle cx="17" cy="28.5" r="1.6" fill="#fff" />
-        <circle cx="29" cy="28.5" r="1.6" fill="#fff" />
-      </g>
-      <path d="M18 42q4 3.5 8 0" stroke="#1d1000" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <ellipse className="candle-glow" cx="24" cy="32" rx="24" ry="32" fill="url(#candle-glow)" />
+      <path d="M24 2v10M24 52v10" stroke="#ffd977" strokeWidth="1.5" />
+      <path d="M15 12h18v40H15z" fill="#0d0a06" stroke="#ffc53d" strokeWidth="1.25" />
+      <path className="candle-fill" d="M17 14h14v36H17z" fill="url(#candle-fire)" />
+      <path className="candle-price" d="M9 14h30" stroke="#fff3cc" strokeWidth="1.5" />
     </svg>
   );
 }

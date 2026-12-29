@@ -403,7 +403,8 @@
   justify-content: flex-end;
   overflow: hidden;
   padding: 0.625rem;
-  background: linear-gradient(160deg, color-mix(in oklab, var(--room) 42%, #0b0d14), #0d0f17 78%);
+  background: #0e1018;
+  box-shadow: inset 0 0 0 1px rgb(255 197 61 / 0.14);
 }
 .m-tile-signals .m-tile,
 .m-tile-academy .m-tile {
@@ -411,7 +412,10 @@
   padding: 0.75rem;
 }
 .m-tile[aria-current] {
-  box-shadow: inset 0 0 0 2px var(--room-2);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.m-tile-pro .m-tile {
+  background: linear-gradient(160deg, #2a1f0a, #0e1018 75%);
 }
 .m-tile-art {
   flex: 1;
@@ -425,19 +429,6 @@
   line-height: 1.1;
   word-spacing: 0.12em;
 }
-/* Each room has its own light. */
-.m-tiles [data-room="paper"] {
-  --room: #1f9e8f;
-}
-.m-tiles [data-room="results"] {
-  --room: #2f8f52;
-}
-.m-tiles [data-room="tools"] {
-  --room: #b3264a;
-}
-.m-tiles [data-room="journal"] {
-  --room: #7a6a4a;
-}
 .m-tile-signals .m-tile-name,
 .m-tile-academy .m-tile-name {
   font-size: 1.625rem;
@@ -446,7 +437,7 @@
   padding-top: 0.25rem;
   font-size: 0.9375rem;
   line-height: 1.2;
-  color: #ffe2cf;
+  color: #ffd977;
 }
 .m-sheet-words {
   display: grid;

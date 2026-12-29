@@ -14,13 +14,12 @@
   font-size: 0.9375rem;
   font-weight: 750;
   line-height: 1;
-  animation: ask-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+  animation: ask-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 .ask-face {
   width: 2.5rem;
   height: 3.375rem;
   margin-bottom: -2px;
-  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.7));
 }
 .ask-name {
   display: grid;
@@ -83,34 +82,57 @@
 }
 @keyframes ask-in {
   from {
-    translate: 0 40px;
+    translate: 0 12px;
     opacity: 0;
   }
 }
 
-/* The candle itself. */
-.candle-eyes {
-  transform-origin: 22px 31px;
+/* The candle itself. --at is where its price stands: 0 is the bottom, 1 the top. */
+.candle {
+  --at: var(--rest, 0.52);
 }
-.candle-wick {
-  transform-origin: 24px 15px;
-  transition: filter 0.2s;
+.candle-near {
+  --at: 0.8;
 }
-.candle-near .candle-wick,
-.candle-thinking .candle-wick {
-  filter: drop-shadow(0 0 5px #ffc53d);
+.candle-answering {
+  --at: 1;
 }
-.candle-near .candle-eyes {
-  translate: 0 -2px;
+.candle-fill {
+  transform-origin: 24px 50px;
+  transform: scaleY(var(--at));
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-.candle-thinking {
-  animation: candle-think 0.9s ease-in-out infinite alternate;
+.candle-price {
+  transform: translateY(calc((1 - var(--at)) * 36px));
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-@keyframes candle-think {
+.candle-glow {
+  opacity: 0.55;
+  transition: opacity 0.4s;
+}
+:is(.candle-near, .candle-thinking, .candle-answering) .candle-glow {
+  opacity: 1;
+}
+/* Only while an answer is on its way. */
+.candle-thinking .candle-fill {
+  animation: candle-fill 1.1s ease-in-out infinite alternate;
+}
+.candle-thinking .candle-price {
+  animation: candle-price 1.1s ease-in-out infinite alternate;
+}
+@keyframes candle-fill {
   from {
-    transform: translateY(1px) scaleY(0.96);
+    transform: scaleY(0.25);
   }
   to {
-    transform: translateY(-2px) scaleY(1.03);
+    transform: scaleY(0.85);
+  }
+}
+@keyframes candle-price {
+  from {
+    transform: translateY(27px);
+  }
+  to {
+    transform: translateY(5.4px);
   }
 }

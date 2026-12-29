@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import type { AssistantStatusResponse, Locale } from "@/lib/contracts";
 import { assistantStatus } from "@/lib/ui/assistant";
 import { accountStore, OPEN_ASSISTANT, REFRESH } from "@/lib/ui/store";
-import { CandleFace } from "./candle";
+import { Candle } from "./candle";
 import "./assistant.css";
 
 // The panel and its words are only fetched when someone opens it.
@@ -151,7 +151,7 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
           className={`ask-button ${tab === null ? "" : "ask-tab"} ${tab === Infinity && !near ? "ask-none" : ""}`}
           style={{ "--w": `${FULL.width[locale]}px`, ...(tab && tab !== Infinity && { translate: `0 ${-tab}px` }) } as CSSProperties}
         >
-          <CandleFace near={near} className="ask-face" />
+          <Candle state={near ? "near" : "rest"} className="ask-face" />
           <span aria-hidden className="ask-name">
             {words.label}
           </span>

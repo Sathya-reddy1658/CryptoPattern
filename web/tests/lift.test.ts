@@ -1,6 +1,7 @@
 import { createElement, type ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ControlRoom } from "@/components/signals/tower/control-room";
 import { SignalRide } from "@/components/signals/tower/ride";
@@ -62,6 +63,23 @@ describe("floors", () => {
     const rank = inOrder(samples).map((s) => (["active", "tp1", "tp2"].includes(s.status) ? 0 : s.status === "waiting" ? 1 : 2));
     expect(rank).toEqual([...rank].sort());
     expect(samples.filter((s) => matches(s, { direction: "short" })).every((s) => s.direction === "short")).toBe(true);
+  });
+});
+
+describe("honest without a price and without JavaScript", () => {
+  it("draws an open lift as unknown, not at a price nobody knows", () => {
+    const s: FullSignal = { ...long, status: "active", closedAt: null, resultAfterFees: null, events: [], filledAt: long.createdAt };
+    const page = ride(s);
+    expect(page).toContain("data-lost");
+    expect(page).toMatch(/data-price="true" hidden=""/);
+    expect(page).toContain(liftWords.en.noPrice);
+  });
+  it("shows the finished ones as they ended", () => {
+    expect(ride(full.find((s) => s.status === "tp3")!)).not.toContain("data-lost");
+  });
+  // React hides a large streamed part until JavaScript runs, so the board may not stand in a Suspense.
+  it("puts the board into the page itself", () => {
+    expect(readFileSync("components/views/signals.tsx", "utf8")).not.toContain("<Suspense");
   });
 });
 

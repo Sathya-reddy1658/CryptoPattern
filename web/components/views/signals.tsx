@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { Results } from "@/components/results/results";
 import { ControlRoom } from "@/components/signals/tower/control-room";
 import { guestBoard, guestSignal } from "@/components/signals/tower/guest";
@@ -10,9 +9,9 @@ import { resultsCopy, signalsCopy } from "@/lib/ui/copy";
 import { href } from "@/lib/ui/i18n";
 import { liftWords } from "@/lib/ui/lift-words";
 import { patternCards } from "@/lib/ui/pattern-cards";
-import { signalWords } from "@/lib/ui/signals";
 
-export function SignalsView({ locale }: { locale: Locale }) {
+/** No Suspense around the board: a large streamed part stays hidden until JavaScript runs, and the board is public. */
+export async function SignalsView({ locale }: { locale: Locale }) {
   const { list } = signalsCopy[locale];
   const lift = liftWords[locale];
   return (
@@ -27,16 +26,10 @@ export function SignalsView({ locale }: { locale: Locale }) {
             </Link>
           </div>
         </div>
-        <Suspense fallback={<p className="lead mt-8 min-h-[60svh]">{signalWords[locale].loading}</p>}>
-          <GuestRoom locale={locale} />
-        </Suspense>
+        <ControlRoom copy={boardCopy(locale)} lift={lift} locale={locale} first={await guestBoard()} />
       </div>
     </div>
   );
-}
-
-async function GuestRoom({ locale }: { locale: Locale }) {
-  return <ControlRoom copy={boardCopy(locale)} lift={liftWords[locale]} locale={locale} first={await guestBoard()} />;
 }
 
 export async function SignalView({ locale, id }: { locale: Locale; id: string }) {

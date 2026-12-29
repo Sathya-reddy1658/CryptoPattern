@@ -14,11 +14,12 @@ export interface TowerCopy {
 }
 
 /** One shape per state, so nobody has to tell them apart by colour. */
-export function StateIcon({ kind, className = "size-6" }: { kind: LiftKind; className?: string }) {
+export function StateIcon({ kind, className = "size-6" }: { kind: LiftKind | "moving"; className?: string }) {
   const line = { fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "square" as const };
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`}>
       {kind === "running" && <path d="M12 3 21 13H15V21H9V13H3z" fill="currentColor" />}
+      {kind === "moving" && <path d="M12 2 18.5 9H5.5zM12 22 5.5 15H18.5z" fill="currentColor" />}
       {kind === "waiting" && <path d="M6 3H18M6 21H18M7 3C7 9 17 15 17 21M17 3C17 9 7 15 7 21" {...line} />}
       {kind === "top" && <path d="M7 21V4M7 5H19L15 9.5 19 14H7" {...line} />}
       {kind === "stopped" && <path d="M8 2H16L22 8V16L16 22H8L2 16V8zM8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5" {...line} />}
@@ -29,6 +30,9 @@ export function StateIcon({ kind, className = "size-6" }: { kind: LiftKind; clas
     </svg>
   );
 }
+
+/** Next to the word "Active": it can go either way. Only a target that was hit gets the arrow up. */
+export const wordIcon = (s: Signal) => (s.status === "active" && !s.locked ? "moving" : liftKind(s));
 
 /** The colour family of a signal. Finished ones follow their result after fees. */
 export function toneOf(s: Signal): "up" | "down" | "gold" | "grey" | "pro" {
@@ -56,17 +60,17 @@ export function Tags({ signal, copy }: { signal: Signal; copy: BoardCopy }) {
 export function StateWord({ signal, copy }: { signal: Signal; copy: BoardCopy }) {
   return (
     <span className={`tone-${toneOf(signal)} inline-flex items-center gap-2 font-bold text-[var(--tone-text)]`}>
-      <StateIcon kind={liftKind(signal)} className="size-5" />
+      <StateIcon kind={wordIcon(signal)} className="size-5" />
       {copy.status[signal.status]}
     </span>
   );
 }
 
-/** Stop on the left, next target on the right, and the price pulled between them. */
+/** Stop on the left, next target on the right, and the price pulled between them. Nothing without a price: PriceNow says so. */
 export function Pull({ signal, copy }: { signal: FullSignal; copy: TowerCopy }) {
   const price = useSignalPrice(signal.symbol);
   const { words } = copy.board;
-  if (price === null) return <p className="text-muted">{copy.lift.noPrice}</p>;
+  if (price === null) return null;
   if (signal.status === "waiting")
     return (
       <p className="num text-lg">

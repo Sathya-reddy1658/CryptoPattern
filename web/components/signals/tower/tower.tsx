@@ -6,7 +6,7 @@ import { useDevice } from "@/lib/ui/capable";
 import { floorOf, heightOf, inShaft, lastFloor, liftKind, stopFloor } from "@/lib/ui/lift";
 import { motionAllowed } from "@/lib/ui/motion";
 import { priceText, signedPercent, targetsHit } from "@/lib/ui/signals";
-import { Doors, StateIcon, toneOf, type TowerCopy } from "./parts";
+import { Doors, StateIcon, toneOf, wordIcon, type TowerCopy } from "./parts";
 import { useSignalPrice } from "./use-price";
 
 const FLOORS = [3, 2, 1, 0, -1] as const;
@@ -82,7 +82,7 @@ const Shaft = memo(function Shaft({ signal: s, at, on, onPick, copy }: { signal:
           <span className="display text-2xl">{s.coin}</span>
           <span className={`text-sm font-bold ${s.direction === "long" ? "text-up" : "text-[var(--down-text)]"}`}>{s.direction === "long" ? "▲ LONG" : "▼ SHORT"}</span>
           <span className="shaft-state">
-            <StateIcon kind={kind} className="size-4" />
+            <StateIcon kind={wordIcon(s)} className="size-4" />
             {s.locked ? copy.board.locked.badge : copy.board.status[s.status]}
           </span>
         </span>

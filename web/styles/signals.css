@@ -325,14 +325,16 @@
 .stage-car-front svg { width: 45%; height: 60%; }
 .stage-car-top { inset: 0 0 auto; height: 60px; transform-origin: top; transform: rotateX(-90deg); background: color-mix(in oklab, var(--tone) 50%, #fff); }
 .stage-car-side { left: 0; top: 0; width: 60px; height: 100%; transform-origin: left; transform: rotateY(90deg); background: color-mix(in oklab, var(--tone) 45%, #000); }
+.stage[data-lost] .stage-car-front { color: var(--tone-text); background: rgb(5 6 10 / 0.75); outline: 2px dashed var(--tone); outline-offset: -2px; box-shadow: none; }
 .stage[data-in="no"] .stage-car-front { color: var(--gold); background: rgb(5 6 10 / 0.75); outline: 2px dashed var(--gold); outline-offset: -2px; box-shadow: none; }
-.stage[data-in="no"] :is(.stage-car-top, .stage-car-side) { display: none; }
+.stage:is([data-in="no"], [data-lost]) :is(.stage-car-top, .stage-car-side) { display: none; }
 .stage[data-kind="running"][data-in="yes"][data-low="true"] { --tone: #ff9f43; }
 .stage[data-kind="running"][data-low="true"] .stage-car-front svg { rotate: 180deg; }
 .stage[data-kind="stopped"] .stage-car-front { color: #fff; background: linear-gradient(#a81c38, #5e0c1e); box-shadow: inset 0 0 0 2px var(--down), 0 0 40px rgb(255 74 104 / 0.4); }
 .stage[data-kind="stopped"] :is(.stage-car-top, .stage-car-side) { background: #3f0915; }
 .stage[data-kind="stopped"][data-in="no"] .stage-car-front { color: var(--gold); background: rgb(5 6 10 / 0.75); box-shadow: none; }
 /* The price hangs on the lift, over the chart's last candles. */
+.stage-price[hidden] { display: none; }
 .stage-price { position: absolute; top: 0; right: 0; z-index: 1; padding: 0.15rem 0.8rem 0.15rem 0.6rem; font-weight: 750; color: #05060a; background: var(--fg); clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 50%, calc(100% - 0.5rem) 100%, 0 100%); transform: translateY(calc(var(--lift) * var(--sh) / 100 - 50%)); transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1); }
 .stage-names { position: relative; display: grid; align-content: start; padding-left: 0.6rem; font-size: 0.875rem; font-weight: 600; }
 @media (min-width: 640px) { .stage-names { font-size: 1.0625rem; } }

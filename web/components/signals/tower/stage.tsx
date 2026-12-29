@@ -135,9 +135,11 @@ export function Stage({ signal: s, moment, copy }: { signal: FullSignal; moment:
 
   const kind = liftKind(s);
   const still = open && livePrice !== null ? livePrice : Number(lastPriced ?? s.entry);
+  // Neither candles nor a price: the lift waits at the last floor in the record, and says that it does not know.
+  const lost = open && livePrice === null && candles.length === 0;
   const alt = `${s.symbol} ${s.direction}. ${levels.map((l) => `${l.name} ${l.value}`).join(", ")}. ${s.events.map((e) => copy.board.events[e.kind]).join(", ")}.`;
   return (
-    <div ref={root} className={`stage tone-${toneOf(s)}`} data-kind={kind} data-in={s.filledAt ? "yes" : "no"} style={{ "--lift": y(still), "--brake": y(Number(s.currentStop ?? s.stop)), "--entry": y(Number(s.entry)) } as CSSProperties}>
+    <div ref={root} className={`stage tone-${toneOf(s)}`} data-kind={kind} data-lost={lost || undefined} data-in={s.filledAt ? "yes" : "no"} style={{ "--lift": y(still), "--brake": y(Number(s.currentStop ?? s.stop)), "--entry": y(Number(s.entry)) } as CSSProperties}>
       <div role="img" aria-label={alt} className="stage-box">
         <div className="stage-chart">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
@@ -164,7 +166,7 @@ export function Stage({ signal: s, moment, copy }: { signal: FullSignal; moment:
               {words.posted}
             </span>
           )}
-          <span aria-hidden data-price className="stage-price num">
+          <span aria-hidden data-price hidden={lost} className="stage-price num">
             {priceText(still)}
           </span>
           {candles.length === 0 && (
@@ -184,7 +186,7 @@ export function Stage({ signal: s, moment, copy }: { signal: FullSignal; moment:
             <span className="stage-car-top" />
             <span className="stage-car-side" />
             <span className="stage-car-front">
-              <StateIcon kind={kind} className="size-6" />
+              {lost ? <span className="display text-3xl">?</span> : <StateIcon kind={kind} className="size-6" />}
             </span>
           </span>
         </div>

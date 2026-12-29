@@ -1,16 +1,18 @@
+import { hasFreshCode } from "@/server/admin/fresh-code";
 import { adminPage } from "@/server/admin/page";
 import { waitlistCounts } from "@/server/waitlist";
-import { AdminHeader, Submit } from "../ui";
+import { AdminHeader, FreshCode, Submit } from "../ui";
 
 /** Depends on who is asking, so it is built on every visit. */
 export const instant = false;
 
 export default async function WaitlistPage() {
-  await adminPage("/admin/waitlist");
+  const fresh = await hasFreshCode(await adminPage("/admin/waitlist"));
   const counts = await waitlistCounts();
   return (
     <>
       <AdminHeader title="Waiting list" />
+      {!fresh && <FreshCode page="/admin/waitlist" />}
       <main className="max-w-xl space-y-4">
         <p>Waiting for PRO: {counts.pro.toLocaleString("en-IN")}</p>
         <p>Waiting for the app: {counts.app.toLocaleString("en-IN")}</p>

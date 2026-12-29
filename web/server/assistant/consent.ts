@@ -16,14 +16,16 @@ import { guestSubject, userSubject } from "./usage";
 const NOTICE = "assistant_notice";
 /** The same one sign-up saves. */
 const AGE = "age_18_plus";
-const COOKIE = "cp_guest";
+const secure = () => env().SITE_URL.startsWith("https://");
+/** A "__Host-" cookie must be for the whole site. */
+const cookieName = () => (secure() ? "__Host-cp_guest" : "cp_guest");
 const DAYS = 30;
 
 const sign = (id: string) => createHmac("sha256", env().AUTH_SECRET).update(`assistant-guest|${ASSISTANT_NOTICE_VERSION}|${id}`).digest("base64url");
 
 /** The random id of a guest who said yes to this version. Null for everyone else. */
 function guestId(headers: Headers): string | null {
-  const [, id, given] = new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]{22})\\.([\\w-]{43})(?:;|$)`).exec(headers.get("cookie") ?? "") ?? [];
+  const [, id, given] = new RegExp(`(?:^|;\\s*)${cookieName()}=([\\w-]{22})\\.([\\w-]{43})(?:;|$)`).exec(headers.get("cookie") ?? "") ?? [];
   return id && timingSafeEqual(Buffer.from(given), Buffer.from(sign(id))) ? id : null;
 }
 
@@ -61,6 +63,5 @@ export async function giveConsent(headers: Headers, user: CurrentUser | null, { 
     return null;
   }
   const id = guestId(headers) ?? randomBytes(16).toString("base64url");
-  const secure = env().SITE_URL.startsWith("https:") ? "; Secure" : "";
-  return `${COOKIE}=${id}.${sign(id)}; Path=/api/assistant; Max-Age=${DAYS * 86_400}; HttpOnly; SameSite=Lax${secure}`;
+  return `${cookieName()}=${id}.${sign(id)}; Path=${secure() ? "/" : "/api/assistant"}; Max-Age=${DAYS * 86_400}; HttpOnly; SameSite=Lax${secure() ? "; Secure" : ""}`;
 }

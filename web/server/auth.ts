@@ -8,6 +8,7 @@ import { accounts, consents, sessions, users, verifications } from "@/db/schema"
 import type { SignInMethod, SignUpConsents } from "@/lib/contracts";
 import { sendEmail } from "./email";
 import { env } from "./env";
+import { isEnabled } from "./flags";
 
 /** Raise a version when that text changes. */
 const CONSENT_VERSIONS = { age_18_plus: "2026-12", privacy_policy: "2026-12" } as const;
@@ -64,6 +65,11 @@ function createAuth() {
       user: {
         create: {
           before: async (user, ctx) => {
+            if (!(await isEnabled("sign_ups")))
+              throw new APIError("SERVICE_UNAVAILABLE", {
+                code: "SWITCHED_OFF",
+                message: "New accounts are paused for now. If you already have an account, you can still sign in.",
+              });
             // Email sign-in sends the two confirmations in the body; Google carries them through its redirect.
             const given: SignUpConsents = ctx?.body?.ageConfirmed !== undefined ? ctx.body : ((await getOAuthState()) ?? {});
             if (given.ageConfirmed !== true || given.privacyAccepted !== true)
@@ -91,7 +97,10 @@ function createAuth() {
     rateLimit: { enabled: false },
     telemetry: { enabled: false },
     onAPIError: { errorURL: SITE_URL },
-    advanced: { useSecureCookies: SITE_URL.startsWith("https://") },
+    // On https the browser itself makes sure that only this exact host can set or read a "__Host-" cookie.
+    advanced: SITE_URL.startsWith("https://")
+      ? { useSecureCookies: false, cookiePrefix: "__Host-cp", defaultCookieAttributes: { secure: true } }
+      : { useSecureCookies: false },
   });
 }
 

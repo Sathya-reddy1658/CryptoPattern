@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { EmailSignInRequest } from "@/lib/contracts";
 import { auth } from "./auth";
-import { enforceLimit, HttpError } from "./http";
+import { clientIp, enforceLimit, HttpError } from "./http";
 
 export const emailField = z.string().trim().toLowerCase().max(254).pipe(z.email("enter a valid email address"));
 export const codeField = z.string().trim().regex(/^\d{6}$/, "enter the 6-digit code");
@@ -14,6 +14,7 @@ export async function sendSignInCode(email: string, headers: Headers) {
 
 /** Returns the cookies to set. */
 export async function signInWithCode(input: EmailSignInRequest, headers: Headers): Promise<string[]> {
+  const address = clientIp({ headers });
   await enforceLimit({ name: "use-code", max: 15, windowSeconds: 3600 }, `email:${input.email}`);
   const response = await auth().api.signInEmailOTP({
     body: {
@@ -26,11 +27,12 @@ export async function signInWithCode(input: EmailSignInRequest, headers: Headers
     asResponse: true,
   });
   if (response.ok) return response.headers.getSetCookie();
-  if (response.status >= 500) throw new Error(`Sign-in failed with status ${response.status}`);
   const body = (await response.json().catch(() => null)) as { code?: string; message?: string } | null;
+  if (body?.code === "SWITCHED_OFF") throw new HttpError(503, "SWITCHED_OFF", body.message ?? "New accounts are paused.");
+  if (response.status >= 500) throw new Error(`Sign-in failed with status ${response.status}`);
   if (body?.code === "CONSENT_REQUIRED")
     throw new HttpError(403, "CONSENT_REQUIRED", body.message ?? "Confirm you are 18 or older.");
-  throw new HttpError(400, "INVALID_CODE", "That code is wrong or has expired. Ask for a new one.");
+  throw new HttpError(400, "INVALID_CODE", "That code is wrong or has expired. Ask for a new one.", {}, { kind: "wrong-code", account: `email:${input.email}`, address });
 }
 
 export function withCookies(response: Response, cookies: string[]): Response {

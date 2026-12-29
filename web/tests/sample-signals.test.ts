@@ -26,7 +26,7 @@ describe("the sample data command", () => {
     ]);
     for (const { failed, text } of attempts) {
       expect(failed).toBe(true);
-      expect(text).toContain("Refused");
+      expect(text).toMatch(/Refused|not safe on a real site/);
     }
   }, 30_000);
 

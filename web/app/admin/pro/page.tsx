@@ -1,16 +1,18 @@
+import { hasFreshCode } from "@/server/admin/fresh-code";
 import { adminPage } from "@/server/admin/page";
 import { listPro } from "@/server/billing/entitlements";
-import { AdminHeader, Field, Submit, Table, Time } from "../ui";
+import { AdminHeader, Field, FreshCode, Submit, Table, Time } from "../ui";
 
 /** Depends on who is asking, so it is built on every visit. */
 export const instant = false;
 
 export default async function ProPage() {
-  await adminPage("/admin/pro");
+  const fresh = await hasFreshCode(await adminPage("/admin/pro"));
   const members = await listPro();
   return (
     <>
       <AdminHeader title="PRO" />
+      {!fresh && <FreshCode page="/admin/pro" />}
       <main className="space-y-8">
         <form method="post" action="/api/admin/pro/grant" className="max-w-xl space-y-3">
           <h2 className="text-xl font-bold">Give PRO</h2>

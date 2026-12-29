@@ -205,6 +205,10 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
   const chart = useRef<ChartControls>(null);
   const top = useRef<HTMLDivElement>(null);
   const step = REPLAY_STEPS[interval];
+  // In braces: newer browsers return a promise here, and React would take it for a clean-up function.
+  useEffect(() => {
+    top.current?.scrollIntoView({ block: "start" });
+  }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -250,7 +254,9 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
   /* ---------- The chart ---------- */
 
   const candles = useMemo(() => larger(now.shown, step), [now.shown, step]);
-  useEffect(() => chart.current?.show(candles), [candles]);
+  useEffect(() => {
+    chart.current?.show(candles);
+  }, [candles]);
   const handles = linesOf({ draft, setDraft, plan, shown: over ? null : shown, market, moving, setMoving, act: run.act, words: w });
   const marks = useMemo(() => marksOf([...active, ...account.recent]), [active, account.recent]);
 
@@ -343,13 +349,14 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             <ChartView ref={chart} symbol={symbol} coin={coin} interval={interval} studies={view.studies} handles={handles} marks={marks} words={w} live={!over} empty={null} />
             {moments[0] && !over && sheet !== "ticket" && <MomentBox key={moments[0].key} moment={moments[0]} words={w} />}
           </div>
+          {!over && (
           <div role="group" aria-label={r.controls} className="paper-player">
-            <button type="button" disabled={over} onClick={() => run.play(!playing)} className="btn btn-line">
+            <button type="button" onClick={() => run.play(!playing)} className="btn btn-line">
               {playing ? r.pause : r.play}
             </button>
             <button
               type="button"
-              disabled={over}
+             
               onClick={() => {
                 run.play(false);
                 run.next(step);
@@ -366,6 +373,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
               ))}
             </div>
           </div>
+          )}
         </section>
 
         <aside data-keep-clear data-name="ticket" aria-label={w.type} className="paper-panel paper-ticket">

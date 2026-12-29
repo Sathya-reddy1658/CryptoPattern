@@ -85,6 +85,8 @@ export function createRun(data: ReplayResponse) {
       return act("reset", (c) => c.reset());
     },
     next(step: number) {
+      // Old news would hide the new candle.
+      state = { ...state, moments: [] };
       game.next(step);
       take();
     },

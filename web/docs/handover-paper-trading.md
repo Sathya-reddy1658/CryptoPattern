@@ -29,7 +29,7 @@
 | Guest trades into an account, once | **Done.** The server works every price out again |
 | Data export and account deletion | **Done** |
 | English and Hinglish, computer and phone | **Done** |
-| Market replay for PRO | **Not started** |
+| Market replay for PRO | **Done**, see below |
 
 ## How a trade is decided
 
@@ -47,7 +47,7 @@
 
 ## Checked
 
-- **373 automated tests** pass, with type check, lint and the production build. They cover long and short, every order type, partial closes, liquidation, jumps, a candle that hits both levels, a site closed for days, double taps, two tabs, guest import and other people's trades, with worked examples.
+- **387 automated tests** pass, with type check, lint and the production build. They cover long and short, every order type, partial closes, liquidation, jumps, a candle that hits both levels, a site closed for days, double taps, two tabs, guest import and other people's trades, with worked examples.
 - **By hand on the production build**, as a guest and signed in, at 1280 and 390 wide, English and Hinglish: opened, dragged, partly closed, stopped out by the real market, closed all, reset, imported, journalled and practised a signal.
 - **Text:** on the English computer layout a check of every visible text found nothing under 13 px or under 4.5:1 contrast.
 
@@ -59,8 +59,21 @@ One test of the journal limit (`tests/pro.test.ts`, not paper trading) failed on
 - Safari, Firefox and screen readers.
 - Turning off the network itself: I cut and blocked the connection inside the page.
 - Other Indian networks, slow mobile data, and many visitors at once.
-- By hand: a liquidation, a target hit, and pinch zoom. The first two are covered by tests only.
+- By hand: a liquidation, a target hit on the live screen, and pinch zoom. The first two are covered by tests only.
 - Vercel.
+
+## Market replay (PRO)
+
+`/paper-trading/replay`. Pick one of the 24 coins and any finished day since shortly after it started trading. The two days before are on the chart. Then candles come one at a time, by hand or at 1, 3 or 8 a second.
+
+- **PRO is checked on the server.** `GET /api/paper/replay` sends the candles only to PRO. Without PRO it answers 403, to a visitor 401, both without any candles.
+- **What comes next is not on the screen.** The whole day is sent to the browser at once, so somebody with developer tools could look ahead. They would only fool themselves: there is no ranking or prize.
+- **Same engine and same order panel** as live, so fees, stops and targets behave the same. One difference: the smallest candle is one minute, not one second. If one minute touches stop and target, the stop counts.
+- **Playing stops by itself** when something happens to a trade. At the end of the day everything still open closes, and the result stands beside what the coin did.
+- **Nothing is saved on the server.** The day lives in that browser tab (`cp.paper.replay`), survives a reload, and is removed on signing out. It does not touch the practice account or the journal.
+- **The price licence question above covers it too:** these are Binance's past candles.
+
+Checked by hand at 1280 in English and 390 in Hinglish: visitor, free member and PRO; a target hit whose minute and high match Binance's own answer; a short stopped out at 100.00 with 1% risk; dragging, closing half, reload, end of the day, play again, leaving, signing out. Not checked: a real phone, Safari, screen readers.
 
 ## Beside TradingGain
 
@@ -84,5 +97,6 @@ Still missing beside them: a small working preview on our homepage. That is Fron
 - **Open with a coin:** `/paper-trading?symbol=BTCUSDT`. **With a signal:** `/paper-trading?signal=<id>`.
 - **Filled in**, for the assistant, lessons and patterns: `paperLink(locale, draft)` in `lib/paper/link.ts` takes the assistant's `paperDraft` as it is. Nothing is placed until the person presses the button.
 - **Live prices anywhere:** `useLivePrice` and `useLiveState`, see [live-prices.md](live-prices.md).
-- Shared files I changed: `db/schema.ts`, `lib/contracts/index.ts`, `lib/contracts/api.ts`, `server/account/export.ts`, `server/security-headers.ts`, `lib/ui/store.ts` (one `export`), `docs/data-map.md`.
+- **Market replay** is switched on in `lib/ui/ready.ts`, so the PRO page and homepage now mention it.
+- Shared files I changed: `lib/ui/ready.ts`, `db/schema.ts`, `lib/contracts/index.ts`, `lib/contracts/api.ts`, `server/account/export.ts`, `server/security-headers.ts`, `lib/ui/store.ts` (one `export`), `docs/data-map.md`.
 - New tables: `paper_accounts`, `paper_trades`, `paper_fills`. Run `npm run db:migrate` once.

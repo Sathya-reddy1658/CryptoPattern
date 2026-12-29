@@ -1,4 +1,19 @@
-# Requests from the content-seo branch, version 2
+# Requests from the content-seo branch
+
+## Added in version 3, 29 December 2026
+
+**Frontend**
+1. **Course map.** Build the course from `content/course.json`: 8 levels, 40 lessons, titles, promises, access. PRO lessons have no page file. Their preview is `promise`, `opening` and `inside`.
+2. **The full PRO text starts with the same opening.** Show it once, not twice, when a PRO member opens the lesson.
+3. **Lesson fields:** `promise`, `summary` (3 lines, near the end), `module` (level), `access`, `videoBrief` (a note for the owner: never show it). Hide the video slot until `videoUrl` exists.
+4. **A lesson is done when the reader marks "Do this now" as done** ("Abhi karo" in Hinglish).
+5. **PRO page and homepage:** everything in `whenReady` stays hidden until that feature works.
+6. **Paper trading** is linked from lesson 32. When the real page is ready, ask me for its search title and description.
+
+**Backend**
+7. PRO text is ready to import from `.worktrees/content-pro/web/content-pro`. The branch `content-pro` is local only.
+
+## Still open from version 2
 
 ## Frontend
 

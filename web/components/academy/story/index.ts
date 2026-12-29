@@ -5,12 +5,14 @@ import crowd from "./crowd";
 import first from "./first";
 import frames from "./frames";
 import keys from "./keys";
+import levels from "./levels";
 import leverage from "./leverage";
 import money from "./money";
 import orders from "./orders";
 import type { Story, StoryProps } from "./parts";
 import setup from "./setup";
 import shapes from "./shapes";
+import trend from "./trend";
 
 /** Lessons told as a story. All others use the pictures in lib/ui/boards. */
 const stories: Record<string, (locale: Locale, p: StoryProps) => Story> = {
@@ -24,6 +26,8 @@ const stories: Record<string, (locale: Locale, p: StoryProps) => Story> = {
   "candlestick-patterns": shapes,
   timeframes: frames,
   volume: crowd,
+  "support-and-resistance": levels,
+  trends: trend,
   "leverage-and-liquidation": leverage,
 };
 

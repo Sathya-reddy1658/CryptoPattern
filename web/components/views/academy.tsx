@@ -1,17 +1,16 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { LessonList } from "@/components/academy/climb";
 import { Hub } from "@/components/academy/hub";
-import { climbWords, extra, hubWords, lensWords } from "@/components/academy/words";
+import { extra, hubWords, lensWords } from "@/components/academy/words";
 import { JsonLd } from "@/components/content/trust-box";
 import { Shape } from "@/components/patterns/library";
 import type { Locale } from "@/lib/contracts";
 import { hubBreadcrumbData } from "@/lib/seo";
 import { listDocs } from "@/lib/ui/content";
 import { academyCopy } from "@/lib/ui/copy";
-import { courseCards, lessons } from "@/lib/ui/course";
+import { courseCards } from "@/lib/ui/course";
 import { href } from "@/lib/ui/i18n";
-import { lessonGlyph } from "@/lib/ui/openings";
+import { plainLine } from "@/lib/ui/plain-lines";
 import { patternCards } from "@/lib/ui/pattern-cards";
 import { wordName } from "@/lib/ui/sections";
 import { skyVars } from "@/lib/ui/sky";
@@ -21,25 +20,20 @@ import "@/components/academy/hub.css";
 export function AcademyView({ locale }: { locale: Locale }) {
   const c = academyCopy[locale].hub;
   const x = extra[locale];
-  const cards = courseCards(locale);
-  const art = Object.fromEntries(lessons.map((l) => [l.slug, lessonGlyph(l.slug, locale)]));
+  const cards = courseCards(locale).map((l) => ({ ...l, lessons: l.lessons.map((x) => ({ ...x, promise: plainLine(x.slug, locale) ?? x.promise })) }));
   return (
     <div data-room="academy" className="academy">
       <JsonLd data={hubBreadcrumbData(locale, "lessons")} />
-      <Hub levels={cards} art={art} words={hubWords(locale)} lens={lensWords(locale)} note={{ text: c.proNote, href: href(locale, c.proButton.href), label: c.proButton.label }}>
+      <Hub levels={cards} words={hubWords(locale)} lens={lensWords(locale)} note={{ text: c.proNote, href: href(locale, c.proButton.href), label: c.proButton.label }}>
         <h1>{c.hero}</h1>
         <p className="lead max-w-[34ch]">{x.hubLead}</p>
       </Hub>
       <SideDoors locale={locale} />
-      <section className="shell pb-24 pt-20 md:pb-32 md:pt-28">
-        <h2 className="max-w-[16ch]">{x.listTitle}</h2>
-        <div className="mt-9">
-          <LessonList levels={cards} words={{ ...climbWords(locale), filters: { all: x.all, free: x.free, pro: x.pro, todo: x.todo }, none: x.none }} />
-        </div>
-        <Link href={href(locale, "/sign-in")} className="link mt-12 inline-flex min-h-11 items-center">
+      <p className="shell py-8">
+        <Link href={href(locale, "/sign-in")} className="link inline-flex min-h-11 items-center">
           {c.signInNote}
         </Link>
-      </section>
+      </p>
     </div>
   );
 }

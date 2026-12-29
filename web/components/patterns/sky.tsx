@@ -346,7 +346,7 @@ function useSkyScene(stars: Star[], shown: Star[], pair: string[], chosen: numbe
           const t = targets[i];
           const ring = b.arena.get(s.slug);
           const berth = b.shelf.get(s.slug);
-          if (ring) return void Object.assign(t, ring, { z: 0, seen: 1, turn: 1.1, big: false });
+          if (ring) return void Object.assign(t, ring, { z: 0, seen: 1, turn: 0.6, big: false });
           if (berth && (berth.y - berth.h * 0.3 < top + tall || top > b.skyEnd)) return void Object.assign(t, berth, { z: 0, seen: s.few ? 0.55 : 1, turn: 0.75, big: false });
           const star = b.stars[i];
           if (star && top < b.skyEnd - tall * 0.1) return void Object.assign(t, star, { z: 0, seen: fits.current.has(s.slug) ? (s.few ? 0.42 : 1) : 0.09, turn: 0.9, big: true });

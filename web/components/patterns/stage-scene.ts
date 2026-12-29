@@ -111,6 +111,7 @@ export class StageScene {
   private height = 1;
   private text = 0.4;
   private title = 0.4;
+  private edges: number[] = [];
   private now = 0;
   private at = -1;
   private used = 0;
@@ -187,9 +188,12 @@ export class StageScene {
     return (price - this.low) * this.unit;
   }
 
-  /** `text` and `title` are where the words and the big name end, 0 to 1. On a wide screen the picture starts there. */
-  resize(width: number, height: number, text: number, title: number) {
-    [this.width, this.height, this.text, this.title] = [width, height, text, title];
+  /**
+   * `text` and `title` are where the words and the big name end, 0 to 1. On a wide screen the picture starts there.
+   * `edges` are for a narrow screen: where the first words end, then where each chapter's card begins.
+   */
+  resize(width: number, height: number, text: number, title: number, edges: number[]) {
+    [this.width, this.height, this.text, this.title, this.edges] = [width, height, text, title, edges];
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
@@ -205,9 +209,8 @@ export class StageScene {
       const part = candles.slice(Math.max(0, from), Math.min(n, to));
       return [this.y(Math.min(...part.map((c) => c.low))), this.y(Math.max(...part.map((c) => c.high)))] as const;
     };
-    const area: Pose["area"] = wide ? [this.text + 0.03, 0.95, 0.17, 0.84] : [0.05, 0.95, 0.14, 0.5];
-    // Short chapters leave more of a phone to the picture, long ones less.
-    const [roomy, tight]: Pose["area"][] = wide ? [area, area] : [[0.05, 0.95, 0.18, 0.49], [0.05, 0.9, 0.17, 0.35]];
+    // On a phone the picture has the room between the menu and the card, which is less for a long chapter.
+    const area = (step: number, right = 0.95, gap = 0.07): Pose["area"] => (wide ? [this.text + 0.03, Math.min(right, 0.95), 0.17, 0.84] : [0.05, right, 0.17, Math.max(0.3, (this.edges[step] ?? 0.5) - gap)]);
     const base = { levels: 0, fork: 0, burst: 0, gold: 0, labels: 0, tide: 0 };
     const [l0, h0] = tops(0, n);
     const all: Pose["view"] = [-0.6, n - 0.4, l0, h0];
@@ -223,15 +226,16 @@ export class StageScene {
     const road = data.start;
     const [lowest, highest] = [Math.min(this.y(stop), this.y(target), l0), Math.max(this.y(stop), this.y(target), h0)];
     const poses: Pose[] = [
-      { ...base, head: n, gold: 1, yaw: -0.5, pitch: 0.16, view: all, area: wide ? [Math.min(0.58, this.title + 0.02), 0.96, 0.16, 0.8] : [0.06, 0.94, 0.5, 0.84] },
-      { ...base, head: road, tide: 0.6, yaw: -0.62, pitch: 0.2, view: near(road + 2), area },
+      { ...base, head: n, gold: 1, yaw: -0.5, pitch: 0.16, view: all, area: wide ? [Math.min(0.58, this.title + 0.02), 0.96, 0.16, 0.8] : [0.06, 0.94, clamp((this.edges[0] ?? 0.45) + 0.06, 0.4, 0.62), 0.84] },
+      { ...base, head: road, tide: 0.6, yaw: -0.62, pitch: 0.2, view: near(road + 2), area: area(1) },
     ];
-    data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, labels: 1, tide: 1, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: roomy }));
+    data.parts.forEach((p, i) => poses.push({ ...base, head: p.at + 1, labels: 1, tide: 1, yaw: i % 2 ? 0.34 : -0.38, pitch: 0.12, view: near(p.at), area: area(i + 2) }));
+    const next = poses.length;
     const from = Math.max(0, n - Math.max(14, n * 0.6));
-    poses.push({ ...base, head: n, labels: 1, levels: 1, yaw: -0.3, pitch: 0.1, view: [wide ? -0.6 : from, n + 9, lowest, highest], area: tight });
-    poses.push({ ...base, head: n, levels: 1, fork: 1, yaw: -0.74, pitch: 0.24, view: [Math.max(from, n - 13), n + 13, lowest, highest], area: [area[0], wide ? 0.86 : 0.82, area[2], area[3]] });
+    poses.push({ ...base, head: n, labels: 1, levels: 1, yaw: -0.3, pitch: 0.1, view: [wide ? -0.6 : from, n + 9, lowest, highest], area: area(next, 0.9, 0.03) });
+    poses.push({ ...base, head: n, levels: 1, fork: 1, yaw: -0.74, pitch: 0.24, view: [Math.max(from, n - 13), n + 13, lowest, highest], area: area(next + 1, wide ? 0.86 : 0.82) });
     const { width, height, x, y } = this.tower;
-    poses.push({ ...base, head: n, burst: 1, gold: 1, yaw: -0.42, pitch: 0.08, view: [x - width / 2 - 1, x + width / 2 + 1, y - height / 2, y + height / 2], area: wide ? [this.text + 175 / this.width, 0.86, 0.12, 0.88] : [0.2, 0.74, 0.14, 0.42] });
+    poses.push({ ...base, head: n, burst: 1, gold: 1, yaw: -0.42, pitch: 0.08, view: [x - width / 2 - 1, x + width / 2 + 1, y - height / 2, y + height / 2], area: wide ? [this.text + 175 / this.width, 0.86, 0.12, 0.88] : [0.2, 0.74, 0.13, Math.max(0.3, (this.edges[next + 2] ?? 0.46) - 0.04)] });
     this.poses = poses;
   }
 
@@ -355,10 +359,19 @@ export class StageScene {
     this.renderer.render(this.scene, this.camera);
 
     const labels = now("labels") * whole;
-    let i = 0;
-    for (const part of data.parts) {
+    // The newest name comes first. An older one that would lie under it stays away.
+    const taken: number[][] = [];
+    let i = this.pins.parts.length;
+    for (const part of [...data.parts].reverse()) {
       const c = candles[part.at];
-      for (const { below } of part.labels) this.pin(this.pins.parts[i++], part.at, this.y(below ? c.low : c.high), below ? 1 : -1, clamp((head - part.at - 0.3) * 2) * labels);
+      const seen = clamp((head - part.at - 0.3) * 2) * labels;
+      for (const { below } of [...part.labels].reverse()) {
+        const el = this.pins.parts[--i];
+        const box = this.pin(el, part.at, this.y(below ? c.low : c.high), below ? 1 : -1, seen);
+        if (!box) continue;
+        if (taken.some((t) => box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) el.style.opacity = "0";
+        else if (seen > 0.3) taken.push(box);
+      }
     }
     const far = n - 1 + long;
     this.pin(this.pins.target, far, this.y(data.levels.target), 0, clamp(levels * 2 - 0.6));
@@ -423,12 +436,13 @@ export class StageScene {
 
   private pin(el: HTMLElement, x: number, y: number, lift: number, seen: number, side = 0) {
     el.style.opacity = seen.toFixed(2);
-    if (seen < 0.01) return;
+    if (seen < 0.01) return null;
     this.point.set(x, y, 0).applyMatrix4(this.group.matrixWorld).project(this.camera);
     const [w, h] = [el.offsetWidth, el.offsetHeight];
     const left = clamp((this.point.x * 0.5 + 0.5) * this.width - w / 2 + side * (w / 2 + 10), 6, this.width - w - 6);
-    const top = (0.5 - this.point.y * 0.5) * this.height - h / 2 + lift * (h / 2 + 12);
-    el.style.transform = `translate3d(${left.toFixed(1)}px,${clamp(top, 72, this.height - h - 6).toFixed(1)}px,0)`;
+    const top = clamp((0.5 - this.point.y * 0.5) * this.height - h / 2 + lift * (h / 2 + 12), 72, this.height - h - 6);
+    el.style.transform = `translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)`;
+    return [left, top, left + w, top + h];
   }
 
   private pace(delta: number) {

@@ -64,7 +64,11 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
         name.selectNodeContents(host.querySelector("h1")!);
         const text = end(host.querySelector(".chapter-card")!.getBoundingClientRect());
         host.style.setProperty("--words", `${(text * 100).toFixed(1)}%`);
-        made.resize(el.clientWidth, el.clientHeight, text, Math.max(text, end(name.getBoundingClientRect())));
+        made.resize(el.clientWidth, el.clientHeight, text, Math.max(text, end(name.getBoundingClientRect())), steps.map((s, i) => {
+          // Seen when the middle of the chapter is in the middle of the screen, or for the first one at the top of the page.
+          if (!i) return (host.querySelector(".stage-facts")!.getBoundingClientRect().bottom - top + 50) / el.clientHeight;
+          return (s.querySelector(".chapter-card")!.getBoundingClientRect().top - top - middles[i]) / el.clientHeight + 0.5;
+        }));
       };
       fit();
       let last = 0;

@@ -1,11 +1,24 @@
 {
   "hub": {
     "title": "Zero to Pro",
-    "hero": "You're 20 episodes from reading any chart.",
-    "sub": "Free. No sign-up to watch. Start with one candle and finish with a plan you wrote yourself.",
-    "start": "Start episode 1",
-    "continue": "Continue episode {n}",
-    "done": "{n} of 20 done",
+    "hero": "From \"what's a coin?\" to your own playbook.",
+    "sub": "40 lessons in 8 levels. Levels 1 to 6 are free, with no sign-up. Start at the bottom and climb.",
+    "start": "Start lesson 1",
+    "continue": "Continue lesson {n}",
+    "done": "{n} of 40 done",
+    "level": "Level {n}",
+    "can": "After this you can",
+    "proNote": "Levels 7 and 8 are part of PRO. You can read how each lesson starts.",
+    "proButton": {
+      "label": "See PRO",
+      "href": "/pro"
+    },
+    "levelCard": {
+      "title": "Level {n}: {title}. Done.",
+      "share": "Share this card",
+      "note": "A personal milestone, not a certificate or a qualification.",
+      "next": "Next: level {n}"
+    },
     "signInNote": "Sign in to keep your progress on every device",
     "side": {
       "patterns": {
@@ -23,14 +36,17 @@
     }
   },
   "lesson": {
-    "episode": "Episode {n}",
-    "videoSoon": "Video coming. The notes below are complete.",
-    "markDone": "Mark as done",
+    "number": "Lesson {n}",
+    "promise": "After this lesson",
+    "task": "Do this now",
+    "summary": "Three lines to keep",
+    "markDone": "I did the task",
     "done": "Done",
-    "next": "Next episode",
+    "next": "Next lesson",
     "previous": "Previous",
     "notes": "Notes",
-    "replay": "Play the chart again"
+    "replay": "Play the chart again",
+    "signal": "See this setup in a real, closed signal"
   },
   "patterns": {
     "hero": "45 shapes the market keeps drawing",

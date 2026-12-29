@@ -1,5 +1,5 @@
 {
-  "note": "Homepage copy. Scenes follow build/02-frontend-prompt.md. Same keys in en and hinglish. Prices here are made up, so anything using them must show exampleLabel on screen.",
+  "note": "Homepage copy for the 14 sections in build/04-product-plan.md. `sections` gives the order on the page. Same keys in en and hinglish. Made-up prices must show common.exampleLabel. {monthly}, {yearly} and {saving} come from config/plan.ts.",
   "common": {
     "exampleLabel": "Example",
     "exampleNote": "Made-up prices, to show how a signal works",
@@ -14,16 +14,40 @@
       "signIn": "Sign in",
       "menu": "Menu",
       "close": "Close",
-      "language": "Hinglish"
+      "language": "Hinglish",
+      "home": "Home",
+      "patterns": "Patterns",
+      "more": "More",
+      "journal": "Journal",
+      "account": "Account"
     },
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "navOrder": {
+      "desktop": [
+        "signals",
+        "academy",
+        "patterns",
+        "results",
+        "tools",
+        "pro",
+        "language",
+        "signIn"
+      ],
+      "phone": [
+        "home",
+        "signals",
+        "academy",
+        "pro",
+        "more"
+      ]
+    }
   },
   "scene1Loader": {
     "status": "Lighting the first candle",
     "skip": "Skip"
   },
   "scene2Hero": {
-    "eyebrow": "Crypto signals + free trading course",
+    "eyebrow": "Crypto signals + a course from zero",
     "chosenHeadline": "c",
     "headlineOptions": [
       {
@@ -52,10 +76,10 @@
         "chosen": true
       }
     ],
-    "sub": "Every signal shows where to get in, where to get out and why. The free course teaches you to spot the setup yourself.",
+    "sub": "Every signal shows where to get in, where to get out and why. The first 32 lessons are free, so you can spot the setup yourself.",
     "subShort": "Where to get in, where to get out, and why.",
     "primaryButton": "See live signals",
-    "secondaryButton": "Start free course",
+    "secondaryButton": "Start learning free",
     "scrollHint": "Scroll to play a trade",
     "terminal": {
       "title": "BTC/USDT · 4h",
@@ -190,7 +214,38 @@
     "stopHitLabel": "Stop hit. Trade over.",
     "costNote": "Fees and fast markets can make a real exit worse than the line.",
     "skip": "Skip the story",
-    "altText": "An example signal shown twice. First the price breaks out of a bull flag and reaches three targets while the stop moves up. Then the same setup fails and the price hits the stop."
+    "altText": "An example signal shown twice. First the price breaks out of a bull flag and reaches three targets while the stop moves up. Then the same setup fails and the price hits the stop.",
+    "beatsShort": [
+      {
+        "id": "chaos",
+        "line": "This is the market. Loud."
+      },
+      {
+        "id": "flag",
+        "line": "A run up. A tidy pause. Bull flag."
+      },
+      {
+        "id": "levels",
+        "line": "One entry. One stop. Three targets. Written before the move."
+      },
+      {
+        "id": "tp1",
+        "line": "TP1. Half is out. Stop goes to entry."
+      },
+      {
+        "id": "tp3",
+        "line": "TP2. TP3. Done. Phone down."
+      },
+      {
+        "id": "fail",
+        "line": "Same setup. This happens too. That is why there is a stop."
+      },
+      {
+        "id": "card",
+        "line": "All of that, on one card."
+      }
+    ],
+    "beatsShortNote": "Seven beats, about a third shorter than `beats`. One line stays on screen from each beat to the next."
   },
   "scene5Signals": {
     "eyebrow": "Live signals",
@@ -228,7 +283,7 @@
     "locked": {
       "badge": "PRO",
       "title": "This one is for PRO",
-      "text": "You'll see it here in full once it closes, win or lose.",
+      "text": "It shows here in full once it closes, win or lose.",
       "button": "See PRO"
     },
     "empty": {
@@ -241,71 +296,70 @@
       "text": "Check your connection and try again.",
       "button": "Try again"
     },
-    "allButton": "See all signals"
+    "allButton": "See all signals",
+    "lead": {
+      "label": "On top right now",
+      "lesson": "Learn this setup",
+      "timeline": "What happened so far"
+    }
   },
   "scene6Steps": {
-    "eyebrow": "Three steps",
-    "title": "From ping to plan in a minute.",
+    "eyebrow": "How it works",
+    "title": "Same setup. Three times. Then it's yours.",
     "steps": [
       {
-        "title": "Get the signal",
-        "front": "Entry, stop, three targets, and the reason. One card.",
-        "back": "Price already gone? Let it go. The next one will come."
+        "id": "learn",
+        "title": "Learn it",
+        "front": "A short lesson shows you the setup, and a time it failed.",
+        "back": "One small task at the end. Five minutes, on a real chart.",
+        "button": {
+          "label": "Pick a lesson",
+          "href": "/academy"
+        }
       },
       {
-        "title": "Size the trade",
-        "front": "Pick the most you're okay losing. The calculator does the rest.",
-        "back": "Example: ₹500 at stake, stop 2% away, 0.2% fees. Trade size: about ₹22,700."
+        "id": "see",
+        "title": "See it live",
+        "front": "The same setup turns up as a signal, with a link back to the lesson.",
+        "back": "Read the reason first. Would you have taken it?",
+        "button": {
+          "label": "See the signals",
+          "href": "/signals"
+        }
       },
       {
-        "title": "Follow the plan",
-        "front": "Half out at TP1, stop to entry. A quarter at TP2, stop to TP1. The rest at TP3.",
-        "back": "The hard part is doing nothing in between."
+        "id": "run",
+        "title": "Run it yourself",
+        "front": "Work out your size, follow the plan, write down what happened.",
+        "back": "Example: ₹500 at stake, stop 2% away, 0.2% fees. Trade size: about ₹22,700.",
+        "button": {
+          "label": "Size a trade",
+          "href": "/tools"
+        }
       }
     ],
     "button": {
-      "label": "See the full walk-through",
+      "label": "See a signal, step by step",
       "href": "/how-to-use"
     }
   },
   "scene7Academy": {
-    "eyebrow": "Zero to Pro, free",
-    "title": "Signals tell you what. This tells you why.",
-    "sub": "20 episodes. One candle at the start, your own trading plan at the end.",
-    "modules": [
-      {
-        "id": 1,
-        "title": "Read the chart",
-        "line": "Candles, levels, and the moment it stops looking like noise."
-      },
-      {
-        "id": 2,
-        "title": "Catch the trend",
-        "line": "Which way is it going, and who is losing grip?"
-      },
-      {
-        "id": 3,
-        "title": "Spot the setup",
-        "line": "Breakouts, traps, order blocks, gaps. Tested, not just taught."
-      },
-      {
-        "id": 4,
-        "title": "Run the trade",
-        "line": "Entry, stop, size, nerves."
-      },
-      {
-        "id": 5,
-        "title": "Go it alone",
-        "line": "Practise, write your plan, stop needing anyone's signal."
-      }
-    ],
-    "dragHint": "Drag along the chart",
+    "eyebrow": "Zero to Pro",
+    "title": "Eight levels. One climb.",
+    "sub": "40 lessons. Levels 1 to 6 are free, with no sign-up. The gold ones at the top are PRO.",
+    "data": "content/course.json",
+    "levelLabel": "Level {n}",
+    "lessonCount": "{n} lessons",
+    "canLabel": "After this you can",
+    "freeTag": "Free",
+    "proTag": "PRO",
+    "hint": "Tap a level to see its lessons",
     "button": {
-      "label": "Start episode 1",
-      "href": "/academy/reading-candles"
+      "label": "Start lesson 1, free",
+      "href": "/academy/what-is-crypto-trading"
     },
     "allButton": {
-      "label": "See all 20 episodes",
+      "label": "See all 40 lessons",
       "href": "/academy"
     }
   },
@@ -325,10 +379,14 @@
     "button": {
       "label": "Open the library",
       "href": "/academy/patterns"
+    },
+    "study": {
+      "label": "We tested 45 patterns. Here's what survived.",
+      "href": "/academy/guides/we-tested-45-patterns"
     }
   },
   "scene9Record": {
-    "eyebrow": "Track record",
+    "eyebrow": "Results",
     "title": "The losses are in here too.",
     "sub": "Every finished signal goes on the list, after fees. Nobody can quietly delete a bad one.",
     "columns": {
@@ -351,21 +409,61 @@
     "slider": "Leverage",
     "liquidationLabel": "Liquidation",
     "entryLabel": "Your entry",
+    "calculator": {
+      "title": "How big should this trade be?",
+      "risk": "Most I'm okay losing",
+      "stop": "Stop distance",
+      "fees": "Fees, both ways",
+      "result": "Trade size",
+      "note": "Lose the trade and about {risk} is gone. Not more, unless price jumps past your stop."
+    },
     "button": {
-      "label": "Open the calculators",
+      "label": "Open all the calculators",
       "href": "/tools"
     }
   },
   "scene11Pro": {
     "eyebrow": "PRO",
-    "title": "See every open signal, unlocked.",
-    "sub": "Free shows you the course, the tools and the full record. PRO opens every live card.",
+    "title": "The board, with nothing covered up.",
+    "sub": "Every live signal. Two more levels of the course. A journal that shows which mistake costs you most.",
+    "compare": {
+      "free": "Free",
+      "pro": "PRO",
+      "rows": [
+        {
+          "name": "Open signals",
+          "free": "A few",
+          "pro": "Every one"
+        },
+        {
+          "name": "Course",
+          "free": "32 lessons",
+          "pro": "All 40"
+        },
+        {
+          "name": "Trade journal",
+          "free": "20 trades",
+          "pro": "Unlimited, with statistics"
+        },
+        {
+          "name": "Email alerts",
+          "free": "No",
+          "pro": "Yes"
+        }
+      ]
+    },
     "monthly": "Monthly",
     "yearly": "Yearly",
-    "price": "[OWNER: price]",
+    "priceMonthly": "₹{monthly} a month",
+    "priceYearly": "₹{yearly} a year",
+    "yearlySaves": "Saves ₹{saving} over 12 monthly payments",
     "note": "Not on sale yet. Join the list and we'll email you once when it opens.",
     "button": {
       "label": "Join the waitlist",
+      "href": "/pro"
+    },
+    "compareButton": {
+      "label": "Compare everything",
       "href": "/pro"
     }
   },
@@ -381,7 +479,7 @@
       "items": [
         {
           "q": "I'm a total beginner. Is this for me?",
-          "a": "Yes. Start with episode 1, not with a signal. One candle, a few minutes."
+          "a": "Yes. Start with lesson 1, not with a signal. It begins with what a coin even is."
         },
         {
           "q": "Do signals always work?",
@@ -393,7 +491,7 @@
         },
         {
           "q": "What's free?",
-          "a": "The full course, 45 patterns, the glossary, guides, calculators and the complete record of closed signals."
+          "a": "Levels 1 to 6 of the course, 45 patterns, the glossary, guides, calculators, a journal for 20 trades and the full record of closed signals."
         },
         {
           "q": "How much money do I need?",
@@ -413,8 +511,8 @@
       "title": "The next candle opens either way.",
       "sub": "Be the one who can read it.",
       "primary": {
-        "label": "Start free course",
-        "href": "/academy"
+        "label": "Start lesson 1, free",
+        "href": "/academy/what-is-crypto-trading"
       },
       "secondary": {
         "label": "See live signals",
@@ -423,7 +521,7 @@
     }
   },
   "footer": {
-    "tagline": "Crypto signals and a free trading course",
+    "tagline": "Crypto signals and a course from zero",
     "adult": "For people aged 18 and over",
     "app": {
       "title": "App coming soon",
@@ -431,5 +529,116 @@
       "consent": "Email me about this. I am 18 or older.",
       "done": "You're on the list."
     }
-  }
+  },
+  "platform": {
+    "eyebrow": "Everything in one place",
+    "title": "Learn it. See it live. Run it yourself.",
+    "sub": "Five rooms, one house. Pick a door.",
+    "panels": [
+      {
+        "id": "signals",
+        "title": "Signals",
+        "line": "The whole trade, before it starts.",
+        "detail": "Entry, stop, three targets and the reason.",
+        "button": {
+          "label": "Open the board",
+          "href": "/signals"
+        }
+      },
+      {
+        "id": "academy",
+        "title": "Academy",
+        "line": "40 lessons. The first 32 are free.",
+        "detail": "From \"what is a coin?\" to a playbook you wrote.",
+        "button": {
+          "label": "See the climb",
+          "href": "/academy"
+        }
+      },
+      {
+        "id": "patterns",
+        "title": "45 patterns",
+        "line": "Spin them. Then see how often they failed.",
+        "detail": "Each one in 3D, tested on nine years of prices.",
+        "button": {
+          "label": "Open the library",
+          "href": "/academy/patterns"
+        }
+      },
+      {
+        "id": "tools",
+        "title": "Tools",
+        "line": "Know the damage before the trade.",
+        "detail": "Trade size, profit after fees, liquidation and tax, in rupees.",
+        "button": {
+          "label": "Do the maths",
+          "href": "/tools"
+        }
+      },
+      {
+        "id": "pro",
+        "title": "PRO",
+        "line": "Every live signal, unlocked.",
+        "detail": "Plus the futures desk, the trade desk and a full journal.",
+        "button": {
+          "label": "Look inside PRO",
+          "href": "/pro"
+        }
+      }
+    ],
+    "altText": "A dark control room with five connected panels: signals, academy, patterns, tools and PRO."
+  },
+  "behind": {
+    "eyebrow": "Who is behind this",
+    "title": "A trader, not a logo.",
+    "text": "[OWNER: two or three sentences in your own words. Who you are, and why you built this]",
+    "photo": "[OWNER: your photo]",
+    "facts": [
+      "Four years in crypto",
+      "Tested 45 patterns and published the bad news too",
+      "Not a licensed adviser, and says so"
+    ],
+    "button": {
+      "label": "Read the story",
+      "href": "/about"
+    }
+  },
+  "staySafe": {
+    "eyebrow": "Stay safe",
+    "title": "Three things we will never do.",
+    "items": [
+      {
+        "title": "Message you first",
+        "line": "Got a DM from \"us\"? It isn't us."
+      },
+      {
+        "title": "Hold your money",
+        "line": "No deposits. No exchange keys. No OTP. Ever."
+      },
+      {
+        "title": "Promise you profit",
+        "line": "Anyone who does is selling something else."
+      }
+    ],
+    "button": {
+      "label": "Spot a fake in 10 minutes",
+      "href": "/academy/guides/check-a-crypto-app"
+    }
+  },
+  "sections": [
+    "scene2Hero",
+    "scene3Ticker",
+    "platform",
+    "scene4Story",
+    "scene5Signals",
+    "scene6Steps",
+    "scene7Academy",
+    "scene8Patterns",
+    "scene9Record",
+    "scene10Tools",
+    "scene11Pro",
+    "behind",
+    "staySafe",
+    "scene12Final"
+  ]
 }

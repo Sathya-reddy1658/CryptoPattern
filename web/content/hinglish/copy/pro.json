@@ -1,20 +1,45 @@
 {
   "title": "PRO",
-  "hero": "Har open signal. Kuch dhundhla nahi.",
-  "sub": "Signal wahi, stop wahi, loss bhi wahi. PRO mein bas sab kuch live rehte hue dikhta hai.",
-  "needsOwner": "Owner to confirm: prices, how many open signals are free, and any extra PRO feature. Nothing is listed here that the backend does not already support.",
+  "note": "PRO page copy, in page order. {monthly}, {yearly} and {saving} come from config/plan.ts. The button joins the waitlist: no payment, no countdown. Lesson names and openings come from content/course.json, levels 7 and 8.",
+  "hero": {
+    "eyebrow": "Membership",
+    "title": "Poora board dekho.",
+    "sub": "Har live signal, do advanced level, aur ek journal jo sach bolta hai.",
+    "button": {
+      "label": "Waitlist mein aao",
+      "href": "#waitlist"
+    },
+    "second": {
+      "label": "Milega kya?",
+      "href": "#compare"
+    },
+    "cardName": "Tumhara naam yahan",
+    "altText": "Kaala aur sunehra membership card jo tumhare saath jhukta hai."
+  },
+  "slider": {
+    "title": "Ek signal. Do nazaare.",
+    "sub": "Line ko kheench ke dekho.",
+    "free": "Free mein yeh dikhta hai",
+    "pro": "PRO mein yeh dikhta hai",
+    "note": "Example signal, prices banaye hue. Kuch live signal sabke liye khule hote hain, aur band hone ke baad har signal sabke liye khul jaata hai."
+  },
+  "switch": {
+    "monthly": "Har mahine",
+    "yearly": "Saal bhar",
+    "saves": "₹{saving} bachao"
+  },
   "plans": [
     {
       "id": "free",
       "name": "Free",
       "price": "₹0",
-      "line": "Sab seekho. Hamara record dekho.",
+      "line": "Kisi ko paisa dene se pehle trading seekho.",
       "features": [
-        "Poora Zero to Pro course",
-        "45 pattern 3D mein, test result ke saath",
-        "Glossary, guides aur calculators",
-        "Chune hue open signals poore",
-        "Har band signal, jeeta ya haara"
+        "Level 1 se 6: 32 poore lesson",
+        "45 pattern, glossary, guides aur calculators",
+        "Kuch open signals, poore khule",
+        "Har band signal, jeeta ya haara",
+        "20 trade tak ka journal"
       ],
       "button": {
         "label": "Free shuru karo",
@@ -24,13 +49,17 @@
     {
       "id": "pro",
       "name": "PRO",
-      "priceMonthly": "[OWNER: monthly price]",
-      "priceYearly": "[OWNER: yearly price]",
+      "priceMonthly": "₹{monthly} har mahine",
+      "priceYearly": "₹{yearly} saal ka",
       "line": "Unke liye jinhe stop lagana aata hai.",
       "features": [
         "Free wala sab kuch",
-        "Har open signal poora: entry, stop, target, wajah",
-        "Trade chalte waqt stop kahan gaya, saamne"
+        "Har open signal: entry, stop, target, wajah",
+        "Level 7 aur 8: futures desk aur trade desk",
+        "Signal khule, target lage ya band ho, email aayega",
+        "Jitne chaho utne trade ka journal, statistics ke saath",
+        "Saare trade breakdown",
+        "Calculator mein tumhari risk setting yaad rahegi"
       ],
       "button": {
         "label": "Waitlist mein aao",
@@ -38,23 +67,133 @@
       }
     }
   ],
+  "table": {
+    "title": "Ek ek cheez",
+    "feature": "Kya",
+    "rows": [
+      [
+        "Course",
+        "Level 1 se 6, 32 lesson",
+        "Saare 8 level, 40 lesson"
+      ],
+      [
+        "45 pattern, glossary, guides, calculators",
+        "Haan",
+        "Haan"
+      ],
+      [
+        "Band signals aur poore results",
+        "Haan",
+        "Haan"
+      ],
+      [
+        "Open signals",
+        "Kuch",
+        "Har ek, poora"
+      ],
+      [
+        "Signal alert",
+        "Nahi",
+        "Email par. App aane ke baad phone par bhi"
+      ],
+      [
+        "Trade breakdown",
+        "Sabse naya wala",
+        "Saare"
+      ],
+      [
+        "Trade journal",
+        "20 trade",
+        "Unlimited. Setup, time aur galti ke hisaab se result"
+      ],
+      [
+        "Risk setting yaad rakhna",
+        "Nahi",
+        "Haan"
+      ]
+    ]
+  },
+  "lessons": {
+    "title": "Sabse upar ke do level",
+    "sub": "Har ek ki shuruaat padho. Baaki PRO mein khulta hai.",
+    "open": "Shuruaat padho",
+    "locked": "Is lesson ka baaki hissa PRO mein hai",
+    "freeFirst": "Naye ho? Pehle level 1 se 6, aur woh free hain.",
+    "inside": "Is lesson ke andar",
+    "data": "content/course.json"
+  },
+  "journal": {
+    "title": "Tumhara journal muh par bolta hai",
+    "sub": "Har trade likho. Kuch hafte baad dikhega kaunsa setup, kaunsa time aur kaunsi galti sabse mehngi hai.",
+    "example": "Example journal, trade banaye hue",
+    "views": {
+      "setup": "Setup ke hisaab se",
+      "time": "Time ke hisaab se",
+      "mistake": "Galti ke hisaab se"
+    },
+    "keep": "PRO khatam ho jaaye to bhi kuch delete nahi hota. Har trade padh aur download kar sakte ho."
+  },
+  "alerts": {
+    "title": "Board khud kandhe par haath rakhega",
+    "sub": "Signal khule, target lage ya band ho, ek email. Ek click mein band bhi.",
+    "sample": {
+      "subject": "TP1 laga: BTC long",
+      "body": "Aadha 61,200 par band. Stop ab entry par, 60,000."
+    },
+    "late": "Email late aa sakta hai. Stop exchange par lagao, inbox mein nahi."
+  },
+  "honest": {
+    "title": "PRO ke paise kab nahi dene chahiye",
+    "items": [
+      "Level 4, Apna paisa bachao, poora nahi kiya. Free hai. Pehle woh karo.",
+      "Fees tumhare trading ke paise ka bada hissa kha jaye.",
+      "Purana loss wapas laane ke liye chahiye.",
+      "Lagta hai apna kharcha khud nikaal lega. Zaroori nahi."
+    ]
+  },
+  "faq": {
+    "title": "Poochne se pehle",
+    "items": [
+      {
+        "id": "when",
+        "q": "Kab khareed sakte hain?",
+        "a": "Abhi nahi. Waitlist mein aao, khulte hi ek email aayega."
+      },
+      {
+        "id": "pay",
+        "q": "Payment kaise hoga?",
+        "a": "[OWNER: payment ke tareeke, gateway ke approval ke baad]"
+      },
+      {
+        "id": "cancel",
+        "q": "Cancel kar sakte hain?",
+        "a": "[OWNER: cancel kaise hoga, aur paid period khatam hone tak PRO chalega ya nahi]"
+      },
+      {
+        "id": "refund",
+        "q": "Refund milta hai?",
+        "a": "[OWNER: refund ka rule, ek line mein]"
+      },
+      {
+        "id": "data",
+        "q": "Chhod diya to mere data ka kya?",
+        "a": "Journal padh sakte ho, download bhi. Account delete karoge to sab hat jaayega."
+      },
+      {
+        "id": "profit",
+        "q": "PRO se profit hone lagega?",
+        "a": "Yeh vaada koi nahi kar sakta. Zyada signal dikhenge, aur unme se kuch stop par bhi jaayenge. Band hue saare results page par hain, haare hue bhi."
+      }
+    ]
+  },
   "waitlist": {
-    "title": "Abhi bik nahi raha",
-    "text": "Email chhod do. PRO khulega to ek message. Abhi koi payment nahi, koi seat khatam nahi ho rahi.",
+    "title": "Khulte hi ek email paao",
+    "text": "Abhi koi payment nahi. Koi seat khatam nahi ho rahi. Jab chaho nikal jao.",
     "email": "Tumhara email",
     "consent": "Iske baare mein email karo. Main 18 ya usse upar hoon.",
     "button": "Waitlist mein aao",
     "done": "Ho gaya. Ek baar likhenge.",
     "error": "Gaya nahi. Phir try karo.",
     "badEmail": "Email address check karo"
-  },
-  "honest": {
-    "title": "PRO ke paise kab nahi dene chahiye",
-    "items": [
-      "Risk wala episode nahi dekha. Free hai. Pehle woh dekho.",
-      "Fees tumhare trading ke paise ka bada hissa kha jaye.",
-      "Purana loss wapas laane ke liye chahiye.",
-      "Lagta hai apna kharcha khud nikaal lega. Zaroori nahi."
-    ]
   }
 }

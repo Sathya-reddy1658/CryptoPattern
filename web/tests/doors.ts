@@ -30,6 +30,12 @@ const form = (access: Access): Door => ({ access, takes: "form" });
 const bare = (access: Access): Door => ({ access, takes: "none" });
 
 export const DOORS: Record<string, Door> = {
+  "DELETE /api/[...unknown]": bare("open"),
+  "GET /api/[...unknown]": get("open"),
+  "PATCH /api/[...unknown]": bare("open"),
+  "POST /api/[...unknown]": bare("open"),
+  "PUT /api/[...unknown]": bare("open"),
+
   "GET /api/account/delete": get("open"),
   "POST /api/account/delete": json("signed-in"),
   "GET /api/account/delete/confirm": get("open"),

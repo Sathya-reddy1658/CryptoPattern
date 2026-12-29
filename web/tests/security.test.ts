@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { POST as reportRoute } from "@/app/api/security/csp-report/route";
 import { getDb } from "@/db/client";
 import { rateLimits, securityEvents } from "@/db/schema";
+import { hitRateLimit } from "@/server/rate-limit";
 import { readReport } from "@/server/security/csp-report";
 import { adminCsp, BASE_HEADERS, OWN_SITE_ONLY, SITE_CSP } from "@/server/security-headers";
 import { createTestDatabase, SITE } from "./setup";
@@ -16,24 +17,23 @@ describe("browser rules", () => {
   const rules = (policy: string) => Object.fromEntries(policy.split("; ").map((r) => [r.split(" ")[0], r.split(" ").slice(1).join(" ")]));
 
   it("holds on public and admin pages", () => {
-    for (const policy of [SITE_CSP, adminCsp("abc")])
-      expect(rules(policy)).toMatchObject({
-        "default-src": "'self'",
-        "object-src": "'none'",
-        "base-uri": "'none'",
-        "script-src-attr": "'none'",
-        "manifest-src": "'self'",
-        "media-src": "'self'",
-        "form-action": "'self'",
-        "frame-ancestors": "'none'",
-        "report-uri": "/api/security/csp-report",
-        "report-to": "csp",
-      });
-    expect(rules(SITE_CSP)["script-src"]).toBe("'self' 'unsafe-inline'");
-    expect(rules(adminCsp("abc"))["script-src"]).toBe("'self' 'nonce-abc' 'strict-dynamic'");
+    const all = {
+      "default-src": "'self'",
+      "object-src": "'none'",
+      "base-uri": "'none'",
+      "script-src-attr": "'none'",
+      "manifest-src": "'self'",
+      "media-src": "'self'",
+      "form-action": "'self'",
+      "frame-ancestors": "'none'",
+    };
+    const reports = { "report-uri": "/api/security/csp-report" };
+    expect(rules(SITE_CSP)).toMatchObject({ ...all, ...reports, "script-src": "'self' 'unsafe-inline'" });
+    expect(rules(adminCsp("/admin/signals/new"))).toMatchObject({ ...all, ...reports, "script-src": "'self' 'unsafe-inline'", "connect-src": "'self'" });
+    for (const path of ["/admin", "/admin/flags", "/admin/login", "/admin/signals", "/admin/signals/new/x"])
+      expect(rules(adminCsp(path)), path).toMatchObject({ ...all, "script-src": "'none'", "connect-src": "'none'" });
     const sent = Object.fromEntries(BASE_HEADERS.map((h) => [h.key, h.value]));
     expect(sent["Strict-Transport-Security"]).not.toContain("preload");
-    expect(sent["Reporting-Endpoints"]).toBe('csp="/api/security/csp-report"');
   });
 
   it("lets other sites show the share pictures only", () => {
@@ -44,14 +44,13 @@ describe("browser rules", () => {
 });
 
 describe("reports of blocked scripts", () => {
-  const send = (body: unknown, type = "application/csp-report") =>
-    reportRoute(new Request(`${SITE}/api/security/csp-report`, { method: "POST", headers: { "content-type": type, origin: SITE }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+  const send = (body: unknown) =>
+    reportRoute(new Request(`${SITE}/api/security/csp-report`, { method: "POST", headers: { "content-type": "application/csp-report", origin: SITE }, body: typeof body === "string" ? body : JSON.stringify(body) }));
   const old = (page: string, blocked: string, rule = "script-src-elem") => ({ "csp-report": { "document-uri": page, "blocked-uri": blocked, "effective-directive": rule, "script-sample": "secret()", referrer: `${SITE}/private` } });
 
   it("keeps the rule, the blocked host and the page path, and nothing else", async () => {
     expect((await send(old(`${SITE}/journal?email=ann@example.com#x`, "https://evil.example/steal?token=abc"))).status).toBe(204);
-    const modern = [{ type: "csp-violation", url: `${SITE}/pro`, body: { documentURL: `${SITE}/pro?a=1`, effectiveDirective: "script-src-attr", blockedURL: "inline", sample: "secret()" } }, { type: "deprecation", body: {} }];
-    expect((await send(modern, "application/reports+json")).status).toBe(204);
+    expect((await send({ "csp-report": { "document-uri": `${SITE}/pro?a=1`, "blocked-uri": "inline", "violated-directive": "script-src-attr 'none'" } })).status).toBe(204);
     const saved = await events();
     expect(saved.map((e) => e.detail)).toEqual([
       { rule: "script-src-elem", blocked: "evil.example", page: "/journal" },
@@ -62,18 +61,21 @@ describe("reports of blocked scripts", () => {
   });
 
   it("drops other sites, browser extensions and nonsense", async () => {
-    for (const report of [old("https://evil.example/x", "inline"), old(`${SITE}/`, "chrome-extension://abc/x.js"), old(`${SITE}/`, "inline", "<b>"), {}, [], [{ type: "csp-violation" }], null, 7])
+    for (const report of [old("https://evil.example/x", "inline"), old(`${SITE}/`, "chrome-extension://abc/x.js"), old(`${SITE}/`, "inline", "<b>"), {}, [], { "csp-report": {} }, null, 7])
       expect((await send(report)).status).toBe(204);
     expect(await events()).toEqual([]);
     expect((await send("{oops")).status).toBe(400);
-    expect(readReport(old(`${SITE}/${"a".repeat(500)}`, `https://${"b.".repeat(100)}example/`), SITE)[0]).toMatchObject({ page: expect.stringMatching(/^.{200}$/), blocked: expect.stringMatching(/^.{100}$/) });
+    expect(readReport(old(`${SITE}/${"a".repeat(500)}`, `https://${"b.".repeat(100)}example/`), SITE)).toMatchObject({ page: expect.stringMatching(/^.{200}$/), blocked: expect.stringMatching(/^.{100}$/) });
   });
 
   it("cannot be used to fill the database", async () => {
-    const report = Array.from({ length: 20 }, (_, i) => ({ type: "csp-violation", body: { documentURL: `${SITE}/p${i}`, effectiveDirective: "script-src", blockedURL: "inline" } }));
     const statuses = [];
-    for (let i = 0; i < 32; i++) statuses.push((await send(report, "application/reports+json")).status);
+    for (let i = 0; i < 32; i++) statuses.push((await send(old(`${SITE}/`, "inline"))).status);
     expect(statuses.filter((s) => s === 429)).toHaveLength(2);
-    expect(await events()).toHaveLength(150);
+    expect(await events()).toHaveLength(30);
+    await getDb().delete(rateLimits);
+    for (let i = 0; i < 1001; i++) await hitRateLimit({ name: "security-script-blocked", max: 1000, windowSeconds: 86_400 }, "all");
+    await send(old(`${SITE}/`, "inline"));
+    expect(await events()).toHaveLength(30);
   });
 });

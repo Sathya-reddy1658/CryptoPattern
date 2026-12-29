@@ -217,5 +217,5 @@ describe("live candles", () => {
 
 it("opens only the exact price addresses, and none for the admin pages", () => {
   expect(SITE_CSP).toContain("connect-src 'self' wss://data-stream.binance.vision wss://stream.binance.com https://data-api.binance.vision wss://stream.bybit.com https://api.bybit.com;");
-  expect(adminCsp("x")).toMatch(/connect-src 'self'(;|$)/);
+  expect(adminCsp("/admin/signals/new")).toMatch(/connect-src 'self'(;|$)/);
 });

@@ -30,6 +30,7 @@ import { sampleSignals } from "@/lib/ui/mock/signals";
 import { patternCards } from "@/lib/ui/pattern-cards";
 import { withPlan } from "@/lib/ui/plan-copy";
 import { ready, type Feature } from "@/lib/ui/ready";
+import "@/styles/big.css";
 import "@/styles/home.css";
 
 /** Chosen by the owner on 29 December 2026. */

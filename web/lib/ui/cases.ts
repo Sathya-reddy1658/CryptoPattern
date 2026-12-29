@@ -72,6 +72,15 @@ export interface Shape {
   levels: { entry: number; stop: number; target: number };
 }
 
+/** A name hangs under a low and stands over a high. Two on one candle take a side each, the wick keeping its own. */
+export function hangs(s: Shape, part: Shape["parts"][number]): boolean {
+  const same = s.parts.filter((o) => o.candle === part.candle);
+  if (same.length > 1) return /wick/.test(part.label.en) !== same.some((o) => o.label.en.includes("upper"));
+  const around = s.candles.slice(Math.max(0, part.candle - 3), part.candle + 4);
+  const { high, low } = s.candles[part.candle];
+  return high + low < around.reduce((sum, c) => sum + c.high + c.low, 0) / around.length;
+}
+
 /** The clean model drawing of a pattern, in made-up price units. */
 export function getShape(slug: string): Shape | null {
   const raw = safe(slug) ? readShape(slug) : null;

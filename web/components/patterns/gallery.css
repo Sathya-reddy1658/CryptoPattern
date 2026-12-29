@@ -194,6 +194,10 @@
   .one-start b {
     width: 6rem;
   }
+  .one-hand b {
+    /* Clear of the wider candle. */
+    margin-left: 1.7rem;
+  }
   .one-start b,
   .one-hand b {
     font-size: 1.0625rem;

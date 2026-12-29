@@ -54,7 +54,7 @@ export function check(site, now = Date.now()) {
   const indexable = new Set(good.filter(([, p]) => !noindex(p)).map(([path]) => path));
 
   // Answers, redirects and links
-  for (const [path, page] of pages) if (page.status !== 200) fail("not-200", path, `answers ${page.status}`);
+  for (const [path, page] of pages) if (page.status !== 200 && !(page.status === 404 && S.MAY_BE_HIDDEN.has(path))) fail("not-200", path, `answers ${page.status}`);
   for (const [path, { to }] of redirects) if (redirects.has(to)) fail("redirect-chain", path, `goes to ${to}, which redirects again to ${redirects.get(to).to}`);
   for (const [path, status] of site.madeUp) if (status !== 404) fail("soft-404", path, `nothing is there, but it answers ${status}`);
   const linked = new Set();

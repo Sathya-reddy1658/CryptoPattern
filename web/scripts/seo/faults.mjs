@@ -80,6 +80,8 @@ export function runFaults(site, check) {
   page("same description on two pages", "description-duplicate", LESSON, (h) => h.replace(/<meta name="description"[^>]*>/, description));
 
   whole("page answers 500", "not-200", LESSON, withPage(LESSON, { ...site.pages.get(LESSON), status: 500 }));
+  whole("page answers 404", "not-200", LESSON, withPage(LESSON, { ...site.pages.get(LESSON), status: 404 }));
+  if (site.pages.get("/contact")?.status === 404) page("link to the hidden contact page", "broken-link", LESSON, inBody('<a href="/contact">x</a>'));
   whole("noindex sent as a header", "sitemap", LESSON, withPage(LESSON, { ...site.pages.get(LESSON), robotsHeader: "noindex" }));
   whole("a redirect to a redirect", "redirect-chain", "/old", { ...site, redirects: new Map([...site.redirects, ["/old", { status: 308, to: "/older" }], ["/older", { status: 308, to: LESSON }]]) });
   whole("an old address is gone", "address-gone", "/lessons/first-lesson", { ...site, addresses: [...site.addresses, "/lessons/first-lesson"] });

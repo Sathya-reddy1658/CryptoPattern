@@ -24,6 +24,9 @@ export const isHome = (path) => plain(path) === "/";
 /** One address of each kind that is made on demand, so the build does not list it. */
 export const EXTRA_PATHS = ["/signals/seo-check", "/hinglish/signals/seo-check"];
 
+/** May answer 404: hidden until the owner's details are in config/owner.ts. A link to a hidden page is still a broken link. */
+export const MAY_BE_HIDDEN = new Set(["/contact", "/hinglish/contact"]);
+
 /** Nothing is here, so each must answer 404. A 200 is a "soft 404", which search engines count against a site. */
 export const MADE_UP_PATHS = ["", "/academy", "/academy/patterns", "/academy/guides", "/academy/glossary"].flatMap((p) => [`${p}/seo-check-nothing-here`, `/hinglish${p}/seo-check-nothing-here`]);
 

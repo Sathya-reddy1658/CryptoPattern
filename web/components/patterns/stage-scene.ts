@@ -438,6 +438,12 @@ export class StageScene {
     el.style.opacity = seen.toFixed(2);
     if (seen < 0.01) return null;
     this.point.set(x, y, 0).applyMatrix4(this.group.matrixWorld).project(this.camera);
+    // A thing that has left the picture takes its name with it.
+    const across = this.point.x * 0.5 + 0.5;
+    if (across < (this.width >= 900 ? this.text : 0) || across > 1 || Math.abs(this.point.y) > 1) {
+      el.style.opacity = "0";
+      return null;
+    }
     const [w, h] = [el.offsetWidth, el.offsetHeight];
     const left = clamp((this.point.x * 0.5 + 0.5) * this.width - w / 2 + side * (w / 2 + 10), 6, this.width - w - 6);
     const top = clamp((0.5 - this.point.y * 0.5) * this.height - h / 2 + lift * (h / 2 + 12), 72, this.height - h - 6);

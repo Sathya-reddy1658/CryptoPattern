@@ -17,7 +17,9 @@
 }
 .stage-title {
   max-width: 9ch;
-  font-size: clamp(3.2rem, 1.4rem + 8.6vw, 9rem);
+  /* A long word sets the size, so it never breaks in the middle. */
+  min-width: min-content;
+  font-size: calc(clamp(3.2rem, 1.4rem + 8.6vw, 8.4rem) * 9 / var(--letters, 9));
   line-height: 0.88;
   overflow-wrap: break-word;
 }

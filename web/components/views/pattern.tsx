@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ViewTransition } from "react";
+import { ViewTransition, type CSSProperties } from "react";
 import { LiveChart } from "@/components/chart/live-chart";
 import { Mdx } from "@/components/content/mdx";
 import { TrustBox } from "@/components/content/trust-box";
@@ -112,7 +112,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           <>
             <Crumb to={href(locale, "/academy/patterns")}>{w.back}</Crumb>
             <ViewTransition name={`pattern-${slug}`} share="morph" default="none">
-              <h1 className="stage-title">{star.name}</h1>
+              <h1 className="stage-title" style={{ "--letters": Math.max(9, ...star.name.split(/[\s-]/).map((x) => x.length)) } as CSSProperties}>{star.name}</h1>
             </ViewTransition>
             <div className="stage-facts">
               <Direction direction={star.direction} words={m} />

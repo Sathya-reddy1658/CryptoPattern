@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ApiFailure, getSession, googleUrl, sendCode, signInIsOn, signInWithCode, syncProgress } from "@/lib/ui/api";
@@ -8,9 +8,10 @@ import { href } from "@/lib/ui/i18n";
 import { motionAllowed } from "@/lib/ui/motion";
 import type { Locale, SessionResponse } from "@/lib/contracts";
 import "./account.css";
-import { GlowScene } from "./glow/glow-scene";
+import { LessonPath } from "./lesson-path";
 
-const loadSeat = () => import("./glow/seat").then((m) => m.default);
+/** The picture on this page is an example: fourteen lessons done, forty in all. */
+const EXAMPLE = Array.from({ length: 40 }, (_, i) => i < 14);
 
 const copy = {
   en: {
@@ -40,17 +41,19 @@ const copy = {
     googleConsent: "A new account needs both boxes ticked. Tick them, then try Google again.",
     googleFailed: "Google sign-in did not work. Please try again.",
     working: "One moment",
-    title: "This chart is missing one candle. Yours.",
-    text: "Your lessons, streak and journal, the same on every device. Lessons and tools work without an account.",
-    seat: "Your candle",
-    lit: "It's burning",
+    title: "Stop anywhere. Carry on from there.",
+    text: "40 short trading lessons, one line each. The lit ones are done.",
+    first: "Lesson 1",
+    last: "Lesson 40",
+    seat: "Example: carry on here",
+    lit: "Welcome back",
     panel: "Sign in or join",
-    panelText: "One form for both. It takes a minute.",
+    panelText: "Free. We remember your lessons and trades on every phone and computer.",
     ticks: "For a new account, tick both",
     privacyPage: "Privacy page",
     panelCode: "Check your email",
     welcome: "You're in.",
-    welcomeText: "Your candle is burning. Opening your place now.",
+    welcomeText: "Taking you to where you left off.",
   },
   hinglish: {
     email: "Email",
@@ -79,17 +82,19 @@ const copy = {
     googleConsent: "Naye account ke liye dono box tick karne honge. Tick karo, phir Google try karo.",
     googleFailed: "Google sign-in nahi hua. Phir se try karo.",
     working: "Ek second",
-    title: "Is chart mein ek candle kam hai. Aapki.",
-    text: "Aapke lessons, streak aur journal, har device par ek jaise. Lessons aur tools bina account ke bhi chalte hain.",
-    seat: "Aapki candle",
-    lit: "Jal gayi",
+    title: "Kahin bhi ruko. Wahin se shuru karo.",
+    text: "Trading ke 40 chhote lessons, har line ek. Jo jal rahi hain, woh ho gaye.",
+    first: "Lesson 1",
+    last: "Lesson 40",
+    seat: "Example: yahan se aage",
+    lit: "Aap aa gaye",
     panel: "Sign in ya naya account",
-    panelText: "Dono ke liye yahi form hai. Ek minute lagta hai.",
+    panelText: "Free hai. Aapke lessons aur trades har phone aur computer par yaad rehte hain.",
     ticks: "Naye account ke liye dono tick karo",
     privacyPage: "Privacy page",
     panelCode: "Apna email dekho",
     welcome: "Aap andar ho.",
-    welcomeText: "Aapki candle jal gayi. Aapki jagah khul rahi hai.",
+    welcomeText: "Jahan chhoda tha, wahin le ja rahe hain.",
   },
 };
 
@@ -219,7 +224,6 @@ export function SignInForm({ locale }: { locale: Locale }) {
   const inside = lit || session?.signedIn === true;
   const emailFine = /^\S+@\S+\.\S+$/.test(email.trim());
   const fill = step === "code" ? 0.5 + code.length * 0.07 : (adult ? 0.12 : 0) + (privacy ? 0.12 : 0) + (emailFine ? 0.16 : 0);
-  const scene = useMemo(() => ({ fill, lit: inside }), [fill, inside]);
 
   const ticks = (
     <fieldset>
@@ -249,15 +253,11 @@ export function SignInForm({ locale }: { locale: Locale }) {
 
   return (
     <div className="gate" data-room="academy">
-      <GlowScene load={loadSeat} input={scene} max={130} className="glow-back">
-        <span data-pin="seat" className="display hidden text-xl text-gold lg:block">
-          {inside ? t.lit : t.seat}
-        </span>
-      </GlowScene>
+      <LessonPath side="left" done={EXAMPLE} next={14} heat={fill} run={inside} first={t.first} last={t.last} here={inside ? t.lit : t.seat} />
       <div className="shell gate-in">
         <div className="gate-words">
           <h1 className="gate-title">{t.title}</h1>
-          <p className="lead mt-6 hidden max-w-[30ch] [text-shadow:0_0_12px_var(--night),0_0_4px_var(--night)] lg:block">{t.text}</p>
+          <p className="mt-2 max-w-[34ch] lg:mt-6 lg:text-xl [text-shadow:0_0_12px_var(--night),0_0_4px_var(--night)]">{t.text}</p>
         </div>
         <div className="gate-panel">
           {inside ? (
@@ -367,7 +367,6 @@ export function SignInForm({ locale }: { locale: Locale }) {
             </form>
           )}
         </div>
-        <p className="max-w-[52ch] text-muted lg:hidden">{t.text}</p>
       </div>
     </div>
   );

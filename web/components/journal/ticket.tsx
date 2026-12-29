@@ -7,7 +7,7 @@ import { ApiFailure, saveTrade } from "@/lib/ui/api";
 import { fill } from "@/lib/ui/fill";
 import { readNumber } from "@/lib/ui/money";
 import { syncState } from "@/lib/ui/store";
-import { signed, toneOf, type Words } from "./words";
+import { coin, signed, toneOf, type Words } from "./words";
 
 const localTime = (iso: string | null | undefined) => {
   const d = iso ? new Date(iso) : new Date();
@@ -26,15 +26,17 @@ interface Props {
   trade?: JournalTrade;
   past: JournalTrade[];
   t: Words;
+  /** The very first trade: the page itself is the heading, and there is nothing to go back to. */
+  first?: boolean;
   onGhost: (result: number | null) => void;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
 
 /** One trade in a few taps: which coin, which way, in, out. The rest can wait. */
-export function Ticket({ id, trade, past, t, onGhost, onClose, onSaved }: Props) {
-  const [market, setMarket] = useState(trade?.market ?? past[0]?.market ?? "BTC/USDT");
-  const [direction, setDirection] = useState(trade?.direction ?? "long");
+export function Ticket({ id, trade, past, t, first, onGhost, onClose, onSaved }: Props) {
+  const [market, setMarket] = useState(trade?.market ?? past[0]?.market ?? "");
+  const [direction, setDirection] = useState(trade?.direction ?? null);
   const [openedAt, setOpenedAt] = useState(() => localTime(trade?.openedAt));
   const [isOpen, setIsOpen] = useState(trade ? trade.closedAt === null : false);
   const [closedAt, setClosedAt] = useState(() => localTime(trade?.closedAt));
@@ -42,6 +44,8 @@ export function Ticket({ id, trade, past, t, onGhost, onClose, onSaved }: Props)
   const [setup, setSetup] = useState(trade?.setup ?? "");
   const [mistakes, setMistakes] = useState<JournalMistake[]>(trade?.mistakes ?? []);
   const [note, setNote] = useState(trade?.note ?? "");
+  const markets = common(past.map((x) => x.market), ["BTC/USDT", "ETH/USDT", "SOL/USDT"]).slice(0, 3);
+  const [named, setNamed] = useState(market !== "" && !markets.includes(market));
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const top = useRef<HTMLHeadingElement>(null);
@@ -49,10 +53,10 @@ export function Ticket({ id, trade, past, t, onGhost, onClose, onSaved }: Props)
 
   const from = readNumber(n.entry);
   const to = readNumber(n.exit);
-  const now = !isOpen && from > 0 && to > 0 ? (to / from - 1) * (direction === "long" ? 1 : -1) : null;
+  const now = direction && !isOpen && from > 0 && to > 0 ? (to / from - 1) * (direction === "long" ? 1 : -1) : null;
   useEffect(() => onGhost(trade ? null : now), [now, trade, onGhost]);
   useEffect(() => () => onGhost(null), [onGhost]);
-  useEffect(() => top.current?.focus(), []);
+  useEffect(() => top.current?.focus({ preventScroll: true }), []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -60,7 +64,7 @@ export function Ticket({ id, trade, past, t, onGhost, onClose, onSaved }: Props)
     const money = (v: string) => (v.trim() && readNumber(v) >= 0 ? readNumber(v) : null);
     const entry = price(n.entry);
     const exit = isOpen ? null : price(n.exit);
-    if (!market.trim() || !openedAt || !entry || (!isOpen && (!exit || !closedAt))) return setProblem(t.need);
+    if (!market.trim() || !direction || !openedAt || !entry || (!isOpen && (!exit || !closedAt))) return setProblem(t.need);
     const amount = money(n.amount) || null;
     const body: JournalTradeInput = {
       market: market.trim().toUpperCase(),
@@ -92,95 +96,127 @@ export function Ticket({ id, trade, past, t, onGhost, onClose, onSaved }: Props)
       setBusy(false);
     }
   };
-  const chips = (label: string, list: string[], value: string, set: (v: string) => void) => (
-    <div role="group" aria-label={label} className="mt-2 flex flex-wrap gap-2">
-      {list.map((x) => (
-        <button key={x} type="button" className="chip !px-3" aria-pressed={value.toLowerCase() === x.toLowerCase()} onClick={() => set(value.toLowerCase() === x.toLowerCase() && label === t.setup ? "" : x)}>
-          {x}
-        </button>
-      ))}
-    </div>
-  );
+  const mark = fill(t.now, { v: "@" }).split("@");
 
   return (
     <form onSubmit={submit} noValidate className="ticket">
-      <h2 ref={top} tabIndex={-1} className="part-title outline-none">
-        {trade ? t.edit : t.add}
-      </h2>
-      <div className="mt-5 grid gap-5">
-        <div>
-          <label className="font-semibold">
-            {t.market}
-            <input className="field mt-1.5" maxLength={20} autoComplete="off" autoCapitalize="characters" spellCheck={false} value={market} onChange={(e) => setMarket(e.target.value)} />
-          </label>
-          {chips(t.market, common(past.map((x) => x.market), ["BTC/USDT", "ETH/USDT", "SOL/USDT"]).slice(0, 3), market, setMarket)}
-        </div>
+      {!first && (
+        <h2 ref={top} tabIndex={-1} className="part-title mb-5 outline-none">
+          {trade ? t.edit : t.add}
+        </h2>
+      )}
+      <div className="grid gap-6">
+        <fieldset>
+          <legend className="font-semibold">{t.market}</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {markets.map((x) => (
+              <button
+                key={x}
+                type="button"
+                className="chip"
+                aria-pressed={!named && market === x}
+                onClick={() => {
+                  setNamed(false);
+                  setMarket(x);
+                }}
+              >
+                {coin(x)}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={named}
+              onClick={() => {
+                if (!named) setMarket("");
+                setNamed(true);
+              }}
+            >
+              {t.other}
+            </button>
+          </div>
+          {named && <input aria-label={t.market} className="field mt-2" placeholder={t.marketHint} maxLength={20} autoComplete="off" autoCapitalize="characters" spellCheck={false} value={market} onChange={(e) => setMarket(e.target.value)} />}
+        </fieldset>
         <fieldset>
           <legend className="font-semibold">{t.side}</legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {(["long", "short"] as const).map((d) => (
               <button key={d} type="button" className={`way way-${d}`} aria-pressed={direction === d} onClick={() => setDirection(d)}>
-                <span aria-hidden>{d === "long" ? "▲" : "▼"}</span> {t[d]}
+                {t[d]} <span className="block text-sm font-normal text-muted">{fill(t.called, { word: d })}</span>
               </button>
             ))}
           </div>
         </fieldset>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-          {field("entry", t.entry)}
-          {isOpen ? <p className="self-end pb-3 font-semibold text-gold">{t.stillOpen}</p> : field("exit", t.exit)}
-        </div>
-        <p className="num -mt-1 min-h-14 border-l-4 border-gold pl-3" aria-live="polite">
-          {now === null ? (
-            <span className="text-muted">{t.nowEmpty}</span>
-          ) : (
-            <>
-              {fill(t.now, { v: "@" }).split("@")[0]}
-              <strong className={`display text-2xl ${toneOf(now)}`}>{signed(now)}</strong>
-              {fill(t.now, { v: "@" }).split("@")[1]}
-            </>
-          )}
-        </p>
-        <label className="-mt-2 flex min-h-11 items-center gap-3 font-semibold">
-          <input type="checkbox" className="size-6 accent-gold" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />
-          {t.stillOpen}
-        </label>
-        <fieldset>
-          <legend className="font-semibold">{t.mistakes}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {(Object.keys(t.m) as JournalMistake[]).map((m) => (
-              <button key={m} type="button" className="chip !px-3" aria-pressed={mistakes.includes(m)} onClick={() => setMistakes(mistakes.includes(m) ? mistakes.filter((x) => x !== m) : [...mistakes, m])}>
-                {t.m[m]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <div>
-          <label className="font-semibold">
-            {t.setup}
-            <input className="field mt-1.5" maxLength={60} autoComplete="off" placeholder={t.setupHint} value={setup} onChange={(e) => setSetup(e.target.value)} />
-          </label>
-          {chips(t.setup, common(past.map((x) => x.setup), ["Bull flag", "Retest", "Breakout"]).slice(0, 3), setup, setSetup)}
-        </div>
-        {field("stop", t.stop, undefined, t.noStopHint)}
         <div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="min-w-0 font-semibold">
-              {t.opened}
-              <input type="datetime-local" className="field mt-1.5" value={openedAt} onChange={(e) => setOpenedAt(e.target.value)} />
-            </label>
-            {!isOpen && (
-              <label className="min-w-0 font-semibold">
-                {t.closed}
-                <input type="datetime-local" className="field mt-1.5" value={closedAt} onChange={(e) => setClosedAt(e.target.value)} />
-              </label>
-            )}
+            {field("entry", t.entry)}
+            {!isOpen && field("exit", t.exit)}
           </div>
-          <p className="mt-1.5 text-base text-muted">{t.timeText}</p>
+          <p className="mt-1.5 text-base text-muted">{t.priceHint}</p>
+          <label className="mt-2 flex min-h-11 items-center gap-3">
+            <input type="checkbox" className="size-6 accent-gold" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />
+            {t.stillOpen}
+          </label>
+        <div aria-live="polite">
+          {now !== null && (
+            <p className="num mt-3 text-lg">
+              {mark[0]}
+              <strong className={`display text-2xl ${toneOf(now)}`}>{signed(now)}</strong>
+              {mark[1]}
+            </p>
+          )}
         </div>
-        <details open={Boolean(trade?.amount || trade?.note)}>
-          <summary className="link inline-flex min-h-11 items-center">{t.extra}</summary>
-          <div className="mt-3 grid gap-4">
-            <div className="grid grid-cols-2 gap-3">
+        </div>
+        {/* The next question comes when the first ones are answered. */}
+        {(now !== null || mistakes.length > 0) && (
+          <fieldset className="arrive">
+            <legend className="font-semibold">{t.mistakes}</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(Object.keys(t.m) as JournalMistake[]).map((m) => (
+                <button key={m} type="button" className="chip !px-3" aria-pressed={mistakes.includes(m)} onClick={() => setMistakes(mistakes.includes(m) ? mistakes.filter((x) => x !== m) : [...mistakes, m])}>
+                  {t.m[m]}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-base text-muted">{t.exits}</p>
+          </fieldset>
+        )}
+        <details open={Boolean(trade)}>
+          <summary className="cursor-pointer list-none py-2 [&::-webkit-details-marker]:hidden">
+            <span className="link">{t.extra}</span>
+            {!trade && <span className="mt-1.5 block text-base text-muted">{t.extraHint}</span>}
+          </summary>
+          <div className="mt-4 grid gap-5">
+            <div>
+              <div className="grid gap-4">
+                <label className="min-w-0 font-semibold">
+                  {t.opened}
+                  <input type="datetime-local" className="field mt-1.5" value={openedAt} onChange={(e) => setOpenedAt(e.target.value)} />
+                </label>
+                {!isOpen && (
+                  <label className="min-w-0 font-semibold">
+                    {t.closed}
+                    <input type="datetime-local" className="field mt-1.5" value={closedAt} onChange={(e) => setClosedAt(e.target.value)} />
+                  </label>
+                )}
+              </div>
+              <p className="mt-1.5 text-base text-muted">{t.timeText}</p>
+            </div>
+            <div>
+              <label className="font-semibold">
+                {t.setup}
+                <input className="field mt-1.5" maxLength={60} autoComplete="off" placeholder={t.setupHint} value={setup} onChange={(e) => setSetup(e.target.value)} />
+              </label>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {common(past.map((x) => x.setup), []).slice(0, 3).map((x) => (
+                  <button key={x} type="button" className="chip !px-3" aria-pressed={setup.toLowerCase() === x.toLowerCase()} onClick={() => setSetup(setup.toLowerCase() === x.toLowerCase() ? "" : x)}>
+                    {x}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {field("stop", t.stop, undefined, t.noStopHint)}
+            <div className="grid gap-3 sm:grid-cols-2">
               {field("amount", t.amount, "₹")}
               {field("fees", t.fees, "₹")}
             </div>
@@ -198,9 +234,11 @@ export function Ticket({ id, trade, past, t, onGhost, onClose, onSaved }: Props)
         <button type="submit" disabled={busy} className="btn btn-solid flex-1 whitespace-nowrap">
           {t.save}
         </button>
-        <button type="button" className="btn btn-line" onClick={onClose}>
-          {t.cancel}
-        </button>
+        {!first && (
+          <button type="button" className="btn btn-line" onClick={onClose}>
+            {t.cancel}
+          </button>
+        )}
       </div>
     </form>
   );

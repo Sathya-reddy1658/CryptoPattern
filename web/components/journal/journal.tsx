@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SyncNote, useSignInLink } from "@/components/account/account-menu";
+import { useSignInLink } from "@/components/account/account-menu";
 import "@/components/account/account.css";
+import { GlowScene } from "@/components/account/glow/glow-scene";
 import type { JournalResponse, JournalStatsResponse, JournalTrade, Locale } from "@/lib/contracts";
 import { deleteTrade, readAccount } from "@/lib/ui/api";
 import { fill } from "@/lib/ui/fill";
@@ -11,9 +12,9 @@ import { href, rupees, shortDate } from "@/lib/ui/i18n";
 import { useRemote, type Remote } from "@/lib/ui/remote";
 import { accountStore, syncState } from "@/lib/ui/store";
 import "./journal.css";
-import { Picture } from "./picture";
+import { loadTrades, Picture } from "./picture";
 import { Ticket } from "./ticket";
-import { copy, one, signed, toneOf, type Words } from "./words";
+import { coin, copy, signed, toneOf, type Words } from "./words";
 
 /** 50 come at a time. The picture wants them all, so the rest follow by themselves, up to 600. */
 const PAGES = 11;
@@ -57,29 +58,29 @@ function useAllTrades({ data }: Remote<JournalResponse>) {
   };
 }
 
-export function Journal({ locale, title, sub }: { locale: Locale; title: string; sub: string }) {
+export function Journal({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const { signedIn, pro } = accountStore.use();
   const signIn = useSignInLink(locale);
   const journal = useRemote<JournalResponse>(readAccount.journal);
   const [practice, setPractice] = useState(false);
   const { data } = journal;
-  const head = (
-    <div>
-      <h1 className="journal-title">{title}</h1>
-      <p className="lead mt-5 max-w-[46ch]">{sub}</p>
-    </div>
-  );
 
   if (!signedIn)
     return (
       <>
         <div className="journal-head">
-          {head}
-          <div className="lg:justify-self-end">
-            <p className="max-w-[40ch] text-lg">{t.signInText}</p>
-            <Link href={signIn} className="btn btn-solid mt-5">
+          <div>
+            <h1 className="journal-title">{t.outTitle}</h1>
+            <p className="lead mt-5 max-w-[46ch]">{t.outText}</p>
+          </div>
+          <div className="max-w-[26rem] lg:justify-self-end">
+            <Link href={signIn} className="btn btn-solid">
               {t.signIn}
+            </Link>
+            <p className="mt-3 text-muted">{t.signInText}</p>
+            <Link href={href(locale, "/paper-trading")} className="link mt-1 inline-flex min-h-11 items-center">
+              {t.never}
             </Link>
           </div>
         </div>
@@ -88,25 +89,22 @@ export function Journal({ locale, title, sub }: { locale: Locale; title: string;
     );
   if (!data)
     return (
-      <>
-        <div className="journal-head">{head}</div>
-        <div role="status" className="mt-10 min-h-[36rem]">
-          <p className="lead">{journal.failed ? t.failedLoad : t.loading}</p>
-          {journal.failed && (
-            <button type="button" className="btn btn-line mt-4" onClick={() => void journal.reload()}>
-              {t.again}
-            </button>
-          )}
-        </div>
-      </>
+      <div role="status" className="min-h-[44rem]">
+        <h1 className="journal-title">{t.title}</h1>
+        <p className="lead mt-5">{journal.failed ? t.failedLoad : t.loading}</p>
+        {journal.failed && (
+          <button type="button" className="btn btn-line mt-4" onClick={() => void journal.reload()}>
+            {t.again}
+          </button>
+        )}
+      </div>
     );
-  return <Mine locale={locale} t={t} head={head} journal={journal} data={data} pro={pro} practice={practice} setPractice={setPractice} />;
+  return <Mine locale={locale} t={t} journal={journal} data={data} pro={pro} practice={practice} setPractice={setPractice} />;
 }
 
 interface MineProps {
   locale: Locale;
   t: Words;
-  head: React.ReactNode;
   journal: Remote<JournalResponse>;
   data: JournalResponse;
   pro: boolean;
@@ -114,13 +112,15 @@ interface MineProps {
   setPractice: (on: boolean) => void;
 }
 
-function Mine({ locale, t, head, journal, data, pro, practice, setPractice }: MineProps) {
+function Mine({ locale, t, journal, data, pro, practice, setPractice }: MineProps) {
   const { trades, cursor, older } = useAllTrades(journal);
+  const first = data.total === 0 && data.paper.total === 0;
+  const [firstId] = useState(() => crypto.randomUUID());
   const [form, setForm] = useState<{ id: string; trade?: JournalTrade } | null>(null);
   const [ghost, setGhost] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState("");
-  const [rows, setRows] = useState(12);
+  const [rows, setRows] = useState(8);
   const add = useRef<HTMLButtonElement>(null);
   const desk = useRef<HTMLDivElement>(null);
   const inPicture = useMemo(() => trades.filter((x) => x.paper === practice), [trades, practice]);
@@ -146,22 +146,46 @@ function Mine({ locale, t, head, journal, data, pro, practice, setPractice }: Mi
     }
   };
 
+  const ticket = {
+    past: trades,
+    t,
+    onGhost: setGhost,
+    onClose: close,
+    onSaved: async () => {
+      await journal.reload();
+      setNote(t.savedOne);
+      close();
+    },
+  };
+
+  if (first)
+    return (
+      <div className="first-trade">
+        <div>
+          <h1 className="journal-title">{t.firstTitle}</h1>
+          <p className="lead mt-5 max-w-[34ch]">{t.firstText}</p>
+          <Link href={href(locale, "/paper-trading")} className="btn btn-line mt-5 text-balance">
+            {t.never}
+          </Link>
+        </div>
+        <Ticket id={firstId} first {...ticket} />
+        <FirstPicture t={t} ghost={ghost} />
+      </div>
+    );
   return (
     <>
       <div className="journal-head">
-        {head}
+        <h1 className="journal-title">{t.title}</h1>
         <div className="lg:justify-self-end">
           {/* The id is made once per form, so a retry never saves the trade twice. */}
           <button ref={add} type="button" disabled={!data.canAdd} className="btn btn-solid disabled:opacity-50" onClick={() => open({ id: crypto.randomUUID() })}>
             {t.add}
           </button>
-          <p className="num mt-3 text-lg">{data.limit === null ? one(fill(t.noLimit, { n: data.total })) : fill(t.used, { n: data.total, limit: data.limit })}</p>
-          <SyncNote locale={locale} />
+          {data.limit !== null && <p className="num mt-3 text-muted">{fill(t.used, { n: data.total, limit: data.limit })}</p>}
         </div>
       </div>
       {!data.canAdd && <p className="mt-5 max-w-[60ch] font-semibold text-gold">{t.full}</p>}
-      {data.trades.length === 0 && !form && <p className="lead mt-6 max-w-[44ch]">{t.empty}</p>}
-      <p role="status" className="mt-4 min-h-7 font-semibold text-gold">
+      <p role="status" className="mt-3 min-h-7 font-semibold text-gold">
         {note}
       </p>
 
@@ -185,36 +209,18 @@ function Mine({ locale, t, head, journal, data, pro, practice, setPractice }: Mi
             <Picture key={String(practice)} locale={locale} t={t} trades={inPicture} stats={null} pro={false} ghost={practice ? null : ghost} />
           )}
         </div>
-        {form && (
-          <Ticket
-            key={form.id}
-            id={form.id}
-            trade={form.trade}
-            past={trades}
-            t={t}
-            onGhost={setGhost}
-            onClose={close}
-            onSaved={async () => {
-              await journal.reload();
-              setNote(t.savedOne);
-              close();
-            }}
-          />
-        )}
+        {form && <Ticket key={form.id} id={form.id} trade={form.trade} {...ticket} />}
       </div>
 
-      <Link href={href(locale, "/journal/weekly-review")} className="week-door">
-        <span className="flex h-14 items-end gap-1.5" aria-hidden>
-          {[34, 52, 40, 70, 58, 84, 100].map((h, i) => (
-            <span key={i} className={`w-2.5 ${i === 6 ? "bg-gold" : "bg-white/25"}`} style={{ height: `${h}%` }} />
-          ))}
-        </span>
-        <span>
-          <span className="display block text-[1.6rem] md:text-3xl">{t.weeklyTitle}</span>
-          <span className="mt-1 block text-lg">{t.weeklyText}</span>
-        </span>
-        <span className="link md:ml-auto">{t.weekly}</span>
-      </Link>
+      {data.total >= 5 && (
+        <Link href={href(locale, "/journal/weekly-review")} className="week-door">
+          <span>
+            <span className="display block text-[1.6rem] md:text-3xl">{t.weeklyTitle}</span>
+            <span className="mt-1 block text-lg">{t.weeklyText}</span>
+          </span>
+          <span className="link md:ml-auto">{t.weekly}</span>
+        </Link>
+      )}
 
       {trades.length > 0 && (
         <section className="mt-16">
@@ -250,6 +256,21 @@ function Mine({ locale, t, head, journal, data, pro, practice, setPractice }: Mi
   );
 }
 
+/** The trade grows here while it is written down. */
+function FirstPicture({ t, ghost }: { t: Words; ghost: number | null }) {
+  const input = useMemo(() => ({ trades: [], piles: null, hot: -1, ghost }), [ghost]);
+  return (
+    <GlowScene load={loadTrades} input={input} max={20} className="first-scene">
+      <span data-pin="start" className="picture-start">
+        {t.start}
+      </span>
+      <span data-pin="ghost" className="picture-start first-label">
+        {ghost === null ? t.waits : t.yours}
+      </span>
+    </GlowScene>
+  );
+}
+
 function WithStats({ practice, of, children }: { practice: boolean; of: JournalResponse; children: (stats: JournalStatsResponse | null) => React.ReactNode }) {
   // Read again whenever the trades were: the numbers always belong to the candles on the page.
   const { data } = useRemote<JournalStatsResponse>(useCallback(() => (of ? readAccount.journalStats(practice) : Promise.reject()), [practice, of]));
@@ -261,7 +282,7 @@ function Row({ x, t, onEdit, onRemove }: { x: JournalTrade; t: Words; onEdit: ()
   return (
     <li className="trade-row num" style={{ "--tone": x.result === null ? "var(--gold)" : x.result > 0 ? "var(--up)" : x.result < 0 ? "var(--down)" : "var(--muted)" } as React.CSSProperties}>
       <span className="font-semibold">
-        {x.market} <span className="font-normal text-muted">{x.direction === "long" ? t.long : t.short}</span>
+        {coin(x.market)} <span className="font-normal text-muted">{x.direction === "long" ? t.up : t.down}</span>
         {x.paper && <span className="tag tag-plain ml-2">{t.paper}</span>}
         <span className="block text-base font-normal text-muted">{shortDate(x.openedAt)}</span>
       </span>

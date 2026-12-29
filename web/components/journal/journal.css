@@ -48,6 +48,27 @@
   line-height: 1;
   text-wrap: balance;
 }
+@media (max-width: 639px) {
+  /* The picture comes right after its answer, the questions under it, near the thumb. */
+  .picture {
+    display: flex;
+    flex-direction: column;
+  }
+  .picture-words {
+    display: contents;
+  }
+  .picture-words > :first-child {
+    padding: 1.4rem 1.25rem 0;
+  }
+  .picture-words > .picture-asks {
+    order: 1;
+    padding: 1rem 1.25rem 1.25rem;
+  }
+  .picture-list {
+    order: 2;
+    padding-top: 0;
+  }
+}
 .picture-asks {
   display: flex;
   flex-wrap: wrap;

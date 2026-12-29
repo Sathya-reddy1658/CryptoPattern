@@ -48,7 +48,7 @@ export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) 
   }, [view, own, stats, example]);
   // The loudest piles get a place in the picture. The list under it has them all.
   const piles = useMemo(() => {
-    const loud = [...groups].sort((a, b) => Math.abs(totalOf(b)) - Math.abs(totalOf(a))).slice(0, narrow ? 4 : 7);
+    const loud = [...groups].sort((a, b) => Math.abs(totalOf(b)) - Math.abs(totalOf(a))).slice(0, narrow ? 3 : 7);
     return groups.filter((g) => loud.includes(g));
   }, [groups, narrow]);
   const costly = groups.find((g) => g.key !== null && totalOf(g) < 0);

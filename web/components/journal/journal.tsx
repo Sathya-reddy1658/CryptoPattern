@@ -17,26 +17,27 @@ import { copy, one, signed, toneOf, type Words } from "./words";
 
 /** 50 come at a time. The picture wants them all, so the rest follow by themselves, up to 600. */
 const PAGES = 11;
+async function readOn(list: JournalTrade[], cursor: string | null, pages: number, show: (list: JournalTrade[], cursor: string | null) => boolean) {
+  for (let i = 0; cursor && i < pages; i++) {
+    const page: JournalResponse = await readAccount.journal(cursor);
+    list = [...list, ...page.trades];
+    cursor = page.nextCursor;
+    if (!show(list, cursor)) return;
+  }
+}
 function useAllTrades({ data }: Remote<JournalResponse>) {
   const [rest, setRest] = useState<{ of: JournalResponse; list: JournalTrade[]; cursor: string | null } | null>(null);
-  const more = useCallback(async (of: JournalResponse, list: JournalTrade[], cursor: string | null, pages: number, still: () => boolean) => {
-    for (let i = 0; cursor && i < pages; i++) {
-      const page: JournalResponse = await readAccount.journal(cursor);
-      if (!still()) return;
-      list = [...list, ...page.trades];
-      cursor = page.nextCursor;
-      setRest({ of, list, cursor });
-    }
-  }, []);
   useEffect(() => {
     if (!data?.nextCursor) return;
     let here = true;
-    // What is already on the page stays if a later part does not arrive.
-    more(data, data.trades, data.nextCursor, PAGES, () => here).catch(() => {});
+    readOn(data.trades, data.nextCursor, PAGES, (list, cursor) => {
+      if (here) setRest({ of: data, list, cursor });
+      return here;
+    }).catch(() => {}); // What is already on the page stays if a later part does not arrive.
     return () => {
       here = false;
     };
-  }, [data, more]);
+  }, [data]);
   const whole = data && rest?.of === data ? rest : null;
   const trades = useMemo(() => {
     if (whole) return whole.list;
@@ -50,7 +51,9 @@ function useAllTrades({ data }: Remote<JournalResponse>) {
   return {
     trades,
     cursor: whole ? whole.cursor : (data?.nextCursor ?? null),
-    older: () => (data && whole ? more(data, whole.list, whole.cursor, 1, () => true) : Promise.resolve()),
+    older: async () => {
+      if (data && whole) await readOn(whole.list, whole.cursor, 1, (list, cursor) => (setRest({ of: data, list, cursor }), true));
+    },
   };
 }
 

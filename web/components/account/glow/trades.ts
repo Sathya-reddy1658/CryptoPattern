@@ -32,8 +32,6 @@ type Place = Omit<Body, "speed">;
 
 const LINE = 3.1;
 const colourOf = (r: number | null): Rgb => (r === null ? GOLD : r > 0 ? UP : r < 0 ? DOWN : GLASS);
-/** More piles than this do not fit beside each other. The page lists the rest. */
-export const pilesThatFit = (width: number) => (width < 640 ? 4 : 7);
 
 /** Every trade is one candle. In a row they are the person's own chart; asked a question, they fly into piles. */
 export default class Trades implements Scene<TradesInput> {
@@ -98,7 +96,7 @@ export default class Trades implements Scene<TradesInput> {
             w: wide * 0.88,
             h: h * 0.94,
             colour: colourOf(t.result),
-            heat: hot === p ? 0.55 : hot < 0 ? 0.2 : 0.04,
+            heat: hot === p ? 0.55 / side : hot < 0 ? 0.2 : 0.04,
           });
           stacks[column][down] += h;
         }

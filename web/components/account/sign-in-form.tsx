@@ -168,8 +168,11 @@ export function SignInForm({ locale }: { locale: Locale }) {
       await work();
     } catch (e) {
       setNote({ text: explain(e), error: true });
-      // The server has used this code up, so it is no good for a second try.
-      if (e instanceof ApiFailure && e.code === "CONSENT_REQUIRED") setCode("");
+      // This code is no good for a second try: empty places, ready for the next one.
+      if (e instanceof ApiFailure && (e.code === "CONSENT_REQUIRED" || e.code === "INVALID_CODE")) {
+        setCode("");
+        codeBox.current?.focus({ preventScroll: true });
+      }
     }
     setBusy(false);
   };

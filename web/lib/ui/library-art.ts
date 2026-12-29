@@ -14,10 +14,9 @@ const say = (locale: Locale): T => (en, hi) => (locale === "en" ? en : hi);
 
 /** Words that a lesson already explains in a picture: [lesson, "hook" or which panel]. */
 const FROM_BOARD: Record<string, [lesson: string, panel: number | "hook"]> = {
-  atr: ["indicators", 3],
+  atr: ["news-and-big-moves", 1],
   backtesting: ["backtest-and-practice", 0],
   "bid-ask-spread": ["what-is-crypto-trading", 1],
-  "break-of-structure": ["market-structure", 0],
   "breakeven-stop": ["entries-stops-targets", 1],
   breakout: ["breakouts-and-retests", 0],
   "candle-body-and-wick": ["reading-candles", 0],

@@ -20,7 +20,7 @@ const paint = { up: "up", down: "down", gold: "gold", room: "gold", plain: "plai
 function candles(list: Ohlc[], extra: { price: number; from?: number; label?: string }[] = [], lines: { from: [number, number]; to: [number, number] }[] = []): Glyph {
   const g = empty();
   // A long chart is joined two by two, so a small drawing stays clear.
-  const by = Math.ceil(list.length / 32);
+  const by = Math.ceil(list.length / 20);
   const some = Array.from({ length: Math.ceil(list.length / by) }, (_, i) => {
     const part = list.slice(i * by, i * by + by);
     return { open: part[0].open, close: part[part.length - 1].close, high: Math.max(...part.map((c) => c.high)), low: Math.min(...part.map((c) => c.low)) };
@@ -28,12 +28,14 @@ function candles(list: Ohlc[], extra: { price: number; from?: number; label?: st
   const marks = extra.filter((l) => l.label?.trim() !== "");
   const prices = [...some.flatMap((c) => [c.high, c.low]), ...extra.map((l) => l.price)];
   const [low, high] = [Math.min(...prices), Math.max(...prices)];
-  const y = (p: number) => 5 + ((high - p) / (high - low || 1)) * 80;
+  // Whole numbers keep the page light: the list of words draws 65 of these.
+  const y = (p: number) => Math.round(5 + ((high - p) / (high - low || 1)) * 80);
   const slot = 160 / some.length;
+  const wide = Math.round(slot * 0.68);
   some.forEach((c, i) => {
-    const x = (i + 0.5) * slot;
+    const x = Math.round(i * slot + (slot - wide) / 2);
     const [top, bottom] = [y(Math.max(c.open, c.close)), y(Math.min(c.open, c.close))];
-    g[c.close >= c.open ? "up" : "down"] += box(x - 0.6, y(c.high), 1.2, y(c.low) - y(c.high)) + box(x - slot * 0.34, top, slot * 0.68, Math.max(1.2, bottom - top));
+    g[c.close >= c.open ? "up" : "down"] += box(x + (wide - 1) / 2, y(c.high), 1, y(c.low) - y(c.high)) + box(x, top, wide, Math.max(1, bottom - top));
   });
   for (const l of marks) g.line += `M${n(((l.from ?? 0) / by) * slot)} ${n(y(l.price))}H160`;
   for (const l of lines.slice(0, 6)) g.line += `M${n((l.from[0] / by + 0.5) * slot)} ${n(y(l.from[1]))}L${n((l.to[0] / by + 0.5) * slot)} ${n(y(l.to[1]))}`;

@@ -13,3 +13,15 @@ export function LogoMark({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * The logo in the menu bar and on the menu key: the candle fills with fire as the page is read. CSS alone does it
+ * (see .read-fill), so it costs nothing while scrolling. Browsers without scroll animations show the full candle.
+ */
+export function ReadingMark({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden className={`read-mark ${className}`}>
+      <i className="read-fill" />
+    </span>
+  );
+}

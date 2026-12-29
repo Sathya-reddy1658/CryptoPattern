@@ -15,11 +15,11 @@ export function CursorTrail() {
     let frame = 0;
     let last = { x: 0, y: 0 };
     const fit = () => {
-      const dpr = Math.min(2, devicePixelRatio);
-      canvas.width = innerWidth * dpr;
-      canvas.height = innerHeight * dpr;
-      pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // One pixel per point is plenty for sparks, and a quarter of the memory.
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
     };
+    let fitted = false;
     const draw = (now: number) => {
       pen.clearRect(0, 0, innerWidth, innerHeight);
       sparks = sparks.filter((s) => now - s.born < 650);
@@ -37,11 +37,15 @@ export function CursorTrail() {
       const [dx, dy] = [e.clientX - last.x, e.clientY - last.y];
       if (e.pointerType !== "mouse" || Math.hypot(dx, dy) < 26) return;
       last = { x: e.clientX, y: e.clientY };
+      // No canvas of that size before somebody uses a mouse.
+      if (!fitted) {
+        fitted = true;
+        fit();
+        addEventListener("resize", fit);
+      }
       sparks.push({ ...last, h: 5 + Math.min(12, Math.abs(dy) * 0.25), up: dy <= 0, born: performance.now() });
       if (!frame) frame = requestAnimationFrame(draw);
     };
-    fit();
-    addEventListener("resize", fit);
     addEventListener("pointermove", move, { passive: true });
     return () => {
       cancelAnimationFrame(frame);

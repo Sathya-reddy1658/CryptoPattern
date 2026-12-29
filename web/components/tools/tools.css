@@ -1,0 +1,527 @@
+/* Tools: four instruments you can take hold of. */
+.tools-page {
+  background: #050407;
+}
+.brink {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+  align-content: space-between;
+  gap: 2.5rem;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: 6.25rem;
+  padding-bottom: 2rem;
+}
+.brink-still,
+.brink-canvas,
+.brink-shade,
+.brink-signs {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+}
+.brink-canvas {
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.8s;
+}
+.brink-signs {
+  z-index: -1;
+  pointer-events: none;
+}
+.brink-signs span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.15rem 0.5rem;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: #1d1000;
+  background: var(--gold);
+  transition: opacity 0.2s;
+}
+.brink-shade {
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(rgb(5 4 7 / 0.85), rgb(5 4 7 / 0.25) 42%, transparent 55%, rgb(5 4 7 / 0.75) 80%, rgb(5 4 7 / 0.94));
+}
+.brink-still {
+  background: linear-gradient(#050407 52%, #2a0d12 52%, #0c070b);
+}
+.brink-still i {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 100%;
+  height: 90%;
+  background: repeating-linear-gradient(rgb(5 4 7 / 0.85) 0 2px, transparent 2px 9px), linear-gradient(90deg, #22050b, #7d0f20 22%, #2c060e 38%, #9c1a2a 60%, #30070f 78%, #6a0d1b);
+  border-block: 1px solid #ff7a6e;
+  transform-origin: 50% 88%;
+  transform: translate(-50%, -88%) scaleY(var(--near));
+}
+.brink-still svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #100b0e;
+  stroke: rgb(255 90 110 / 0.35);
+}
+.brink-slider {
+  height: 3.25rem;
+}
+.brink-top h1 {
+  max-width: 19ch;
+  font-size: clamp(3.2rem, 1.7rem + 5.4vw, 6.8rem);
+  text-shadow: 0 0 2rem #050407;
+}
+.brink-top .lead {
+  text-shadow: 0 0 1rem #050407, 0 0 0.4rem #050407;
+}
+.brink-jump {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  overflow-x: auto;
+}
+.brink-jump .chip {
+  white-space: nowrap;
+  background: rgb(5 4 7 / 0.66);
+}
+.brink-hold {
+  display: grid;
+  gap: 1rem 4rem;
+  text-shadow: 0 0 1rem #050407, 0 0 0.3rem #050407;
+}
+.brink-hold > * {
+  min-width: 0;
+}
+.brink-out {
+  min-height: 7.5rem;
+}
+.brink-out .display {
+  color: #ff9dac;
+}
+@media (min-width: 900px) {
+  .brink-hold {
+    grid-template-columns: minmax(0, 34rem) minmax(0, 27rem);
+    align-items: end;
+    justify-content: space-between;
+  }
+  .brink-out {
+    text-align: right;
+  }
+}
+@media (max-width: 899px) {
+  .brink {
+    padding-bottom: 5.5rem;
+  }
+  .brink-top .lead {
+    font-size: 1rem;
+  }
+  /* The wall is right behind the words here, so they get a darker ground. */
+  .brink-shade {
+    background: linear-gradient(rgb(5 4 7 / 0.96), rgb(5 4 7 / 0.86) 26%, rgb(5 4 7 / 0.12) 42%, rgb(5 4 7 / 0.12) 50%, rgb(5 4 7 / 0.8) 62%, rgb(5 4 7 / 0.94));
+  }
+  /* On a phone the road needs the room, and the tools simply follow one another. */
+  .brink-jump {
+    display: none;
+  }
+}
+.brink-under {
+  display: grid;
+  gap: 2rem 4rem;
+  padding-block: 2.5rem;
+}
+@media (min-width: 900px) {
+  .brink-under {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+.tool {
+  position: relative;
+  scroll-margin-top: 3.5rem;
+  padding-block: clamp(3.5rem, 2.5rem + 3vw, 5.5rem) clamp(3rem, 2rem + 2.5vw, 4.5rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+.tool-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 3rem;
+  margin-bottom: 1.75rem;
+}
+.tool-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 2.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(255 214 160 / 0.2);
+}
+.tool-fields + p,
+.tool-fields ~ .link {
+  margin-top: 1rem;
+}
+
+/* Size: a chart you pull, and your account as a glass. */
+.tool-position-size {
+  background: radial-gradient(60rem 36rem at 75% 40%, rgb(255 172 50 / 0.16), transparent 70%), #080609;
+}
+.size-play {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 900px) {
+  .size-play {
+    grid-template-columns: minmax(0, 1.5fr) 13rem minmax(0, 1fr);
+    align-items: center;
+    gap: 3rem;
+  }
+}
+.stop-chart {
+  position: relative;
+  height: clamp(19rem, 34vw, 27rem);
+  background: linear-gradient(rgb(255 214 160 / 0.07) 1px, transparent 1px) 0 0 / 100% 20%, #0d0a10;
+  box-shadow: inset 0 0 0 1px rgb(255 214 160 / 0.18);
+}
+.stop-band {
+  position: absolute;
+  inset-inline: 0;
+  background: linear-gradient(90deg, rgb(255 74 104 / 0.1), rgb(255 74 104 / 0.42));
+}
+.grip {
+  position: absolute;
+  inset-inline: 0;
+  height: 3rem;
+  translate: 0 -50%;
+  cursor: ns-resize;
+  touch-action: none;
+  --ink: var(--gold);
+}
+/* On a phone the page still scrolls: only the right end of the line can be held. */
+@media (pointer: coarse) {
+  .grip {
+    left: auto;
+    width: 9.5rem;
+  }
+}
+.grip[data-tone="down"] {
+  --ink: var(--down);
+}
+.grip::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: calc(50% - 1.5px);
+  width: 100vw;
+  height: 3px;
+  background: var(--ink);
+}
+.stop-chart {
+  overflow: clip;
+}
+.grip-name {
+  position: absolute;
+  right: 3.6rem;
+  bottom: calc(50% + 4px);
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-shadow: 0 0 6px #0d0a10, 0 0 2px #0d0a10;
+}
+.grip[data-tone="down"] .grip-name {
+  bottom: auto;
+  top: calc(50% + 4px);
+}
+.grip-knob {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  translate: 0 -50%;
+  background:
+    linear-gradient(#1a0800, #1a0800) center / 1rem 2px no-repeat,
+    linear-gradient(#1a0800, #1a0800) center calc(50% - 5px) / 1rem 2px no-repeat,
+    linear-gradient(#1a0800, #1a0800) center calc(50% + 5px) / 1rem 2px no-repeat,
+    var(--ink);
+  box-shadow: 0 0 1.6rem color-mix(in oklab, var(--ink) 60%, transparent);
+  transition: scale 0.15s;
+}
+.grip:hover .grip-knob,
+.grip:active .grip-knob {
+  scale: 1.12;
+}
+/* A gauge with fine marks: the account, the trade and the loss on one scale. */
+.vat {
+  width: min(100%, 9rem);
+  margin-inline: auto;
+}
+.vat-glass {
+  position: relative;
+  height: 20rem;
+  overflow: hidden;
+  border-bottom: 1px solid rgb(255 255 255 / 0.5);
+  background: repeating-linear-gradient(to top, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 7.8%) left / 0.9rem 100% no-repeat;
+}
+.vat-gold,
+.vat-loss {
+  position: absolute;
+  inset: 0 0 0 1.5rem;
+  transform-origin: bottom;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.vat-gold {
+  background: linear-gradient(rgb(255 197 61 / 0.75), rgb(255 197 61 / 0.22));
+}
+.vat-loss {
+  background: var(--down);
+}
+.vat-line {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 78%;
+  border-top: 1px dashed var(--fg);
+}
+.vat-word {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Profit and loss: the result at every exit price. */
+.tool-profit-loss {
+  background: radial-gradient(50rem 40rem at 26% 45%, rgb(25 245 140 / 0.13), transparent 70%), #050a08;
+}
+.scale-play {
+  display: grid;
+  gap: 2rem 4rem;
+}
+@media (min-width: 900px) {
+  .scale-play {
+    grid-template-columns: 1.5fr 1fr;
+    align-items: center;
+  }
+}
+.pl-chart {
+  position: relative;
+  height: clamp(18rem, 30vw, 25rem);
+  border-block: 1px solid rgb(255 255 255 / 0.14);
+}
+.pl-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pl-chart svg * {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.pl-grid {
+  stroke: rgb(255 255 255 / 0.09);
+}
+.pl-zero {
+  stroke: rgb(255 255 255 / 0.55);
+}
+.pl-chart svg .pl-fee {
+  fill: rgb(255 197 61 / 0.55);
+}
+.pl-before {
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-dasharray: 5 5;
+}
+.pl-loss {
+  stroke: var(--down);
+  stroke-width: 3;
+}
+.pl-gain {
+  stroke: var(--up);
+  stroke-width: 3;
+}
+.pl-at {
+  stroke: var(--fg);
+}
+.pl-name {
+  position: absolute;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pl-entry {
+  left: calc(50% + 0.5rem);
+  bottom: 0.4rem;
+}
+.pl-nil {
+  left: 0;
+  top: calc(50% - 1.6rem);
+}
+.pl-dot,
+.pl-gross {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pl-dot::before,
+.pl-gross::before {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--up);
+  box-shadow: 0 0 0 3px #050a08;
+}
+.pl-dot[data-side="down"]::before {
+  background: var(--down);
+}
+.pl-gross::before {
+  width: 7px;
+  height: 7px;
+  background: var(--fg);
+}
+.pl-dot b {
+  position: absolute;
+  left: 1rem;
+  top: 0.4rem;
+  white-space: nowrap;
+  font-size: 1.25rem;
+  color: var(--up);
+  text-shadow: 0 0 8px #050a08;
+}
+.pl-dot b[data-left] {
+  left: auto;
+  right: 1rem;
+  top: -2.2rem;
+}
+.pl-dot[data-side="down"] b {
+  color: var(--down-text);
+}
+.pl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.pl-key li::before {
+  content: "";
+  display: inline-block;
+  width: 1.4rem;
+  height: 0;
+  margin-right: 0.5rem;
+  vertical-align: 0.28em;
+  border-top: 3px solid var(--up);
+}
+.pl-key [data-of="before"]::before {
+  border-top: 2px dashed rgb(255 255 255 / 0.7);
+}
+.pl-key [data-of="fee"]::before {
+  border-top: 8px solid rgb(255 197 61 / 0.7);
+  vertical-align: 0.1em;
+}
+
+/* Tax: from what you won to what is left. */
+.tool-tax {
+  background: radial-gradient(48rem 34rem at 78% 40%, rgb(255 172 50 / 0.12), transparent 70%), #0b0906;
+}
+.tax-play {
+  display: grid;
+  gap: 2.5rem 4rem;
+}
+@media (min-width: 900px) {
+  .tax-play {
+    grid-template-columns: 1.6fr 1fr;
+    align-items: center;
+  }
+}
+.steps-chart,
+.steps dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.steps-chart {
+  position: relative;
+  height: clamp(16rem, 28vw, 23rem);
+}
+.steps-chart > div {
+  position: relative;
+}
+.steps-zero {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.55);
+}
+.steps-bar {
+  position: absolute;
+  inset-inline: 12% 26%;
+  transition:
+    top 0.2s,
+    height 0.2s;
+  background: linear-gradient(rgb(25 245 140 / 0.5), rgb(25 245 140 / 0.12));
+  border-top: 2px solid var(--up);
+}
+.steps-bar[data-of="tax"] {
+  background: rgb(255 197 61 / 0.45);
+  border-block: 2px solid var(--gold);
+}
+.steps-bar[data-of="lost"],
+.steps-bar[data-of="minus"] {
+  background: rgb(255 74 104 / 0.28);
+  border-top: 0;
+  border-bottom: 2px solid var(--down);
+}
+.steps-join {
+  position: absolute;
+  left: 74%;
+  width: 38%;
+  border-top: 1px dashed rgb(255 255 255 / 0.45);
+}
+.steps dl {
+  margin-top: 0.9rem;
+}
+.steps dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 0.5rem;
+}
+.steps dt {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.steps dd {
+  margin-top: 0.25rem;
+  font-size: clamp(0.95rem, 0.7rem + 1vw, 1.6rem);
+  font-weight: 800;
+}
+.steps dd[data-of="tax"] {
+  color: var(--gold);
+}
+.steps dd[data-of="lost"],
+.steps dd[data-of="minus"] {
+  color: var(--down-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tools-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html[data-motion="off"] .tools-page * {
+  animation: none !important;
+  transition: none !important;
+}

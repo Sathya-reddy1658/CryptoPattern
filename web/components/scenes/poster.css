@@ -1,0 +1,100 @@
+/* The headline lettering of the homepage, for Results, Tools and PRO. The values are those of `.big` in styles/home.css:
+   change both together. The stand-in fonts are 4% wider than there: if the real font is the wider one, the browser
+   counts the headline as late. That file is not loaded here because it carries the whole homepage. */
+@font-face {
+  font-family: "Poster Near";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 700 900;
+  size-adjust: 82.5%;
+  ascent-override: 107%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Poster Near Android";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  font-weight: 700 900;
+  size-adjust: 90.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+.big,
+.big-3 {
+  /* Stand-ins as narrow as the real font, so headlines do not jump when it arrives. */
+  font-family: Archivo, "Poster Near", "Poster Near Android", system-ui, sans-serif;
+  font-weight: 900;
+  text-wrap: balance;
+  word-spacing: 0.07em;
+}
+.big {
+  font-size: clamp(3.5rem, 1.6rem + 8.4vw, 9.5rem);
+  font-stretch: 66%;
+  line-height: 0.86;
+  letter-spacing: -0.022em;
+}
+.big-3 {
+  font-size: clamp(2.7rem, 1.8rem + 3.6vw, 5.4rem);
+  font-stretch: 70%;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.big-slot {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.06em;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.18em;
+}
+.big-line {
+  display: block;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+.big-slot:nth-child(even) .big-line {
+  background: linear-gradient(100deg, var(--room), var(--room-2));
+  background-clip: text;
+  color: transparent;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) h2 .big-line {
+      animation: poster-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+@keyframes poster-rise {
+  from {
+    transform: translateY(60%) rotate(2deg);
+    transform-origin: 0 100%;
+  }
+}
+/* The answer of a tool or a scene, as one sentence anyone can read. */
+.say {
+  font-size: clamp(1.45rem, 1.15rem + 1.3vw, 2.3rem);
+  font-weight: 650;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.say b {
+  font-weight: 800;
+}
+/* The words a newcomer needs, beside the picture that uses them. */
+.terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2.25rem;
+  margin-top: 1.25rem;
+}
+.terms > div {
+  display: flex;
+  gap: 0.45rem;
+  max-width: 24rem;
+}
+.terms dt {
+  flex: none;
+  font-weight: 800;
+  color: var(--room-2);
+}

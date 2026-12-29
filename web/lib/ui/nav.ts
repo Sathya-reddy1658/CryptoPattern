@@ -7,6 +7,20 @@ export interface NavItem {
   href: string;
   label: string;
 }
+/** One of the four things in the menu bar, with the pages that open under it. */
+export interface NavRoom extends NavItem {
+  inside: (NavItem & { note: string })[];
+}
+/** What each page is for, in one line. */
+const notes = {
+  results: { en: "Every closed trade, losses too", hinglish: "Har band trade, loss bhi" },
+  howTo: { en: "From signal to order, step by step", hinglish: "Signal se order tak, step by step" },
+  patterns: { en: "45 chart shapes, all tested", hinglish: "45 chart shape, sab test kiye hue" },
+  glossary: { en: "Trading words in plain language", hinglish: "Trading ke shabd, aasaan bhasha mein" },
+  guides: { en: "Fake groups, tax, first steps", hinglish: "Nakli group, tax, pehle kadam" },
+  journal: { en: "Write trades down, find the mistake", hinglish: "Trade likho, galti pakdo" },
+  tools: { en: "Trade size, profit, liquidation", hinglish: "Trade size, profit, liquidation" },
+} satisfies Record<string, Text>;
 const paper: Text = { en: "Paper trading", hinglish: "Paper trading" };
 const paperShort: Text = { en: "Practice", hinglish: "Practice" };
 
@@ -34,16 +48,21 @@ export function navItems(locale: Locale, contact = false) {
     privacy: item("privacy", "/privacy", "Privacy"),
     terms: item("terms", "/terms", "Terms"),
   };
+  const room = (own: NavItem, ...ids: (keyof typeof notes)[]): NavRoom => ({ ...own, inside: ids.map((id) => ({ ...all[id], note: notes[id][locale] })) });
+  const help = [all.about, ...(contact ? [item("contact", "/contact", locale === "en" ? "Contact" : "Contact karo")] : []), all.faq, all.risk, all.privacy, all.terms];
   return {
-    desktop: [all.signals, all.academy, all.patterns, all.paper, all.results, all.tools, all.pro],
-    /** The logo above goes home, so practice takes that place in the bar. "More" is the fifth. */
+    /** Four things at first sight. Every other page is inside one of them. */
+    rooms: [room(all.signals, "results", "howTo"), room(all.academy, "patterns", "glossary", "guides"), room(all.paper, "journal", "tools"), room(all.pro)],
+    /** Two on each side of the menu key. */
     phone: [all.signals, all.academy, { ...all.paper, label: paperShort[locale] }, all.pro],
-    more: [all.home, all.patterns, all.paper, all.results, all.tools, all.journal, all.howTo, all.glossary, all.guides, all.about, all.faq, all.account],
+    /** The full menu on a phone: pages with a picture, then the rest as words. */
+    tiles: [all.signals, all.academy, all.patterns, all.paper, all.results, all.tools, all.journal, all.pro],
+    words: [all.home, all.howTo, all.glossary, all.guides, ...help],
     account: [all.account, { ...all.academy, label: locale === "en" ? "My lessons" : "Mere lessons" }, all.journal, all.paper],
     footer: [
       [all.signals, all.results, all.paper, all.tools, all.journal, all.pro],
       [all.academy, all.patterns, all.glossary, all.guides, all.howTo],
-      [all.about, ...(contact ? [item("contact", "/contact", locale === "en" ? "Contact" : "Contact karo")] : []), all.faq, all.risk, all.privacy, all.terms],
+      help,
     ],
   };
 }

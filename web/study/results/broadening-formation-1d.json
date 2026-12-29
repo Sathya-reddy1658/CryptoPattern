@@ -1,0 +1,106 @@
+{
+  "studyId": "broadening-formation-1d",
+  "sampleSize": 4,
+  "period": {
+    "from": "2017-08-17",
+    "to": "2026-09-30"
+  },
+  "timeframe": "1d",
+  "feesAssumed": 0.003,
+  "successRate": 0.75,
+  "failureRate": 0.25,
+  "averageMove": 0.02675,
+  "patternName": "Broadening formation",
+  "direction": "neutral",
+  "unclearRate": 0,
+  "averageMoveAfterCosts": 0.02375,
+  "averageMoveAfterCosts95": [
+    -0.05905,
+    0.10655
+  ],
+  "successRate95": [
+    0.3006,
+    0.9544
+  ],
+  "chanceRate": 0.4728,
+  "chanceAverageMove": 0.00248,
+  "trendOnlyRate": null,
+  "pValue": 0.3501,
+  "pValueCorrected": 1,
+  "verdict": "too-few",
+  "workedCount": 3,
+  "failedCount": 1,
+  "longestFailingRun": 1,
+  "averageStopDistance": 0.0751,
+  "signalsFound": 4,
+  "skippedOverlap": 0,
+  "skippedDataEnd": 0,
+  "byCoin": {
+    "BTCUSDT": {
+      "sampleSize": 4,
+      "successRate": 0.75,
+      "failureRate": 0.25,
+      "unclearRate": 0,
+      "averageMove": 0.02675,
+      "averageMoveAfterCosts": 0.02375
+    },
+    "ETHUSDT": {
+      "sampleSize": 0,
+      "successRate": null,
+      "failureRate": null,
+      "unclearRate": null,
+      "averageMove": null,
+      "averageMoveAfterCosts": null
+    }
+  },
+  "byPeriod": [
+    {
+      "from": "2017-08-17",
+      "to": "2020-12-31",
+      "sampleSize": 0,
+      "successRate": null,
+      "failureRate": null,
+      "unclearRate": null,
+      "averageMove": null,
+      "averageMoveAfterCosts": null
+    },
+    {
+      "from": "2021-01-01",
+      "to": "2023-12-31",
+      "sampleSize": 2,
+      "successRate": 0.5,
+      "failureRate": 0.5,
+      "unclearRate": 0,
+      "averageMove": -0.00104,
+      "averageMoveAfterCosts": -0.00404
+    },
+    {
+      "from": "2024-01-01",
+      "to": "2026-09-30",
+      "sampleSize": 2,
+      "successRate": 1,
+      "failureRate": 0,
+      "unclearRate": 0,
+      "averageMove": 0.05454,
+      "averageMoveAfterCosts": 0.05154
+    }
+  ],
+  "otherDistances": {
+    "1atr": {
+      "sampleSize": 4,
+      "successRate": 0.75,
+      "failureRate": 0.25,
+      "unclearRate": 0,
+      "averageMove": 0.02525,
+      "averageMoveAfterCosts": 0.02225
+    },
+    "3atr": {
+      "sampleSize": 4,
+      "successRate": 0.5,
+      "failureRate": 0,
+      "unclearRate": 0.5,
+      "averageMove": 0.07756,
+      "averageMoveAfterCosts": 0.07456
+    }
+  }
+}

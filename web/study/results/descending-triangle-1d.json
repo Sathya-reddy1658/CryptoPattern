@@ -1,0 +1,106 @@
+{
+  "studyId": "descending-triangle-1d",
+  "sampleSize": 11,
+  "period": {
+    "from": "2017-08-17",
+    "to": "2026-09-30"
+  },
+  "timeframe": "1d",
+  "feesAssumed": 0.003,
+  "successRate": 0.7273,
+  "failureRate": 0.2727,
+  "averageMove": 0.03886,
+  "patternName": "Descending triangle",
+  "direction": "bearish",
+  "unclearRate": 0,
+  "averageMoveAfterCosts": 0.03586,
+  "averageMoveAfterCosts95": [
+    -0.01544,
+    0.08716
+  ],
+  "successRate95": [
+    0.4343,
+    0.9025
+  ],
+  "chanceRate": 0.4181,
+  "chanceAverageMove": -0.00513,
+  "trendOnlyRate": null,
+  "pValue": 0.0618,
+  "pValueCorrected": 1,
+  "verdict": "too-few",
+  "workedCount": 8,
+  "failedCount": 3,
+  "longestFailingRun": 1,
+  "averageStopDistance": 0.0838,
+  "signalsFound": 11,
+  "skippedOverlap": 0,
+  "skippedDataEnd": 0,
+  "byCoin": {
+    "BTCUSDT": {
+      "sampleSize": 6,
+      "successRate": 0.6667,
+      "failureRate": 0.3333,
+      "unclearRate": 0,
+      "averageMove": 0.0159,
+      "averageMoveAfterCosts": 0.0129
+    },
+    "ETHUSDT": {
+      "sampleSize": 5,
+      "successRate": 0.8,
+      "failureRate": 0.2,
+      "unclearRate": 0,
+      "averageMove": 0.06642,
+      "averageMoveAfterCosts": 0.06342
+    }
+  },
+  "byPeriod": [
+    {
+      "from": "2017-08-17",
+      "to": "2020-12-31",
+      "sampleSize": 2,
+      "successRate": 0.5,
+      "failureRate": 0.5,
+      "unclearRate": 0,
+      "averageMove": -0.0302,
+      "averageMoveAfterCosts": -0.0332
+    },
+    {
+      "from": "2021-01-01",
+      "to": "2023-12-31",
+      "sampleSize": 6,
+      "successRate": 0.6667,
+      "failureRate": 0.3333,
+      "unclearRate": 0,
+      "averageMove": 0.04881,
+      "averageMoveAfterCosts": 0.04581
+    },
+    {
+      "from": "2024-01-01",
+      "to": "2026-09-30",
+      "sampleSize": 3,
+      "successRate": 1,
+      "failureRate": 0,
+      "unclearRate": 0,
+      "averageMove": 0.06501,
+      "averageMoveAfterCosts": 0.06201
+    }
+  ],
+  "otherDistances": {
+    "1atr": {
+      "sampleSize": 11,
+      "successRate": 0.6364,
+      "failureRate": 0.3636,
+      "unclearRate": 0,
+      "averageMove": 0.01149,
+      "averageMoveAfterCosts": 0.00849
+    },
+    "3atr": {
+      "sampleSize": 11,
+      "successRate": 0.7273,
+      "failureRate": 0.1818,
+      "unclearRate": 0.0909,
+      "averageMove": 0.07848,
+      "averageMoveAfterCosts": 0.07548
+    }
+  }
+}

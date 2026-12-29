@@ -1,6 +1,6 @@
 {
   "studyId": "ascending-triangle-4h",
-  "pickedBy": "Latest Bitcoin case of each outcome in the study",
+  "pickedBy": "Latest Bitcoin case of each outcome in the study, or Ethereum if Bitcoin has none",
   "failed": {
     "outcome": "failed",
     "symbol": "BTCUSDT",

@@ -123,18 +123,18 @@ for (const tf of ["4h", "1d"]) {
     const lines = trades.map((t) => [t.symbol, stamp(t.time), t.dir > 0 ? "up" : "down", t.entry, r(t.target, 2), r(t.stop, 2), r(t.exit, 2), stamp(coins.find((k) => k.symbol === t.symbol).c[t.exitIndex].t), t.outcome, r(t.move, 5)].join(","));
     writeFileSync(join(outDir, `trades/${id}.csv`), "coin,signal_candle_utc,expected,entry,target,stop,exit,exit_candle_utc,outcome,move_before_costs\n" + lines.join("\n") + "\n");
     if (tf === "4h") {
-      // Examples are picked by a fixed rule, not by eye: the latest Bitcoin case of each outcome.
-      const k = coins[0];
+      // Examples are picked by a fixed rule, not by eye: the latest Bitcoin case of each outcome, or Ethereum if Bitcoin has none.
       const example = (outcome) => {
-        const t = trades.filter((v) => v.symbol === "BTCUSDT" && v.outcome === outcome).at(-1);
+        const t = COINS.map((sym) => trades.filter((v) => v.symbol === sym && v.outcome === outcome).at(-1)).find(Boolean);
         if (!t) return null;
+        const k = coins.find((v) => v.symbol === t.symbol);
         const from = Math.max(0, Math.min(...t.points) - 20), to = Math.min(k.c.length - 1, t.exitIndex + 3);
         return { outcome, symbol: t.symbol, expected: t.dir > 0 ? "up" : "down", signalCandle: stamp(t.time), entry: t.entry, target: r(t.target, 2), stop: r(t.stop, 2),
           exit: r(t.exit, 2), exitCandle: stamp(k.c[t.exitIndex].t), candlesHeld: t.exitIndex - t.entryIndex + 1, move: r(t.move, 5), moveAfterCosts: r(t.move - SETTINGS.costs, 5),
           patternTimes: t.points.map((v) => stamp(k.c[v].t)), line: r(t.line, 2),
           candles: k.c.slice(from, to + 1).map((v) => ({ openTime: v.t, open: v.o, high: v.h, low: v.l, close: v.c })) };
       };
-      save(`examples/${p.id}.json`, { studyId: id, pickedBy: "Latest Bitcoin case of each outcome in the study", failed: example("failed"), worked: example("worked") });
+      save(`examples/${p.id}.json`, { studyId: id, pickedBy: "Latest Bitcoin case of each outcome in the study, or Ethereum if Bitcoin has none", failed: example("failed"), worked: example("worked") });
     }
   });
 }

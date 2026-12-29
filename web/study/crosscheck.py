@@ -1,4 +1,4 @@
-"""Second, separate implementation of three patterns, written from RULES.md, to catch mistakes in the main code.
+"""Second, separate implementation of five patterns and one setup, written from RULES.md, to catch mistakes in the main code.
 Usage: python3 study/crosscheck.py   (needs study/data; standard library only)"""
 import csv, json, os
 H = os.path.dirname(os.path.abspath(__file__))
@@ -45,8 +45,26 @@ def evening(k, i, atr, trend):
     (o1, _, _, c1), (o2, _, _, c2), (o3, _, _, c3) = k[i-2], k[i-1], k[i]
     return -1 if trend(i-3) > 0 and c1 - o1 >= .6*atr(i-3) and abs(c2-o2) <= .3*(c1-o1) and c3 < o3 and c3 < (o1+c1)/2 else 0
 
+def harami(k, i, atr, trend):
+    (o1, _, _, c1), (o, _, _, c) = k[i-1], k[i]
+    return 1 if trend(i-2) < 0 and o1 - c1 >= .6*atr(i-2) and c > o and o >= c1 and c <= o1 and c - o <= .5*(o1-c1) else 0
+
+def crows(k, i, atr, trend):
+    ks = k[i-2:i+1]; a = atr(i-3)
+    solid = all(o - c >= .5*a and min(o, c) - l <= .3*(h-l) for o, h, l, c in ks)
+    return -1 if trend(i-3) > 0 and solid and ks[2][3] < ks[1][3] < ks[0][3] else 0
+
+def fvg(k, i, atr, trend):
+    for s in (1, -1):                                   # s = 1 bullish, -1 bearish
+        c = lambda j: k[j] if s > 0 else (-k[j][0], -k[j][2], -k[j][1], -k[j][3])
+        for j in range(i-1, max(20, i-30)-1, -1):
+            lo, hi, a, m = c(j-2)[1], c(j)[2], atr(j-3), c(j-1)
+            if hi - lo < .5*a or m[3] - m[0] < a: continue
+            if c(i)[2] <= hi and c(i)[3] >= lo and all(c(q)[2] > hi for q in range(j+1, i)): return s
+    return 0
+
 ok = True
-for name, f in (("hammer", hammer), ("bullish-engulfing", engulf), ("evening-star", evening)):
+for name, f in (("hammer", hammer), ("bullish-engulfing", engulf), ("evening-star", evening), ("bullish-harami", harami), ("three-black-crows", crows), ("fair-value-gap", fvg)):
     t = study("BTCUSDT", f) + study("ETHUSDT", f); n = len(t)
     mine = (n, round(sum(x[0] == "worked" for x in t)/n, 4), round(sum(x[0] == "failed" for x in t)/n, 4), round(sum(x[1] for x in t)/n, 5))
     j = json.load(open(f"{H}/results/{name}-4h.json")); main = (j["sampleSize"], j["successRate"], j["failureRate"], j["averageMove"])

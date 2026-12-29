@@ -1,0 +1,3 @@
+coin,signal_candle_utc,expected,entry,target,stop,exit,exit_candle_utc,outcome,move_before_costs
+ETHUSDT,2024-11-04T00:00Z,down,2398.21,2177.72,2618.7,2618.7,2024-11-06T00:00Z,failed,-0.09194
+ETHUSDT,2026-07-14T00:00Z,up,1891.87,2046.26,1737.48,1886.15,2026-08-13T00:00Z,unclear,-0.00302

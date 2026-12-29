@@ -26,7 +26,7 @@
   "chanceAverageMove": 0.00482,
   "trendOnlyRate": 0.4412,
   "pValue": 0.036,
-  "pValueCorrected": 0.5399,
+  "pValueCorrected": 1,
   "verdict": "too-few",
   "workedCount": 7,
   "failedCount": 1,

@@ -1,0 +1,2 @@
+coin,signal_candle_utc,expected,entry,target,stop,exit,exit_candle_utc,outcome,move_before_costs
+BTCUSDT,2026-06-02T00:00Z,down,66760.84,62522.98,70998.7,62522.98,2026-06-04T00:00Z,worked,0.06348

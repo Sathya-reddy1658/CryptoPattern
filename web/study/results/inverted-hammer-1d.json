@@ -1,0 +1,106 @@
+{
+  "studyId": "inverted-hammer-1d",
+  "sampleSize": 10,
+  "period": {
+    "from": "2017-08-17",
+    "to": "2026-09-30"
+  },
+  "timeframe": "1d",
+  "feesAssumed": 0.003,
+  "successRate": 0.6,
+  "failureRate": 0.4,
+  "averageMove": 0.03872,
+  "patternName": "Inverted hammer",
+  "direction": "bullish",
+  "unclearRate": 0,
+  "averageMoveAfterCosts": 0.03572,
+  "averageMoveAfterCosts95": [
+    -0.0569,
+    0.12835
+  ],
+  "successRate95": [
+    0.3127,
+    0.8318
+  ],
+  "chanceRate": 0.4926,
+  "chanceAverageMove": 0.00491,
+  "trendOnlyRate": 0.4447,
+  "pValue": 0.5431,
+  "pValueCorrected": 1,
+  "verdict": "too-few",
+  "workedCount": 6,
+  "failedCount": 4,
+  "longestFailingRun": 2,
+  "averageStopDistance": 0.129,
+  "signalsFound": 10,
+  "skippedOverlap": 0,
+  "skippedDataEnd": 0,
+  "byCoin": {
+    "BTCUSDT": {
+      "sampleSize": 5,
+      "successRate": 0.6,
+      "failureRate": 0.4,
+      "unclearRate": 0,
+      "averageMove": 0.07318,
+      "averageMoveAfterCosts": 0.07018
+    },
+    "ETHUSDT": {
+      "sampleSize": 5,
+      "successRate": 0.6,
+      "failureRate": 0.4,
+      "unclearRate": 0,
+      "averageMove": 0.00427,
+      "averageMoveAfterCosts": 0.00127
+    }
+  },
+  "byPeriod": [
+    {
+      "from": "2017-08-17",
+      "to": "2020-12-31",
+      "sampleSize": 5,
+      "successRate": 0.6,
+      "failureRate": 0.4,
+      "unclearRate": 0,
+      "averageMove": 0.05878,
+      "averageMoveAfterCosts": 0.05578
+    },
+    {
+      "from": "2021-01-01",
+      "to": "2023-12-31",
+      "sampleSize": 3,
+      "successRate": 0.6667,
+      "failureRate": 0.3333,
+      "unclearRate": 0,
+      "averageMove": 0.03049,
+      "averageMoveAfterCosts": 0.02749
+    },
+    {
+      "from": "2024-01-01",
+      "to": "2026-09-30",
+      "sampleSize": 2,
+      "successRate": 0.5,
+      "failureRate": 0.5,
+      "unclearRate": 0,
+      "averageMove": 0.00096,
+      "averageMoveAfterCosts": -0.00204
+    }
+  ],
+  "otherDistances": {
+    "1atr": {
+      "sampleSize": 10,
+      "successRate": 0.4,
+      "failureRate": 0.6,
+      "unclearRate": 0,
+      "averageMove": -0.01344,
+      "averageMoveAfterCosts": -0.01644
+    },
+    "3atr": {
+      "sampleSize": 10,
+      "successRate": 0.3,
+      "failureRate": 0.4,
+      "unclearRate": 0.3,
+      "averageMove": 0.02009,
+      "averageMoveAfterCosts": 0.01709
+    }
+  }
+}

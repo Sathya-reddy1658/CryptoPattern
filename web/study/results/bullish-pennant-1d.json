@@ -1,0 +1,106 @@
+{
+  "studyId": "bullish-pennant-1d",
+  "sampleSize": 8,
+  "period": {
+    "from": "2017-08-17",
+    "to": "2026-09-30"
+  },
+  "timeframe": "1d",
+  "feesAssumed": 0.003,
+  "successRate": 0.75,
+  "failureRate": 0.25,
+  "averageMove": 0.04545,
+  "patternName": "Bullish pennant",
+  "direction": "bullish",
+  "unclearRate": 0,
+  "averageMoveAfterCosts": 0.04245,
+  "averageMoveAfterCosts95": [
+    -0.01712,
+    0.10202
+  ],
+  "successRate95": [
+    0.4093,
+    0.9285
+  ],
+  "chanceRate": 0.4932,
+  "chanceAverageMove": 0.00495,
+  "trendOnlyRate": null,
+  "pValue": 0.174,
+  "pValueCorrected": 1,
+  "verdict": "too-few",
+  "workedCount": 6,
+  "failedCount": 2,
+  "longestFailingRun": 2,
+  "averageStopDistance": 0.0836,
+  "signalsFound": 8,
+  "skippedOverlap": 0,
+  "skippedDataEnd": 0,
+  "byCoin": {
+    "BTCUSDT": {
+      "sampleSize": 5,
+      "successRate": 0.8,
+      "failureRate": 0.2,
+      "unclearRate": 0,
+      "averageMove": 0.03803,
+      "averageMoveAfterCosts": 0.03503
+    },
+    "ETHUSDT": {
+      "sampleSize": 3,
+      "successRate": 0.6667,
+      "failureRate": 0.3333,
+      "unclearRate": 0,
+      "averageMove": 0.05782,
+      "averageMoveAfterCosts": 0.05482
+    }
+  },
+  "byPeriod": [
+    {
+      "from": "2017-08-17",
+      "to": "2020-12-31",
+      "sampleSize": 3,
+      "successRate": 1,
+      "failureRate": 0,
+      "unclearRate": 0,
+      "averageMove": 0.10828,
+      "averageMoveAfterCosts": 0.10528
+    },
+    {
+      "from": "2021-01-01",
+      "to": "2023-12-31",
+      "sampleSize": 1,
+      "successRate": 1,
+      "failureRate": 0,
+      "unclearRate": 0,
+      "averageMove": 0.07696,
+      "averageMoveAfterCosts": 0.07396
+    },
+    {
+      "from": "2024-01-01",
+      "to": "2026-09-30",
+      "sampleSize": 4,
+      "successRate": 0.5,
+      "failureRate": 0.5,
+      "unclearRate": 0,
+      "averageMove": -0.00954,
+      "averageMoveAfterCosts": -0.01254
+    }
+  ],
+  "otherDistances": {
+    "1atr": {
+      "sampleSize": 8,
+      "successRate": 0.625,
+      "failureRate": 0.375,
+      "unclearRate": 0,
+      "averageMove": 0.00072,
+      "averageMoveAfterCosts": -0.00228
+    },
+    "3atr": {
+      "sampleSize": 8,
+      "successRate": 0.75,
+      "failureRate": 0,
+      "unclearRate": 0.25,
+      "averageMove": 0.11026,
+      "averageMoveAfterCosts": 0.10726
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "studyId": "rounding-top-4h",
+  "sampleSize": 10,
+  "period": {
+    "from": "2017-08-17",
+    "to": "2026-09-30"
+  },
+  "timeframe": "4h",
+  "feesAssumed": 0.003,
+  "successRate": 0.3,
+  "failureRate": 0.4,
+  "averageMove": -0.00405,
+  "patternName": "Rounding top",
+  "direction": "bearish",
+  "unclearRate": 0.3,
+  "averageMoveAfterCosts": -0.00705,
+  "averageMoveAfterCosts95": [
+    -0.03335,
+    0.01925
+  ],
+  "successRate95": [
+    0.1078,
+    0.6032
+  ],
+  "chanceRate": 0.4492,
+  "chanceAverageMove": -0.00083,
+  "trendOnlyRate": null,
+  "pValue": 0.5276,
+  "pValueCorrected": 1,
+  "verdict": "too-few",
+  "workedCount": 3,
+  "failedCount": 4,
+  "longestFailingRun": 4,
+  "averageStopDistance": 0.0493,
+  "signalsFound": 10,
+  "skippedOverlap": 0,
+  "skippedDataEnd": 0,
+  "byCoin": {
+    "BTCUSDT": {
+      "sampleSize": 4,
+      "successRate": 0.25,
+      "failureRate": 0.25,
+      "unclearRate": 0.5,
+      "averageMove": 0.00234,
+      "averageMoveAfterCosts": -0.00066
+    },
+    "ETHUSDT": {
+      "sampleSize": 6,
+      "successRate": 0.3333,
+      "failureRate": 0.5,
+      "unclearRate": 0.1667,
+      "averageMove": -0.00832,
+      "averageMoveAfterCosts": -0.01132
+    }
+  },
+  "byPeriod": [
+    {
+      "from": "2017-08-17",
+      "to": "2020-12-31",
+      "sampleSize": 2,
+      "successRate": 0,
+      "failureRate": 0,
+      "unclearRate": 1,
+      "averageMove": -0.00069,
+      "averageMoveAfterCosts": -0.00369
+    },
+    {
+      "from": "2021-01-01",
+      "to": "2023-12-31",
+      "sampleSize": 3,
+      "successRate": 0.6667,
+      "failureRate": 0.3333,
+      "unclearRate": 0,
+      "averageMove": 0.0226,
+      "averageMoveAfterCosts": 0.0196
+    },
+    {
+      "from": "2024-01-01",
+      "to": "2026-09-30",
+      "sampleSize": 5,
+      "successRate": 0.2,
+      "failureRate": 0.6,
+      "unclearRate": 0.2,
+      "averageMove": -0.02139,
+      "averageMoveAfterCosts": -0.02439
+    }
+  ],
+  "otherDistances": {
+    "1atr": {
+      "sampleSize": 10,
+      "successRate": 0.5,
+      "failureRate": 0.5,
+      "unclearRate": 0,
+      "averageMove": -0.00203,
+      "averageMoveAfterCosts": -0.00503
+    },
+    "3atr": {
+      "sampleSize": 10,
+      "successRate": 0.3,
+      "failureRate": 0.3,
+      "unclearRate": 0.4,
+      "averageMove": -0.00834,
+      "averageMoveAfterCosts": -0.01134
+    }
+  }
+}

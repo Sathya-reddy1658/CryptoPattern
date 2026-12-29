@@ -273,14 +273,14 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
                 </span>
                 <input
                   type="range"
-                  min={-1000}
-                  max={1000}
-                  value={Math.round(((p.exit / p.entry - 1) / span) * 1000)}
+                  min={-200}
+                  max={200}
+                  value={Math.round(((p.exit / p.entry - 1) / span) * 200)}
                   aria-valuetext={priceText(p.exit)}
                   className="slider w-full"
                   onChange={(e) => {
                     touched.current = true;
-                    setProfit({ ...profit, exit: priceText(neat(p.entry * (1 + (Number(e.target.value) / 1000) * span))) });
+                    setProfit({ ...profit, exit: priceText(Number((p.entry * (1 + (Number(e.target.value) / 200) * span)).toPrecision(5))) });
                   }}
                 />
               </label>

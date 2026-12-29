@@ -30,6 +30,12 @@ export interface Now {
   done: boolean;
 }
 
+/** What each part of the trade made before fees, once it is over. Needs no candles. */
+export const partsOf = (signal: FullSignal): Now["closed"] => {
+  const entry = Number(signal.fillPrice ?? signal.entry);
+  return signal.events.filter((e) => e.closedShare > 0 && e.price !== null).map((e) => ({ share: e.closedShare, move: (Number(e.price) / entry - 1) * (signal.direction === "long" ? 1 : -1), kind: e.kind }));
+};
+
 /** Lines up the candles with what happened to the signal. */
 export function makeRun(signal: FullSignal, candles: Candle[], step: number): Run {
   const spot = (iso: string) => {

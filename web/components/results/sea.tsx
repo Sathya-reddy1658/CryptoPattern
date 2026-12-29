@@ -74,11 +74,25 @@ export function Sea({ children, trades, chosen, onPick, cancelled, tag, locale }
     if (!s || !ready) return;
     s.setBlocks(line.map((x) => ({ id: x.id, v: x.resultAfterFees })));
     const spots = names.current?.children;
+    // Where the opening words end. Names of blocks stay out of there.
+    const title = words.current?.firstElementChild as HTMLElement | null | undefined;
+    let bottom = 0;
+    let right = 0;
     if (spots)
       s.onPlace((spot, i, x, y, below, seen) => {
+        if (spot === 0) {
+          const pin = canvas.current?.getBoundingClientRect();
+          const shown = title && title.style.visibility !== "hidden";
+          bottom = right = 0;
+          for (const part of shown && pin ? title.children : []) {
+            const box = part.getBoundingClientRect();
+            bottom = Math.max(bottom, box.bottom - (pin?.top ?? 0));
+            right = Math.max(right, box.right - (pin?.left ?? 0));
+          }
+        }
         const el = spots[spot] as HTMLElement;
         const trade = line[i];
-        if (!trade || !seen) {
+        if (!trade || !seen || (y - (below ? 0 : 48) < bottom && x - 40 < right)) {
           el.style.opacity = "0";
           return;
         }
@@ -90,7 +104,7 @@ export function Sea({ children, trades, chosen, onPick, cancelled, tag, locale }
         el.style.opacity = seen.toFixed(2);
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${below ? "14%" : "-114%"})`;
       });
-    if (!moving) s.go(0, 0.2);
+    if (!moving) s.go(0, window.innerWidth < 900 ? 3.8 : 0.2);
     redraw();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- redraw is new on every render
   }, [line, ready, moving, scene, cancelled]);
@@ -111,8 +125,8 @@ export function Sea({ children, trades, chosen, onPick, cancelled, tag, locale }
       const p = long > 10 ? clamp01(-box.top / long) : 0;
       const tall = window.innerWidth < 900;
       // Over the water, down through the line, under it, and back up to the middle.
-      const first = tall ? 2.7 : 0.85;
-      const high = tall ? 3.1 : 1.9;
+      const first = tall ? 3.8 : 0.85;
+      const high = tall ? 3.8 : 1.9;
       const eye = p < 0.3 ? mix(first, high, smooth(ramp(p, 0, 0.3))) : p < 0.62 ? mix(high, tall ? -2.9 : -2.1, smooth(ramp(p, 0.34, 0.6))) : mix(tall ? -2.9 : -2.1, tall ? 1.6 : 0.5, smooth(ramp(p, 0.78, 0.96)));
       // Out over the water to the latest trade, and back underneath, past everything that lost.
       scene.current?.go(smooth(ramp(p, 0.06, 0.4)) - smooth(ramp(p, 0.44, 0.86)), eye);

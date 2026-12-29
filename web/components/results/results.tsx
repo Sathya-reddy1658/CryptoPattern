@@ -21,35 +21,6 @@ const own = {
   hinglish: { list: "Saare ke saare", replay: "Trade phir se dekho", range: "Kitna peeche tak", pick: "Ek trade chuno", none: "Is time mein kuch khatam nahi hua.", noScript: "Trades JavaScript se aate hain. Dekhne ke liye usse chalu karo. Ginti ke rules neeche hain." },
 };
 
-/** The skyline: one block per trade, oldest on the left. Losses hang as far down as wins stand up. */
-export function Skyline({ trades, chosen, onPick, cancelled, size = "h-80 md:h-96" }: { trades: FullSignal[]; chosen: string | undefined; onPick: (t: FullSignal) => void; cancelled: string; size?: string }) {
-  const line = [...trades].reverse();
-  const top = Math.max(0.001, ...line.map((x) => Math.abs(x.resultAfterFees ?? 0)));
-  return (
-    <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-      <ul className={`flex min-w-full items-stretch gap-1.5 ${size}`} style={{ width: `${line.length * 2.9}rem`, maxWidth: line.length < 24 ? "max(100%, 60rem)" : undefined }}>
-        {line.map((x) => {
-          const v = x.resultAfterFees;
-          const on = chosen === x.id;
-          return (
-            <li key={x.id} className="min-w-10 flex-1">
-              <button type="button" aria-pressed={on} aria-label={`${x.coin} ${x.direction}, ${v === null ? cancelled : signedPercent(v)}`} onClick={() => onPick(x)} className={`relative block size-full ${on ? "bg-white/10" : "hover:bg-white/5"}`}>
-                <span className="absolute inset-x-0 top-1/2 h-px bg-white/50" />
-                {v === null ? (
-                  <span className="absolute left-1/2 top-1/2 size-3 -translate-1/2 bg-[var(--night)] shadow-[inset_0_0_0_2px_var(--muted)]" />
-                ) : (
-                  <span className={`absolute inset-x-[12%] ${v >= 0 ? "bottom-1/2 bg-up" : "top-1/2 bg-down"} ${on ? "" : "opacity-75"}`} style={{ height: `${(Math.abs(v) / top) * 42 + 1}%` }} />
-                )}
-                <span className={`absolute inset-x-0 text-center text-sm font-semibold ${v !== null && v < 0 ? "bottom-[52%]" : "top-[53%]"}`}>{x.coin}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 /** The page from the first trade to the last row. The server sends the words, the trades come after. */
 export function Results({ children, copy, board, locale, after }: { children: ReactNode; copy: Copy; board: BoardCopy; locale: Locale; after: ReactNode }) {
   const t = own[locale];

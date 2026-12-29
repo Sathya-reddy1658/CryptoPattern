@@ -122,9 +122,9 @@ export class WallScene implements Scene {
           if (at.z < wallAt) discard;
           float to = at.z - wallAt;
           float lit = exp(-to * 0.08);
-          float mist = exp(at.z * 0.05);
-          vec3 c = vec3(0.10, 0.085, 0.09) * (0.5 + 0.5 * abs(face.x)) * mist;
-          c += vec3(0.75, 0.5, 0.2) * abs(face.x) * 0.16 * up * exp(at.z * 0.13);
+          float mist = exp(at.z * 0.035);
+          vec3 c = vec3(0.20, 0.17, 0.17) * (0.5 + 0.5 * abs(face.x)) * mist;
+          c += vec3(0.75, 0.5, 0.2) * abs(face.x) * 0.3 * up * exp(at.z * 0.07);
           c += vec3(1.0, 0.13, 0.17) * lit * (0.25 + 0.45 * abs(face.x)) * (0.6 + heat * 0.7);
           gl_FragColor = vec4(c, 1.0);
         }`,

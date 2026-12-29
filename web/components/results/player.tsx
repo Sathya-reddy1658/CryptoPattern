@@ -9,7 +9,7 @@ import { getCandles } from "@/lib/ui/api";
 import { href } from "@/lib/ui/i18n";
 import { useMotionAllowed } from "@/lib/ui/motion";
 import { priceText, signedPercent, when, windowFor } from "@/lib/ui/signals";
-import { makeRun, stateAt, type Run } from "./replay";
+import { makeRun, partsOf, stateAt, type Run } from "./replay";
 
 const own = {
   en: { play: "Play", stop: "Pause", again: "Play again", drag: "Drag through the trade", wait: "Not in the trade yet", running: "Result so far, after fees", final: "Final result, after fees", none: "Never entered. Nothing made, nothing lost.", size: "Where the trade's size went", open: "still open", older: "Older trade", newer: "Newer trade", parts: ["Not in yet", "Running"] },
@@ -115,7 +115,7 @@ export function Player({ signal, tallest, board, locale, onStep }: { signal: Ful
   const parts = pieces.map((share, i) => {
     const before = pieces.slice(0, i).reduce((a, b) => a + b, 0);
     let sum = 0;
-    for (const c of now?.closed ?? []) {
+    for (const c of now ? now.closed : partsOf(signal)) {
       if (before >= sum - 1e-6 && before < sum + c.share - 1e-6) return { ...c, share };
       sum += c.share;
     }

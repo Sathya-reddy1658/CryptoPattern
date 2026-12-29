@@ -360,7 +360,7 @@ export class SeaScene implements Scene {
     this.time.value += seconds;
     const s = this.shown;
     const last = Math.max(0, this.blocks.length - 1) * GAP;
-    const z = this.wide ? 11 : 12.5;
+    const z = this.wide ? 11 : 14.5;
     const half = Math.tan((this.camera.fov * Math.PI) / 360) * z * this.camera.aspect;
     // Few trades stand in the middle. Many start beside the words and are sailed past.
     const from = this.wide ? half * 0.02 : last / 2 < half * 0.7 ? last / 2 : half * 0.55;

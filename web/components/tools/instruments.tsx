@@ -115,20 +115,20 @@ export function Tank({ amount, account, loss, words }: { amount: number; account
   const fill = known ? amount / account : 0.6;
   const over = known && fill > 1;
   return (
-    <div aria-hidden className="tank" data-over={over || undefined}>
-      <div className="tank-glass">
-        <span className="tank-gold" style={{ transform: `scaleY(${clamp(fill * 0.78, 0.012, 1)})` }} />
-        <span className="tank-top" style={{ transform: `translateY(${-clamp(fill * 78, 1.2, 100)}%)` }} />
-        <span className="tank-loss" style={{ transform: `scaleY(${clamp((loss / (known ? account : amount)) * 0.78, 0.008, 1)})` }} />
-        {known && <i className="tank-line" />}
+    <div aria-hidden className="vat" data-over={over || undefined}>
+      <div className="vat-glass">
+        <span className="vat-gold" style={{ transform: `scaleY(${clamp(fill * 0.78, 0.012, 1)})` }} />
+        <span className="vat-top" style={{ transform: `translateY(${-clamp(fill * 78, 1.2, 100)}%)` }} />
+        <span className="vat-loss" style={{ transform: `scaleY(${clamp((loss / (known ? account : amount)) * 0.78, 0.008, 1)})` }} />
+        {known && <i className="vat-line" />}
       </div>
       {over && (
         <>
-          <span className="tank-spill" />
-          <span className="tank-spill" />
+          <span className="vat-spill" />
+          <span className="vat-spill" />
         </>
       )}
-      {known && <p className="tank-word">{`${words.account} ${rupees(account)}`}</p>}
+      {known && <p className="vat-word">{`${words.account} ${rupees(account)}`}</p>}
     </div>
   );
 }

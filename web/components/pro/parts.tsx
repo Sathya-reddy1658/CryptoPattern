@@ -132,7 +132,7 @@ export function Waitlist({ copy, locale, name, brand }: { copy: Copy["waitlist"]
   const note = state === "badEmail" ? copy.badEmail : state === "error" ? copy.error : state === "consent" ? (locale === "en" ? "Tick the box first." : "Pehle box tick karo.") : "";
   return (
     <div className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1.15fr_1fr]">
-      <div className="press" data-done={done}>
+      <div className="stamp" data-done={done}>
         <CardFace name={typed || name} brand={brand} />
       </div>
       {done ? (

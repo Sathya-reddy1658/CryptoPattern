@@ -187,9 +187,9 @@ export function ProView({ locale }: { locale: Locale }) {
           </div>
           <div>
             {/* One small candle per question: the first few are free, all of them are PRO. */}
-            <div aria-hidden className="ask">
+            <div aria-hidden className="questions">
               {Array.from({ length: planNumbers.proQuestions }, (_, i) => (
-                <i key={i} className={i < planNumbers.freeQuestions ? "ask-free" : ""} />
+                <i key={i} className={i < planNumbers.freeQuestions ? "questions-free" : ""} />
               ))}
             </div>
             <p className="num mt-4 flex justify-between gap-6 text-lg font-bold">

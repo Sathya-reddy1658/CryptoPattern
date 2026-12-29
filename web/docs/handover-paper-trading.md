@@ -47,7 +47,7 @@
 
 ## Checked
 
-- **387 automated tests** pass, with type check, lint and the production build. They cover long and short, every order type, partial closes, liquidation, jumps, a candle that hits both levels, a site closed for days, double taps, two tabs, guest import and other people's trades, with worked examples.
+- **525 automated tests** pass, with type check, lint and the production build. They cover long and short, every order type, partial closes, liquidation, jumps, a candle that hits both levels, a site closed for days, double taps, two tabs, guest import and other people's trades, with worked examples.
 - **By hand on the production build**, as a guest and signed in, at 1280 and 390 wide, English and Hinglish: opened, dragged, partly closed, stopped out by the real market, closed all, reset, imported, journalled and practised a signal.
 - **Text:** on the English computer layout a check of every visible text found nothing under 13 px or under 4.5:1 contrast.
 
@@ -97,6 +97,6 @@ Still missing beside them: a small working preview on our homepage. That is Fron
 - **Open with a coin:** `/paper-trading?symbol=BTCUSDT`. **With a signal:** `/paper-trading?signal=<id>`.
 - **Filled in**, for the assistant, lessons and patterns: `paperLink(locale, draft)` in `lib/paper/link.ts` takes the assistant's `paperDraft` as it is. Nothing is placed until the person presses the button.
 - **Live prices anywhere:** `useLivePrice` and `useLiveState`, see [live-prices.md](live-prices.md).
-- **Market replay** is switched on in `lib/ui/ready.ts`, so the PRO page and homepage now mention it.
-- Shared files I changed: `lib/ui/ready.ts`, `db/schema.ts`, `lib/contracts/index.ts`, `lib/contracts/api.ts`, `server/account/export.ts`, `server/security-headers.ts`, `lib/ui/store.ts` (one `export`), `docs/data-map.md`.
+- **Market replay** is switched on in `lib/ui/ready.ts`, so the PRO page now mentions it.
+- Shared files I changed: `lib/ui/ready.ts`, `tests/doors.ts` (the new route), `db/schema.ts`, `lib/contracts/index.ts`, `lib/contracts/api.ts`, `server/account/export.ts`, `server/security-headers.ts`, `lib/ui/store.ts` (one `export`), `docs/data-map.md`.
 - New tables: `paper_accounts`, `paper_trades`, `paper_fills`. Run `npm run db:migrate` once.

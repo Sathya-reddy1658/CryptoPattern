@@ -1,7 +1,7 @@
 // Checks the detectors and the maths on hand-made candles. Usage: node --test study/test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { follow, binomialP, wilson, holm, atrSeries, trendAt, swingHighs } from "./lib/core.mjs";
+import { follow, binomialP, wilson, holm, atrSeries, trendAt } from "./lib/core.mjs";
 import { PATTERNS, context, mirrorContext, findAll } from "./lib/patterns.mjs";
 
 const k = (o, h, l, c) => ({ t: 0, o, h, l, c });

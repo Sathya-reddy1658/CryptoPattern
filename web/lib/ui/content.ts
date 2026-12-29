@@ -2,16 +2,21 @@ import "server-only";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
-import type { ContentFrontmatter, ContentType, Locale, PatternFrontmatter } from "@/lib/contracts";
-import { mockDocs, type Doc } from "./mock/content";
+import type { PageType } from "@/lib/seo/site";
+import type { ContentFrontmatter, Locale, PatternFrontmatter } from "@/lib/contracts";
 
-export type { Doc };
+export interface Doc {
+  meta: ContentFrontmatter & { animations?: { after: string; show: string }[]; group?: string; chart?: string; summary?: string[] };
+  body: string;
+  /** Set when the page is shown in another language because this one is missing. */
+  fallback?: boolean;
+}
 export type PatternDoc = Doc & { meta: PatternFrontmatter };
 
 const root = path.join(process.cwd(), "content");
 const memo = new Map<string, Doc[]>();
 
-function readFolder(locale: Locale, type: ContentType): Doc[] {
+function readFolder(locale: Locale, type: PageType): Doc[] {
   const dir = path.join(root, locale, type);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -29,9 +34,9 @@ function readFolder(locale: Locale, type: ContentType): Doc[] {
 
 /**
  * Every page of one type, in order. Pages missing in Hinglish are shown in English
- * with a note. Stand-in pages are used only when a type has no files in any language.
+ * with a note.
  */
-export function listDocs(type: ContentType, locale: Locale): Doc[] {
+export function listDocs(type: PageType, locale: Locale): Doc[] {
   const key = `${type}:${locale}`;
   const cached = process.env.NODE_ENV === "production" ? memo.get(key) : undefined;
   if (cached) return cached;
@@ -39,7 +44,7 @@ export function listDocs(type: ContentType, locale: Locale): Doc[] {
   const own = readFolder(locale, type);
   const borrowed = readFolder(other, type);
   const have = new Set(own.map((d) => d.meta.slug));
-  const all = own.length || borrowed.length ? [...own, ...borrowed.filter((d) => !have.has(d.meta.slug)).map((d) => ({ ...d, fallback: true }))] : mockDocs(type, locale);
+  const all: Doc[] = [...own, ...borrowed.filter((d) => !have.has(d.meta.slug)).map((d) => ({ ...d, fallback: true }))];
   all.sort((a, b) => a.meta.order - b.meta.order || a.meta.title.localeCompare(b.meta.title));
   memo.set(key, all);
   return all;
@@ -47,6 +52,6 @@ export function listDocs(type: ContentType, locale: Locale): Doc[] {
 
 export const listPatterns = (locale: Locale) => listDocs("patterns", locale) as PatternDoc[];
 
-export function getDoc(type: ContentType, locale: Locale, slug: string): Doc | null {
+export function getDoc(type: PageType, locale: Locale, slug: string): Doc | null {
   return listDocs(type, locale).find((d) => d.meta.slug === slug) ?? null;
 }

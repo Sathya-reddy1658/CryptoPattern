@@ -85,18 +85,18 @@
     font-size: clamp(2.9rem, 1.7rem + 5vw, 6.2rem);
     font-stretch: 108%;
     line-height: 0.96;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
   }
   h2 {
     font-size: clamp(2.2rem, 1.5rem + 2.9vw, 4.2rem);
     font-stretch: 106%;
     line-height: 1;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.012em;
   }
   h3 {
     font-size: clamp(1.4rem, 1.25rem + 0.5vw, 1.75rem);
     line-height: 1.12;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.005em;
   }
   p {
     text-wrap: pretty;
@@ -138,7 +138,7 @@
     font-family: var(--font-display);
     font-weight: 750;
     font-stretch: 106%;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.012em;
     line-height: 1;
   }
   .lead {

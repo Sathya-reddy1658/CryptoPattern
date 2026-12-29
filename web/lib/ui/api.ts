@@ -105,24 +105,8 @@ export async function getSignals(query: SignalsQuery = {}): Promise<SignalsRespo
   }
 }
 
-const TICKER_COINS = ["BTC", "ETH", "SOL", "XRP", "BNB", "ADA", "DOGE", "AVAX", "LINK", "DOT", "LTC", "TRX"];
-
-export async function getTickers(): Promise<TickersResponse> {
-  if (live) return call("/api/market/tickers");
-  // Without the backend, ask the exchange's public address directly. These are real prices, never made up.
-  const symbols = encodeURIComponent(JSON.stringify(TICKER_COINS.map((c) => `${c}USDT`)));
-  const res = await fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI&symbols=${symbols}`, { signal: AbortSignal.timeout(8_000) });
-  if (!res.ok) throw new Error(`The exchange answered ${res.status}`);
-  const rows: { symbol: string; openPrice: string; lastPrice: string }[] = await res.json();
-  return {
-    tickers: TICKER_COINS.flatMap((coin) => {
-      const row = rows.find((r) => r.symbol === `${coin}USDT`);
-      return row ? [{ symbol: row.symbol, coin, price: +row.lastPrice, change24h: +row.lastPrice / +row.openPrice - 1 }] : [];
-    }),
-    updatedAt: new Date().toISOString(),
-    stale: false,
-  };
-}
+/** Real prices from our own server in both modes. The page never talks to an exchange itself. */
+export const getTickers = () => call<TickersResponse>("/api/market/tickers");
 
 // Accounts. An account is optional and only saves progress.
 

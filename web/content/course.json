@@ -1,5 +1,5 @@
 {
-  "note": "The Zero to Pro course map. A lesson page exists once content/<locale>/lessons/<slug>.mdx exists. content/check.mjs keeps the two in step. PRO lessons: public files hold the preview only.",
+  "note": "The Zero to Pro course map. A lesson page exists once content/<locale>/lessons/<slug>.mdx exists. content/check.mjs keeps the two in step. PRO lessons have no file here: their preview is the promise, opening and inside list in this file, and the full text lives only on the local branch content-pro.",
   "levels": [
     {
       "level": 1,

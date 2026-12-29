@@ -6,12 +6,13 @@ import { join } from "node:path";
 
 const root = fileURLToPath(new URL(".", import.meta.url)), app = join(root, ".."), filter = process.argv[2] ?? "";
 const LOCALES = ["en", "hinglish"], TYPES = ["lessons", "patterns", "guides", "glossary", "safety", "pages"];
-const EXPECTED = { lessons: 20, patterns: 45, guides: 16, glossary: 65, safety: 3, pages: 5 };
+const EXPECTED = { lessons: 40, patterns: 45, guides: 16, glossary: 65, safety: 3, pages: 5 };
 const SECTION = { lessons: "academy", patterns: "academy/patterns", glossary: "academy/glossary", guides: "academy/guides", safety: "academy/guides", pages: "" };
 const MIN_WORDS = { lessons: 350, patterns: 260, guides: 300, glossary: 110, safety: 300, pages: 200 };
 /** Pages that exist on the site but have no file here. */
 const OTHER = ["", "signals", "results", "academy", "academy/patterns", "academy/glossary", "academy/guides", "pro", "tools", "sign-in", "account", "privacy", "terms"];
 const SHARED = ["/api/account/delete"]; // one address for both languages, built by the backend
+const COURSE = new Map(JSON.parse(readFileSync(new URL("./course.json", import.meta.url), "utf8")).levels.flatMap((l) => l.lessons.map((x) => [x.slug, { ...x, level: l.level }])));
 const errors = [], notes = [];
 const err = (f, m) => errors.push(`${f}: ${m}`);
 const json = (p) => JSON.parse(readFileSync(join(app, p), "utf8"));
@@ -58,7 +59,7 @@ for (const [key, p] of pages) {
   if (/guarantee/i.test(body.replace(/"[^"]*guaranteed[^"]*"/gi, "")) && !/not a guarantee|guarantee nahi|cannot|nahi|no guarantee|not a promise|does not guarantee/i.test(body)) err(id, "guarantee wording");
   if (/^# /m.test(body)) err(id, "has an H1 in the body; the page title is the H1");
   if (!pages.has(`${loc === "en" ? "hinglish" : "en"}/${type}/${fm.slug}`)) err(id, "no page in the other language");
-  if (words(body) < MIN_WORDS[type]) err(id, `only ${words(body)} words, want ${MIN_WORDS[type]}`);
+  if (words(body) < (fm.access === "pro" ? 80 : MIN_WORDS[type])) err(id, `only ${words(body)} words, want ${MIN_WORDS[type]}`);
   const prefix = loc === "en" ? "" : "/hinglish", targets = new Set();
   for (const [, l] of body.matchAll(/\]\((\/[^)#\s]*)(?:#[^)\s]*)?\)/g)) {
     if (SHARED.includes(l)) continue;
@@ -87,7 +88,16 @@ for (const [key, p] of pages) {
     if (!/stop/i.test(body) || !/target/i.test(body) || !/entry/i.test(body)) err(id, "needs an entry, stop and target idea");
   }
   if (type === "lessons") {
-    if (!/\[OWNER VIDEO/.test(body) && !fm.videoUrl) err(id, "no video or video placeholder");
+    if (/\[OWNER VIDEO/.test(body)) err(id, "put the video note in videoBrief, not in the text");
+    if (!fm.videoBrief && !fm.videoUrl) err(id, "no videoBrief");
+    if (fm.summary?.length !== 3) err(id, "summary needs exactly 3 lines");
+    const c = COURSE.get(fm.slug);
+    if (!c) err(id, "not in content/course.json");
+    else for (const [k, v] of [["title", c.title[loc]], ["promise", c.promise[loc]], ["order", c.order], ["module", c.level], ["access", c.access]]) if (fm[k] !== v) err(id, `${k} differs from content/course.json`);
+    if (c?.access === "free" && !new RegExp(`^## ${loc === "en" ? "Do this now" : "Abhi karo"}$`, "m").test(body)) err(id, "no task at the end");
+    if (c?.order < 40) { const next = [...COURSE.values()].find((x) => x.order === c.order + 1); if (c.access === "free" && !body.trim().split("\n").at(-1).includes(`/academy/${next.slug})`)) err(id, `last line should lead to ${next.slug}`); }
+    if (/\bepisode/i.test(body)) err(id, "say lesson, not episode");
+    if (c?.access === "pro" && words(body) > 330) err(id, `PRO preview has ${words(body)} words: the full text belongs on the content-pro branch`);
     const heads = [...body.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
     if (!(fm.animations?.length >= 3)) err(id, "needs at least 3 animations");
     for (const a of fm.animations ?? []) if (!heads.includes(a.after)) err(id, `animation points to a missing heading: ${a.after}`);

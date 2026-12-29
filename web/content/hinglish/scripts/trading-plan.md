@@ -1,4 +1,4 @@
-Episode 20. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 31. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Raat ke gyarah. Trade ulta. Aur tum kuch bewakoofi karne wale ho. Yeh kaagaz tumhe rokega." [SHOW: haath se likha ek page dikhao]
 
@@ -16,8 +16,8 @@ Episode 20. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 **4:40 Kab badlo** "Weekend par. Ek baar mein ek line. Trade chalte hue kabhi nahi."
 
-**5:10 Ho gaya** "Bees episode pehle candle ek rangeen dabba thi. Ab tum use padh sakte ho, plan kar sakte ho, size nikaal sakte ho, aur chhod ke ja bhi sakte ho. Apne page ki photo daalo. Handwriting dekhni hai."
+**5:10 Ho gaya** "Jab shuru kiya tha, candle ek rangeen dabba thi. Ab tum use padh sakte ho, plan kar sakte ho, size nikaal sakte ho, aur chhod ke ja bhi sakte ho. Apne page ki photo daalo. Handwriting dekhni hai."
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Ab site par ek live signal kholo, aur follow mat karo. Parkho. Paanch price, ek wajah, haath mein apna page. Board par milte hain."
+**Aakhri line** "Panna likhna aasaan tha. Agla lesson: tees din, zero rupaye, aur pata chalega ki apni hi likhai par tikte ho ya nahi."

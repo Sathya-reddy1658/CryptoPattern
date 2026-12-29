@@ -1,4 +1,4 @@
-Episode 11. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 24. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Stop laga, aur phir price udd gaya. Dushmani nahi thi. Dikhata hoon kya tha." [SHOW: price stop line chhoo ke upar bhaagta hai]
 
@@ -20,4 +20,4 @@ Episode 11. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Har rocket se pehle ek boring laal candle hoti hai jise koi nahi dekhta. Kuch log uske liye dinon tak wait karte hain. Agle episode mein use dhoondhenge."
+**Aakhri line** "Har rocket se pehle ek boring laal candle hoti hai jise koi nahi dekhta. Kuch log uske liye dinon tak wait karte hain. Agle lesson mein use dhoondhenge."

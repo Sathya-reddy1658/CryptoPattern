@@ -1,4 +1,4 @@
-Episode 15. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
+Lesson 16. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, badal do.
 
 **0:00 Hook** "Price mere target tak gaya. Phir bhi loss hua. Kaise?" [SHOW: line target chhoo ke entry ke neeche phisalti hai]
 
@@ -20,4 +20,4 @@ Episode 15. Ek insaan se baat karo, bheed se nahi. Jo shabd tum nahi bolte, bada
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Aakhri line** "Ek sawaal bacha. Kitna lagana tha? Isme galti hui to gyarah kharab trade khel khatam kar denge. Sahi karne mein das second lagte hain. Agla episode."
+**Aakhri line** "Ek sawaal bacha. Kitna lagana tha? Isme galti hui to gyarah kharab trade khel khatam kar denge. Sahi karne mein das second lagte hain. Agla lesson."

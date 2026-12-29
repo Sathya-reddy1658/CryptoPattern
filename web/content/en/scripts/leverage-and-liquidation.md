@@ -1,4 +1,4 @@
-Episode 17. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 18. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Pick any day since 2017. Go 20x long on Bitcoin in the morning. One day in eight, you're at zero by night." [SHOW: eight cards on a table, flip one to red]
 
@@ -20,4 +20,4 @@ Episode 17. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "You know every rule now. And on some random evening you'll break all of them in ten minutes. Next episode is about those ten minutes."
+**Last line** "You know every rule now. And on some random evening you'll break all of them in ten minutes. Next lesson is about those ten minutes."

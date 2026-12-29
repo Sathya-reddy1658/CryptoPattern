@@ -1,4 +1,4 @@
-Episode 2. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 8. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Good news or bad news? You have three seconds." [SHOW: a hammer shape on a blank screen, with a 3, 2, 1 countdown]
 
@@ -18,4 +18,4 @@ Episode 2. Talk to one person, not to a crowd. Change any word you would not say
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "I said 'where did it form'. But where on a chart does a candle even matter? Two friends fought about 64 dollars, and both were wrong. Next episode."
+**Last line** "Your friend says it's falling. You say it's rising. Same coin, same minute, and you're both right. How? Next lesson."

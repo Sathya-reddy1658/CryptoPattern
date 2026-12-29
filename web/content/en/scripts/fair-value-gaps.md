@@ -1,4 +1,4 @@
-Episode 13. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 26. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Gaps always get filled. Right? We checked 2,242 of them." [SHOW: the number spinning up like a meter]
 
@@ -18,4 +18,4 @@ Episode 13. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "RSI is under thirty. The whole internet is screaming buy. We tested that 993 times, and the result is ugly. Next episode."
+**Last line** "You own five coins, so you're spread out. Safe. Right? Next lesson, we check what they all did on the same bad day."

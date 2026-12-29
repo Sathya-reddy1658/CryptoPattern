@@ -1,4 +1,4 @@
-Episode 4. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 12. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "Up, down or sideways? Answer now." [SHOW: a messy real chart, no labels, 2 seconds of silence]
 
@@ -20,4 +20,4 @@ Episode 4. Talk to one person, not to a crowd. Change any word you would not say
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "There's one line every beginner draws, and almost everyone bends it until it agrees with them. You've done it too. Next episode."
+**Last line** "There's one line every beginner draws, and almost everyone bends it until it agrees with them. You've done it too. Next lesson."

@@ -1,4 +1,4 @@
-Episode 15. Talk to one person, not to a crowd. Change any word you would not say.
+Lesson 16. Talk to one person, not to a crowd. Change any word you would not say.
 
 **0:00 Hook** "The price hit my target. I still lost money. How?" [SHOW: a line touching a target, then sliding back under entry]
 
@@ -20,4 +20,4 @@ Episode 15. Talk to one person, not to a crowd. Change any word you would not sa
 
 [SAY: the risk line from content/disclaimer.json]
 
-**Last line** "One question left. How many coins should you have bought? Get it wrong and eleven bad trades finish you. It takes ten seconds to get right. Next episode."
+**Last line** "One question left. How many coins should you have bought? Get it wrong and eleven bad trades finish you. It takes ten seconds to get right. Next lesson."

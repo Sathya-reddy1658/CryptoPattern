@@ -3,6 +3,16 @@
 /* The story puts captions beside the chart here, and above it everywhere else. Same rule as isWide() in lib/ui/wide.ts. */
 @custom-variant wide (@media (min-width: 900px) and (orientation: landscape));
 
+/* Only the ₹ of the headline font. Without it, one ₹ in a headline loads another 86 KB. */
+@font-face {
+  font-family: "Archivo Rupee";
+  src: url("/fonts/archivo-rupee.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+
 /* A trading terminal on fire. Saffron to gold is the brand. Green and red only ever mean up and down. */
 :root {
   --night: #05060a;
@@ -55,7 +65,7 @@
   --color-room: var(--room);
   --color-room-2: var(--room-2);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-display: var(--font-archivo), var(--font-figtree), system-ui, sans-serif;
+  --font-display: "Archivo Rupee", var(--font-archivo), var(--font-figtree), system-ui, sans-serif;
 }
 
 @layer base {
@@ -383,7 +393,7 @@
   transform-origin: bottom;
   animation:
     loader-grow 0.4s 0.16s cubic-bezier(0.2, 1.6, 0.4, 1) backwards,
-    loader-burn 0.25s 0.45s ease-in-out infinite alternate;
+    loader-burn 0.25s 0.45s ease-in-out 3 alternate;
 }
 .loader-word {
   position: absolute;

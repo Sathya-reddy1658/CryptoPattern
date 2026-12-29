@@ -30,14 +30,6 @@ const css = `
 .lever svg { display: block; width: 100%; max-height: 46svh; margin-block: 0.6rem; }
 .lever-left { font-size: 1.15rem; font-weight: 600; }
 .lever-left b { font-size: 1.5rem; }
-.pull { display: block; margin-top: 0.8rem; font-weight: 650; }
-.pull span { color: var(--gold); }
-.pull b { margin-left: 0.3rem; font-size: 1.3rem; }
-.scene figcaption { margin-top: 1.4rem; }
-.picks { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.picks button { min-height: 2.9rem; padding: 0.3rem 0.9rem; border: 1px solid rgb(255 255 255 / 0.28); font-size: 1.1rem; font-weight: 700; }
-.picks button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: #1a0f00; }
-.picks small { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.1; }
 .dial .picks { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 0.6rem; }
 .dial .picks button { padding-inline: 0.2rem; }
 .picks-words button { font-size: 1rem; font-weight: 600; }

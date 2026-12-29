@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import type { FullSignal, SignalEvent } from "@/lib/contracts";
+import type { FullBreakdown, FullSignal, SignalEvent } from "@/lib/contracts";
 import { adminPage } from "@/server/admin/page";
+import { ownBreakdown } from "@/server/breakdowns/breakdowns";
 import { getCandles, INTERVAL_MS } from "@/server/market/candles";
 import type { MarketSymbol } from "@/server/market/symbols";
 import { keepFresh } from "@/server/signals/tracker";
 import { getSignal } from "@/server/signals/view";
-import { AdminHeader, Confirm, Field, percent, Submit, Time } from "../../ui";
+import { AdminHeader, Confirm, Field, percent, Submit, TextArea, Time } from "../../ui";
 import { Chart, levelsOf } from "../chart";
 
 /** Depends on who is asking, so it is built on every visit. */
@@ -50,6 +51,30 @@ function ActionForm({ id, action, title, hint, label }: { id: string; action: st
   );
 }
 
+function BreakdownForm({ id, saved }: { id: string; saved: FullBreakdown | null }) {
+  return (
+    <details id="breakdown" open={saved !== null} className="rounded border border-neutral-500 p-3">
+      <summary className="cursor-pointer font-bold">{saved ? "Change the breakdown" : "Write a breakdown"}</summary>
+      <form method="post" action="/api/admin/breakdowns/save" className="mt-3 space-y-3">
+        <p>A lesson from this trade, for visitors. You can change it later.</p>
+        <input type="hidden" name="signalId" value={id} />
+        <Field label="Title" name="title" minLength={3} maxLength={120} defaultValue={saved?.title} required />
+        <TextArea label="The plan: why this trade?" name="plan" minLength={3} maxLength={3000} defaultValue={saved?.plan} required />
+        <TextArea label="What happened?" name="whatHappened" minLength={3} maxLength={3000} defaultValue={saved?.whatHappened} required />
+        <TextArea label="What to learn from it" name="takeaway" minLength={3} maxLength={3000} defaultValue={saved?.takeaway} required />
+        <Field
+          label="Lesson that explains it (optional)"
+          hint="Its page name, for example breakouts-and-retests"
+          name="lessonSlug"
+          maxLength={120}
+          defaultValue={saved?.lessonSlug ?? ""}
+        />
+        <Submit>{saved ? "Save changes" : "Publish breakdown"}</Submit>
+      </form>
+    </details>
+  );
+}
+
 export default async function SignalPage({ params }: PageProps<"/admin/signals/[id]">) {
   await adminPage("/admin/signals/[id]");
   const { id } = await params;
@@ -58,7 +83,7 @@ export default async function SignalPage({ params }: PageProps<"/admin/signals/[
   const s = await getSignal(id, { seesAll: true });
   if (!s || s.locked) notFound();
 
-  const candles = await candlesAround(s);
+  const [candles, breakdown] = await Promise.all([candlesAround(s), ownBreakdown(id)]);
   return (
     <>
       <AdminHeader title={`${s.example ? "[Example] " : ""}${s.coin} ${s.direction}: ${s.status}`} />
@@ -117,6 +142,7 @@ export default async function SignalPage({ params }: PageProps<"/admin/signals/[
             />
           )}
           <ActionForm id={id} action="note" title="Add a note" label="Note (visitors can read it)" />
+          {s.closedAt && <BreakdownForm id={id} saved={breakdown} />}
         </section>
       </main>
     </>

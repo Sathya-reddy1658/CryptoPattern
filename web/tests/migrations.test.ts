@@ -53,7 +53,7 @@ describe("upgrading a version 1 database", () => {
     await upgrade(client);
     const now = await tables(client);
     expect(now.filter((t) => old.includes(t) || /quiz|game/.test(t))).toEqual([]);
-    expect(now).toEqual(expect.arrayContaining(["signals", "tickers", "settings", "waitlist", "job_claims"]));
+    expect(now).toEqual(expect.arrayContaining(["signals", "tickers", "settings", "waitlist", "job_claims", "journal_trades", "pro_lessons"]));
     expect(await rows(client, "select email from users")).toEqual([{ email: "owner@example.com" }]);
     expect(await rows(client, "select lesson_slug from lesson_progress")).toHaveLength(1);
     expect(await rows(client, "select 1 from candles")).toHaveLength(1);

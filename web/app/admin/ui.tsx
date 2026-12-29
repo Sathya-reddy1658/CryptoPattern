@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 const LINKS = [
   ["/admin", "Overview"],
   ["/admin/signals", "Signals"],
+  ["/admin/breakdowns", "Breakdowns"],
   ["/admin/pro", "PRO"],
   ["/admin/waitlist", "Waiting list"],
   ["/admin/flags", "Settings"],
@@ -33,6 +34,15 @@ export function Field({ label, hint, ...input }: { label: string; hint?: string 
       <span className="font-medium">{label}</span>
       {hint && <span className="block text-sm text-neutral-600">{hint}</span>}
       <input {...input} className="mt-1 w-full rounded border border-neutral-500 p-2" />
+    </label>
+  );
+}
+
+export function TextArea({ label, ...input }: { label: string } & ComponentProps<"textarea">) {
+  return (
+    <label className="block">
+      <span className="font-medium">{label}</span>
+      <textarea rows={4} {...input} className="mt-1 w-full rounded border border-neutral-500 p-2" />
     </label>
   );
 }

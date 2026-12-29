@@ -14,7 +14,7 @@ export default async function ProPage() {
       <main className="space-y-8">
         <form method="post" action="/api/admin/pro/grant" className="max-w-xl space-y-3">
           <h2 className="text-xl font-bold">Give PRO</h2>
-          <p>PRO shows every open signal in full. If the person already has PRO, the new period replaces it.</p>
+          <p>PRO shows every open signal in full and opens the PRO lessons, breakdowns, signal emails and the unlimited journal. If the person already has PRO, the new period replaces it.</p>
           <Field label="Email of their account" name="email" type="email" autoComplete="off" required />
           <label className="block">
             <span className="font-medium">For how long</span>

@@ -1,8 +1,10 @@
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { lessonProgress, streaks, users } from "@/db/schema";
+import { lessonProgress, levelCompletions, streaks } from "@/db/schema";
 import type { LearningStreak, ProgressResponse, ProgressUpdateRequest } from "@/lib/contracts";
+import { courseLevels } from "./course";
 import { HttpError } from "./http";
+import { lockUser } from "./lock";
 import { indiaDate, NO_STREAK, recordActivity, streakToday } from "./streak";
 
 /** Far above real use. Stops one account from filling the database. */
@@ -26,20 +28,36 @@ async function saveActivity(db: Db, userId: string, now: Date) {
   await db.insert(streaks).values({ userId, ...row }).onConflictDoUpdate({ target: streaks.userId, set: row });
 }
 
-/** Makes one person's writes wait for each other, so two taps at once cannot count twice or pass a limit. */
-async function lockUser(db: Db, userId: string) {
-  await db.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
+/** Records each level whose lessons are now all finished. The first time counts. */
+async function saveLevels(db: Db, userId: string, now: Date) {
+  const rows = await db
+    .select({ slug: lessonProgress.lessonSlug })
+    .from(lessonProgress)
+    .where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.status, "completed")));
+  const done = new Set(rows.map((r) => r.slug));
+  const finished = (await courseLevels()).filter((l) => l.lessons.every((slug) => done.has(slug)));
+  if (finished.length > 0)
+    await db.insert(levelCompletions).values(finished.map((l) => ({ userId, level: l.level, completedAt: now }))).onConflictDoNothing();
 }
 
 export async function getProgress(userId: string, now = new Date()): Promise<ProgressResponse> {
   const db = getDb();
-  const [lessons, streak] = await Promise.all([
+  const [lessons, streak, levels, finished] = await Promise.all([
     db.select().from(lessonProgress).where(eq(lessonProgress.userId, userId)).orderBy(asc(lessonProgress.updatedAt)),
     readStreak(db, userId),
+    courseLevels(),
+    db.select().from(levelCompletions).where(eq(levelCompletions.userId, userId)),
   ]);
+  const done = new Set(lessons.filter((l) => l.status === "completed").map((l) => l.lessonSlug));
   return {
     lessons: lessons.map((l) => ({ lessonSlug: l.lessonSlug, status: l.status, updatedAt: l.updatedAt.toISOString() })),
     streak: streakToday(streak, indiaDate(now)),
+    levels: levels.map(({ level, lessons: slugs }) => ({
+      level,
+      completedLessons: slugs.filter((slug) => done.has(slug)).length,
+      totalLessons: slugs.length,
+      completedAt: finished.find((f) => f.level === level)?.completedAt.toISOString() ?? null,
+    })),
   };
 }
 
@@ -63,7 +81,10 @@ export async function updateProgress(userId: string, update: ProgressUpdateReque
           status: sql`case when ${lessonProgress.status} = 'completed' then 'completed' else excluded.status end`,
         },
       });
-    if (update.status === "completed") await saveActivity(tx, userId, now);
+    if (update.status === "completed") {
+      await saveActivity(tx, userId, now);
+      await saveLevels(tx, userId, now);
+    }
   });
   return getProgress(userId, now);
 }

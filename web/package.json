@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local db/migrate.ts",
     "admin": "tsx --env-file-if-exists=.env.local server/cli/admin.ts",
+    "lessons:import": "tsx --env-file-if-exists=.env.local server/cli/import-lessons.ts",
     "signals:sample": "tsx --env-file-if-exists=.env.local server/cli/sample-signals.ts"
   },
   "dependencies": {

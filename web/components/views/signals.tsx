@@ -1,36 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Results } from "@/components/results/results";
-import { Board, type BoardWords } from "@/components/signals/board";
+import { Board } from "@/components/signals/board";
 import { SignalDetail } from "@/components/signals/detail";
 import type { Locale } from "@/lib/contracts";
-import { academyCopy, resultsCopy, signalsCopy } from "@/lib/ui/copy";
-import { homeCopy } from "@/lib/ui/home-copy";
+import { boardCopy } from "@/lib/ui/board-copy";
+import { resultsCopy, signalsCopy } from "@/lib/ui/copy";
 import { href } from "@/lib/ui/i18n";
 import { patternCards } from "@/lib/ui/pattern-cards";
 import { signalWords } from "@/lib/ui/signals";
-
-function boardCopy(locale: Locale): BoardWords {
-  const home = homeCopy[locale].scene5Signals;
-  const { list, detail } = signalsCopy[locale];
-  return {
-    words: signalWords[locale],
-    names: { entry: home.card.entry, stop: home.card.stop },
-    status: home.status,
-    events: detail.events,
-    locked: home.locked,
-    example: homeCopy[locale].common.exampleLabel,
-    education: homeCopy[locale].common.educationLine,
-    why: detail.reason,
-    replay: academyCopy[locale].lesson.replay,
-    checked: list.checked,
-    tabs: list.tabs,
-    directions: { long: home.filters.long, short: home.filters.short },
-    loadMore: list.loadMore,
-    noMatch: list.noMatch,
-    quiet: { title: signalWords[locale].off, text: signalWords[locale].offText },
-  };
-}
 
 export function SignalsView({ locale }: { locale: Locale }) {
   const { list } = signalsCopy[locale];

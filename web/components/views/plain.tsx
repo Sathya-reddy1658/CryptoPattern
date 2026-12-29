@@ -3,7 +3,6 @@ import { AccountPage } from "@/components/account/account-page";
 import { SignInForm } from "@/components/account/sign-in-form";
 import type { Locale } from "@/lib/contracts";
 import { courseCards } from "@/lib/ui/course";
-import { homeCopy } from "@/lib/ui/home-copy";
 import { href } from "@/lib/ui/i18n";
 
 export function AccountView({ locale }: { locale: Locale }) {
@@ -35,32 +34,6 @@ export function SignInView({ locale }: { locale: Locale }) {
         </Link>
       </p>
       <SignInForm locale={locale} />
-    </div>
-  );
-}
-
-const soon = {
-  academy: {
-    en: ["Zero to Pro", "The free course is being put together now. The first lessons will open on this page."],
-    hinglish: ["Zero se Pro", "Free course abhi ban raha hai. Pehle lessons isi page par khulenge."],
-  },
-  pro: {
-    en: ["PRO is coming", "PRO will unlock every open signal the moment it is posted. The waitlist will open on this page."],
-    hinglish: ["PRO aa raha hai", "PRO mein har open signal post hote hi khul jaayega. Waitlist isi page par khulegi."],
-  },
-};
-export type SoonPage = keyof typeof soon;
-
-/** Holds the address of a page that is still being built. */
-export function SoonView({ locale, page }: { locale: Locale; page: SoonPage }) {
-  const [title, text] = soon[page][locale];
-  return (
-    <div className="shell flex min-h-[70svh] flex-col justify-center pb-16 pt-28">
-      <h1 className="fire-text pb-2">{title}</h1>
-      <p className="mt-5 max-w-[44ch] text-xl">{text}</p>
-      <Link href={`${href(locale, "/")}#signals`} className="btn btn-solid mt-8 self-start">
-        {homeCopy[locale].scene2Hero.primaryButton}
-      </Link>
     </div>
   );
 }

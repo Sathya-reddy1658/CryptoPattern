@@ -1,8 +1,8 @@
-import { SoonView } from "@/components/views/plain";
-import { metaFor } from "@/lib/ui/page-meta";
+import { ProView } from "@/components/views/pro";
+import { sitePageMetadata } from "@/lib/seo";
 
-export const metadata = metaFor("pro", "en");
+export const metadata = sitePageMetadata("en", "pro");
 
 export default function Page() {
-  return <SoonView locale="en" page="pro" />;
+  return <ProView locale="en" />;
 }

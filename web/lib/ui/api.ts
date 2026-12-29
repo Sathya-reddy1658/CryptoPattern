@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  WaitlistName,
   CandlesQuery,
   CandlesResponse,
   ResultsRange,
@@ -127,6 +128,8 @@ export async function getSignals(query: SignalsQuery = {}): Promise<SignalsRespo
     throw problem;
   }
 }
+
+export const joinWaitlist = (email: string, list: WaitlistName, locale: Locale) => call("/api/waitlist", { email, list, locale, consent: true });
 
 /** Null when the signal does not exist, or signals are switched off. */
 export async function getSignal(id: string): Promise<SignalResponse | null> {

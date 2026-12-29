@@ -8,6 +8,7 @@ export const copy = {
     asks: { bySetup: "Which setup?", byHour: "Which hour?", byMistake: "Which mistake?" },
     orderTitle: "Your chart, drawn by you",
     orderText: "Every candle is one trade. It opens where the last one closed.",
+    latest: "The picture shows the last {n}.",
     costs: "{name} cost the most",
     costsText: "{trades}, added up: {sum}",
     noCost: "Nothing here has lost money",
@@ -87,6 +88,7 @@ export const copy = {
     asks: { bySetup: "Kaunsa setup?", byHour: "Kaunsa time?", byMistake: "Kaunsi galti?" },
     orderTitle: "Aapka chart, aapne banaya",
     orderText: "Har candle ek trade hai. Jahan pichla band hua, wahin se agla shuru.",
+    latest: "Tasveer mein aakhri {n} hain.",
     costs: "Sabse mehnga: {name}",
     costsText: "{trades}, sab jod kar: {sum}",
     noCost: "Yahan kisi cheez se loss nahi hua",
@@ -174,6 +176,9 @@ export const totalOf = (g: JournalGroup) => g.averageResult * g.trades;
 const pad = (n: number) => String(n % 24).padStart(2, "0");
 export const groupName = (t: Words, view: View, key: string | null) =>
   key === null ? t.none : view === "byMistake" ? t.m[key as JournalMistake] : view === "byHour" ? `${pad(+key)}:00 - ${pad(+key + 4)}:00` : key;
+
+/** A name with room above a pile: "20-24" in place of "20:00 - 00:00". */
+export const shortName = (t: Words, view: View, key: string | null) => (view === "byHour" && key !== null ? `${pad(+key)}-${pad(+key + 4)}` : groupName(t, view, key));
 
 /** The same piles as on the server: India time, and "Bull flag" is "bull flag". */
 export function keysOf(trade: JournalTrade, view: View): (string | null)[] {

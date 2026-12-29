@@ -79,7 +79,7 @@ export default class Trades implements Scene<TradesInput> {
       // The same number of columns in every pile, so their heights can be compared.
       const side = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, ...members.map((m) => m.length)) / 9)));
       const sums = members.map((m) => [m.reduce((n, t) => n + Math.max(0, t.result!), 0), m.reduce((n, t) => n + Math.max(0, -t.result!), 0)]);
-      const scale = Math.min(2.3 / Math.max(0.01, ...sums.map((s) => s[0])), 2.6 / Math.max(0.01, ...sums.map((s) => s[1])));
+      const scale = Math.min(2 / Math.max(0.01, ...sums.map((s) => s[0])), 2.6 / Math.max(0.01, ...sums.map((s) => s[1])));
       const wide = 1.15 / side;
       this.span = piles * gap;
       members.forEach((list, p) => {

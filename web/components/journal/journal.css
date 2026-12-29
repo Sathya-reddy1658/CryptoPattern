@@ -43,6 +43,11 @@
   gap: 1rem 2rem;
   padding: 1.4rem 1.25rem 0;
 }
+.picture .display,
+.sunday .display,
+.week-door .display {
+  word-spacing: 0.08em;
+}
 .picture-answer {
   font-size: clamp(1.8rem, 1.3rem + 2.2vw, 3.3rem);
   line-height: 1;
@@ -115,6 +120,7 @@
   background: linear-gradient(#06070c, transparent);
 }
 .picture-pile {
+  z-index: 2;
   max-width: 7.5rem;
   font-size: 0.9375rem;
   font-weight: 650;

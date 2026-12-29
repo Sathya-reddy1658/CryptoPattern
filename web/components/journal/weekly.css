@@ -28,6 +28,11 @@
   background: #06070c;
   height: 17rem;
 }
+@media (max-width: 639px) {
+  .sunday-scene .picture-pile {
+    font-size: 0.8125rem;
+  }
+}
 @media (min-width: 768px) {
   .sunday-scene {
     height: 24rem;

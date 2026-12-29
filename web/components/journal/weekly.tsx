@@ -65,7 +65,7 @@ const copy = {
   },
   hinglish: {
     back: "Aapka journal",
-    days: ["Som", "Mangal", "Budh", "Guru", "Shukra", "Shani", "Ravi"],
+    days: ["Som", "Man", "Budh", "Guru", "Shuk", "Shani", "Ravi"],
     pick: "Hafta chuno",
     quiet: "Shaant hafta",
     waiting: "Abhi kehna jaldi hai",

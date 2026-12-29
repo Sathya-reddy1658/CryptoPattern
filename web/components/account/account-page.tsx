@@ -234,7 +234,8 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
     };
   }, [attempt]);
 
-  if (!session)
+  // This device knows who was signed in and which lessons are done, so the top of the page does not wait. All the rest does.
+  if (!session && (!signedIn || failed))
     return (
       <div className="shell min-h-[92svh] pt-28 md:pt-40" role="status">
         <h1 className="base-title">{t.title}</h1>
@@ -246,7 +247,7 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
         )}
       </div>
     );
-  const inside = session.signedIn && signedIn;
+  const inside = signedIn && session?.signedIn !== false;
   const all = levels.flatMap((l) => l.lessons);
   const next = all.find((l) => l.href && (pro || !l.pro) && !done.has(l.slug));
   const count = all.filter((l) => done.has(l.slug)).length;
@@ -301,7 +302,7 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
           <div className="base-words arrive">
             <p className="eyebrow">{t.title}</p>
             <h1 className="base-title num mt-3">{count === 0 ? t.hello : count === all.length ? t.all : fill(t.climbed, { n: count, left: all.length - count })}</h1>
-            <p className="mt-4 break-all text-lg text-muted">{session.email}</p>
+            <p className="mt-4 break-all text-lg text-muted">{session?.email ?? t.loading}</p>
             <SyncNote locale={locale} />
             <div aria-hidden className="base-gap" />
             {next?.href ? (
@@ -331,34 +332,38 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
         </div>
       </section>
 
-      <div className="shell pb-24">
-        <div className="desk-grid">
-          <Practice locale={locale} t={t} />
-          <Diary locale={locale} t={t} />
-          <section className="desk-tile lg:col-span-2" data-room={session.pro ? "pro" : undefined}>
-            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-              <div>
-                <h2 className="text-lg font-semibold text-muted">{t.plan}</h2>
-                <p className={`display mt-1 text-5xl ${session.pro ? "fire-text" : ""}`}>{session.pro ? t.pro : t.free}</p>
+      {session ? (
+        <div className="shell pb-24">
+          <div className="desk-grid">
+            <Practice locale={locale} t={t} />
+            <Diary locale={locale} t={t} />
+            <section className="desk-tile lg:col-span-2" data-room={session.pro ? "pro" : undefined}>
+              <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-muted">{t.plan}</h2>
+                  <p className={`display mt-1 text-5xl ${session.pro ? "fire-text" : ""}`}>{session.pro ? t.pro : t.free}</p>
+                </div>
+                <p className="max-w-[46ch] flex-1 basis-72 text-lg">{session.pro ? t.proText : t.freeText}</p>
+                {!session.pro && (
+                  <Link href={href(locale, "/pro")} className="link inline-flex min-h-11 items-center">
+                    {t.seePro}
+                  </Link>
+                )}
               </div>
-              <p className="max-w-[46ch] flex-1 basis-72 text-lg">{session.pro ? t.proText : t.freeText}</p>
-              {!session.pro && (
-                <Link href={href(locale, "/pro")} className="link inline-flex min-h-11 items-center">
-                  {t.seePro}
-                </Link>
-              )}
-            </div>
-          </section>
-        </div>
+            </section>
+          </div>
 
-        <h2 className="part-title mt-24">{t.settings}</h2>
-        <p className="mt-2 text-muted">{t.settingsText}</p>
-        <div className="mt-8 grid gap-x-14 gap-y-12 lg:grid-cols-2">
-          <Risk locale={locale} t={t} />
-          <Alerts locale={locale} t={t} />
+          <h2 className="part-title mt-24">{t.settings}</h2>
+          <p className="mt-2 text-muted">{t.settingsText}</p>
+          <div className="mt-8 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+            <Risk locale={locale} t={t} />
+            <Alerts locale={locale} t={t} />
+          </div>
+          <Leave locale={locale} t={t} onGone={() => setGone(true)} />
         </div>
-        <Leave locale={locale} t={t} onGone={() => setGone(true)} />
-      </div>
+      ) : (
+        <div className="min-h-svh" />
+      )}
     </>
   );
 }

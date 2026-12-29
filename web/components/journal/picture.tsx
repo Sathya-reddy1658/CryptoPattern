@@ -7,16 +7,15 @@ import type { JournalGroup, JournalStatsResponse, JournalTrade, Locale } from "@
 import { fill } from "@/lib/ui/fill";
 import { href, rupees, shortDate } from "@/lib/ui/i18n";
 import { exampleGroups, exampleTrades } from "./example";
-import { groupName, keysOf, one, signed, toneOf, totalOf, type View, type Words } from "./words";
+import { groupName, keysOf, one, shortName, signed, toneOf, totalOf, type View, type Words } from "./words";
 
 const loadTrades = () => import("@/components/account/glow/trades").then((m) => m.default);
-const NARROW = "(max-width: 639px)";
 const watchWidth = (fn: () => void) => {
-  const media = window.matchMedia(NARROW);
-  media.addEventListener("change", fn);
-  return () => media.removeEventListener("change", fn);
+  window.addEventListener("resize", fn);
+  return () => window.removeEventListener("resize", fn);
 };
-const useNarrow = () => useSyncExternalStore(watchWidth, () => window.matchMedia(NARROW).matches, () => false);
+/** As many piles as have room for their names. The list has the rest. */
+const useRoom = () => useSyncExternalStore(watchWidth, () => (window.innerWidth < 360 ? 2 : window.innerWidth < 640 ? 3 : window.innerWidth < 1024 ? 5 : 7), () => 7);
 const plainKey = (g: JournalGroup, view: View) => (view === "bySetup" ? (g.key?.toLowerCase() ?? null) : g.key);
 const VIEWS = ["byMistake", "bySetup", "byHour"] as const;
 
@@ -36,7 +35,7 @@ interface Props {
 export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) {
   const [view, setView] = useState<View | null>(trades === null || (pro && trades.length >= 10) ? "byMistake" : null);
   const [picked, setPicked] = useState<string | null>(null);
-  const narrow = useNarrow();
+  const room = useRoom();
   const example = useMemo(() => exampleTrades(), []);
   // Without PRO a question is answered with made-up trades, and the page says so.
   const own = trades !== null && (view === null || pro);
@@ -48,21 +47,23 @@ export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) 
   }, [view, own, stats, example]);
   // The loudest piles get a place in the picture. The list under it has them all.
   const piles = useMemo(() => {
-    const loud = [...groups].sort((a, b) => Math.abs(totalOf(b)) - Math.abs(totalOf(a))).slice(0, narrow ? 3 : 7);
+    const loud = [...groups].sort((a, b) => Math.abs(totalOf(b)) - Math.abs(totalOf(a))).slice(0, room);
     return groups.filter((g) => loud.includes(g));
-  }, [groups, narrow]);
+  }, [groups, room]);
   const costly = groups.find((g) => g.key !== null && totalOf(g) < 0);
 
+  // More than this in one row, and a candle is only a line.
+  const row = room < 5 ? 24 : 60;
   const input = useMemo(() => {
     const names = piles.map((g) => (view ? plainKey(g, view) : null));
-    const list = [...shown].reverse().slice(-600);
+    const list = [...shown].reverse().slice(view ? -600 : -row);
     return {
       trades: list.map((x) => ({ id: x.id, result: x.result, groups: view ? keysOf(x, view).flatMap((k) => (names.includes(k) ? [names.indexOf(k)] : [])) : [] })),
       piles: view && piles.length ? piles.length : null,
       hot: costly ? piles.indexOf(costly) : -1,
       ghost: view ? null : ghost,
     };
-  }, [shown, piles, view, costly, ghost]);
+  }, [shown, piles, view, costly, ghost, row]);
 
   const total = (g: JournalGroup) => `${signed(totalOf(g), 1)}${g.totalAmount !== null ? ` (${g.totalAmount > 0 ? "+" : ""}${rupees(g.totalAmount)})` : ""}`;
   const closed = own ? (stats?.all ?? null) : null;
@@ -84,7 +85,7 @@ export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) 
               <p className="mt-2 max-w-[52ch] text-lg">
                 {closed ? (
                   <span className="num">
-                    {t.average} <strong className={toneOf(closed.averageResult)}>{signed(closed.averageResult)}</strong>. {one(fill(t.group, { trades: closed.trades, wins: closed.wins }))}.
+                    {t.average} <strong className={toneOf(closed.averageResult)}>{signed(closed.averageResult)}</strong>. {one(fill(t.group, { trades: closed.trades, wins: closed.wins }))}. {shown.length > row && fill(t.latest, { n: row })}
                   </span>
                 ) : (
                   t.orderText
@@ -121,7 +122,7 @@ export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) 
       <GlowScene load={loadTrades} input={input} max={1400} className="picture-scene" onPick={setPicked}>
         {piles.map((g, i) => (
           <span key={i} data-pin={`pile-${i}`} className="num picture-pile">
-            <span className={g === costly ? "text-gold" : ""}>{groupName(t, view!, g.key)}</span>
+            <span className={g === costly ? "text-gold" : ""}>{shortName(t, view!, g.key)}</span>
             <strong className={`block ${toneOf(totalOf(g))}`}>{signed(totalOf(g), 1)}</strong>
           </span>
         ))}

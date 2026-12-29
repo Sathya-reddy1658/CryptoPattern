@@ -128,7 +128,8 @@ export function compare(before, after, written = {}) {
     if (!b.plain.h1Seen) add(strong, "main heading invisible without JavaScript", path, "the h1 is hidden until a script runs");
     if (count(b.plain.hidden) > earlier + LIMITS.hiddenWords) {
       if (count(waits) > LIMITS.hiddenWords) add(strong, "text invisible without JavaScript", path, `${count(waits)} words, first: "${longest(waits)}"`);
-      if (count(never) > LIMITS.hiddenWords) add(open ? 2 : 1, "text not shown on a phone", path, `${count(never)} words, first: "${longest(never)}"`);
+      // Without an earlier look nobody knows whether this branch hid it.
+      if (old && count(never) > LIMITS.hiddenWords) add(open ? 2 : 1, "text not shown on a phone", path, `${count(never)} words, first: "${longest(never)}"`);
     }
     if (old && b.plain.textTop !== null && old.plain.textTop !== null && b.plain.textTop > old.plain.textTop + LIMITS.textLower) add(open ? 2 : 1, "first sentence is further down", path, `${old.plain.textTop} px before, ${b.plain.textTop} px now (a phone screen is 844)`);
     if (b.plain.h1Top > 844) add(strong, "main heading below the first screen", path, `${b.plain.h1Top} px down`);

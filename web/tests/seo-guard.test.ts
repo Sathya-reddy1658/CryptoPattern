@@ -11,9 +11,9 @@ const TEXT = `<h1>Read a candle</h1><p>A candle shows four prices of one period 
 
 type Seen = { plain: Record<string, unknown>; loaded: Record<string, unknown> };
 const look = (plain = {}, loaded = {}): Seen => ({ plain: { words: 50, hidden: [], h1Seen: true, h1Top: 100, textTop: 200, ...plain }, loaded: { scriptKb: 300, overflow: false, errors: [], ...loaded } });
-function shot(html: string | null, seen = look()) {
+function shot(html: string | null, seen: Seen | null = look()) {
   const pages = new Map(html ? [[LESSON, { status: 200, html, ...readPage(html) }]] : []);
-  return snapshot({ pages, redirects: new Map() }, { indexable: [LESSON], problems: [], typicalKb: 1 }, { [LESSON]: seen }, {});
+  return snapshot({ pages, redirects: new Map() }, { indexable: [LESSON], problems: [], typicalKb: 1 }, seen ? { [LESSON]: seen } : {}, {});
 }
 const kinds = (html: string | null, seen?: Seen) => compare(shot(page(TEXT)), shot(html, seen)).filter((f) => f.weight > 1).map((f) => f.kind);
 
@@ -55,6 +55,9 @@ describe("the guard", () => {
   it("tells text that is never shown on a phone from text that waits for a script", () => {
     const line = "one two three four five six seven eight nine ten eleven twelve thirteen";
     expect(kinds(page(TEXT), look({ hidden: [line] }, { hidden: [line] }))).toEqual(["text not shown on a phone"]);
+    // A page the baseline never opened in Chrome: nobody knows who hid the line.
+    const now = shot(page(TEXT), look({ hidden: [line] }, { hidden: [line] }));
+    expect(compare(shot(page(TEXT), null), now).map((f) => f.kind)).toEqual([]);
   });
   it("does not count decoration as a picture without words", () => {
     expect(readOutline(page('<h1>x</h1><canvas aria-hidden="true"></canvas><div aria-hidden="true"><canvas></canvas></div><img src="/a.png" alt="">')).unnamed).toEqual([]);

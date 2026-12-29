@@ -6,15 +6,15 @@ import { brand } from "@/config/brand";
 import disclaimer from "@/content/disclaimer.json";
 import type { SharePage } from "./share";
 
-const root = process.cwd();
+// Each folder is written out in full, so the build packs that folder and not the whole project.
 /** Read on first use, so that an unknown address costs nothing. */
 let files: { fonts: { name: string; data: Buffer; weight: 600 | 700 }[]; examples: string[] } | undefined;
 const load = () => (files ??= {
   fonts: [
-    { name: "Anek", data: readFileSync(join(root, "lib/seo/fonts/AnekLatin-Bold.ttf")), weight: 700 },
-    { name: "Figtree", data: readFileSync(join(root, "lib/seo/fonts/Figtree-SemiBold.ttf")), weight: 600 },
+    { name: "Anek", data: readFileSync(join(process.cwd(), "lib", "seo", "fonts", "AnekLatin-Bold.ttf")), weight: 700 },
+    { name: "Figtree", data: readFileSync(join(process.cwd(), "lib", "seo", "fonts", "Figtree-SemiBold.ttf")), weight: 600 },
   ],
-  examples: readdirSync(join(root, "study/examples")).filter((f) => f.endsWith(".json")).sort(),
+  examples: readdirSync(join(process.cwd(), "study", "examples")).filter((f) => f.endsWith(".json")).sort(),
 });
 
 interface Candle { open: number; high: number; low: number; close: number }
@@ -24,7 +24,7 @@ interface Art { candles: Candle[]; lines: { from: [number, number]; to: [number,
 function artFor(page: SharePage): Art {
   const en = page.locale === "en";
   if (page.pattern) {
-    const shape = JSON.parse(readFileSync(join(root, "content/shapes", `${page.pattern}.json`), "utf8"));
+    const shape = JSON.parse(readFileSync(join(process.cwd(), "content", "shapes", `${page.pattern}.json`), "utf8"));
     const candles = shape.candles.map((k: { o: number; h: number; l: number; c: number }) => ({ open: k.o, high: k.h, low: k.l, close: k.c }));
     return { candles, lines: shape.lines, label: en ? "Clean model, not real prices" : "Saaf model, asli prices nahi" };
   }

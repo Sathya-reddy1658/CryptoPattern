@@ -70,6 +70,7 @@
     z-index: 45;
     background: rgb(0 0 0 / 0.6);
   }
+  .chat[data-typing] .chat-face,
   .chat[data-typing] .chat-note {
     display: none;
   }

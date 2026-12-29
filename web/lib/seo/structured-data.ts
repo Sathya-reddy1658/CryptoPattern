@@ -1,9 +1,12 @@
-import { brand } from "@/config/brand";
-import type { Locale } from "@/lib/contracts";
+import { brand, isSet } from "@/config/brand";
+import { owner } from "@/config/owner";
+import type { ContentType, Locale } from "@/lib/contracts";
 import summary from "@/study/summary.json";
 import type { ContentPage } from "./content";
+import { HOME, LABELS } from "./hubs";
 import { breadcrumbs } from "./links";
-import { absoluteUrl, LANGUAGE_TAG, localePath } from "./site";
+import { shareImage } from "./share";
+import { absoluteUrl, hubPath, LANGUAGE_TAG, LOCALES, localePath, withTimeZone } from "./site";
 
 /*
  * Only types in Google's structured data gallery on 29 December 2026.
@@ -13,7 +16,6 @@ import { absoluteUrl, LANGUAGE_TAG, localePath } from "./site";
 
 type Json = Record<string, unknown>;
 
-/** The real person who writes the site. Leave undefined until the owner supplies a name. Never invent one. */
 export interface Author {
   name: string;
   /** Usually the About page. */
@@ -22,7 +24,11 @@ export interface Author {
   image?: string;
 }
 
-const isReal = (value: string) => !value.startsWith("PLACEHOLDER");
+/** The real person who writes the site, or undefined until the owner fills in config/owner.ts. Never invent one. */
+export function siteAuthor(locale: Locale): Author | undefined {
+  if (!isSet(owner.authorName)) return undefined;
+  return { name: owner.authorName, url: absoluteUrl(localePath(locale, "about")), ...(owner.authorLinks.length && { sameAs: owner.authorLinks }) };
+}
 
 function organization(): Json {
   const sameAs = Object.values(brand.social).filter((v) => /^https:\/\//.test(v));
@@ -31,45 +37,58 @@ function organization(): Json {
 
 const person = (a: Author): Json => ({ "@type": "Person", name: a.name, url: a.url, ...(a.image && { image: a.image }), ...(a.sameAs?.length && { sameAs: a.sameAs }) });
 
-/** Homepage. */
+/** Homepage: who we are, and the name of the site. */
+export function homeData(locale: Locale): Json[] {
+  return [
+    organizationData(absoluteUrl("/icon-512.png")),
+    { "@context": "https://schema.org", "@type": "WebSite", "@id": `${absoluteUrl("/")}#website`, name: brand.name, url: absoluteUrl("/"), description: HOME[locale].description, inLanguage: LOCALES.map((l) => LANGUAGE_TAG[l]), publisher: { "@id": `${absoluteUrl("/")}#organization` } },
+  ];
+}
+
 export function organizationData(logoUrl?: string): Json {
   return {
     "@context": "https://schema.org",
     ...organization(),
-    ...(isReal(brand.tagline) && { description: brand.tagline }),
+    ...(isSet(brand.tagline) && { description: brand.tagline }),
     ...(logoUrl && { logo: logoUrl }),
   };
 }
 
 /** Lessons, patterns, guides, glossary and safety pages. */
-export function articleData(page: ContentPage, author?: Author, imageUrl?: string): Json {
+export function articleData(page: ContentPage, author = siteAuthor(page.frontmatter.locale)): Json {
   const f = page.frontmatter;
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: f.title,
     description: f.description,
-    dateModified: f.updated,
+    dateModified: withTimeZone(f.updated),
+    image: shareImage(page.path, f.locale).url,
     inLanguage: LANGUAGE_TAG[f.locale],
     mainEntityOfPage: absoluteUrl(page.path),
     publisher: organization(),
     isAccessibleForFree: !("access" in f && f.access === "pro"),
     ...(author && { author: person(author) }),
-    ...(imageUrl && { image: imageUrl }),
   };
 }
 
-export function breadcrumbData(page: ContentPage): Json {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: breadcrumbs(page).map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: absoluteUrl(b.href) })),
-  };
+const trail = (steps: { name: string; href: string }[]): Json => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: steps.map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: absoluteUrl(b.href) })),
+});
+
+export const breadcrumbData = (page: ContentPage): Json => trail(breadcrumbs(page));
+
+/** For the list pages: /academy, /academy/patterns, /academy/guides and /academy/glossary. */
+export function hubBreadcrumbData(locale: Locale, type: ContentType): Json {
+  const steps = [{ name: LABELS[locale].home, href: localePath(locale) }, { name: LABELS[locale].lessons, href: hubPath(locale, "lessons") }];
+  return trail(type === "lessons" ? steps : [...steps, { name: LABELS[locale][type], href: hubPath(locale, type) }]);
 }
 
 /** About page, once the owner's real name is known. */
 export function profileData(author: Author, locale: Locale, updated: string): Json {
-  return { "@context": "https://schema.org", "@type": "ProfilePage", dateModified: updated, url: absoluteUrl(localePath(locale, "about")), mainEntity: person(author) };
+  return { "@context": "https://schema.org", "@type": "ProfilePage", dateModified: withTimeZone(updated), url: absoluteUrl(localePath(locale, "about")), mainEntity: person(author) };
 }
 
 /**

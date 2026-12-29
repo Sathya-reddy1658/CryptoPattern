@@ -1,3 +1,5 @@
+import contactEn from "@/content/en/copy/contact.json";
+import contactHi from "@/content/hinglish/copy/contact.json";
 import type { ContentType, Locale } from "@/lib/contracts";
 
 type Text = { title: string; description: string };
@@ -39,7 +41,9 @@ export const HUBS: Record<ContentType, Record<Locale, Text>> = {
 };
 
 /** Pages the frontend builds from data or copy files, with no page in content/. */
-export type SitePage = "signals" | "results" | "pro" | "tools";
+export type SitePage = "signals" | "results" | "pro" | "tools" | "paper-trading" | "terms" | "contact";
+/** Not approved yet, so not for search engines. Remove a name once the owner and the lawyer have agreed to its text. */
+export const DRAFT_SITE_PAGES: ReadonlySet<SitePage> = new Set<SitePage>(["terms", "contact"]);
 export const SITE_PAGES: Record<SitePage, Record<Locale, Text>> = {
   signals: {
     en: { title: "Live crypto signals: entry, stop and targets", description: "Open crypto signals with the entry, the stop, three targets and the reason behind each one. Filter by coin and direction. For education, not advice." },
@@ -56,6 +60,47 @@ export const SITE_PAGES: Record<SitePage, Record<Locale, Text>> = {
   tools: {
     en: { title: "Crypto calculators in rupees: size, risk, tax", description: "Work out your trade size, profit after fees, liquidation price and crypto tax in rupees. Free calculators, no sign-up, with the maths explained." },
     hinglish: { title: "Crypto calculator rupaye mein: size, risk, tax", description: "Trade ka size, fees ke baad profit, liquidation price aur crypto tax, sab rupaye mein nikaalo. Free calculator, sign-up nahi, hisaab bhi samjhaya hai." },
+  },
+  "paper-trading": {
+    en: { title: "Crypto paper trading with live prices", description: "Practise crypto trades with virtual money and live prices. Set a stop, a target and a size, then see what fees do to the result. No sign-up needed." },
+    hinglish: { title: "Crypto paper trading, live price ke saath", description: "Virtual paise se crypto trade ki practice, live price par. Stop, target aur size lagao, phir dekho fees ke baad kya bacha. Sign-up nahi chahiye." },
+  },
+  terms: {
+    en: { title: "Terms of use", description: "The rules for using this site in plain words: 18 and over only, for education and not advice, and why every trade is your own decision." },
+    hinglish: { title: "Terms: site use karne ke rules", description: "Site use karne ke rules seedhi bhasha mein: sirf 18+, seekhne ke liye hai, salah nahi, aur har trade ka faisla aapka apna hai." },
+  },
+  contact: {
+    en: { title: contactEn.title, description: contactEn.description },
+    hinglish: { title: contactHi.title, description: contactHi.description },
+  },
+};
+
+/** Personal pages: never in a search result. Each keeps a title for the browser tab and for shared links. */
+export type PrivatePage = "account" | "journal" | "journal/weekly-review" | "paper-trading/replay" | "sign-in" | "signal";
+export const PRIVATE_PAGES: Record<PrivatePage, Record<Locale, Text>> = {
+  account: {
+    en: { title: "Your account", description: "Your lessons, your plan and your settings in one place. Download or delete everything we hold about you at any time." },
+    hinglish: { title: "Aapka account", description: "Aapke lesson, plan aur settings ek jagah. Hamare paas jo bhi hai, kabhi bhi download ya delete karo." },
+  },
+  journal: {
+    en: { title: "Trade journal", description: "Write down every trade and see which habit costs you the most. Only you can open your journal." },
+    hinglish: { title: "Trade journal", description: "Har trade likho aur dekho kaunsi aadat sabse mehngi padti hai. Journal sirf aap khol sakte ho." },
+  },
+  "journal/weekly-review": {
+    en: { title: "Weekly review", description: "One page made from your own trades of the week, with one thing to fix next week." },
+    hinglish: { title: "Hafte ka review", description: "Hafte ke aapke apne trades se bana ek panna, aur agle hafte theek karne ki ek cheez." },
+  },
+  "paper-trading/replay": {
+    en: { title: "Market replay", description: "Play a past day candle by candle and practise your decisions without knowing what comes next. Part of PRO." },
+    hinglish: { title: "Market replay", description: "Purana din candle dar candle chalao aur aage ka jaane bina faisle ki practice karo. PRO ka hissa." },
+  },
+  "sign-in": {
+    en: { title: "Sign in", description: "Sign in with a code sent to your email. It saves your lessons, journal and settings on every phone you use." },
+    hinglish: { title: "Sign in", description: "Email par aaye code se sign in karo. Lesson, journal aur settings har phone par saath rahenge." },
+  },
+  signal: {
+    en: { title: "Crypto signal", description: "One signal with its entry, stop, targets and what happened. For education, not financial advice." },
+    hinglish: { title: "Crypto signal", description: "Ek signal, uski entry, stop, target aur aage kya hua. Seekhne ke liye hai, financial advice nahi." },
   },
 };
 

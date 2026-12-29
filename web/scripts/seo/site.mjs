@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 /** What the check expects of the site. Change these lists when the site changes on purpose. */
 export const SITE = "https://seo-check.invalid";
 export const HTML_LANG = { en: "en-IN", hinglish: "hi-Latn" };
@@ -12,7 +14,7 @@ export const inLanguage = (path, language) => {
 const plain = (path) => inLanguage(path, "en");
 
 /** Personal pages and single signals: never in a search result, but open to crawlers, so that they can read the noindex. */
-export const isPrivate = (path) => /^\/(account|journal|sign-in)(\/|$)|^\/signals\/./.test(plain(path));
+export const isPrivate = (path) => /^\/(account|journal|sign-in|paper-trading\/replay)(\/|$)|^\/signals\/./.test(plain(path));
 export const LIST_PAGES = ["/academy", "/academy/patterns", "/academy/guides", "/academy/glossary"];
 /** Built from content/: these carry Article data and a "Checked on" date. */
 export const isContentPage = (path) => /^\/academy\/./.test(plain(path)) && !LIST_PAGES.includes(plain(path));
@@ -38,6 +40,4 @@ export const SHARE_TAGS = ["og:title", "og:description", "og:url", "og:site_name
 export const IMAGE = { width: 1200, height: 630, maxBytes: 300 * 1024 };
 export const WARN = { title: [15, 65], description: [70, 165], htmlBytes: 200 * 1024 };
 
-export const SEARCH_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"];
-export const TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot", "Applebot-Extended", "meta-externalagent"];
-export const CLOSED = ["/admin", "/api/"];
+export const { searchBots: SEARCH_BOTS, trainingBots: TRAINING_BOTS, closed: CLOSED } = JSON.parse(readFileSync(new URL("../../lib/seo/crawlers.json", import.meta.url), "utf8"));

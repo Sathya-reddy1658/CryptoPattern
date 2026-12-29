@@ -62,3 +62,6 @@ export function hubPath(locale: Locale, type: ContentType): string {
 export function absoluteUrl(path: string): string {
   return siteUrl() + (path === "/" ? "" : path);
 }
+
+/** Our dates are days in India. Google asks for a time zone. */
+export const withTimeZone = (day: string) => (day.length === 10 ? `${day}T00:00:00+05:30` : day);

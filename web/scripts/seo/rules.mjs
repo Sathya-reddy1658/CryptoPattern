@@ -96,12 +96,13 @@ export function check(site, now = Date.now()) {
   for (const [path, page] of good) {
     const language = S.languageOf(path);
     const index = indexable.has(path);
+    const single = /^\/(hinglish\/)?signals\/./.test(path);
     for (const [name, list] of [["title", page.titles], ["description", page.descriptions]]) {
       if (list.length !== 1 || !list[0]) fail(`${name}-missing`, path, list.length > 1 ? `has ${list.length}` : `has no ${name}`);
       else {
         const key = `${language} ${list[0].toLowerCase()}`;
         // Two different single signals share one text on purpose. They are never in a search result.
-        if (!/^\/(hinglish\/)?signals\/./.test(path)) same[name].set(key, [...(same[name].get(key) ?? []), path]);
+        if (!single) same[name].set(key, [...(same[name].get(key) ?? []), path]);
         const [low, high] = S.WARN[name];
         if (index && (list[0].length < low || list[0].length > high)) warn(`${name}-length`, path, `${list[0].length} letters (aim for ${low} to ${high})`);
       }
@@ -109,7 +110,8 @@ export function check(site, now = Date.now()) {
     if (page.h1.length !== 1 || !page.h1[0]) fail("h1", path, page.h1.length === 1 ? "the h1 is empty" : `has ${page.h1.length} h1 headings`);
     if (page.lang !== S.HTML_LANG[language]) fail("lang", path, `lang is "${page.lang}", should be "${S.HTML_LANG[language]}"`);
 
-    if (page.canonicals.length !== 1) fail("canonical", path, `has ${page.canonicals.length} canonical links`);
+    if (single && page.canonicals.length === 0) void 0; // its address is only known on a visit, and it is noindex
+    else if (page.canonicals.length !== 1) fail("canonical", path, `has ${page.canonicals.length} canonical links`);
     else if (toPath(page.canonicals[0]) !== path) fail("canonical", path, `points to ${page.canonicals[0]}`);
 
     if (S.isPrivate(path) && index) fail("private-indexable", path, "a personal page or a single signal must be noindex");
@@ -126,7 +128,7 @@ export function check(site, now = Date.now()) {
     }
 
     // Link previews
-    const missing = S.SHARE_TAGS.filter((t) => !page.social[t]);
+    const missing = S.SHARE_TAGS.filter((t) => !page.social[t] && !(single && t === "og:url"));
     if (missing.length) fail("share-tags", path, `missing ${missing.join(", ")}`);
     if (page.social["og:url"] && toPath(page.social["og:url"]) !== path) fail("share-tags", path, `og:url points to ${page.social["og:url"]}`);
     for (const url of new Set([page.social["og:image"], page.social["twitter:image"]].filter(Boolean))) {
@@ -224,7 +226,7 @@ export function check(site, now = Date.now()) {
       const wrong = dateProblem(e.lastmod, now);
       if (wrong) fail("sitemap-date", path ?? e.url, wrong);
       const updated = pages.get(path)?.updated;
-      if (updated && !wrong && Date.parse(updated) !== Date.parse(e.lastmod)) fail("sitemap-date", path, `sitemap says ${e.lastmod}, the page says ${updated}`);
+      if (updated && !wrong && updated.slice(0, 10) !== e.lastmod.slice(0, 10)) fail("sitemap-date", path, `sitemap says ${e.lastmod}, the page says ${updated}`);
     }
     const onPage = pages.get(path)?.languages ?? {};
     if (path && indexable.has(path) && JSON.stringify(Object.entries(e.languages).sort()) !== JSON.stringify(Object.entries(onPage).sort())) fail("sitemap", path, "its language links differ from those on the page");

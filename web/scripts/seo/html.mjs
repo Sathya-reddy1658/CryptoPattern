@@ -86,6 +86,8 @@ export function readOutline(html) {
       late: up.late || (a.hidden !== undefined && /^S:/.test(a.id ?? "")),
       // For readers, not for search engines: used only to judge pictures and labels.
       hidden: up.hidden || a["aria-hidden"] === "true",
+      // The words of the frame describe everything drawn inside it.
+      named: up.named || (a.role === "img" && Boolean(a["aria-label"] || a["aria-labelledby"])),
     };
     if (/^h[1-6]$/.test(tag)) {
       if (tag === "h1" && out.h1After === null) out.h1After = text.split(/\s+/).filter(Boolean).length;
@@ -102,7 +104,7 @@ export function readOutline(html) {
       const label = tag === "img" ? a.alt : a["aria-label"] || a["aria-labelledby"];
       if (tag === "img") out.files.push(a.src ?? a.srcset ?? "");
       if (label === undefined || (tag !== "img" && !label)) out.unnamed.push(tag === "img" ? `img ${a.src ?? ""}` : `${tag} with role="img"`);
-    } else if (tag === "canvas" && !now.hidden && !a["aria-label"] && !a["aria-labelledby"]) out.unnamed.push("canvas");
+    } else if (tag === "canvas" && !now.hidden && !up.named && !a["aria-label"] && !a["aria-labelledby"]) out.unnamed.push("canvas");
     if (!VOID.has(tag) && !attrs.trim().endsWith("/")) open.push(now);
   }
   for (const j of jsonLd) {

@@ -60,7 +60,7 @@ describe("the guard", () => {
     expect(compare(shot(page(TEXT), null), now).map((f) => f.kind)).toEqual([]);
   });
   it("does not count decoration as a picture without words", () => {
-    expect(readOutline(page('<h1>x</h1><canvas aria-hidden="true"></canvas><div aria-hidden="true"><canvas></canvas></div><img src="/a.png" alt="">')).unnamed).toEqual([]);
+    expect(readOutline(page('<h1>x</h1><canvas aria-hidden="true"></canvas><div aria-hidden="true"><canvas></canvas></div><div role="img" aria-label="A chart"><canvas></canvas></div><img src="/a.png" alt="">')).unnamed).toEqual([]);
   });
 });
 

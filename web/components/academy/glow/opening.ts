@@ -201,6 +201,9 @@ export class Opening {
     for (let i = 0; i < 100; i++) this.boxes.add([((i % 20) - 9.5) * 0.66, (2 - Math.floor(i / 20)) * 1.15, 0], [0.5, 0.5, 0.5], rand() < 0.5 ? INK.up : INK.down, 0.15, i);
   }
 
+  private words: { size: string; taken: Box4[] } = { size: "", taken: [] };
+  private readonly shift: number[] = [];
+
   paint(glow: Glow, f: Frame, goal: number, spots: HTMLElement[], place: Place) {
     if (this.eased < 0 || f.still) this.eased = goal;
     this.eased += (goal - this.eased) * Math.min(1, f.delta * 7);
@@ -219,13 +222,46 @@ export class Opening {
     const far = fit * close;
     const camera: Camera = { eye: [x + Math.sin(yaw) * Math.cos(pitch) * far, Math.sin(pitch) * far, Math.cos(yaw) * Math.cos(pitch) * far], at: [x, 0, 0], fov: 34, shift: [place.side, place.lift] };
     glow.draw(this.boxes, { camera, time: f.time, head, fog: [far + 4, far + 30], aura: f.light ? 0 : 0.9, drop: 3, sky: { ...this.tones, stars: 0.8, horizon: -0.5 } });
+    this.label(glow, f, head, spots);
+  }
+
+  /** Labels follow the picture, and give way: first to the words of the page, then to each other. */
+  private label(glow: Glow, f: Frame, head: number, spots: HTMLElement[]) {
+    if (!spots.length) return;
+    const size = `${f.width} ${f.height}`;
+    if (this.words.size !== size) this.words = { size, taken: wordBoxes(spots[0].parentElement?.parentElement) };
+    const taken = [...this.words.taken];
     this.pins.forEach((p, i) => {
       const el = spots[i];
       if (!el) return;
       const at = project(glow.both, p.pos());
       const [w, h] = [el.offsetWidth / 2, el.offsetHeight / 2];
-      el.style.transform = `translate(${clamp(at.x * f.width, w + 8, f.width - w - 8).toFixed(1)}px, ${clamp(at.y * f.height, 84 + h, f.height - h - 8).toFixed(1)}px) translate(-50%, -50%)`;
-      el.style.opacity = at.front ? clamp((head - p.at) / 1.5).toFixed(2) : "0";
+      const x = clamp(at.x * f.width, w + 8, f.width - w - 8);
+      const y = clamp(at.y * f.height, 84 + h, f.height - h - 8);
+      const seen = at.front ? clamp((head - p.at) / 1.5) : 0;
+      const free = (dy: number) => y + dy - h > 72 && y + dy + h < f.height && !taken.some((r) => x - w < r[2] + 4 && x + w > r[0] - 4 && y + dy - h < r[3] + 4 && y + dy + h > r[1] - 4);
+      const goal = seen ? [0, h * 1.1, -h * 1.1, h * 2.2, -h * 2.2, h * 3.4].find(free) : 0;
+      if (seen && goal !== undefined) taken.push([x - w, y + goal - h, x + w, y + goal + h]);
+      const old = this.shift[i] ?? goal ?? 0;
+      const dy = (this.shift[i] = f.still ? (goal ?? 0) : old + ((goal ?? old) - old) * Math.min(1, f.delta * 9));
+      el.style.transform = `translate(${x.toFixed(1)}px, ${(y + dy).toFixed(1)}px) translate(-50%, -50%)`;
+      el.style.opacity = goal === undefined ? "0" : seen.toFixed(2);
     });
   }
+}
+
+type Box4 = [left: number, top: number, right: number, bottom: number];
+
+/** Where the page has words or controls on top of the picture. */
+function wordBoxes(stage: Element | null | undefined): Box4[] {
+  if (!stage) return [];
+  const o = stage.getBoundingClientRect();
+  const boxes: Box4[] = [];
+  for (const el of stage.querySelectorAll(":is(.film-words, .stage-words) :is(h1, p, button, label), .film-tag")) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    if (r.width) boxes.push([r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]);
+  }
+  return boxes;
 }

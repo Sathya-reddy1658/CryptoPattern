@@ -9,14 +9,14 @@ import type { SeaScene } from "./sea-scene";
 
 const own = {
   en: {
-    up: ["This line is zero.", "A bar above it earned that much, after fees."],
+    up: ["This line is zero.", "A bar above it earned that much, after fees. Each fine line is 1% of the money in the trade."],
     down: ["Now look underneath.", "These trades lost money. Same scale as the wins, nothing shrunk."],
     end: ["Pick one. Watch it again.", "Tap a bar, or start with the latest."],
     replay: "Replay a trade",
     list: "Skip to the list",
   },
   hinglish: {
-    up: ["Yeh line zero hai.", "Jo patti iske upar hai, usne fees ke baad utna kamaya."],
+    up: ["Yeh line zero hai.", "Jo patti iske upar hai, usne fees ke baad utna kamaya. Har patli line trade ke paise ka 1% hai."],
     down: ["Ab neeche dekho.", "In trades mein paisa gaya. Scale wahi, kuch chhota nahi kiya."],
     end: ["Ek chuno. Phir se dekho.", "Kisi patti par tap karo, ya sabse naye se shuru karo."],
     replay: "Trade phir se chalao",

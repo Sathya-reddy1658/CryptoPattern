@@ -103,15 +103,14 @@ export function Gate({ children, signs, facts, card, locale }: { children: React
       if (steps) {
         // The last sign is still in front of you when the walk ends, so no screen is ever empty.
         const walked = ramp(now, 0.1, 0.97) * steps.length;
-        const phone = window.innerWidth < 900;
         for (let i = 0; i < steps.length; i++) {
-          // How far ahead this sign still is. 1 is right in front of you.
-          const far = (i + 1 - walked) * (phone ? 1.25 : 1.5) + 1;
+          // How far ahead this sign still is. 1 is right in front of you. It fades before it is wider than the screen.
+          const far = (i + 1 - walked) * 1.1 + 1;
           const sign = steps[i] as HTMLElement;
-          const seen = now > 0.09 && far > 0.36 && far < 2.4;
+          const seen = now > 0.09 && far > 0.84 && far < 2.1;
           sign.style.visibility = seen ? "visible" : "hidden";
           if (!seen) continue;
-          sign.style.opacity = (phone ? Math.min(ramp(far, 0.72, 0.84), 1 - ramp(far, 1.8, 2.05)) : Math.min(ramp(far, 0.38, 0.5), 1 - ramp(far, 1.6, 1.85))).toFixed(3);
+          sign.style.opacity = Math.min(ramp(far, 0.84, 0.95), 1 - ramp(far, 1.8, 2.05)).toFixed(3);
           sign.style.transform = `translate(-50%, -50%) translate(${((i % 2 ? 1 : -1) * 9 * (1 / far - 0.4)).toFixed(2)}vw, ${((1 - 1 / far) * -7).toFixed(2)}svh) scale(${(1 / far).toFixed(3)})`;
         }
       }
@@ -180,7 +179,7 @@ export function Gate({ children, signs, facts, card, locale }: { children: React
             </p>
           </div>
         </div>
-        {/* The same list stands on the PRO plan further down, so it is only read out there. */}
+        {/* The full list stands on the PRO plan further down, so it is only read out there. */}
         <ul ref={hall} aria-hidden className="gate-hall">
           {signs.map((s) => {
             const [first, ...rest] = s.split(": ");

@@ -53,7 +53,7 @@ export class SeaScene implements Scene {
   private heights: number[] = [];
   private grown = 0;
   private aim = { along: 0, height: 0, x: 0, y: 0 };
-  private shown = { x: 0, y: 1, px: 0, py: 0 };
+  private shown = { x: 0, z: 0, y: 1, px: 0, py: 0 };
   private fresh = true;
   private size = { w: 1, h: 1 };
   private wide = true;
@@ -274,7 +274,10 @@ export class SeaScene implements Scene {
     const still = seconds === 0;
     const s = this.shown;
     const last = Math.max(0, this.blocks.length - 1) * GAP;
-    const z = this.wide ? 11 : 14.5;
+    // A phone starts further back, so the first losses are on the screen in full, with their names.
+    const back = this.wide ? 0 : 4.5 * clamp(1 - this.aim.along * 6);
+    s.z += (back - s.z) * (still || this.fresh ? 1 : 1 - Math.exp(-seconds * 5));
+    const z = (this.wide ? 11 : 14.5) + s.z;
     const half = Math.tan((this.camera.fov * Math.PI) / 360) * z * this.camera.aspect;
     // Few trades stand in the middle. Many start beside the words and are glided past.
     const from = this.wide ? half * 0.02 : last / 2 < half * 0.7 ? last / 2 : half * 0.55;

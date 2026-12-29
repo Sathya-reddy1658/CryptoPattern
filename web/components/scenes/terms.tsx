@@ -1,32 +1,41 @@
 import type { Locale } from "@/lib/contracts";
 
 const words = {
-  en: [
-    ["Entry", "where the trade starts."],
-    ["Stop", "where it admits it was wrong and gets out."],
-    ["TP1, TP2, TP3", "planned places to take some profit."],
-    ["Long", "earns when the price rises."],
-    ["Short", "earns when the price falls."],
-  ],
-  hinglish: [
-    ["Entry", "jahan trade shuru hota hai."],
-    ["Stop", "jahan maan lete hain ki galat the, aur bahar."],
-    ["TP1, TP2, TP3", "pehle se tay jagah, jahan thoda profit lete hain."],
-    ["Long", "price upar gaya to kamai."],
-    ["Short", "price neeche gaya to kamai."],
-  ],
+  en: {
+    levels: [
+      ["entry", "Where the trade starts", "entry"],
+      ["stop", "Where it gives up, to keep the loss small", "stop"],
+      ["target", "Where it takes some profit", "TP1, TP2, TP3"],
+    ],
+    long: ["This trade earns if the price goes up.", "long"],
+    short: ["This trade earns if the price goes down.", "short"],
+  },
+  hinglish: {
+    levels: [
+      ["entry", "Yahan trade shuru hota hai", "entry"],
+      ["stop", "Yahan haar maan lete hain, taaki loss chhota rahe", "stop"],
+      ["target", "Yahan thoda profit lete hain", "TP1, TP2, TP3"],
+    ],
+    long: ["Price upar gaya to is trade mein kamai.", "long"],
+    short: ["Price neeche gaya to is trade mein kamai.", "short"],
+  },
 };
 
-/** The words a newcomer needs, beside the picture that uses them. */
-export function Terms({ locale }: { locale: Locale }) {
+/** What the lines in a trade chart mean, in their own colours: the meaning first, the trading word beside it. */
+export function ChartKey({ side, locale }: { side: "long" | "short"; locale: Locale }) {
+  const t = words[locale];
   return (
-    <dl className="terms">
-      {words[locale].map(([word, meaning]) => (
-        <div key={word}>
-          <dt>{word}</dt>
-          <dd>{meaning}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="chart-key">
+      <p>
+        {t[side][0]} <small>({t[side][1]})</small>
+      </p>
+      <ul>
+        {t.levels.map(([of, meaning, word]) => (
+          <li key={of} data-of={of}>
+            {meaning} <small>({word})</small>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Bars, scale } from "@/components/scenes/bars";
+import { ChartKey } from "@/components/scenes/terms";
 import { SignalHead, StatusLine, type BoardCopy } from "@/components/signals/board-card";
 import type { FullSignal, Locale, SignalEventKind } from "@/lib/contracts";
 import { getCandles } from "@/lib/ui/api";
@@ -21,7 +22,7 @@ const own = {
     running: "Result so far, after fees",
     final: "Final result, after fees",
     none: "Never entered. Nothing made, nothing lost.",
-    size: "Where the trade's size went",
+    size: "See how it closed, part by part",
     open: "still open",
     older: "Older trade",
     newer: "Newer trade",
@@ -36,7 +37,7 @@ const own = {
     running: "Ab tak ka result, fees ke baad",
     final: "Aakhri result, fees ke baad",
     none: "Entry hui hi nahi. Na kuch bana, na gaya.",
-    size: "Trade ka kaunsa hissa kahan band hua",
+    size: "Dekho, kaunsa hissa kahan band hua",
     open: "abhi khula",
     older: "Purana trade",
     newer: "Naya trade",
@@ -168,8 +169,8 @@ export function Player({ signal, tallest, board, locale, onStep }: { signal: Ful
           </div>
         </div>
         {signal.resultAfterFees !== null && (
-          <div>
-            <p className="text-base text-muted">{t.size}</p>
+          <details className="more">
+            <summary>{t.size}</summary>
             <ul className="player-parts num">
               {parts.map((p, i) => (
                 <li key={i} style={{ flexGrow: p.share }} data-state={p.move === null ? (now && now.open > 0 ? "open" : "idle") : p.move < 0 ? "down" : "up"}>
@@ -178,7 +179,7 @@ export function Player({ signal, tallest, board, locale, onStep }: { signal: Ful
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         )}
         <div aria-live="polite" className="min-h-14">
           {done ? <StatusLine signal={signal} copy={board} /> : now?.last && <p className="text-lg font-semibold">{board.events[now.last.kind]}</p>}
@@ -222,6 +223,9 @@ export function Player({ signal, tallest, board, locale, onStep }: { signal: Ful
                 </li>
               ))}
             </ul>
+            <div className="mb-4 mt-4">
+              <ChartKey side={signal.direction} locale={locale} />
+            </div>
             <div className="player-bar">
               <button
                 type="button"

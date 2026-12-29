@@ -7,7 +7,7 @@ import { NotForPro, Plans, Waitlist } from "@/components/pro/parts";
 import { Phone } from "@/components/pro/phone";
 import { ReplayRoom } from "@/components/pro/replay-room";
 import { Scan } from "@/components/pro/scan";
-import { Terms } from "@/components/scenes/terms";
+import { ChartKey } from "@/components/scenes/terms";
 import { brand } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
 import { boardCopy } from "@/lib/ui/board-copy";
@@ -30,11 +30,16 @@ const words = {
     quiet: "Quiet. The board still updates on the site.",
     reason: "Sharp rise, then a tidy pullback. Entry sits above the flag, stop below it.",
     level: "Level {n}",
+    title: "See every signal, not just a few.",
+    more: "What do I get?",
+    plain: ["A signal is our plan for one trade: when to buy a coin, and when to sell it.", "PRO is a paid membership. It shows every signal that is still running, in full. Write down your own trades, and it shows which mistake costs you most."],
     facts: {
-      get: ["You get", "Every open signal in full, the top two levels, and tools that study your own trades."],
-      free: ["Stays free", "{n} lessons, 45 patterns, and every finished signal, win or lose."],
-      sale: ["Not on sale yet", "Join the waitlist. We email you once, when it opens."],
+      wait: ["New to trading? You don't need it yet", "Start with the {n} free lessons in the Academy."],
+      free: ["Stays free", "The lessons, 45 chart patterns explained, and every finished signal, win or lose."],
+      sale: ["Not on sale yet", "We email you once, when it opens."],
     },
+    signs: ["Every open signal: where to get in, where to get out, and why", "The top two lesson levels: for when you know the basics", "An email: when a signal opens, hits a target or closes", "A journal with no limit: it shows your costliest mistake"],
+    titles: { alerts: "Get an email when a signal changes", journal: "Your costliest mistake", weekly: "Your week, on one page" },
     go: { signals: "Open the board", alerts: "Set your emails", replay: "Open Market replay", journal: "Open your journal", weekly: "Open your weekly review" },
   },
   hinglish: {
@@ -46,11 +51,16 @@ const words = {
     quiet: "Shaanti. Site par board phir bhi update hota rahega.",
     reason: "Tez chadhai, phir saaf sa pullback. Entry flag ke upar, stop uske neeche.",
     level: "Level {n}",
+    title: "Har signal dekho, sirf kuch nahi.",
+    more: "Kya milega?",
+    plain: ["Signal matlab ek trade ka plan: coin kab kharidna hai, kab bechna hai.", "PRO ek paid membership hai. Isme har chalta hua signal poora dikhta hai. Apne trade likho, to yeh dikhata hai kaunsi galti sabse mehngi hai."],
     facts: {
-      get: ["Kya milega", "Har khula signal poora, upar ke do levels, aur tools jo tumhare apne trades padhte hain."],
-      free: ["Free rahega", "{n} lessons, 45 patterns, aur har khatam signal, jeet ho ya haar."],
-      sale: ["Abhi bik nahi raha", "Waitlist mein aao. Khulne par ek hi email aayega."],
+      wait: ["Naye ho? Abhi iski zaroorat nahi", "Pehle Academy ke {n} free lessons karo."],
+      free: ["Free hi rahega", "Lessons, 45 chart pattern samjhaye hue, aur har purana signal, fayda ho ya nuksaan."],
+      sale: ["Abhi bik nahi raha", "Khulte hi ek email aayega."],
     },
+    signs: ["Har open signal: kahan shuru, kahan bahar, aur kyun", "Upar ke do lesson level: jab basics aa jayein", "Email: signal khule, target lage ya band ho", "Journal bina limit ke: sabse mehngi galti dikhata hai"],
+    titles: { alerts: "Signal mein kuch ho, to email aaye", journal: "Tumhari sabse mehngi galti", weekly: "Tumhara hafta, ek panne par" },
     go: { signals: "Board kholo", alerts: "Email set karo", replay: "Market replay kholo", journal: "Apna journal kholo", weekly: "Hafte ka review kholo" },
   },
 };
@@ -92,16 +102,22 @@ export function ProView({ locale }: { locale: Locale }) {
       })),
     );
   const lessons = levels.filter((l) => l.access !== "pro").reduce((n, l) => n + l.lessons.length, 0);
-  // Three answers before anything else: what you get, what stays free, and that nothing is for sale yet.
+  // Three answers before anything else: who can wait, what stays free, and that nothing is for sale yet.
   const facts = (
     <dl className="gate-facts num">
-      <div>
-        <dt>{w.facts.get[0]}</dt>
-        <dd>{w.facts.get[1]}</dd>
-      </div>
+      <NotForPro>
+        <div>
+          <dt>{w.facts.wait[0]}</dt>
+          <dd>
+            <Link href={href(locale, "/academy")} className="link">
+              {w.facts.wait[1].replace("{n}", String(lessons))}
+            </Link>
+          </dd>
+        </div>
+      </NotForPro>
       <div>
         <dt>{w.facts.free[0]}</dt>
-        <dd>{w.facts.free[1].replace("{n}", String(lessons))}</dd>
+        <dd>{w.facts.free[1]}</dd>
       </div>
       <NotForPro>
         <div>
@@ -113,9 +129,14 @@ export function ProView({ locale }: { locale: Locale }) {
   );
   return (
     <div data-room="pro" className="pro-page">
-      <Gate signs={plans.pro.slice(1, 5)} facts={facts} card={{ name: p.hero.cardName, member: w.member, alt: p.hero.altText, brand: brand.name }} locale={locale}>
-        <h1 className="big max-w-[8ch] max-md:max-w-[12ch]">{p.hero.title}</h1>
-        <p className="lead mt-5 max-w-[38ch] max-md:hidden">{p.hero.sub}</p>
+      <Gate signs={w.signs} facts={facts} card={{ name: p.hero.cardName, member: w.member, alt: p.hero.altText, brand: brand.name }} locale={locale}>
+        <h1 className="big max-w-[12ch]">{w.title}</h1>
+        {/* Two short paragraphs: one long one would count as the main content, and be late when the font arrives. */}
+        {w.plain.map((x) => (
+          <p key={x} className="lead mt-3 max-w-[42ch]">
+            {x}
+          </p>
+        ))}
         <NotForPro
           instead={
             <div className="mt-8">
@@ -131,7 +152,7 @@ export function ProView({ locale }: { locale: Locale }) {
               {p.hero.button.label}
             </a>
             <a href={p.hero.second.href} className="link inline-flex min-h-11 items-center">
-              {p.hero.second.label}
+              {w.more}
             </a>
           </div>
         </NotForPro>
@@ -143,10 +164,10 @@ export function ProView({ locale }: { locale: Locale }) {
             <BigTitle id="views-title" text={p.slider.title} />
             <p className="lead">{p.slider.sub}</p>
           </div>
-          <div className="mb-8">
-            <Terms locale={locale} />
-          </div>
           <Scan signal={exampleSignal(w.reason)} copy={p.slider} board={board} />
+          <div className="mt-5">
+            <ChartKey side="long" locale={locale} />
+          </div>
           <p className="mt-4 max-w-[66ch] text-muted">{p.slider.note}</p>
           {member("/signals", w.go.signals)}
         </div>
@@ -154,7 +175,7 @@ export function ProView({ locale }: { locale: Locale }) {
 
       <section className="pro-post">
         <div className="shell py-16 md:py-20">
-          <BigTitle id="alerts-title" text={p.alerts.title} className="max-w-[13ch]" />
+          <BigTitle id="alerts-title" text={w.titles.alerts} className="max-w-[13ch]" />
           <p className="lead mb-10 mt-4 max-w-[44ch]">{p.alerts.sub}</p>
           <Phone sample={p.alerts.sample} example={label} label={w.switch} quiet={w.quiet} locale={locale} />
           <p className="mt-8 max-w-[52ch] text-muted">{p.alerts.late}</p>
@@ -186,7 +207,7 @@ export function ProView({ locale }: { locale: Locale }) {
       <section className="pro-journal">
         <div className="shell grid items-center gap-x-16 gap-y-10 py-16 md:py-20 lg:grid-cols-[1fr_1.75fr]">
           <div>
-            <BigTitle id="journal-title" text={p.journal.title} />
+            <BigTitle id="journal-title" text={w.titles.journal} />
             <p className="lead mt-4">{p.journal.sub}</p>
             <p className="mt-4 text-muted">{p.journal.keep}</p>
             {member("/journal", w.go.journal)}
@@ -200,7 +221,7 @@ export function ProView({ locale }: { locale: Locale }) {
           <div className="shell grid items-start gap-x-16 gap-y-10 py-16 md:py-20 lg:grid-cols-[1.5fr_1fr]">
             <WeekSheet points={weekly.points} note={weekly.note} example={p.journal.example} locale={locale} />
             <div className="max-lg:order-first lg:sticky lg:top-28">
-              <BigTitle id="weekly-title" text={weekly.title} />
+              <BigTitle id="weekly-title" text={w.titles.weekly} />
               <p className="lead mt-4">{weekly.sub}</p>
               {member("/journal/weekly-review", w.go.weekly)}
             </div>

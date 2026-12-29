@@ -81,20 +81,63 @@
 .say b {
   font-weight: 800;
 }
-/* The words a newcomer needs, beside the picture that uses them. */
-.terms {
+/* What the lines in a trade chart mean, in the colours of those lines. */
+.chart-key {
+  font-weight: 600;
+}
+.chart-key ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 2.25rem;
-  margin-top: 1.25rem;
+  gap: 0.35rem 2rem;
+  margin-top: 0.5rem;
 }
-.terms > div {
-  display: flex;
-  gap: 0.45rem;
-  max-width: 24rem;
+.chart-key li {
+  position: relative;
+  padding-left: 2rem;
 }
-.terms dt {
-  flex: none;
-  font-weight: 800;
+.chart-key li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 1.4rem;
+  border-top: 3px solid var(--gold);
+}
+.chart-key [data-of="stop"]::before {
+  border-color: var(--down);
+}
+.chart-key [data-of="target"]::before {
+  border-color: var(--up);
+}
+.chart-key small {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+/* The rest, one tap away. */
+.more > summary {
+  display: inline-block;
+  padding-block: 0.6rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--room-2);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+.more > summary::after {
+  content: "+";
+  display: inline-block;
+  margin-left: 0.6rem;
+  vertical-align: -0.08em;
+  font-size: 1.5rem;
+  line-height: 1;
   color: var(--room-2);
+}
+.more[open] > summary::after {
+  content: "\2212";
 }

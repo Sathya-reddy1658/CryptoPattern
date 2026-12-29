@@ -6,7 +6,7 @@ import type { Ohlc } from "@/lib/ui/chart";
 import { useMotionAllowed } from "@/lib/ui/motion";
 import type { PatternCopy } from "@/lib/ui/pattern-copy";
 import { ending, unpack, type StageData } from "@/lib/ui/stage-data";
-import type { Fate, StageScene } from "./stage-scene";
+import type { StageScene } from "./stage-scene";
 
 export interface StageWords {
   buyers: string;
@@ -18,19 +18,18 @@ export interface StageWords {
   failed: string;
   chance: string;
   model: string;
-  copy: Pick<PatternCopy, "both" | "modelWorks" | "modelFails" | "drag" | "flat" | "solid">;
+  copy: Pick<PatternCopy, "drag" | "flat" | "solid">;
 }
 
 /**
  * The chapters scroll as normal text. Behind them stays one 3D picture that follows where the reader is.
  * Without 3D, without scripts or with animation off, the same chapters stand on the page with flat drawings.
  */
-export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: StageData; words: StageWords; hero: ReactNode; chapters: ReactNode[]; fork: ReactNode; cases: ReactNode }) {
+export function Stage({ data, words: w, hero, chapters, cases }: { data: StageData; words: StageWords; hero: ReactNode; chapters: ReactNode[]; cases: ReactNode }) {
   const device = useDevice();
   const moving = useMotionAllowed();
   const [flat, setFlat] = useState(false);
   const [ready, setReady] = useState(false);
-  const [fate, setFate] = useState<Fate>("both");
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pins = useRef<HTMLDivElement>(null);
@@ -84,7 +83,7 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
         buy.style.opacity = Math.max(0, made.tide).toFixed(2);
         sell.style.opacity = Math.max(0, -made.tide).toFixed(2);
         rope.style.transform = `translateX(${(made.tide * -22).toFixed(1)}%)`;
-        rope.parentElement!.parentElement!.style.opacity = p > 0.5 && p < middles.length - 3.4 ? "1" : "0";
+        rope.parentElement!.parentElement!.style.opacity = p > 1.5 && p < 2.5 ? "1" : "0";
         // The blocks of the last chapter are real cases, so the word "model" goes.
         note.style.opacity = p > middles.length - 1.7 ? "0" : "1";
       };
@@ -95,6 +94,11 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
       size.observe(host);
       size.observe(el);
       window.addEventListener("pointermove", aim, { passive: true });
+      // The gold line of the numbers appears in the picture when the reader opens them.
+      const numbers = host.querySelector<HTMLDetailsElement>("[data-numbers]")!;
+      const open = () => void (made.numbers = numbers.open);
+      numbers.addEventListener("toggle", open);
+      open();
       const watch = new IntersectionObserver(([e]) => {
         cancelAnimationFrame(frame);
         last = 0;
@@ -105,6 +109,7 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
         size.disconnect();
         watch.disconnect();
         window.removeEventListener("pointermove", aim);
+        numbers.removeEventListener("toggle", open);
       };
       setReady(true);
     }, 60);
@@ -119,10 +124,6 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
     };
   }, [live, data, device]);
 
-  const choose = (f: Fate) => {
-    setFate(f);
-    if (world.current) world.current.fate = f;
-  };
   const grab = useRef<number | null>(null);
   const hold = (e: PointerEvent<HTMLElement>) => {
     if (!world.current || (e.target as Element).closest("a, button, summary, .prose")) return;
@@ -146,13 +147,11 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
         <div aria-hidden data-sell className="stage-sell" />
         {live && <canvas ref={canvas} aria-hidden className="stage-canvas" />}
         <div ref={pins} aria-hidden className="stage-pins num">
-          {data.parts.flatMap((p) =>
-            p.labels.map((l) => (
-              <span key={`${p.at}${l.text}`} data-pin="part">
-                {l.text}
-              </span>
-            )),
-          )}
+          {data.parts.map((p, i) => (
+            <span key={i} data-pin="part">
+              {p.text}
+            </span>
+          ))}
           <span data-pin="target" className="text-up">{w.target}</span>
           <span data-pin="entry" className="text-gold">{w.entry}</span>
           <span data-pin="stop" className="text-[var(--down-text)]">{w.stop}</span>
@@ -181,21 +180,9 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
         {chapters.map((c, i) => (
           <div key={i} data-step className="shell chapter">
             <div className="chapter-card">{c}</div>
+            {i === chapters.length - 1 && <StillFork data={data} w={w} />}
           </div>
         ))}
-        <div data-step className="shell chapter">
-          <div className="chapter-card">
-            {fork}
-            <div role="group" className="mt-5 flex flex-wrap gap-2">
-              {(["both", "works", "fails"] as const).map((f) => (
-                <button key={f} type="button" className="chip" aria-pressed={fate === f} onClick={() => choose(f)}>
-                  {f === "both" ? w.copy.both : f === "works" ? w.copy.modelWorks : w.copy.modelFails}
-                </button>
-              ))}
-            </div>
-          </div>
-          <StillFork data={data} fate={fate} w={w} />
-        </div>
         <div data-step className="shell chapter chapter-tall">
           <div className="chapter-card">{cases}</div>
         </div>
@@ -212,7 +199,7 @@ export function Stage({ data, words: w, hero, chapters, fork, cases }: { data: S
 }
 
 /** Both endings on one flat drawing, for the page without 3D. */
-function StillFork({ data, fate, w }: { data: StageData; fate: Fate; w: StageWords }) {
+function StillFork({ data, w }: { data: StageData; w: StageWords }) {
   const picture = useMemo(() => {
     const all = unpack(data.packed);
     const candles = all.slice(-18);
@@ -242,14 +229,13 @@ function StillFork({ data, fate, w }: { data: StageData; fate: Fate; w: StageWor
   return (
     <div aria-hidden className="still-fork">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        {[picture.before, fate === "fails" ? null : picture.works, fate === "works" ? null : picture.fails].map(
-          (d, i) =>
-            d && (
-              <g key={i}>
-                <path d={d.up} fill="var(--up)" />
-                <path d={d.down} fill="var(--down)" />
-              </g>
-            ),
+        {[picture.before, picture.works, picture.fails].map(
+          (d, i) => (
+            <g key={i}>
+              <path d={d.up} fill="var(--up)" />
+              <path d={d.down} fill="var(--down)" />
+            </g>
+          ),
         )}
         {levels.map(([name, tone]) => (
           <path key={name} d={`M${picture.from} ${picture.y(data.levels[name])}H100`} stroke={tone} strokeWidth={2} vectorEffect="non-scaling-stroke" />

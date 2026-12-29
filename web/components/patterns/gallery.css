@@ -12,9 +12,183 @@
     linear-gradient(#120b2c, #0a0718 80rem, #0c0a20) no-repeat;
 }
 
+/* One candle, before anything else. The price is a handle on it. */
+.one-room {
+  display: grid;
+  gap: 1.1rem 4rem;
+  padding-top: 5.6rem;
+}
+.one-title {
+  font-size: clamp(3rem, 1.6rem + 5.4vw, 6.8rem);
+}
+.one-go {
+  justify-self: start;
+}
+.one {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1.25rem;
+}
+.one-stage {
+  --light: 255 60 96;
+  --tone: var(--down);
+  position: relative;
+  height: clamp(17rem, 42svh, 23rem);
+}
+.one-stage[data-up="true"] {
+  --light: 25 245 140;
+  --tone: var(--up);
+}
+.one-stage::before {
+  /* The room takes the colour of the candle. */
+  content: "";
+  position: absolute;
+  inset: 0 -30%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(var(--light) / 0.24), transparent);
+}
+.one-start {
+  position: absolute;
+  inset: auto 0 50%;
+  border-bottom: 2px dashed rgb(255 255 255 / 0.55);
+}
+.one-start b {
+  position: absolute;
+  left: 0;
+  bottom: 0.15rem;
+  width: 3.6rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.one-body,
+.one-wick {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.one-body {
+  width: 3.6rem;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.5) 46%, rgb(255 255 255 / 0.05)), var(--tone);
+  box-shadow:
+    0 0 1px 1px rgb(255 255 255 / 0.55) inset,
+    0 0 34px rgb(var(--light) / 0.65);
+}
+.one-wick {
+  width: 5px;
+  background: var(--tone);
+  box-shadow: 0 0 16px rgb(var(--light) / 0.9);
+}
+.one-hand {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: calc(50% + 0.2rem);
+  height: 3.5rem;
+  margin-left: -1.4rem;
+  translate: 0 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.one-hand:active {
+  cursor: grabbing;
+}
+.one-hand i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b0a18;
+  font-style: normal;
+  font-size: 1.3rem;
+  font-weight: 700;
+  box-shadow: 0 0 26px rgb(255 255 255 / 0.55);
+}
+.one-hand b {
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+.one-says {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.one-says [data-say] {
+  padding-left: 0.8rem;
+  border-left: 4px solid var(--tone);
+  color: #c9c3e6;
+  transition: color 0.2s;
+}
+.one-says [data-on] {
+  color: #fff;
+}
+.one-says strong {
+  display: block;
+  color: var(--tone);
+  font-size: 1.25em;
+}
+[data-say="up"] {
+  --tone: var(--up);
+}
+[data-say="down"] {
+  --tone: var(--down-text);
+}
+[data-say="wick"] {
+  --tone: #fff;
+}
+@media (min-width: 900px) {
+  .one-room {
+    grid-template: 1fr auto auto 1fr / 1fr 1.1fr;
+    min-height: min(100svh, 58rem);
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+  .one-head {
+    grid-area: 2 / 1;
+  }
+  .one-go {
+    grid-area: 3 / 1;
+    margin-top: 1rem;
+  }
+  .one {
+    grid-area: 1 / 2 / 5 / 3;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: 2rem;
+  }
+  .one-stage {
+    height: min(36rem, 70svh);
+  }
+  .one-body {
+    width: 6.5rem;
+  }
+  .one-wick {
+    width: 8px;
+  }
+  .one-start b {
+    width: 6rem;
+  }
+  .one-start b,
+  .one-hand b {
+    font-size: 1.0625rem;
+  }
+  .one-says {
+    font-size: 1.35rem;
+    gap: 1.6rem;
+  }
+}
+
 /* The round wall. Its numbers are read by wall.ts, which stands the solid shapes in the frames. */
 .sphere {
-  padding-top: 6rem;
+  padding-top: 5.5rem;
+  scroll-margin-top: 0;
 }
 .sphere-title {
   margin-inline: auto;
@@ -89,7 +263,16 @@
   white-space: nowrap;
 }
 .drum-dim {
-  opacity: 0.16;
+  opacity: 0.3;
+}
+.drum-dim > * {
+  opacity: 0.3;
+}
+.drum-dim > span {
+  opacity: 0;
+}
+.drum-dim:is(:hover, :focus-visible) > span {
+  opacity: 1;
 }
 .drum-wall[data-out] .drum-card {
   opacity: 0;
@@ -123,59 +306,6 @@
   text-align: center;
 }
 
-/* Six to begin with: one large, five waiting beside their names. */
-.first {
-  padding-block: clamp(5rem, 3rem + 7vw, 9rem);
-}
-.first .big {
-  max-width: 12ch;
-  font-size: clamp(3.3rem, 1.6rem + 5.4vw, 6.6rem);
-}
-.first-grid {
-  display: grid;
-  gap: 1.5rem 4rem;
-}
-.first-stage {
-  height: 15rem;
-  cursor: grab;
-  touch-action: pan-y;
-  background: radial-gradient(50% 34% at 50% 88%, rgb(140 112 255 / 0.5), transparent);
-}
-.first-item {
-  border-bottom: 1px solid rgb(195 179 255 / 0.28);
-}
-.first-item > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  min-height: 3.75rem;
-  text-align: left;
-  color: #a99fd6;
-  transition: color 0.2s;
-}
-.first-item .big-3 {
-  font-size: clamp(2rem, 1.5rem + 2vw, 3.5rem);
-}
-.first-item[data-on] > button {
-  color: #fff;
-}
-.first-spot {
-  flex: none;
-  width: 5.5rem;
-  height: 3rem;
-}
-.first-item[data-on] .first-spot {
-  visibility: hidden;
-}
-.first-more {
-  display: none;
-  padding-bottom: 0.9rem;
-}
-.first-item[data-on] .first-more {
-  display: block;
-}
 .sky-title {
   font-size: clamp(3.3rem, 1.6rem + 4.8vw, 6.2rem);
 }
@@ -188,25 +318,7 @@
   .pulled-stage {
     height: 74%;
   }
-  .first-grid {
-    grid-template: auto 1fr / 1.15fr 1fr;
-  }
-  .first-grid ol {
-    grid-area: 1 / 2 / 3 / 3;
-  }
-  .first-item > button {
-    min-height: 5.6rem;
-  }
-  .first-more {
-    padding-bottom: 1.6rem;
-  }
-  .first-spot {
-    width: 8rem;
-    height: 4.4rem;
-  }
-  .first-stage {
-    height: 24rem;
-  }
+
 }
 @media (max-width: 899px) {
   .drum-wall {
@@ -222,7 +334,7 @@
     perspective: 820px;
   }
   .sphere {
-    padding-top: 5.5rem;
+    padding-block: 5.5rem 9rem;
   }
   .sphere-chips {
     flex-wrap: nowrap;
@@ -237,7 +349,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .first-item > button,
   .drum-card {
     transition: none;
   }
@@ -335,22 +446,6 @@
   bottom: 2%;
   color: var(--down-text);
 }
-.sky-mark {
-  position: absolute;
-  right: max(1.25rem, calc(50vw - 39rem));
-  translate: 0 -50%;
-  color: #a79fcb;
-  font-size: 0.9375rem;
-}
-.sky-mark::before {
-  content: "";
-  position: absolute;
-  right: calc(100% + 0.75rem);
-  top: 50%;
-  width: 100vw;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(195 179 255 / 0.2));
-}
 .star {
   position: absolute;
   left: var(--x);
@@ -384,57 +479,12 @@
 .star[data-on] .star-name {
   visibility: visible;
 }
-.sky-range {
-  position: absolute;
-  left: var(--x);
-  z-index: 0;
-  width: 1.6rem;
-  margin-left: -0.8rem;
-  background: linear-gradient(transparent, rgb(255 255 255 / 0.22) 12% 88%, transparent);
-  transition: left 0.35s, top 0.35s, bottom 0.35s;
-}
 .sky-foot {
   position: absolute;
   inset: auto 0 3rem;
 }
 .readout {
   max-width: 34rem;
-}
-
-/* A result as a band, a dot and the gold line. */
-.gauge {
-  position: relative;
-  display: block;
-  height: 1.1rem;
-  background: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)) 0 50% / 100% 2px no-repeat;
-}
-.gauge-band {
-  position: absolute;
-  inset-block: 0.3rem;
-  min-width: 2px;
-  background: rgb(195 179 255 / 0.42);
-  transition: left 0.35s, right 0.35s;
-}
-.gauge-gold {
-  position: absolute;
-  inset-block: -0.1rem;
-  width: 3px;
-  margin-left: -1.5px;
-  background: var(--gold);
-  box-shadow: 0 0 10px var(--gold);
-}
-.gauge-dot {
-  position: absolute;
-  top: 0.2rem;
-  width: 0.7rem;
-  height: 0.7rem;
-  margin-left: -0.35rem;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--night);
-  transition: left 0.35s;
-}
-.gauge[data-few] :is(.gauge-dot, .gauge-band) {
-  opacity: 0.5;
 }
 
 .space > .space-bar {
@@ -592,8 +642,7 @@
     height: 62rem;
     margin-top: 1rem;
   }
-  .star,
-  .sky-range {
+  .star {
     left: var(--xs);
   }
   .star {

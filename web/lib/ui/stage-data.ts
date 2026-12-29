@@ -11,7 +11,8 @@ export interface StageData {
   start: number;
   lines: [number, number, number, number][];
   levels: { entry: number; stop: number; target: number };
-  parts: { at: number; labels: { text: string; below: boolean }[] }[];
+  /** One label each. Two on the same candle are two parts, told one after the other. */
+  parts: { at: number; text: string; below: boolean; /** Where the name belongs, when it is not the candle. */ price?: number }[];
   cases: number;
   worked: number;
   failed: number;

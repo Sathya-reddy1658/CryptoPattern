@@ -235,47 +235,46 @@ export function PatternRoom({ on, patterns, w }: { on: boolean; patterns: Patter
   );
 }
 
-const ROUNDS = [
-  { open: 100, close: 108, high: 111, low: 97 },
-  { open: 106, close: 98, high: 109, low: 95 },
-  { open: 98, close: 101, high: 112, low: 96 },
-  { open: 103, close: 101, high: 105, low: 88 },
-  { open: 96, close: 109, high: 110, low: 95 },
-];
-/** Five grey candles. Say which way each one closed and it lights up. */
-export function AcademyRoom({ w }: { w: Words["quiz"] }) {
-  const [round, setRound] = useState(0);
-  const [said, setSaid] = useState<boolean | null>(null);
-  const [marks, setMarks] = useState<boolean[]>([]);
-  const c = ROUNDS[round];
-  const up = c.close > c.open;
-  const right = said === up;
-  const over = marks.length === ROUNDS.length;
-  const answer = (v: boolean) => {
-    setSaid(v);
-    setMarks((m) => [...m, v === up]);
-  };
-  const next = () => {
-    setSaid(null);
-    setRound(over ? 0 : round + 1);
-    if (over) setMarks([]);
-  };
+const OPEN = 100;
+/** One candle to pull into shape. It grows, shrinks and changes colour with the close. */
+export function AcademyRoom({ w }: { w: Words["candle"] }) {
+  const [close, setClose] = useState(106);
+  const held = useRef(false);
+  const up = close >= OPEN;
+  const [high, low] = [Math.max(OPEN, close) + 3, Math.min(OPEN, close) - 3];
   const y = (p: number) => 20 + ((113 - p) / 26) * 270;
-  const [top, bottom] = [y(Math.max(c.open, c.close)), y(Math.min(c.open, c.close))];
-  const tone = said === null ? "#8d8f9c" : up ? TONE.up : TONE.down;
-  const side = `color-mix(in oklab, ${tone} 55%, #000)`;
-  const face = { fill: tone, transition: "fill .35s" };
+  const [top, bottom] = [y(Math.max(OPEN, close)), Math.max(y(Math.min(OPEN, close)), y(Math.max(OPEN, close)) + 4)];
+  const tone = close === OPEN ? "#8d8f9c" : up ? TONE.up : TONE.down;
+  const pull = (e: PointerEvent<SVGSVGElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const at = ((e.clientY - box.top) / box.height) * 310;
+    setClose(Math.round(Math.min(110, Math.max(90, 113 - ((at - 20) / 270) * 26))));
+  };
   return (
     <div className="grid h-full items-center gap-x-10 gap-y-4 lg:grid-cols-[1.1fr_1fr]">
-      <svg viewBox="0 0 380 310" role="img" aria-label={`${w.open} ${c.open}, ${w.close} ${c.close}`} className="mx-auto w-full max-w-[27rem] overflow-visible" style={{ filter: said === null ? undefined : `drop-shadow(0 0 34px color-mix(in oklab, ${tone} 60%, transparent))` }}>
-        <rect x={185} y={y(c.high)} width={9} height={y(c.low) - y(c.high)} style={face} />
-        <path d={`M235 ${top} 259 ${top - 16}V${bottom - 16}L235 ${bottom}z`} fill={side} style={{ transition: "fill .35s" }} />
-        <path d={`M145 ${top} 169 ${top - 16}H259L235 ${top}z`} fill={`color-mix(in oklab, ${tone} 75%, #fff)`} style={{ transition: "fill .35s" }} />
-        <rect x={145} y={top} width={90} height={bottom - top} style={face} />
+      <svg
+        viewBox="0 0 380 310"
+        role="img"
+        aria-label={`${w.open} ${OPEN}, ${w.close} ${close}`}
+        className="mx-auto w-full max-w-[27rem] cursor-ns-resize touch-pan-x select-none overflow-visible"
+        style={{ filter: `drop-shadow(0 0 ${12 + Math.abs(close - OPEN) * 4}px color-mix(in oklab, ${tone} 60%, transparent))` }}
+        onPointerDown={(e) => {
+          held.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pull(e);
+        }}
+        onPointerMove={(e) => held.current && pull(e)}
+        onPointerUp={() => void (held.current = false)}
+        onPointerCancel={() => void (held.current = false)}
+      >
+        <rect x={185} y={y(high)} width={9} height={y(low) - y(high)} fill={tone} />
+        <path d={`M235 ${top} 259 ${top - 16}V${bottom - 16}L235 ${bottom}z`} fill={`color-mix(in oklab, ${tone} 55%, #000)`} />
+        <path d={`M145 ${top} 169 ${top - 16}H259L235 ${top}z`} fill={`color-mix(in oklab, ${tone} 75%, #fff)`} />
+        <rect x={145} y={top} width={90} height={bottom - top} fill={tone} />
         {(
           [
-            [w.open, c.open, 0],
-            [w.close, c.close, 1],
+            [w.open, OPEN, 0],
+            [w.close, close, 1],
           ] as const
         ).map(([name, v, right]) => (
           <g key={name} className="num" fill="#fff" fontWeight={700} fontSize={21}>
@@ -288,32 +287,16 @@ export function AcademyRoom({ w }: { w: Words["quiz"] }) {
             </text>
           </g>
         ))}
+        <circle cx={190} cy={y(close)} r={13} fill="#fff" stroke={tone} strokeWidth={5} />
       </svg>
       <div>
         <p className="display min-h-[3.2em] text-3xl leading-tight xl:text-4xl" aria-live="polite">
-          {said === null ? w.ask : over ? fill(w.end, { n: marks.filter(Boolean).length }) : right ? (up ? w.yesUp : w.yesDown) : fill(w.no, { open: c.open, close: c.close })}
+          {close === OPEN ? w.flat : up ? w.green : w.red}
         </p>
-        <div className="mt-5 grid min-h-13 grid-cols-2 gap-2">
-          {said === null ? (
-            <>
-              <button type="button" onClick={() => answer(true)} className="min-h-13 bg-up text-xl font-bold text-black">
-                ▲ {w.up}
-              </button>
-              <button type="button" onClick={() => answer(false)} className="min-h-13 bg-down text-xl font-bold text-black">
-                ▼ {w.down}
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={next} className="btn btn-line col-span-2">
-              {over ? w.again : w.next}
-            </button>
-          )}
-        </div>
-        <div aria-hidden className="mt-6 flex items-end gap-3">
-          {ROUNDS.map((r, i) => (
-            <span key={i} className="w-5 transition-colors duration-300" style={{ height: `${1.6 + i * 0.55}rem`, background: i < marks.length ? (marks[i] ? TONE.gold : "#6b6d78") : "rgb(255 255 255 / 0.14)" }} />
-          ))}
-        </div>
+        <label className="mt-5 block text-lg font-semibold">
+          {w.drag}
+          <input type="range" min={90} max={110} value={close} onChange={(e) => setClose(+e.target.value)} className="slider w-full" />
+        </label>
       </div>
     </div>
   );

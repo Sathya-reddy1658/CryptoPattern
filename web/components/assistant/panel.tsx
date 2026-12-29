@@ -190,7 +190,7 @@ export function Panel({ locale, open, status, onStatus, focus, test, onClose }: 
       aria-label={t.button.aria}
       hidden={!open}
       data-lenis-prevent
-      className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] flex-col bg-[#0e0f16] shadow-[inset_0_2px_0_var(--gold),0_-20px_80px_#000] [&[hidden]]:hidden sm:inset-x-auto sm:bottom-5 sm:left-5 sm:h-[min(42rem,84dvh)] sm:w-[27rem] sm:shadow-[inset_0_2px_0_var(--gold),0_20px_90px_#000]"
+      className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] flex-col bg-[#0e0f16] shadow-[inset_0_2px_0_var(--gold),0_-20px_80px_#000] [&[hidden]]:hidden sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(42rem,84dvh)] sm:w-[27rem] sm:shadow-[inset_0_2px_0_var(--gold),0_20px_90px_#000]"
     >
       <header className="flex items-center gap-3 border-b border-rule px-4 py-2">
         <CandleFace awake thinking={asking !== null} className="h-12 w-9" />

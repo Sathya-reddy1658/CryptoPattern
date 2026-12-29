@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useDone } from "@/components/academy/climb";
 import { NumberField } from "@/components/tools/field";
 import type { AlertSettingsResponse, Locale, RiskSettings, RiskSettingsResponse, SessionResponse } from "@/lib/contracts";
-import { deleteAccount, getSession, readAccount, saveAlerts, saveRisk, signOut } from "@/lib/ui/api";
+import { deleteAccount, getSession, readAccount, saveAlerts, saveRisk, signOut, signOutEverywhere } from "@/lib/ui/api";
 import type { LevelCardData } from "@/lib/ui/course";
 import { fill } from "@/lib/ui/fill";
 import { href } from "@/lib/ui/i18n";
@@ -64,6 +64,7 @@ const copy = {
     dataText: "Everything we keep about you, in one file.",
     download: "Download my data",
     leave: "Sign out",
+    leaveAll: "Sign out on all devices",
     leaveText: "Signing out clears your progress from this device. It stays in your account.",
     remove: "Delete my account",
     removeAsk: "This deletes your account, lessons, streak, journal and waiting list entries. It cannot be undone.",
@@ -118,6 +119,7 @@ const copy = {
     dataText: "Aapke baare mein jo bhi hamare paas hai, ek file mein.",
     download: "Mera data download karo",
     leave: "Sign out karo",
+    leaveAll: "Har device se sign out karo",
     leaveText: "Sign out karne par is device se progress hat jaayegi. Account mein rahegi.",
     remove: "Mera account delete karo",
     removeAsk: "Isse account, lessons, streak, journal aur waiting list entries sab delete ho jaayega. Wapas nahi aayega.",
@@ -413,6 +415,9 @@ function Leave({ t, onGone }: { t: Words; onGone: () => void }) {
           <p className="mt-2 text-muted">{t.leaveText}</p>
           <button type="button" disabled={busy} className="btn btn-line mt-4" onClick={() => void run(signOut)}>
             {t.leave}
+          </button>
+          <button type="button" disabled={busy} className="link mt-2 block min-h-11" onClick={() => void run(signOutEverywhere)}>
+            {t.leaveAll}
           </button>
         </div>
         <div>

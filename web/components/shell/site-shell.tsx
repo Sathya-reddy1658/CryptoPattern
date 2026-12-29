@@ -14,7 +14,7 @@ import { CursorTrail } from "./cursor-trail";
 import { LogoMark } from "./logo";
 import { MotionSwitch } from "./motion-switch";
 import { DesktopNav, PhoneNav } from "./nav";
-import { LanguageSwitch, PageLanguage } from "./page-state";
+import { LanguageSwitch } from "./page-state";
 import { RiskNote } from "./risk-note";
 
 const assistantCopy = { en: assistantEn, hinglish: assistantHi };
@@ -97,7 +97,6 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         </div>
       </footer>
       <CursorTrail />
-      <PageLanguage locale={locale} />
       <AccountSync locale={locale} />
     </div>
   );

@@ -133,7 +133,7 @@ export const homeWords = {
         tp3: "Aakhri chauthai band. Trade khatam.",
       },
       candle: { open: "Open", close: "Close", drag: "Close kheencho", green: "Open se upar close hui. Yeh buyers jeet gaye.", red: "Open se neeche close hui. Yeh sellers jeet gaye.", flat: "Jahan khuli, wahin close hui. Koi nahi jeeta." },
-      size: "Tumhare {mine} se {trade} ka trade chal raha hai.",
+      size: "Aapke {mine} se {trade} ka trade chal raha hai.",
       vault: { turn: "Lock ghumao" },
       turn: "Ghumao",
       dial: "Leverage",

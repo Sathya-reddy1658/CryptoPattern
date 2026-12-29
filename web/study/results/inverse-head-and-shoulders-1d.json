@@ -7,31 +7,31 @@
   },
   "timeframe": "1d",
   "feesAssumed": 0.003,
-  "successRate": 0.5714,
-  "failureRate": 0.4286,
-  "averageMove": 0.0025,
+  "successRate": 0.571429,
+  "failureRate": 0.428571,
+  "averageMove": 0.0025016,
   "patternName": "Inverse head and shoulders",
   "direction": "bullish",
   "unclearRate": 0,
-  "averageMoveAfterCosts": -0.0005,
+  "averageMoveAfterCosts": -0.0004984,
   "averageMoveAfterCosts95": [
-    -0.0744,
-    0.07341
+    -0.0744019,
+    0.0734052
   ],
   "successRate95": [
-    0.2505,
-    0.8418
+    0.250454,
+    0.841783
   ],
-  "chanceRate": 0.4936,
-  "chanceAverageMove": 0.00498,
+  "chanceRate": 0.493647,
+  "chanceAverageMove": 0.0049824,
   "trendOnlyRate": null,
-  "pValue": 0.7232,
+  "pValue": 0.723222,
   "pValueCorrected": 1,
   "verdict": "too-few",
   "workedCount": 4,
   "failedCount": 3,
   "longestFailingRun": 2,
-  "averageStopDistance": 0.088,
+  "averageStopDistance": 0.087979,
   "signalsFound": 7,
   "skippedOverlap": 0,
   "skippedDataEnd": 0,
@@ -41,16 +41,16 @@
       "successRate": 0.6,
       "failureRate": 0.4,
       "unclearRate": 0,
-      "averageMove": -0.00188,
-      "averageMoveAfterCosts": -0.00488
+      "averageMove": -0.0018757,
+      "averageMoveAfterCosts": -0.0048757
     },
     "ETHUSDT": {
       "sampleSize": 2,
       "successRate": 0.5,
       "failureRate": 0.5,
       "unclearRate": 0,
-      "averageMove": 0.01344,
-      "averageMoveAfterCosts": 0.01044
+      "averageMove": 0.013445,
+      "averageMoveAfterCosts": 0.010445
     }
   },
   "byPeriod": [
@@ -61,8 +61,8 @@
       "successRate": 0.75,
       "failureRate": 0.25,
       "unclearRate": 0,
-      "averageMove": 0.0215,
-      "averageMoveAfterCosts": 0.0185
+      "averageMove": 0.0214992,
+      "averageMoveAfterCosts": 0.0184992
     },
     {
       "from": "2021-01-01",
@@ -71,8 +71,8 @@
       "successRate": 0,
       "failureRate": 1,
       "unclearRate": 0,
-      "averageMove": -0.07345,
-      "averageMoveAfterCosts": -0.07645
+      "averageMove": -0.0734481,
+      "averageMoveAfterCosts": -0.0764481
     },
     {
       "from": "2024-01-01",
@@ -81,26 +81,26 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.07841,
-      "averageMoveAfterCosts": 0.07541
+      "averageMove": 0.0784111,
+      "averageMoveAfterCosts": 0.0754111
     }
   ],
   "otherDistances": {
     "1atr": {
       "sampleSize": 7,
-      "successRate": 0.5714,
-      "failureRate": 0.4286,
+      "successRate": 0.571429,
+      "failureRate": 0.428571,
       "unclearRate": 0,
-      "averageMove": 0.00125,
-      "averageMoveAfterCosts": -0.00175
+      "averageMove": 0.0012508,
+      "averageMoveAfterCosts": -0.0017492
     },
     "3atr": {
       "sampleSize": 7,
-      "successRate": 0.4286,
-      "failureRate": 0.2857,
-      "unclearRate": 0.2857,
-      "averageMove": -0.00665,
-      "averageMoveAfterCosts": -0.00965
+      "successRate": 0.428571,
+      "failureRate": 0.285714,
+      "unclearRate": 0.285714,
+      "averageMove": -0.0066536,
+      "averageMoveAfterCosts": -0.0096536
     }
   }
 }

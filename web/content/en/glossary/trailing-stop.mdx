@@ -1,0 +1,41 @@
+---
+title: "Trailing stop: let it run, but on a leash"
+description: "A trailing stop follows price up and never comes back down. See one move step by step in rupees, two ways to trail, and why too tight ruins it."
+slug: "trailing-stop"
+locale: "en"
+type: "glossary"
+level: "intermediate"
+order: 58
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/stop-loss", "glossary/breakeven-stop", "glossary/atr", "guides/managing-an-open-trade", "glossary/take-profit"]
+group: "trade"
+chart: "Price climbs with a red line trailing 5% behind. The line steps up with each new high, holds still on dips, and finally catches price."
+---
+
+Every trader has two regrets: selling too early and selling too late. A trailing stop will not cure either one. It just makes the argument shorter.
+
+A **trailing stop** is a stop loss that moves with price in your favour and never moves back.
+
+## Step by step
+
+You buy at ₹100 and trail by 5%.
+
+| Highest price so far | Stop |
+|---|---|
+| ₹100 | ₹95 |
+| ₹110 | ₹104.50 |
+| ₹120 | **₹114** |
+
+Price then slides to ₹114 and you are out, 14% up before costs. You did not sell the top at ₹120. Nobody does on purpose.
+
+## Two ways to trail
+
+- **By distance:** a fixed percent, or a multiple of [ATR](/academy/glossary/atr), so that it fits how wild the coin is.
+- **By structure:** below each new [higher low](/academy/glossary/higher-high-and-higher-low). Slower, but it has a reason.
+
+## The mistake
+
+Too tight. If the coin normally moves 3% in a candle and you trail by 1%, the first sneeze takes you out. Then you buy again, pay again, and sneeze again.
+
+Check how your app does it, too. Some follow the last price, some only update when a candle closes.

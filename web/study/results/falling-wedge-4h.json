@@ -7,23 +7,23 @@
   },
   "timeframe": "4h",
   "feesAssumed": 0.003,
-  "successRate": 0.4621,
-  "failureRate": 0.4207,
-  "averageMove": 0.00247,
+  "successRate": 0.462069,
+  "failureRate": 0.42069,
+  "averageMove": 0.0024652,
   "patternName": "Falling wedge",
   "direction": "bullish",
-  "unclearRate": 0.1172,
-  "averageMoveAfterCosts": -0.00053,
+  "unclearRate": 0.117241,
+  "averageMoveAfterCosts": -0.0005348,
   "averageMoveAfterCosts95": [
-    -0.00804,
-    0.00697
+    -0.0080377,
+    0.006968
   ],
   "successRate95": [
-    0.3829,
-    0.5431
+    0.382946,
+    0.54315
   ],
-  "chanceRate": 0.4601,
-  "chanceAverageMove": 0.00069,
+  "chanceRate": 0.460138,
+  "chanceAverageMove": 0.0006868,
   "trendOnlyRate": null,
   "pValue": 1,
   "pValueCorrected": 1,
@@ -31,26 +31,26 @@
   "workedCount": 67,
   "failedCount": 61,
   "longestFailingRun": 4,
-  "averageStopDistance": 0.0437,
+  "averageStopDistance": 0.043666,
   "signalsFound": 149,
   "skippedOverlap": 4,
   "skippedDataEnd": 0,
   "byCoin": {
     "BTCUSDT": {
       "sampleSize": 71,
-      "successRate": 0.507,
-      "failureRate": 0.4225,
-      "unclearRate": 0.0704,
-      "averageMove": 0.00462,
-      "averageMoveAfterCosts": 0.00162
+      "successRate": 0.507042,
+      "failureRate": 0.422535,
+      "unclearRate": 0.070423,
+      "averageMove": 0.0046213,
+      "averageMoveAfterCosts": 0.0016213
     },
     "ETHUSDT": {
       "sampleSize": 74,
-      "successRate": 0.4189,
-      "failureRate": 0.4189,
-      "unclearRate": 0.1622,
-      "averageMove": 0.0004,
-      "averageMoveAfterCosts": -0.0026
+      "successRate": 0.418919,
+      "failureRate": 0.418919,
+      "unclearRate": 0.162162,
+      "averageMove": 0.0003964,
+      "averageMoveAfterCosts": -0.0026036
     }
   },
   "byPeriod": [
@@ -58,49 +58,49 @@
       "from": "2017-08-17",
       "to": "2020-12-31",
       "sampleSize": 53,
-      "successRate": 0.434,
-      "failureRate": 0.4528,
-      "unclearRate": 0.1132,
-      "averageMove": -0.00073,
-      "averageMoveAfterCosts": -0.00373
+      "successRate": 0.433962,
+      "failureRate": 0.45283,
+      "unclearRate": 0.113208,
+      "averageMove": -0.0007298,
+      "averageMoveAfterCosts": -0.0037298
     },
     {
       "from": "2021-01-01",
       "to": "2023-12-31",
       "sampleSize": 51,
-      "successRate": 0.4706,
-      "failureRate": 0.3922,
-      "unclearRate": 0.1373,
-      "averageMove": 0.00645,
-      "averageMoveAfterCosts": 0.00345
+      "successRate": 0.470588,
+      "failureRate": 0.392157,
+      "unclearRate": 0.137255,
+      "averageMove": 0.0064484,
+      "averageMoveAfterCosts": 0.0034484
     },
     {
       "from": "2024-01-01",
       "to": "2026-09-30",
       "sampleSize": 41,
-      "successRate": 0.4878,
-      "failureRate": 0.4146,
-      "unclearRate": 0.0976,
-      "averageMove": 0.00164,
-      "averageMoveAfterCosts": -0.00136
+      "successRate": 0.487805,
+      "failureRate": 0.414634,
+      "unclearRate": 0.097561,
+      "averageMove": 0.0016405,
+      "averageMoveAfterCosts": -0.0013595
     }
   ],
   "otherDistances": {
     "1atr": {
       "sampleSize": 145,
-      "successRate": 0.5448,
-      "failureRate": 0.4552,
+      "successRate": 0.544828,
+      "failureRate": 0.455172,
       "unclearRate": 0,
-      "averageMove": 0.00221,
-      "averageMoveAfterCosts": -0.00079
+      "averageMove": 0.0022074,
+      "averageMoveAfterCosts": -0.0007926
     },
     "3atr": {
       "sampleSize": 145,
-      "successRate": 0.3931,
-      "failureRate": 0.331,
-      "unclearRate": 0.2759,
-      "averageMove": 0.00336,
-      "averageMoveAfterCosts": 0.00036
+      "successRate": 0.393103,
+      "failureRate": 0.331034,
+      "unclearRate": 0.275862,
+      "averageMove": 0.0033569,
+      "averageMoveAfterCosts": 0.0003569
     }
   }
 }

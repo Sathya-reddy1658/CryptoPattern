@@ -8,7 +8,7 @@ Owned by the Content and SEO session (branch `content-seo`).
 | `<locale>/patterns/` | 45 patterns, at `/academy/patterns/<slug>` |
 | `<locale>/glossary/` | 65 terms, at `/academy/glossary/<slug>` |
 | `<locale>/guides/`, `<locale>/safety/` | 16 guides and 3 scam pages. **Both** live at `/academy/guides/<slug>` |
-| `<locale>/pages/` | How to use, About, FAQ, Risk, at `/<slug>` |
+| `<locale>/pages/` | How to use, About, FAQ, Risk, Privacy, at `/<slug>` |
 | `<locale>/copy/*.json` | Words for the homepage, signals, results, academy, PRO and tools. Same keys in both languages |
 | `<locale>/scripts/<lesson>.md` | Video scripts for the owner. Not for the site |
 | `shapes/<pattern>.json` | Model candles for the 3D scenes |

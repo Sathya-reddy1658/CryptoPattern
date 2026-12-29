@@ -9,26 +9,26 @@
   "feesAssumed": 0.003,
   "successRate": 1,
   "failureRate": 0,
-  "averageMove": 0.06348,
+  "averageMove": 0.0634783,
   "patternName": "Rounding top",
   "direction": "bearish",
   "unclearRate": 0,
-  "averageMoveAfterCosts": 0.06048,
+  "averageMoveAfterCosts": 0.0604783,
   "averageMoveAfterCosts95": null,
   "successRate95": [
-    0.2065,
+    0.206543,
     1
   ],
-  "chanceRate": 0.4059,
-  "chanceAverageMove": -0.00533,
+  "chanceRate": 0.405886,
+  "chanceAverageMove": -0.0053348,
   "trendOnlyRate": null,
-  "pValue": 0.4059,
+  "pValue": 0.405886,
   "pValueCorrected": 1,
   "verdict": "too-few",
   "workedCount": 1,
   "failedCount": 0,
   "longestFailingRun": 0,
-  "averageStopDistance": 0.0635,
+  "averageStopDistance": 0.063478,
   "signalsFound": 1,
   "skippedOverlap": 0,
   "skippedDataEnd": 0,
@@ -38,8 +38,8 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.06348,
-      "averageMoveAfterCosts": 0.06048
+      "averageMove": 0.0634783,
+      "averageMoveAfterCosts": 0.0604783
     },
     "ETHUSDT": {
       "sampleSize": 0,
@@ -78,8 +78,8 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.06348,
-      "averageMoveAfterCosts": 0.06048
+      "averageMove": 0.0634783,
+      "averageMoveAfterCosts": 0.0604783
     }
   ],
   "otherDistances": {
@@ -88,16 +88,16 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.03174,
-      "averageMoveAfterCosts": 0.02874
+      "averageMove": 0.0317391,
+      "averageMoveAfterCosts": 0.0287391
     },
     "3atr": {
       "sampleSize": 1,
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.09522,
-      "averageMoveAfterCosts": 0.09222
+      "averageMove": 0.0952174,
+      "averageMoveAfterCosts": 0.0922174
     }
   }
 }

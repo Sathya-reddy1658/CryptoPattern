@@ -1,6 +1,6 @@
 import type { ContentType, Locale } from "@/lib/contracts";
 
-/** Content folders. "pages" holds How to use, About, FAQ and Risk, which live at the top level of the site. */
+/** Content folders. "pages" holds How to use, About, FAQ, Risk and Privacy, which live at the top level of the site. */
 export type PageType = ContentType | "pages";
 
 export const LOCALES: Locale[] = ["en", "hinglish"];

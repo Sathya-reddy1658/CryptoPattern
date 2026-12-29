@@ -9,21 +9,21 @@
   "feesAssumed": 0.003,
   "successRate": 0.5,
   "failureRate": 0.5,
-  "averageMove": -0.02544,
+  "averageMove": -0.0254374,
   "patternName": "Rounding bottom",
   "direction": "bullish",
   "unclearRate": 0,
-  "averageMoveAfterCosts": -0.02844,
+  "averageMoveAfterCosts": -0.0284374,
   "averageMoveAfterCosts95": [
-    -0.24983,
-    0.19296
+    -0.2498333,
+    0.1929585
   ],
   "successRate95": [
-    0.0945,
-    0.9055
+    0.094529,
+    0.905471
   ],
-  "chanceRate": 0.49,
-  "chanceAverageMove": 0.00472,
+  "chanceRate": 0.490028,
+  "chanceAverageMove": 0.004725,
   "trendOnlyRate": null,
   "pValue": 1,
   "pValueCorrected": 1,
@@ -31,7 +31,7 @@
   "workedCount": 1,
   "failedCount": 1,
   "longestFailingRun": 1,
-  "averageStopDistance": 0.113,
+  "averageStopDistance": 0.112957,
   "signalsFound": 2,
   "skippedOverlap": 0,
   "skippedDataEnd": 0,
@@ -49,8 +49,8 @@
       "successRate": 0.5,
       "failureRate": 0.5,
       "unclearRate": 0,
-      "averageMove": -0.02544,
-      "averageMoveAfterCosts": -0.02844
+      "averageMove": -0.0254374,
+      "averageMoveAfterCosts": -0.0284374
     }
   },
   "byPeriod": [
@@ -61,8 +61,8 @@
       "successRate": 0.5,
       "failureRate": 0.5,
       "unclearRate": 0,
-      "averageMove": -0.02544,
-      "averageMoveAfterCosts": -0.02844
+      "averageMove": -0.0254374,
+      "averageMoveAfterCosts": -0.0284374
     },
     {
       "from": "2021-01-01",
@@ -91,16 +91,16 @@
       "successRate": 0.5,
       "failureRate": 0.5,
       "unclearRate": 0,
-      "averageMove": -0.01272,
-      "averageMoveAfterCosts": -0.01572
+      "averageMove": -0.0127187,
+      "averageMoveAfterCosts": -0.0157187
     },
     "3atr": {
       "sampleSize": 2,
       "successRate": 0.5,
       "failureRate": 0.5,
       "unclearRate": 0,
-      "averageMove": -0.03816,
-      "averageMoveAfterCosts": -0.04116
+      "averageMove": -0.0381561,
+      "averageMoveAfterCosts": -0.0411561
     }
   }
 }

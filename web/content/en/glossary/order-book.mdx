@@ -1,0 +1,38 @@
+---
+title: "Order book: the queue behind every price"
+description: "The price on your screen is just the last trade. The order book shows who is waiting to buy and sell next. Learn to read it and ignore the fake walls."
+slug: "order-book"
+locale: "en"
+type: "glossary"
+level: "intermediate"
+order: 35
+updated: "2026-12-29"
+status: "draft"
+related: ["glossary/bid-ask-spread", "glossary/liquidity", "glossary/slippage", "glossary/market-order-vs-limit-order", "glossary/volume"]
+group: "market"
+chart: "Green buy orders stack up below, red sell orders above. A market order arrives and eats through three red rows, and the price steps up."
+---
+
+The big number on your screen is history. It is the last trade. The future is standing in two queues, and you can see them.
+
+An **order book** lists the waiting limit orders. Buyers (bids) on one side, sellers (asks) on the other, each with a price and an amount.
+
+| Sellers | |
+|---|---|
+| ₹101.50 | ₹40,000 |
+| ₹101.00 | ₹25,000 |
+| **Buyers** | |
+| ₹100.80 | ₹30,000 |
+| ₹100.50 | ₹60,000 |
+
+Buy ₹50,000 with a market order and you clear the ₹101.00 seller, then take ₹25,000 more at ₹101.50. You just moved the price yourself.
+
+## How traders use it
+
+To check two things before a trade: the [spread](/academy/glossary/bid-ask-spread), and whether there is enough depth for their size. That is all most people need.
+
+## The wall that vanishes
+
+A giant buy order at ₹99 looks like a floor. Orders can be cancelled in a second, and some are placed only to be seen. Treat a big wall as a claim, not a fact.
+
+Also remember that you see only one exchange's book. Another may look quite different at the same moment.

@@ -6,11 +6,12 @@ import { join } from "node:path";
 
 const root = fileURLToPath(new URL(".", import.meta.url)), app = join(root, ".."), filter = process.argv[2] ?? "";
 const LOCALES = ["en", "hinglish"], TYPES = ["lessons", "patterns", "guides", "glossary", "safety", "pages"];
-const EXPECTED = { lessons: 20, patterns: 45, guides: 16, glossary: 65, safety: 3, pages: 4 };
+const EXPECTED = { lessons: 20, patterns: 45, guides: 16, glossary: 65, safety: 3, pages: 5 };
 const SECTION = { lessons: "academy", patterns: "academy/patterns", glossary: "academy/glossary", guides: "academy/guides", safety: "academy/guides", pages: "" };
 const MIN_WORDS = { lessons: 350, patterns: 260, guides: 300, glossary: 110, safety: 300, pages: 200 };
 /** Pages that exist on the site but have no file here. */
 const OTHER = ["", "signals", "results", "academy", "academy/patterns", "academy/glossary", "academy/guides", "pro", "tools", "sign-in", "account", "privacy", "terms"];
+const SHARED = ["/api/account/delete"]; // one address for both languages, built by the backend
 const errors = [], notes = [];
 const err = (f, m) => errors.push(`${f}: ${m}`);
 const json = (p) => JSON.parse(readFileSync(join(app, p), "utf8"));
@@ -60,6 +61,7 @@ for (const [key, p] of pages) {
   if (words(body) < MIN_WORDS[type]) err(id, `only ${words(body)} words, want ${MIN_WORDS[type]}`);
   const prefix = loc === "en" ? "" : "/hinglish", targets = new Set();
   for (const [, l] of body.matchAll(/\]\((\/[^)#\s]*)(?:#[^)\s]*)?\)/g)) {
+    if (SHARED.includes(l)) continue;
     if (loc === "en" ? /^\/hinglish(\/|$)/.test(l) : !/^\/hinglish(\/|$)/.test(l)) { err(id, `link leaves its language: ${l}`); continue; }
     targets.add(l);
     if (byUrl.has(l)) { if (byUrl.get(l) !== key) inbound.set(byUrl.get(l), (inbound.get(byUrl.get(l)) ?? 0) + 1); }
@@ -74,7 +76,7 @@ for (const [key, p] of pages) {
     if (!existsSync(join(root, "shapes", `${fm.slug}.json`))) err(id, "no 3D shape");
     const s = json(`study/results/${fm.studyId}.json`), ex = json(`study/examples/${fm.slug}.json`).failed;
     const price = (v) => ["$" + Math.round(v).toLocaleString("en-US"), "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })];
-    for (const [name, any] of [["failure rate", [pc(s.failureRate)]], ["chance score", [pc(s.chanceRate)]], ["sample size", [s.sampleSize.toLocaleString("en-US")]],
+    for (const [name, any] of [...(s.sampleSize > 10 ? [["success rate", [pc(s.successRate)]]] : []), ["failure rate", [pc(s.failureRate)]], ["chance score", [pc(s.chanceRate)]], ["sample size", [s.sampleSize.toLocaleString("en-US")]],
       ["average after costs", [(Math.abs(s.averageMoveAfterCosts) * 100).toFixed(2) + "%"]], ["failed example entry", price(ex.entry)], ["failed example stop", price(ex.stop)]])
       if (!any.some((v) => body.includes(v))) err(id, `${name} ${any[0]} from the study is not on the page`);
     if (s.verdict === "too-few" && !/too few|bahut kam|kam case|itne kam/i.test(body)) err(id, "must say there are too few cases");

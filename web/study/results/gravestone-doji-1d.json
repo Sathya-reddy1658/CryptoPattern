@@ -9,26 +9,26 @@
   "feesAssumed": 0.003,
   "successRate": 1,
   "failureRate": 0,
-  "averageMove": 0.07814,
+  "averageMove": 0.0781448,
   "patternName": "Gravestone doji",
   "direction": "bearish",
   "unclearRate": 0,
-  "averageMoveAfterCosts": 0.07514,
+  "averageMoveAfterCosts": 0.0751448,
   "averageMoveAfterCosts95": null,
   "successRate95": [
-    0.2065,
+    0.206543,
     1
   ],
-  "chanceRate": 0.4059,
-  "chanceAverageMove": -0.00533,
-  "trendOnlyRate": 0.3948,
-  "pValue": 0.4059,
+  "chanceRate": 0.405886,
+  "chanceAverageMove": -0.0053348,
+  "trendOnlyRate": 0.394788,
+  "pValue": 0.405886,
   "pValueCorrected": 1,
   "verdict": "too-few",
   "workedCount": 1,
   "failedCount": 0,
   "longestFailingRun": 0,
-  "averageStopDistance": 0.0781,
+  "averageStopDistance": 0.078145,
   "signalsFound": 1,
   "skippedOverlap": 0,
   "skippedDataEnd": 0,
@@ -38,8 +38,8 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.07814,
-      "averageMoveAfterCosts": 0.07514
+      "averageMove": 0.0781448,
+      "averageMoveAfterCosts": 0.0751448
     },
     "ETHUSDT": {
       "sampleSize": 0,
@@ -68,8 +68,8 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.07814,
-      "averageMoveAfterCosts": 0.07514
+      "averageMove": 0.0781448,
+      "averageMoveAfterCosts": 0.0751448
     },
     {
       "from": "2024-01-01",
@@ -88,16 +88,16 @@
       "successRate": 0,
       "failureRate": 1,
       "unclearRate": 0,
-      "averageMove": -0.03907,
-      "averageMoveAfterCosts": -0.04207
+      "averageMove": -0.0390724,
+      "averageMoveAfterCosts": -0.0420724
     },
     "3atr": {
       "sampleSize": 1,
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.11722,
-      "averageMoveAfterCosts": 0.11422
+      "averageMove": 0.1172171,
+      "averageMoveAfterCosts": 0.1142171
     }
   }
 }

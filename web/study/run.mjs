@@ -15,7 +15,7 @@ for (const d of ["results", "examples", "trades"]) mkdirSync(join(outDir, d), { 
 const COINS = ["BTCUSDT", "ETHUSDT"];
 const ERAS = [["2017-08-17", "2020-12-31"], ["2021-01-01", "2023-12-31"], ["2024-01-01", "2026-09-30"]];
 const HOURS = { "4h": 4, "1d": 24 };
-const r = (x, n = 4) => x == null || Number.isNaN(x) ? null : +x.toFixed(n);
+const r = (x, n = 6) => x == null || Number.isNaN(x) ? null : +x.toFixed(n);
 const day = (t) => new Date(t).toISOString().slice(0, 10);
 const stamp = (t) => new Date(t).toISOString().slice(0, 16) + "Z";
 const save = (p, v) => writeFileSync(join(outDir, p), JSON.stringify(v, null, 2) + "\n");
@@ -40,7 +40,7 @@ function describe(list) {
   const m = mean(list.map((x) => x.move));
   return {
     sampleSize: list.length, successRate: r(share(list, "worked")), failureRate: r(share(list, "failed")),
-    unclearRate: r(share(list, "unclear")), averageMove: r(m, 5), averageMoveAfterCosts: r(m - SETTINGS.costs, 5),
+    unclearRate: r(share(list, "unclear")), averageMove: r(m, 7), averageMoveAfterCosts: r(m - SETTINGS.costs, 7),
   };
 }
 
@@ -106,9 +106,9 @@ for (const tf of ["4h", "1d"]) {
       // Everything below is extra to the shared contract. See study/README.md.
       patternName: p.name, direction: p.direction, unclearRate: base.unclearRate,
       averageMoveAfterCosts: base.averageMoveAfterCosts,
-      averageMoveAfterCosts95: n > 1 ? [r(q.avg - 1.96 * q.se, 5), r(q.avg + 1.96 * q.se, 5)] : null,
+      averageMoveAfterCosts95: n > 1 ? [r(q.avg - 1.96 * q.se, 7), r(q.avg + 1.96 * q.se, 7)] : null,
       successRate95: n ? wilson(q.wins, n).map((v) => r(v)) : null,
-      chanceRate: r(q.chance), chanceAverageMove: r(q.chanceMove, 5), trendOnlyRate: r(q.trendOnly),
+      chanceRate: r(q.chance), chanceAverageMove: r(q.chanceMove, 7), trendOnlyRate: r(q.trendOnly),
       pValue: r(q.pValue), pValueCorrected: r(adj[idx]), verdict,
       workedCount: q.wins, failedCount: trades.filter((t) => t.outcome === "failed").length,
       longestFailingRun: longestRun(trades), averageStopDistance: n ? r(mean(trades.map((t) => Math.abs(t.stop / t.entry - 1)))) : null,

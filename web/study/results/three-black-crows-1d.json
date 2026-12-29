@@ -9,29 +9,29 @@
   "feesAssumed": 0.003,
   "successRate": 0,
   "failureRate": 1,
-  "averageMove": -0.11195,
+  "averageMove": -0.1119511,
   "patternName": "Three black crows",
   "direction": "bearish",
   "unclearRate": 0,
-  "averageMoveAfterCosts": -0.11495,
+  "averageMoveAfterCosts": -0.1149511,
   "averageMoveAfterCosts95": [
-    -0.14589,
-    -0.08401
+    -0.1458889,
+    -0.0840132
   ],
   "successRate95": [
     0,
     0.4899
   ],
-  "chanceRate": 0.4193,
-  "chanceAverageMove": -0.00511,
-  "trendOnlyRate": 0.4026,
-  "pValue": 0.1446,
+  "chanceRate": 0.419267,
+  "chanceAverageMove": -0.0051149,
+  "trendOnlyRate": 0.402628,
+  "pValue": 0.144638,
   "pValueCorrected": 1,
   "verdict": "too-few",
   "workedCount": 0,
   "failedCount": 4,
   "longestFailingRun": 4,
-  "averageStopDistance": 0.112,
+  "averageStopDistance": 0.111951,
   "signalsFound": 4,
   "skippedOverlap": 0,
   "skippedDataEnd": 0,
@@ -41,16 +41,16 @@
       "successRate": 0,
       "failureRate": 1,
       "unclearRate": 0,
-      "averageMove": -0.09298,
-      "averageMoveAfterCosts": -0.09598
+      "averageMove": -0.0929773,
+      "averageMoveAfterCosts": -0.0959773
     },
     "ETHUSDT": {
       "sampleSize": 2,
       "successRate": 0,
       "failureRate": 1,
       "unclearRate": 0,
-      "averageMove": -0.13092,
-      "averageMoveAfterCosts": -0.13392
+      "averageMove": -0.1309248,
+      "averageMoveAfterCosts": -0.1339248
     }
   },
   "byPeriod": [
@@ -71,8 +71,8 @@
       "successRate": 0,
       "failureRate": 1,
       "unclearRate": 0,
-      "averageMove": -0.11168,
-      "averageMoveAfterCosts": -0.11468
+      "averageMove": -0.1116791,
+      "averageMoveAfterCosts": -0.1146791
     },
     {
       "from": "2024-01-01",
@@ -81,8 +81,8 @@
       "successRate": 0,
       "failureRate": 1,
       "unclearRate": 0,
-      "averageMove": -0.11277,
-      "averageMoveAfterCosts": -0.11577
+      "averageMove": -0.112767,
+      "averageMoveAfterCosts": -0.115767
     }
   ],
   "otherDistances": {
@@ -91,16 +91,16 @@
       "successRate": 0,
       "failureRate": 1,
       "unclearRate": 0,
-      "averageMove": -0.05598,
-      "averageMoveAfterCosts": -0.05898
+      "averageMove": -0.0559755,
+      "averageMoveAfterCosts": -0.0589755
     },
     "3atr": {
       "sampleSize": 4,
       "successRate": 0,
       "failureRate": 0.75,
       "unclearRate": 0.25,
-      "averageMove": -0.13625,
-      "averageMoveAfterCosts": -0.13925
+      "averageMove": -0.1362495,
+      "averageMoveAfterCosts": -0.1392495
     }
   }
 }

@@ -9,23 +9,23 @@
   "feesAssumed": 0.003,
   "successRate": 0.875,
   "failureRate": 0.125,
-  "averageMove": 0.0667,
+  "averageMove": 0.066701,
   "patternName": "Three white soldiers",
   "direction": "bullish",
   "unclearRate": 0,
-  "averageMoveAfterCosts": 0.0637,
+  "averageMoveAfterCosts": 0.063701,
   "averageMoveAfterCosts95": [
-    0.00551,
-    0.12189
+    0.0055089,
+    0.1218932
   ],
   "successRate95": [
-    0.5291,
-    0.9776
+    0.529105,
+    0.977583
   ],
-  "chanceRate": 0.4913,
-  "chanceAverageMove": 0.00482,
-  "trendOnlyRate": 0.4412,
-  "pValue": 0.036,
+  "chanceRate": 0.491294,
+  "chanceAverageMove": 0.0048151,
+  "trendOnlyRate": 0.441191,
+  "pValue": 0.035995,
   "pValueCorrected": 1,
   "verdict": "too-few",
   "workedCount": 7,
@@ -41,16 +41,16 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.05427,
-      "averageMoveAfterCosts": 0.05127
+      "averageMove": 0.0542701,
+      "averageMoveAfterCosts": 0.0512701
     },
     "ETHUSDT": {
       "sampleSize": 6,
-      "successRate": 0.8333,
-      "failureRate": 0.1667,
+      "successRate": 0.833333,
+      "failureRate": 0.166667,
       "unclearRate": 0,
-      "averageMove": 0.07084,
-      "averageMoveAfterCosts": 0.06784
+      "averageMove": 0.0708447,
+      "averageMoveAfterCosts": 0.0678447
     }
   },
   "byPeriod": [
@@ -58,11 +58,11 @@
       "from": "2017-08-17",
       "to": "2020-12-31",
       "sampleSize": 6,
-      "successRate": 0.8333,
-      "failureRate": 0.1667,
+      "successRate": 0.833333,
+      "failureRate": 0.166667,
       "unclearRate": 0,
-      "averageMove": 0.05982,
-      "averageMoveAfterCosts": 0.05682
+      "averageMove": 0.0598179,
+      "averageMoveAfterCosts": 0.0568179
     },
     {
       "from": "2021-01-01",
@@ -71,8 +71,8 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.08805,
-      "averageMoveAfterCosts": 0.08505
+      "averageMove": 0.0880539,
+      "averageMoveAfterCosts": 0.0850539
     },
     {
       "from": "2024-01-01",
@@ -81,8 +81,8 @@
       "successRate": 1,
       "failureRate": 0,
       "unclearRate": 0,
-      "averageMove": 0.08665,
-      "averageMoveAfterCosts": 0.08365
+      "averageMove": 0.0866466,
+      "averageMoveAfterCosts": 0.0836466
     }
   ],
   "otherDistances": {
@@ -91,16 +91,16 @@
       "successRate": 0.5,
       "failureRate": 0.5,
       "unclearRate": 0,
-      "averageMove": -0.01124,
-      "averageMoveAfterCosts": -0.01424
+      "averageMove": -0.0112449,
+      "averageMoveAfterCosts": -0.0142449
     },
     "3atr": {
       "sampleSize": 8,
       "successRate": 0.875,
       "failureRate": 0.125,
       "unclearRate": 0,
-      "averageMove": 0.10005,
-      "averageMoveAfterCosts": 0.09705
+      "averageMove": 0.1000515,
+      "averageMoveAfterCosts": 0.0970515
     }
   }
 }

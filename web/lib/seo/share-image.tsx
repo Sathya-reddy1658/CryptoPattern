@@ -1,4 +1,3 @@
-import "server-only";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -6,12 +5,16 @@ import { brand } from "@/config/brand";
 import disclaimer from "@/content/disclaimer.json";
 import type { SharePage } from "./share";
 
-const root = process.cwd();
-const FONTS = [
-  { name: "Anek", data: readFileSync(join(root, "lib/seo/fonts/AnekLatin-Bold.ttf")), weight: 700 as const },
-  { name: "Figtree", data: readFileSync(join(root, "lib/seo/fonts/Figtree-SemiBold.ttf")), weight: 600 as const },
-];
-const examples = readdirSync(join(root, "study/examples")).filter((f) => f.endsWith(".json")).sort();
+// Each folder is written out in full, so the build packs that folder and not the whole project.
+/** Read on first use, so that an unknown address costs nothing. */
+let files: { fonts: { name: string; data: Buffer; weight: 600 | 700 }[]; examples: string[] } | undefined;
+const load = () => (files ??= {
+  fonts: [
+    { name: "Anek", data: readFileSync(join(process.cwd(), "lib", "seo", "fonts", "AnekLatin-Bold.ttf")), weight: 700 },
+    { name: "Figtree", data: readFileSync(join(process.cwd(), "lib", "seo", "fonts", "Figtree-SemiBold.ttf")), weight: 600 },
+  ],
+  examples: readdirSync(join(process.cwd(), "study", "examples")).filter((f) => f.endsWith(".json")).sort(),
+});
 
 interface Candle { open: number; high: number; low: number; close: number }
 interface Art { candles: Candle[]; lines: { from: [number, number]; to: [number, number] }[]; label: string }
@@ -20,11 +23,12 @@ interface Art { candles: Candle[]; lines: { from: [number, number]; to: [number,
 function artFor(page: SharePage): Art {
   const en = page.locale === "en";
   if (page.pattern) {
-    const shape = JSON.parse(readFileSync(join(root, "content/shapes", `${page.pattern}.json`), "utf8"));
+    const shape = JSON.parse(readFileSync(join(process.cwd(), "content", "shapes", `${page.pattern}.json`), "utf8"));
     const candles = shape.candles.map((k: { o: number; h: number; l: number; c: number }) => ({ open: k.o, high: k.h, low: k.l, close: k.c }));
     return { candles, lines: shape.lines, label: en ? "Clean model, not real prices" : "Saaf model, asli prices nahi" };
   }
-  const file = JSON.parse(readFileSync(join(root, "study/examples", examples[(page.seed * 7) % examples.length]), "utf8"));
+  const { examples } = load();
+  const file = JSON.parse(readFileSync(join(process.cwd(), "study", "examples", examples[(page.seed * 7) % examples.length]), "utf8"));
   const real = file.failed ?? file.worked;
   const coin = real.symbol === "BTCUSDT" ? "Bitcoin" : "Ethereum";
   const when = new Date(real.candles[0].openTime).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -88,6 +92,6 @@ export function drawShareImage(page: SharePage): ImageResponse {
       </div>
     ),
     // One day, not Next.js's default of forever: a title can change.
-    { width: 1200, height: 630, fonts: FONTS, headers: { "Cache-Control": "public, max-age=86400" } },
+    { width: 1200, height: 630, fonts: load().fonts, headers: { "Cache-Control": "public, max-age=86400", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" } },
   );
 }

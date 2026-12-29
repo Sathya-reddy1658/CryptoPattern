@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { runFaults } from "./faults.mjs";
 import { readPage } from "./html.mjs";
 import { check, normal } from "./rules.mjs";
-import { EXTRA_PATHS, SITE } from "./site.mjs";
+import { EXTRA_PATHS, MADE_UP_PATHS, SITE } from "./site.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.resolve(HERE, "../..");
@@ -109,7 +109,7 @@ async function crawl(base) {
   const manifest = json(path.join(WEB, DIST, "prerender-manifest.json"));
   const moved = json(path.join(WEB, DIST, "routes-manifest.json")).redirects.map((r) => r.source).filter((s) => !/[:(]/.test(s));
   const addresses = json(ADDRESSES);
-  const isPage = (p) => !/^\/(api|admin|_|share\/)|\.[a-z]+$/.test(p);
+  const isPage = (p) => !/^\/(api|admin|_|og\/)|\.[a-z]+$/.test(p);
   const pages = new Map();
   const redirects = new Map();
   const images = new Map();
@@ -151,15 +151,19 @@ async function crawl(base) {
     }
   });
 
+  const madeUp = new Map();
+  await inParallel([...MADE_UP_PATHS], async (p) => madeUp.set(p, (await fetch(base + p, { headers: HEADERS, redirect: "manual" })).status));
+
   const pictures = [...new Set([...pages.values()].flatMap((p) => [p.social["og:image"], p.social["twitter:image"]]).filter((u) => u?.startsWith(SITE)))];
   await inParallel(pictures, async (url) => {
     const r = await fetch(base + url.slice(SITE.length), { headers: HEADERS });
     const bytes = Buffer.from(await r.arrayBuffer());
-    images.set(url, { status: r.status, type: r.headers.get("content-type") ?? "", bytes: bytes.length, ...sizeOf(bytes) });
+    images.set(url, { status: r.status, type: r.headers.get("content-type") ?? "", policy: r.headers.get("cross-origin-resource-policy"), bytes: bytes.length, ...sizeOf(bytes) });
   });
 
   return {
-    pages, redirects, images, addresses,
+    pages, redirects, images, addresses, madeUp,
+    built: new Set(Object.keys(manifest.routes)),
     robotsTxt: await (await fetch(`${base}/robots.txt`)).text(),
     sitemap: { status: text.status, entries, isStatic: "/sitemap.xml" in manifest.routes },
     ...proText(),

@@ -1,19 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { SignalHead, StatusLine, type BoardCopy } from "@/components/signals/board-card";
-import { SignalChart } from "@/components/signals/signal-chart";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { BoardCopy } from "@/components/signals/board-card";
 import type { FullSignal, Locale, ResultsRange, ResultsResponse } from "@/lib/contracts";
 import { getResults } from "@/lib/ui/api";
 import type { resultsCopy } from "@/lib/ui/copy";
 import { fill } from "@/lib/ui/fill";
 import { href, percent } from "@/lib/ui/i18n";
+import { motionAllowed } from "@/lib/ui/motion";
 import { signedPercent, when } from "@/lib/ui/signals";
+import { Player } from "./player";
+import { Sea } from "./sea";
 
 type Copy = (typeof resultsCopy)["en"];
 /** Below this many trades the page says the numbers prove little. */
 const FEW = 100;
+const own = {
+  en: { list: "All of them", replay: "Replay a trade", range: "How far back", pick: "Pick a trade", none: "Nothing finished in this time.", noScript: "The trades load with JavaScript. Turn it on to see them. The counting rules are below." },
+  hinglish: { list: "Saare ke saare", replay: "Trade phir se dekho", range: "Kitna peeche tak", pick: "Ek trade chuno", none: "Is time mein kuch khatam nahi hua.", noScript: "Trades JavaScript se aate hain. Dekhne ke liye usse chalu karo. Ginti ke rules neeche hain." },
+};
 
 /** The skyline: one block per trade, oldest on the left. Losses hang as far down as wins stand up. */
 export function Skyline({ trades, chosen, onPick, cancelled, size = "h-80 md:h-96" }: { trades: FullSignal[]; chosen: string | undefined; onPick: (t: FullSignal) => void; cancelled: string; size?: string }) {
@@ -44,11 +50,14 @@ export function Skyline({ trades, chosen, onPick, cancelled, size = "h-80 md:h-9
   );
 }
 
-export function Results({ copy, board, locale, pick }: { copy: Copy; board: BoardCopy; locale: Locale; pick: string }) {
+/** The page from the first trade to the last row. The server sends the words, the trades come after. */
+export function Results({ children, copy, board, locale, after }: { children: ReactNode; copy: Copy; board: BoardCopy; locale: Locale; after: ReactNode }) {
+  const t = own[locale];
   const [range, setRange] = useState<ResultsRange>("all");
   const [data, setData] = useState<ResultsResponse | "off" | null>(null);
   const [failed, setFailed] = useState(false);
   const [chosen, setChosen] = useState<FullSignal | null>(null);
+  const [everything, setEverything] = useState<FullSignal[] | null>(null);
   const asked = useRef<ResultsRange>("all");
   const load = useCallback(async (next: ResultsRange) => {
     asked.current = next;
@@ -57,7 +66,8 @@ export function Results({ copy, board, locale, pick }: { copy: Copy; board: Boar
       if (asked.current !== next) return;
       setData(r ?? "off");
       setFailed(false);
-      setChosen(r?.trades.find((t) => t.resultAfterFees !== null) ?? null);
+      if (next === "all") setEverything(r?.trades ?? []);
+      setChosen((now) => r?.trades.find((x) => x.id === now?.id) ?? r?.trades.find((x) => x.resultAfterFees !== null) ?? r?.trades[0] ?? null);
     } catch {
       setFailed(true);
     }
@@ -67,114 +77,168 @@ export function Results({ copy, board, locale, pick }: { copy: Copy; board: Boar
     return () => clearTimeout(start);
   }, [load]);
 
-  if (!data)
-    return (
-      <div className="mt-12 min-h-[50svh]" role="status">
-        <p className="lead">{failed ? board.words.failed : board.words.loading}</p>
-        {failed && (
-          <button type="button" className="btn btn-solid mt-5" onClick={() => void load(range)}>
-            {board.words.retry}
-          </button>
-        )}
-      </div>
-    );
-  if (data === "off" || (range === "all" && data.trades.length === 0))
-    return (
-      <div className="mt-12 min-h-[40svh] max-w-xl">
-        <h2>{copy.empty.title}</h2>
-        <p className="lead mt-4">{copy.empty.text}</p>
-        <Link href={href(locale, copy.empty.href)} className="btn btn-solid mt-7">
-          {copy.empty.button}
-        </Link>
-      </div>
-    );
-  const t = data.totals;
+  const show = (x: FullSignal) => {
+    setChosen(x);
+    document.getElementById("replay")?.scrollIntoView({ behavior: motionAllowed() ? "smooth" : "instant" });
+  };
+  const trades = data && data !== "off" ? data.trades : [];
+  const empty = data === "off" || everything?.length === 0;
+  const tallest = Math.max(0.0001, ...(everything ?? trades).map((x) => Math.abs(x.resultAfterFees ?? 0)));
+  const spot = trades.findIndex((x) => x.id === chosen?.id);
+  const step = (to: number) => (trades[to] ? () => setChosen(trades[to]) : null);
+  const label = data && data !== "off" && (data.containsExamples || everything?.some((x) => x.example)) && <p className="tag tag-example !whitespace-normal !text-base">{copy.examples}</p>;
+  const totals = data && data !== "off" ? data.totals : null;
   const rate = (v: number | null, signed = true) => (v === null ? "–" : signed ? signedPercent(v) : percent(v));
-  const totals: [string, string][] = [
-    [copy.totals.count, String(t.count)],
-    [copy.totals.wins, String(t.wins)],
-    [copy.totals.losses, String(t.losses)],
-    [copy.totals.breakeven, String(t.breakeven)],
-    [copy.totals.cancelled, String(t.cancelled)],
-    [copy.totals.stillOpen, String(t.stillOpen)],
-    [copy.totals.winRate, rate(t.winRate, false)],
-    [copy.totals.averageWin, rate(t.averageWin)],
-    [copy.totals.averageLoss, rate(t.averageLoss)],
-    [copy.totals.averageResult, rate(t.averageResult)],
-    [copy.totals.totalResult, rate(t.totalResult)],
-  ];
+  const rows: [string, string][] = totals
+    ? [
+        [copy.totals.count, String(totals.count)],
+        [copy.totals.wins, String(totals.wins)],
+        [copy.totals.losses, String(totals.losses)],
+        [copy.totals.breakeven, String(totals.breakeven)],
+        [copy.totals.cancelled, String(totals.cancelled)],
+        [copy.totals.stillOpen, String(totals.stillOpen)],
+        [copy.totals.winRate, rate(totals.winRate, false)],
+        [copy.totals.averageWin, rate(totals.averageWin)],
+        [copy.totals.averageLoss, rate(totals.averageLoss)],
+        [copy.totals.averageResult, rate(totals.averageResult)],
+        [copy.totals.totalResult, rate(totals.totalResult)],
+      ]
+    : [];
+
   return (
     <>
-      {data.containsExamples && <p className="tag tag-example mt-6 !whitespace-normal !text-base">{copy.examples}</p>}
-      <div role="group" className="mt-8 flex flex-wrap gap-2">
-        {(["30", "90", "all"] as const).map((r) => (
-          <button
-            key={r}
-            type="button"
-            className="chip"
-            aria-pressed={range === r}
-            onClick={() => {
-              setRange(r);
-              void load(r);
-            }}
-          >
-            {copy.ranges[r]}
-          </button>
-        ))}
-      </div>
-      {failed && (
-        <p role="alert" className="mt-4 font-semibold text-gold">
-          {board.words.failed}
-        </p>
-      )}
-      <p className="mb-2 mt-8 text-muted">{pick}</p>
-      <Skyline trades={data.trades} chosen={chosen?.id} onPick={setChosen} cancelled={board.status.cancelled} />
-      {chosen && (
-        <section className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_2.2fr]">
-          <div aria-live="polite">
-            <SignalHead signal={chosen} copy={board} />
-            <div className="mt-3">
-              <StatusLine signal={chosen} copy={board} />
-            </div>
-            <p className="mt-4">{chosen.reason}</p>
-            <Link href={href(locale, `/signals/${chosen.id}`)} className="link mt-2 inline-flex min-h-11 items-center">
-              {board.words.full}
+      <Sea trades={everything} chosen={chosen?.id ?? null} onPick={show} cancelled={board.status.cancelled} tag={label} locale={locale}>
+        {children}
+        {!data && (
+          <div role="status" className="mt-6 min-h-14">
+            <p className="needs-js text-muted">{failed ? board.words.failed : board.words.loading}</p>
+            <noscript>{t.noScript}</noscript>
+            {failed && (
+              <button type="button" className="btn btn-solid mt-4" onClick={() => void load(range)}>
+                {board.words.retry}
+              </button>
+            )}
+          </div>
+        )}
+        {empty && (
+          <div className="mt-8 max-w-xl">
+            <h2 className="text-3xl md:text-4xl">{copy.empty.title}</h2>
+            <p className="lead mt-3">{copy.empty.text}</p>
+            <Link href={href(locale, copy.empty.href)} className="btn btn-solid mt-6">
+              {copy.empty.button}
             </Link>
           </div>
-          <div className="min-w-0">
-            <SignalChart key={chosen.id} signal={chosen} words={board.words} names={board.names} events={board.events} example={board.example} replay={board.replay} />
-          </div>
+        )}
+      </Sea>
+
+      {data && !empty && (
+        <>
+          <section id="replay" aria-label={t.replay} className="shell replay">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div role="group" aria-label={t.range} className="flex flex-wrap gap-2">
+                {(["30", "90", "all"] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    className="chip"
+                    aria-pressed={range === r}
+                    onClick={() => {
+                      setRange(r);
+                      void load(r);
+                    }}
+                  >
+                    {copy.ranges[r]}
+                  </button>
+                ))}
+              </div>
+              {label}
+            </div>
+            {failed && (
+              <p role="alert" className="mt-4 font-semibold text-gold">
+                {board.words.failed}
+              </p>
+            )}
+            {trades.length > 0 ? <Strip trades={trades} tallest={tallest} chosen={chosen?.id} onPick={setChosen} cancelled={board.status.cancelled} name={t.pick} /> : <p className="lead mt-10">{t.none}</p>}
+            {chosen && trades.length > 0 && <Player signal={chosen} tallest={tallest} board={board} locale={locale} onStep={{ older: step(spot + 1), newer: step(spot - 1) }} />}
+          </section>
+
+          <section className="shell tally">
+            {totals && totals.count < FEW && <p className="display tally-few">{fill(copy.small, { count: totals.count })}</p>}
+            <dl className="num mt-10 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+              {rows.map(([name, value]) => (
+                <div key={name}>
+                  <dt className="text-base text-muted">{name}</dt>
+                  <dd className="text-2xl font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 text-muted">{copy.past}</p>
+          </section>
+        </>
+      )}
+
+      {after}
+
+      {data && !empty && trades.length > 0 && (
+        <section id="list" className="shell pb-20">
+          <h2>{t.list}</h2>
+          {label && <div className="mt-5">{label}</div>}
+          <ul className="num rows">
+            {trades.map((x) => {
+              const v = x.resultAfterFees;
+              return (
+                <li key={x.id} data-on={x.id === chosen?.id || undefined}>
+                  <button type="button" onClick={() => show(x)}>
+                    <strong className="text-lg">{x.coin}</strong>
+                    <span className="text-muted">
+                      {x.direction === "long" ? "Long" : "Short"} {x.timeframe}
+                    </span>
+                    <span className="rows-state">
+                      {board.status[x.status]} {x.example && <span className="tag tag-example ml-1">{board.example}</span>}
+                    </span>
+                    <span className="rows-when">{x.closedAt && when(x.closedAt)}</span>
+                    <span aria-hidden className="rows-bar">
+                      {v !== null && <i style={{ width: `${(Math.abs(v) / tallest) * 50}%`, background: v < 0 ? "var(--down)" : "var(--up)", [v < 0 ? "right" : "left"]: "50%" }} />}
+                    </span>
+                    <strong className={`rows-result ${v === null ? "text-muted" : v < 0 ? "text-[var(--down-text)]" : "text-up"}`}>{rate(v)}</strong>
+                  </button>
+                  <Link href={href(locale, `/signals/${x.id}`)} className="link" aria-label={`${board.words.full}: ${x.coin}, ${x.closedAt ? when(x.closedAt) : ""}`}>
+                    {board.words.full}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
-      <section className="mt-20">
-        {t.count < FEW && <p className="lead max-w-[46ch]">{fill(copy.small, { count: t.count })}</p>}
-        <dl className="num mt-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
-          {totals.map(([name, value]) => (
-            <div key={name}>
-              <dt className="text-base text-muted">{name}</dt>
-              <dd className="text-2xl font-semibold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-6 text-muted">{copy.past}</p>
-      </section>
-      <ul className="num mt-14 border-t border-rule">
-        {data.trades.map((x) => (
-          <li key={x.id} className="border-b border-rule">
-            <Link href={href(locale, `/signals/${x.id}`)} className="grid min-h-14 grid-cols-[4rem_1fr_auto] items-center gap-x-4 py-2 hover:bg-white/5 md:grid-cols-[5rem_7rem_1fr_12rem_7rem]">
-              <strong className="text-lg">{x.coin}</strong>
-              <span className="text-muted">
-                {x.direction === "long" ? "Long" : "Short"} {x.timeframe}
-              </span>
-              <span className="max-md:order-4 max-md:col-span-2 max-md:col-start-2">
-                {board.status[x.status]} {x.example && <span className="tag tag-example ml-1">{board.example}</span>}
-              </span>
-              <span className="text-muted max-md:hidden">{x.closedAt && when(x.closedAt)}</span>
-              <strong className={`text-right ${x.resultAfterFees === null ? "text-muted" : x.resultAfterFees < 0 ? "text-[var(--down-text)]" : "text-up"}`}>{rate(x.resultAfterFees)}</strong>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </>
+  );
+}
+
+/** Every trade as a small block, oldest on the left. This is what keyboards and screen readers use to choose. */
+function Strip({ trades, tallest, chosen, onPick, cancelled, name }: { trades: FullSignal[]; tallest: number; chosen: string | undefined; onPick: (t: FullSignal) => void; cancelled: string; name: string }) {
+  const box = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    const on = el?.querySelector<HTMLElement>("[aria-pressed=true]")?.parentElement;
+    // Only sideways: the page itself must not jump.
+    if (el && on) el.scrollTo({ left: on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2, behavior: motionAllowed() ? "smooth" : "instant" });
+  }, [chosen]);
+  return (
+    <ul ref={box} aria-label={name} className="strip">
+      {[...trades].reverse().map((x) => {
+        const v = x.resultAfterFees;
+        return (
+          <li key={x.id}>
+            <button type="button" aria-pressed={x.id === chosen} aria-label={`${x.coin} ${x.direction}, ${v === null ? cancelled : signedPercent(v)}`} onClick={() => onPick(x)}>
+              <span aria-hidden className="strip-block" data-kind={v === null ? "none" : v < 0 ? "down" : "up"} style={v === null ? undefined : { height: `${(Math.abs(v) / tallest) * 46 + 1}%` }} />
+              <span aria-hidden className="strip-name" data-low={(v ?? 1) > 0 || undefined}>
+                {x.coin}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

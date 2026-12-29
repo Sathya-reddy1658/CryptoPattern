@@ -6,12 +6,29 @@ import type { Locale } from "./content";
  * Rates are fractions: 0.5 means 50%.
  */
 
-/** Body of every non-2xx response. */
+/** Body of every non-2xx response. A 429 also has a Retry-After header, in seconds. */
 export interface ApiError {
-  error: { code: string; message: string };
+  error: { code: ApiErrorCode; message: string };
 }
 
+export type ApiErrorCode =
+  | "BAD_REQUEST"
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "ALREADY_ANSWERED"
+  | "INVALID_CODE"
+  /** New account without the 18+ and privacy confirmations. */
+  | "CONSENT_REQUIRED"
+  | "RATE_LIMITED"
+  | "LIMIT_REACHED"
+  | "MARKET_DATA_UNAVAILABLE"
+  | "EMAIL_UNAVAILABLE"
+  | "SERVER_ERROR";
+
 // GET /api/market/candles?symbol&interval&from&to
+// Symbols: BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ADAUSDT. At most 1500 candles per request.
+// Only finished candles are returned, never the one still forming.
 
 export type CandleInterval = "15m" | "1h" | "4h" | "1d" | "1w";
 
@@ -44,7 +61,10 @@ export interface CandlesResponse {
 
 // GET /api/game/round
 
-/** Has no time, so a player cannot look the chart up. */
+/**
+ * Has no time, and prices are rescaled so the last visible close is 100 (largest visible volume is 100),
+ * so a player cannot look the chart up.
+ */
 export type GameCandle = Omit<Candle, "openTime">;
 
 export interface GameRoundResponse {
@@ -52,6 +72,8 @@ export interface GameRoundResponse {
   interval: CandleInterval;
   /** Oldest first. The answer is not included. */
   candles: GameCandle[];
+  /** How many candles are hidden. The question is whether the last one closes above or below the last visible close. */
+  hiddenCount: number;
   timeLimitSeconds: number;
 }
 
@@ -71,8 +93,10 @@ export interface GameAnswerResponse {
   answer: GameGuess;
   /** What the chart was, shown only after answering. */
   symbol: string;
-  /** The candles that were hidden, oldest first. */
+  /** The candles that were hidden, oldest first, with real times and prices. */
   revealed: Candle[];
+  /** Multiply real values by these to draw `revealed` on the same scale as the round's candles. */
+  scale: { price: number; volume: number };
   /** Score expected from pure guessing. */
   chanceRate: number;
   /** Null when the player is not signed in. */
@@ -84,9 +108,11 @@ export interface GameTotals {
   correct: number;
   currentStreak: number;
   bestStreak: number;
+  /** Correct answers that pure guessing would be expected to get over the same rounds. */
+  expectedByChance: number;
 }
 
-// GET and POST /api/progress
+// GET and POST /api/progress (401 when not signed in: keep progress on the device instead)
 
 export type LessonStatus = "started" | "completed";
 
@@ -160,8 +186,14 @@ export interface ClosedSignal extends SignalBase {
   status: "closed";
   closedAt: string;
   exit: string;
-  /** Signed result after fees, as a fraction. */
+  /** Round-trip fees used in the result, as a decimal string fraction. */
+  feesRate: string;
+  /** Signed result after fees, as a fraction, with no leverage. */
   resultAfterFees: number;
+  /** Optional comment written when the call was closed. May be empty. */
+  closeNote: string;
+  /** The close is its own entry in the same chain, so the original call is never edited. */
+  closeEntry: { sequence: number; previousHash: string | null; hash: string };
 }
 
 export type Signal = OpenSignal | ClosedSignal;
@@ -171,7 +203,8 @@ export interface SignalsResponse {
   signals: Signal[];
 }
 
-// POST /api/account/delete
+// POST /api/account/delete (signed in)
+// For people without a session, link to GET /api/account/delete: a plain page that emails a deletion link.
 
 export interface AccountDeleteRequest {
   confirm: true;
@@ -193,9 +226,18 @@ export interface ConsentRecord {
 
 export interface AccountExportResponse {
   exportedAt: string;
-  account: { email: string; createdAt: string };
+  account: { email: string; createdAt: string; signInMethods: string[] };
   progress: ProgressResponse;
   quizResults: (QuizResultRequest & { createdAt: string })[];
   gameTotals: GameTotals;
+  gameRounds: {
+    /** Null for a round that was never answered. */
+    symbol: string | null;
+    interval: CandleInterval;
+    guess: GameGuess | null;
+    correct: boolean | null;
+    createdAt: string;
+  }[];
+  plans: { plan: string; startsAt: string; endsAt: string | null }[];
   consents: ConsentRecord[];
 }

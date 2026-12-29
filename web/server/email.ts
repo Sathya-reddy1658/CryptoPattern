@@ -2,8 +2,12 @@ import { brand } from "@/config/brand";
 import { env } from "./env";
 import { HttpError } from "./http";
 
-/** Sends a plain-text email. Resend is called over plain HTTPS, so changing provider means changing this file only. */
-export async function sendEmail(message: { to: string; subject: string; text: string; headers?: Record<string, string> }) {
+/**
+ * Sends a plain-text email. Resend ignores a second email with the same idempotencyKey for 24 hours, which covers
+ * a crash between sending and saving that it was sent.
+ * Resend is called over plain HTTPS, so changing provider means changing this file only.
+ */
+export async function sendEmail(message: { to: string; subject: string; text: string; headers?: Record<string, string>; idempotencyKey?: string }) {
   const { EMAIL_TRANSPORT, EMAIL_API_KEY, EMAIL_FROM } = env();
   if (EMAIL_TRANSPORT === "console") {
     console.log(`[email to ${message.to}] ${message.subject}\n${message.text}`);
@@ -16,7 +20,7 @@ export async function sendEmail(message: { to: string; subject: string; text: st
   }
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { authorization: `Bearer ${EMAIL_API_KEY}`, "content-type": "application/json" },
+    headers: { authorization: `Bearer ${EMAIL_API_KEY}`, "content-type": "application/json", ...(message.idempotencyKey && { "idempotency-key": message.idempotencyKey }) },
     body: JSON.stringify({
       from: `${brand.name} <${EMAIL_FROM}>`,
       to: [message.to],

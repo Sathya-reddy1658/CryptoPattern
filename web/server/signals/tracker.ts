@@ -3,6 +3,7 @@ import { asc, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { signals } from "@/db/schema";
 import type { Candle } from "@/lib/contracts";
+import { sendSignalEmails } from "../alerts/send";
 import { HttpError } from "../http";
 import { claimJob, finishJob, lastFinished } from "../jobs";
 import { EXCHANGE_MAX_CANDLES, fetchCandles, fetchLivePrice, type ExchangeInterval } from "../market/exchange";
@@ -100,7 +101,8 @@ export async function keepFresh() {
   if (!(await claimJob(JOB, EVERY_SECONDS))) return;
   const last = await lastChecked();
   const run = trackAll().catch((error: unknown) => console.error("Tracking failed:", error));
-  waitUntil(run);
+  const emails = run.then(sendSignalEmails).catch((error: unknown) => console.error("Signal emails failed:", error));
+  waitUntil(emails);
   if (!last || Date.now() - last.getTime() > 3 * EVERY_SECONDS * 1000)
     await Promise.race([run, new Promise((done) => setTimeout(done, 2_500))]);
 }

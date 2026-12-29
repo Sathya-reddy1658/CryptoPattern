@@ -2,8 +2,7 @@ import { and, count, desc, eq, inArray, lt, type SQL } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { signals } from "@/db/schema";
 import type { FullSignal, LockedSignal, Signal, SignalEvent, SignalsQuery, SignalsResponse, SignalTab } from "@/lib/contracts";
-import { mfaState } from "../admin/mfa";
-import { hasPro } from "../billing/entitlements";
+import { hasProAccess } from "../billing/access";
 import { coinOf } from "../market/symbols";
 import type { CurrentUser } from "../session";
 import { getSetting } from "../settings";
@@ -75,9 +74,7 @@ export interface Viewer {
 }
 
 export async function viewerFor(user: CurrentUser | null): Promise<Viewer> {
-  if (!user) return { seesAll: false };
-  if (await hasPro(user.id)) return { seesAll: true };
-  return { seesAll: user.role === "admin" && (await mfaState(user)) === "verified" };
+  return { seesAll: user !== null && (await hasProAccess(user)) };
 }
 
 /**

@@ -58,6 +58,13 @@ export const post = (path: string, body: unknown, cookie = "", origin = SITE) =>
     body: JSON.stringify(body),
   });
 
+export const send = (method: "PUT" | "DELETE", path: string, body: unknown, cookie = "", origin = SITE) =>
+  new Request(SITE + path, {
+    method,
+    headers: { "content-type": "application/json", origin, cookie },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
 export const postForm = (path: string, body: Record<string, string>, cookie = "", origin = SITE) =>
   new Request(SITE + path, {
     method: "POST",

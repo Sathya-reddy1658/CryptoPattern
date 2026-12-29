@@ -53,12 +53,12 @@ export type ProLessonResult =
   | { access: "open"; lesson: ProLessonResponse };
 
 // Journal. 20 trades free, no limit with PRO.
-// GET    /api/journal?cursor        a page of trades
+// GET    /api/journal?cursor&paper  a page of trades. paper=true or false shows only those, left out shows both
 // PUT    /api/journal/[id]          add or replace one. The page makes the id with crypto.randomUUID(), so a
 //                                   double tap or a retry saves one trade. 409 LIMIT_REACHED when the free 20 are used
 // DELETE /api/journal/[id]
 // GET    /api/journal/export        CSV file, for everyone
-// GET    /api/journal/stats         PRO only
+// GET    /api/journal/stats?paper   PRO only. Real trades, or only paper trades with paper=true. Never both together
 
 export type JournalMistake =
   | "no-plan"
@@ -90,10 +90,13 @@ export interface JournalTradeInput {
   note: string | null;
   /** The signal it followed, if any. */
   signalId: string | null;
+  /** True for practice with virtual money. Left out means a real trade. */
+  paper?: boolean;
 }
 
 export interface JournalTrade extends JournalTradeInput {
   id: string;
+  paper: boolean;
   /** Worked out by the server. Null while open. After fees if amount and fees are given, before fees if not. */
   result: number | null;
   /** The same in rupees. Null without an amount. */
@@ -108,6 +111,7 @@ export interface JournalResponse {
   /** Latest opened first, 50 at a time. */
   trades: JournalTrade[];
   nextCursor: string | null;
+  /** All saved trades, real and paper. Both count towards the limit. */
   total: number;
   /** Null means no limit. */
   limit: number | null;

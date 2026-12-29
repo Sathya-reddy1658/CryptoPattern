@@ -107,7 +107,7 @@ export function HomeView({ locale }: { locale: Locale }) {
       </section>
       <TickerBar copy={copy.scene3Ticker} locale={locale} />
       <Platform copy={copy.platform} words={w.board} board={board} patterns={shown} pro={{ rows: rows.map((r) => ({ name: r.name, pro: r.pro })), price: withPlan(pro.priceMonthly) }} locale={locale} />
-      <Story copy={copy.scene4Story} last={w.story.last} example={copy.common.exampleLabel} />
+      <Story copy={copy.scene4Story} lines={w.story.beats} note={w.story.note} />
       <LiveSignals copy={copy.scene5Signals} words={w.board2} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />
       <Ascent copy={copy.scene7Academy} words={w.climb} levels={courseCards(locale)} locale={locale} />
       <Wall copy={copy.scene8Patterns} words={w.wall} patterns={cards} locale={locale} />

@@ -31,7 +31,10 @@ export const homeWords = {
       proLine: "Every signal while it's still open.",
       paper: { title: "Paper trading", line: "Real prices. Virtual money.", start: "Try a trade of 1,000 virtual USDT", in: "In at {price}", result: "Right now, before fees", again: "Close it", open: "Open the full screen", wait: "Waiting for the live price", live: "Live", last: "Last price" },
     },
-    story: { last: "That is a signal: a plan for both." },
+    story: {
+      note: "Example, before costs",
+      beats: ["The market is loud.", "A climb, then a rest.", "The plan: five lines.", "First target. Half sold.", "Next targets. All sold.", "Or it fails. Then you get out.", "A signal plans for both."],
+    },
     board2: {
       title: "The signals right now.",
       example: "This is how signals look.",
@@ -104,7 +107,10 @@ export const homeWords = {
       proLine: "Har signal, jab woh khula ho tab.",
       paper: { title: "Paper trading", line: "Price asli. Paisa virtual.", start: "1,000 virtual USDT ka trade try karo", in: "Entry {price}", result: "Abhi ka result, fees se pehle", again: "Band karo", open: "Poori screen kholo", wait: "Live price aa raha hai", live: "Live", last: "Aakhri price" },
     },
-    story: { last: "Yahi signal hai: dono ke liye plan." },
+    story: {
+      note: "Example, kharche se pehle",
+      beats: ["Market mein shor hai.", "Chadhai, phir aaram.", "Plan: paanch line.", "Pehla target. Aadha becha.", "Agle target. Sab becha.", "Ya fail. Tab niklo.", "Signal mein dono ka plan hai."],
+    },
     board2: {
       title: "Abhi ke signals.",
       example: "Signal aise dikhte hain.",

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as deleteAccount } from "@/app/api/account/delete/route";
 import { GET as exportRoute } from "@/app/api/account/export/route";
@@ -371,10 +371,10 @@ describe("the rest of the account", () => {
     const data = await (await exportRoute(get("/", cookie))).json();
     expect(data.paperTrading.trades[0]).toMatchObject({ id, stop: "90", fills: [{ kind: "entry" }] });
     expect((await (await exportRoute(get("/", bob))).json()).paperTrading).toBeNull();
-    const rows = () => getDb().execute(sql`select 1 from paper_trades where id = ${id} union all select 1 from paper_fills where trade_id = ${id}`);
-    expect((await rows()).rows).toHaveLength(2);
+    const rows = async () => (await getDb().$count(paperTrades, eq(paperTrades.id, id))) + (await getDb().$count(paperFills, eq(paperFills.tradeId, id)));
+    expect(await rows()).toBe(2);
     await deleteAccount(post("/", { confirm: true }, cookie));
-    expect((await rows()).rows).toHaveLength(0);
+    expect(await rows()).toBe(0);
     expect(await getDb().$count(paperAccounts)).toBe(0);
   });
   it("tells which trades are in the journal already", async () => {

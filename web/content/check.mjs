@@ -10,7 +10,7 @@ const EXPECTED = { lessons: 40, patterns: 45, guides: 16, glossary: 65, safety: 
 const SECTION = { lessons: "academy", patterns: "academy/patterns", glossary: "academy/glossary", guides: "academy/guides", safety: "academy/guides", pages: "" };
 const MIN_WORDS = { lessons: 350, patterns: 260, guides: 300, glossary: 110, safety: 300, pages: 200 };
 /** Pages that exist on the site but have no file here. */
-const OTHER = ["", "signals", "results", "academy", "academy/patterns", "academy/glossary", "academy/guides", "pro", "tools", "sign-in", "account", "privacy", "terms"];
+const OTHER = ["", "signals", "results", "academy", "academy/patterns", "academy/glossary", "academy/guides", "pro", "tools", "paper-trading", "sign-in", "account", "privacy", "terms"];
 const SHARED = ["/api/account/delete"]; // one address for both languages, built by the backend
 const COURSE = new Map(JSON.parse(readFileSync(new URL("./course.json", import.meta.url), "utf8")).levels.flatMap((l) => l.lessons.map((x) => [x.slug, { ...x, level: l.level }])));
 const errors = [], notes = [];

@@ -53,6 +53,16 @@
       }
     },
     "btcAverageOnBadDays": -0.0729,
+    "worstDay2026": {
+      "day": "2026-02-05",
+      "BTCUSDT": -0.1402,
+      "ETHUSDT": -0.1496,
+      "SOLUSDT": -0.1494,
+      "XRPUSDT": -0.1967,
+      "DOGEUSDT": -0.1477,
+      "ADAUSDT": -0.1428,
+      "fiveEqualParts": -0.1572
+    },
     "allFiveFellOnBadDays": 76,
     "allFiveFellAnyDay": 567,
     "fiveEqualPartsOnBadDays": -0.086

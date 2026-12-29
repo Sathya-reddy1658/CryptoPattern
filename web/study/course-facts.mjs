@@ -45,6 +45,11 @@ const together = {
     fell10OnBadDays: bad.filter((k) => by[s].get(k.t) <= -0.1).length,
   }])),
   btcAverageOnBadDays: r(mean(bad.map(move))),
+  /** The worst Bitcoin day of 2026 in this data, used as the example in the lesson. */
+  worstDay2026: (() => {
+    const k = btc.filter((x) => x.t >= Date.UTC(2026, 0, 1)).sort((x, y) => move(x) - move(y))[0];
+    return { day: day(k.t), BTCUSDT: r(move(k)), ...Object.fromEntries(alts.map((s) => [s, r(by[s].get(k.t))])), fiveEqualParts: r(mean(alts.map((s) => by[s].get(k.t)))) };
+  })(),
   allFiveFellOnBadDays: bad.filter((k) => alts.every((s) => by[s].get(k.t) < 0)).length,
   allFiveFellAnyDay: btc.filter((k) => alts.every((s) => by[s].get(k.t) < 0)).length,
   fiveEqualPartsOnBadDays: r(mean(bad.map((k) => mean(alts.map((s) => by[s].get(k.t)))))),

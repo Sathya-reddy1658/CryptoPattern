@@ -50,6 +50,10 @@ export function compare(before, after, written = {}) {
   };
   const [linksBefore, linksAfter] = [into(before), into(after)];
 
+  // The frame around every page sends some words late, on some pages and not on others. That is not a loss.
+  const late = Object.values(before.pages).map((p) => p.lateWords).sort((x, y) => x - y);
+  const usual = late[late.length >> 1] ?? 0;
+
   for (const [path, a] of Object.entries(before.pages)) {
     const b = after.pages[path];
     if (!b) {
@@ -70,7 +74,7 @@ export function compare(before, after, written = {}) {
     if (content && lesson.length) add(3, "lesson text missing", path, `${lesson.length} of ${sentences.length} sentences are no longer in the page, first: "${short(lesson[0])}"`);
     if (content && lost.length > lesson.length) add(1, "other words gone", path, `"${short(lost.find((s) => !fromFile(s)))}"`);
     if (!content && b.words < a.words * (1 - LIMITS.wordsLost)) add(open ? 2 : 1, "less text", path, `${a.words} words before, ${b.words} now`);
-    if (b.lateWords > a.lateWords + LIMITS.lateWords) add(open ? 3 : 1, "text needs JavaScript", path, `${b.lateWords - a.lateWords} more words are only put in place by a script`);
+    if (b.lateWords > Math.max(a.lateWords, usual) + LIMITS.lateWords) add(open ? 3 : 1, "text needs JavaScript", path, `${b.lateWords - Math.max(a.lateWords, usual)} more words are only put in place by a script`);
 
     // Headings
     const h1 = b.headings.filter((h) => h.level === 1);

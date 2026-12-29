@@ -46,6 +46,14 @@ describe("the guard", () => {
     ["more scripts", look({}, { scriptKb: 500 }), "more JavaScript"],
     ["a script error", look({}, { errors: ["TypeError"] }), "script error"],
   ])("catches %s in the browser", (_, seen, kind) => expect(kinds(page(TEXT), seen)).toContain(kind));
+  it("knows how many late words are normal on this site", () => {
+    const late = (n: number) => page(TEXT, `<div hidden id="S:0"><p>${"word ".repeat(n)}</p></div>`);
+    const [a, b, c] = [shot(late(30)), shot(page(TEXT)), shot(late(30))];
+    const site = { ...a, pages: { "/one": a.pages[LESSON], "/two": a.pages[LESSON], [LESSON]: b.pages[LESSON] } };
+    const now = (n: number) => ({ ...c, pages: { ...site.pages, [LESSON]: shot(late(n)).pages[LESSON] } });
+    expect(compare(site, now(30))).toEqual([]);
+    expect(compare(site, now(60)).map((f) => f.kind)).toContain("text needs JavaScript");
+  });
   it("tells a lost sentence of the lesson from a lost label of the design", () => {
     const [before, after] = [shot(page(`${TEXT}<p>Clean model, not real prices</p>`)), shot(page(TEXT))];
     const found = (file: string) => compare(before, after, { [LESSON]: file }).map((f) => f.kind);

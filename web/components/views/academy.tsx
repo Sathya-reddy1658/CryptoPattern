@@ -3,10 +3,12 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import { LessonList } from "@/components/academy/climb";
+import { BoardHook, BoardParts, boardWords, Keepsake } from "@/components/academy/board-lesson";
+import { Track } from "@/components/academy/kit/track";
 import { Film } from "@/components/academy/film";
-import { Journey } from "@/components/academy/journey";
+import { Hub } from "@/components/academy/hub";
 import { Door, Related } from "@/components/academy/door";
-import { cardWords, climbWords, extra } from "@/components/academy/words";
+import { cardWords, climbWords, extra, hubWords, lensWords } from "@/components/academy/words";
 import { Rail } from "@/components/academy/rail";
 import { SceneView } from "@/components/academy/scenes";
 import { MatchingSignal, TaskDone } from "@/components/academy/task";
@@ -17,6 +19,7 @@ import type { Locale } from "@/lib/contracts";
 import { JsonLd, TrustBox } from "@/components/content/trust-box";
 import { articleData, breadcrumbData, getPage, hubBreadcrumbData, toJsonLd } from "@/lib/seo";
 import { getDoc, listDocs } from "@/lib/ui/content";
+import { getBoard } from "@/lib/ui/boards";
 import { academyCopy } from "@/lib/ui/copy";
 import { courseCards, lessonHref, lessons, levels } from "@/lib/ui/course";
 import { fill } from "@/lib/ui/fill";
@@ -29,6 +32,7 @@ import { lessonScenes } from "@/lib/ui/scenes";
 import { splitBody, withoutTeaser, wordName, type Section } from "@/lib/ui/sections";
 import { skyOf, skyVars } from "@/lib/ui/sky";
 import "@/components/academy/academy.css";
+import "@/components/academy/hub.css";
 
 export function AcademyView({ locale }: { locale: Locale }) {
   const c = academyCopy[locale].hub;
@@ -38,11 +42,10 @@ export function AcademyView({ locale }: { locale: Locale }) {
   return (
     <div data-room="academy" className="academy">
       <JsonLd data={hubBreadcrumbData(locale, "lessons")} />
-      <Journey levels={cards} art={art} words={{ ...climbWords(locale), levels: x.pick }} note={{ text: c.proNote, href: href(locale, c.proButton.href), label: c.proButton.label }}>
-        <p className="eyebrow">{c.title}</p>
-        <h1 className="mt-3 max-w-[12ch]">{c.hero}</h1>
-        <p className="lead mt-6 max-w-[34ch]">{c.sub}</p>
-      </Journey>
+      <Hub levels={cards} art={art} words={hubWords(locale)} lens={lensWords(locale)} note={{ text: c.proNote, href: href(locale, c.proButton.href), label: c.proButton.label }}>
+        <h1>{c.hero}</h1>
+        <p className="lead max-w-[34ch]">{x.hubLead}</p>
+      </Hub>
       <SideDoors locale={locale} />
       <section className="shell pb-24 pt-20 md:pb-32 md:pt-28">
         <h2 className="max-w-[16ch]">{x.listTitle}</h2>
@@ -147,67 +150,82 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
   const opening = openingScene(slug, locale);
   const longest = Math.max(...parts.map((s) => s.md.length), 1);
 
+  const board = getBoard(slug, locale);
+  const titleBlock = <LessonTitle locale={locale} level={level} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} />;
+  const w = boardWords[locale];
+
   return (
-    <article data-room="academy" className="academy lesson" style={skyVars(lesson.level)}>
+    <article data-room="academy" className={`academy lesson ${board ? "film-lesson" : ""}`} style={skyVars(lesson.level)}>
       {page && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd([articleData(page), breadcrumbData(page)]) }} />}
-      <div aria-hidden className="read-line" />
-      <Film scene={opening} sky={skyOf(lesson.level)} art={lessonGlyph(slug, locale)} tag={sceneTag(opening, locale)}>
-        <LessonTitle locale={locale} level={level} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} />
-        {hook && <Mdx source={hook} className="film-hook" />}
-      </Film>
-      <div className="lesson-body">
-        <Rail label={x.inside} stops={[...parts, ...(task ? [task] : [])].map((s) => ({ id: s.id, name: s.heading, size: Math.min(1, s.md.length / longest) }))} />
-        {doc.meta.videoUrl && (
-          <div className="mb-20 max-w-4xl">
-            <LessonVideo url={doc.meta.videoUrl} title={lesson.title[locale]} locale={locale} />
-          </div>
-        )}
-        {rest && <Mdx source={rest} designed className="lead-prose first-part" />}
-        {groups.map((g, i) =>
-          g.scene ? (
-            <div key={g.parts[0].id} data-reel className="reel" data-flip={i % 2 === 1}>
-              <div data-track className="reel-words">
-                <Part s={g.parts[0]} />
+      {board ? (
+        <>
+          <Track label={w.track} next={w.next} stops={[{ id: "top", name: w.start }, ...parts.map((s) => ({ id: s.id, name: s.heading })), { id: "keep", name: w.keep }, ...(task ? [{ id: task.id, name: task.heading }] : [])]} />
+          <BoardHook board={board} title={titleBlock} lead={intro} />
+          <BoardParts board={board} parts={parts} locale={locale} />
+          <Keepsake slug={slug} title={lesson.title[locale]} lines={doc.meta.summary ?? []} note={homeCopy[locale].common.educationLine} glow={skyOf(lesson.level).room} locale={locale} />
+        </>
+      ) : (
+        <>
+          <div aria-hidden className="read-line" />
+          <Film scene={opening} sky={skyOf(lesson.level)} art={lessonGlyph(slug, locale)} tag={sceneTag(opening, locale)}>
+            {titleBlock}
+            {hook && <Mdx source={hook} className="film-hook" />}
+          </Film>
+          <div className="lesson-body">
+            <Rail label={x.inside} stops={[...parts, ...(task ? [task] : [])].map((s) => ({ id: s.id, name: s.heading, size: Math.min(1, s.md.length / longest) }))} />
+            {doc.meta.videoUrl && (
+              <div className="mb-20 max-w-4xl">
+                <LessonVideo url={doc.meta.videoUrl} title={lesson.title[locale]} locale={locale} />
               </div>
-              <div className="reel-stage">
-                <div className="screen">
-                  <SceneView scene={g.scene} replay={c.replay} size="h-64 sm:h-80 lg:h-[min(27rem,50svh)]" />
+            )}
+            {rest && <Mdx source={rest} designed className="lead-prose first-part" />}
+            {groups.map((g, i) =>
+              g.scene ? (
+                <div key={g.parts[0].id} data-reel className="reel" data-flip={i % 2 === 1}>
+                  <div data-track className="reel-words">
+                    <Part s={g.parts[0]} />
+                  </div>
+                  <div className="reel-stage">
+                    <div className="screen">
+                      <SceneView scene={g.scene} replay={c.replay} size="h-64 sm:h-80 lg:h-[min(27rem,50svh)]" />
+                    </div>
+                  </div>
+                  {g.parts.length > 1 && (
+                    <div className="reel-words reel-more">
+                      {g.parts.slice(1).map((s) => (
+                        <Part key={s.id} s={s} />
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-              {g.parts.length > 1 && (
-                <div className="reel-words reel-more">
-                  {g.parts.slice(1).map((s) => (
+              ) : (
+                <div key={g.parts[0].id} className="reel-open">
+                  {g.parts.map((s) => (
                     <Part key={s.id} s={s} />
                   ))}
                 </div>
-              )}
-            </div>
-          ) : (
-            <div key={g.parts[0].id} className="reel-open">
-              {g.parts.map((s) => (
-                <Part key={s.id} s={s} />
-              ))}
-            </div>
-          ),
-        )}
-      </div>
-      <div data-read-end />
-      {(doc.meta.summary?.length ?? 0) > 0 && (
-        <section aria-labelledby="keep" className="keep">
-          <h2 id="keep" className="part-title">
-            {c.summary}
-          </h2>
-          <ol>
-            {doc.meta.summary!.map((line, i) => (
-              <li key={line} style={{ "--i": i } as CSSProperties}>
-                <span aria-hidden className="display num">
-                  {i + 1}
-                </span>
-                <p className="display">{line}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+              ),
+            )}
+          </div>
+          <div data-read-end />
+          {(doc.meta.summary?.length ?? 0) > 0 && (
+            <section aria-labelledby="keep" className="keep">
+              <h2 id="keep" className="part-title">
+                {c.summary}
+              </h2>
+              <ol>
+                {doc.meta.summary!.map((line, i) => (
+                  <li key={line} style={{ "--i": i } as CSSProperties}>
+                    <span aria-hidden className="display num">
+                      {i + 1}
+                    </span>
+                    <p className="display">{line}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </>
       )}
       {task && end && (
         <section id={task.id} className="task">

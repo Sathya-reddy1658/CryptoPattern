@@ -8,7 +8,8 @@ import { Library, type LibraryWords } from "@/components/patterns/library";
 import { StudyBoard } from "@/components/patterns/study-board";
 import { PatternViewer } from "@/components/patterns/viewer";
 import type { Locale } from "@/lib/contracts";
-import { articleData, breadcrumbData, datasetData, getPage, relatedLinks, toJsonLd } from "@/lib/seo";
+import { JsonLd, TrustBox } from "@/components/content/trust-box";
+import { articleData, breadcrumbData, datasetData, getPage, hubBreadcrumbData, relatedLinks, toJsonLd } from "@/lib/seo";
 import type { PageType } from "@/lib/seo/site";
 import { getShape, realCase } from "@/lib/ui/cases";
 import { getDoc, listDocs, type PatternDoc } from "@/lib/ui/content";
@@ -99,6 +100,7 @@ export function PatternsView({ locale }: { locale: Locale }) {
   const p = academyCopy[locale].patterns;
   return (
     <div data-room="patterns">
+      <JsonLd data={hubBreadcrumbData(locale, "patterns")} />
       <div className="room-light">
         <div className="shell pb-24 pt-28 md:pt-36">
           <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1.5fr_1fr] lg:items-end">
@@ -260,6 +262,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           {m.paper}
         </Link>
         <Next locale={locale} type="patterns" slug={slug} />
+        <TrustBox type="patterns" locale={locale} slug={slug} className="mt-14" />
       </div>
     </article>
   );
@@ -278,6 +281,7 @@ export function GlossaryView({ locale }: { locale: Locale }) {
   }));
   return (
     <div data-room="academy" className="room-light">
+      <JsonLd data={hubBreadcrumbData(locale, "glossary")} />
       <div className="shell pb-28 pt-28 md:pt-36">
         <h1 className="max-w-[14ch]">{g.hero}</h1>
         <p className="lead mt-6 max-w-[44ch]">{g.sub}</p>
@@ -323,6 +327,7 @@ export function WordView({ slug, locale }: { slug: string; locale: Locale }) {
           ))}
         </div>
         <Next locale={locale} type="glossary" slug={slug} />
+        <TrustBox type="glossary" locale={locale} slug={slug} className="mt-14" />
       </div>
     </article>
   );
@@ -335,6 +340,7 @@ export function GuidesView({ locale }: { locale: Locale }) {
   const cards = patternCards(locale);
   return (
     <div data-room="academy">
+      <JsonLd data={hubBreadcrumbData(locale, "guides")} />
       <div className="room-light">
         <div className="shell pb-16 pt-28 md:pt-36">
           <h1 className="max-w-[15ch]">{g.hero}</h1>
@@ -441,6 +447,7 @@ export function GuideView({ slug, locale }: { slug: string; locale: Locale }) {
             );
           })}
           <Next locale={locale} type={type} slug={slug} />
+          <TrustBox type={type} locale={locale} slug={slug} className="mt-14" />
         </div>
         <nav aria-label={doc.meta.title} className="sticky top-28 self-start max-lg:hidden">
           <ol className="border-l border-rule">

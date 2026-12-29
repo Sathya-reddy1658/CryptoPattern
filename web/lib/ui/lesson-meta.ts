@@ -8,15 +8,6 @@ import { canOpen, lessons } from "./course";
 
 export const lessonParams = (locale: Locale) => lessons.filter((l) => canOpen(l, locale)).map((l) => ({ slug: l.slug }));
 
-export function lessonMetadata(locale: Locale, slug: string): Metadata {
-  const page = getPage(locale, "lessons", slug);
-  const lesson = lessons.find((l) => l.slug === slug);
-  if (page && lesson?.access === "free") return contentMetadata(page);
-  if (!lesson) return {};
-  // A preview is too short to be worth a search result.
-  return { title: lesson.title[locale], description: lesson.promise[locale], robots: { index: false, follow: true } };
-}
-
 export const docParams = (locale: Locale, types: PageType[]) => types.flatMap((t) => listDocs(t, locale)).map((d) => ({ slug: d.meta.slug }));
 
 export function docMetadata(locale: Locale, types: PageType[], slug: string): Metadata {

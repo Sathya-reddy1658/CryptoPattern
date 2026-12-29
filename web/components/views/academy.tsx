@@ -9,7 +9,8 @@ import { MatchingSignal, TaskDone } from "@/components/academy/task";
 import { Mdx } from "@/components/content/mdx";
 import { LessonVideo } from "@/components/content/video";
 import type { Locale } from "@/lib/contracts";
-import { articleData, breadcrumbData, getPage, toJsonLd } from "@/lib/seo";
+import { JsonLd, TrustBox } from "@/components/content/trust-box";
+import { articleData, breadcrumbData, getPage, hubBreadcrumbData, toJsonLd } from "@/lib/seo";
 import { getDoc } from "@/lib/ui/content";
 import { academyCopy } from "@/lib/ui/copy";
 import { courseCards, lessonHref, lessons, levels } from "@/lib/ui/course";
@@ -41,6 +42,7 @@ export function AcademyView({ locale }: { locale: Locale }) {
   const cards = courseCards(locale);
   return (
     <div data-room="academy">
+      <JsonLd data={hubBreadcrumbData(locale, "lessons")} />
       <div className="room-light">
         <div className="shell pb-20 pt-28 md:pt-36">
           <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[1.5fr_1fr] lg:items-end">
@@ -177,6 +179,23 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
           </div>
         ))}
       </div>
+      {(doc.meta.summary?.length ?? 0) > 0 && (
+        <section aria-labelledby="keep" className="shell mt-24">
+          <h2 id="keep" className="part-title">
+            {c.summary}
+          </h2>
+          <ol className="mt-6 border-t-2 border-room">
+            {doc.meta.summary!.map((line, i) => (
+              <li key={line} className="grid grid-cols-[2.5rem_1fr] items-baseline border-b border-rule py-5 md:grid-cols-[5rem_1fr]">
+                <span aria-hidden className="display num text-2xl text-room-2 md:text-4xl">
+                  {i + 1}
+                </span>
+                <span className="display max-w-[34ch] text-2xl leading-snug md:text-4xl">{line}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {task && (
         <section id={task.id} className="mt-24 bg-[linear-gradient(110deg,color-mix(in_oklab,var(--room)_34%,var(--night)),var(--night-2)_70%)] py-16 md:py-24">
           <div className="shell">
@@ -228,6 +247,7 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
           )}
           <p className="mt-6 text-muted">{homeCopy[locale].common.educationLine}</p>
         </div>
+        <TrustBox type="lessons" locale={locale} slug={slug} className="lg:col-span-2" />
       </div>
     </article>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LessonView } from "@/components/views/academy";
-import { lessonMetadata, lessonParams } from "@/lib/ui/lesson-meta";
+import { lessonMetadata } from "@/lib/seo";
+import { lessonParams } from "@/lib/ui/lesson-meta";
 
 type Props = { params: Promise<{ slug: string }> };
 

@@ -4,7 +4,7 @@ Three pages, one idea each. English and Hinglish share the same code.
 
 | Page | The idea | Files |
 | --- | --- | --- |
-| `/pro` | What PRO is, who does not need it yet, what stays free and "not on sale yet" stand on the first screen. Behind them a gate of golden candles you walk through by scrolling (on tablets and computers also by swiping the card). Behind it every PRO feature is a room you can try. | `components/pro/`, `components/views/pro.tsx` |
+| `/pro` | A page that stands still. The same signal locked and open on two sheets of dark glass, then three parts of PRO as large stills, who does not need it, one table, a few questions and the waitlist. | `components/pro/`, `components/views/pro.tsx` |
 | `/results` | A bar chart with depth. The polished plane is zero. Wins stand on it, losses hang under it at the same scale, with a fine line for every 1%. Then three numbers (finished, won, lost), one trade to replay, what the fee takes, and why so few trades prove nothing. | `components/results/`, `ResultsView` in `components/views/signals.tsx` |
 | `/tools` | One question, "What do you want to know?", four answers to pick, and one tool at a time: a liquidation heatmap that comes closer with more leverage, a stop line you pull, the result at every exit price, and the way from winnings to what is left after tax. Each answers in one sentence with rupees. | `components/tools/`, `components/views/tools.tsx` |
 
@@ -45,8 +45,11 @@ Page styles live beside the components (`pro.css`, `results.css`, `tools.css`) a
 
 ## PRO
 
-- No signal in the rooms is real. All prices, emails and journal trades are made up in the code and carry an example label.
-- `CardFace` was taken out of `MemberCard`, which the homepage also uses. `MemberCard` looks and works as before.
+- No animation, by the owner's decision of 30 December 2026: no canvas, no scroll scenes, no transitions. Only the price switch, the questions and the form answer to a tap. The candles behind the mouse are hidden on this page (`pro.css`). The menu bar belongs to the frame of the site and still slides.
+- One material, `.pane`: dark glass with a gold edge. Each part uses it differently: two standing sheets, one long sheet, a slab from the side, a pile, a table column. "When you should not pay" has none on purpose.
+- `components/pro/glass.tsx` draws the stills on the server. Signal, replay and journal trades are made up in the code and labelled. Of a PRO lesson only the public opening and titles are used.
+- Questions that only the owner can answer (`[OWNER` in the copy) stand together as one honest line. As soon as the copy has answers, they show by themselves.
+- `member-card.tsx` stays because the homepage uses it. `NotForPro` in `parts.tsx` is used there too.
 
 ## Weight and speed
 
@@ -54,9 +57,9 @@ Slow 4G, processor slowed 4 times, 412 wide, median of 3, old and new measured a
 
 | Page | Main content before | after | Weight before | after |
 | --- | --- | --- | --- | --- |
-| `/pro` | 2.1 s | 1.0 s | 771 KB | 927 KB |
+| `/pro` | 2.1 s | 0.5 s | 771 KB | 833 KB |
 | `/results` | 0.8 s | 0.8 s | 682 KB | 925 KB |
 | `/tools` | 0.8 s | 0.9 s | 771 KB | 929 KB |
 
-The extra weight is the 3D library. It loads after the fonts, only near the 3D picture, and not at all on weak devices.
+On Results and Tools the extra weight is the 3D library. It loads after the fonts, only near the 3D picture, and not at all on weak devices.
 The stand-in fonts in `poster.css` are a little wider than the real one on purpose. If the headline font changes, measure again. No paragraph on a first screen may cover more than the headline, or it counts as the main content and is late.

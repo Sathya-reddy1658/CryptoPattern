@@ -312,6 +312,7 @@
   background: rgb(9 8 20 / 0.86);
 }
 .sky-side {
+  white-space: nowrap;
   position: absolute;
   right: max(1.25rem, calc(50vw - 39rem));
   top: 2%;

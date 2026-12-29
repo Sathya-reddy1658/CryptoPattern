@@ -64,7 +64,6 @@ export async function answerQuestion(asked: AssistantRequest, { user, subject }:
 
   const model = chatModel();
   if (!model || !(await moneyLeft())) return searchOnly("off");
-  if (!asked.noticeSeen) return searchOnly("notice");
   if (aboutJournal && !asked.allowJournal) return fixed("journalConsent");
 
   const signal = await signalOn(page, user);

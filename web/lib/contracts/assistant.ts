@@ -12,13 +12,22 @@ import type { SignalDirection } from "./signals";
  * line is one AssistantEvent. Every sentence is checked before it is sent. The last line is always "done" or "error":
  * replace everything shown so far with done.answer, because a later check can still change the answer.
  *
- * Questions are answered by Claude, made by Anthropic, a company in the USA. So before the first question say so, and
- * then send noticeSeen: true. Without it nothing leaves our server and the answer comes from search.
+ * Questions are answered by Claude, made by Anthropic, a company in the USA. So nobody can ask before they were told
+ * and confirmed that they are 18 or older. Until then POST answers 403 CONSENT_REQUIRED, for guests too:
+ *
+ * POST /api/assistant/consent   saves both, with the version of the notice. Then ask. Answers AssistantStatusResponse
  *
  * 404 while the owner's switch is off: hide the button. 429 RATE_LIMITED when asked too fast.
  * Running out of daily questions is not an error: the answer then comes from search (see AssistantAnswer.mode).
  * The chat lives only in the browser. Clear it on sign-out. The server keeps a daily count and no words.
  */
+
+export interface AssistantConsentRequest {
+  /** The version the person was shown: ASSISTANT_NOTICE_VERSION in config/assistant.ts. An old one is refused, so load the page again. */
+  noticeVersion: string;
+  /** They ticked "I am 18 or older". Only needed when consent.askAge is true. */
+  ageConfirmed?: boolean;
+}
 
 export interface AssistantUsage {
   /** Questions a day: guest, free or PRO. */
@@ -33,6 +42,8 @@ export interface AssistantStatusResponse {
   mode: "ai" | "search";
   /** True for PRO: can also explain open signals and the person's own journal. */
   pro: boolean;
+  /** Show the notice first when `needed`. With `askAge`, also ask them to confirm 18 or older (their account does not say it yet). */
+  consent: { needed: boolean; askAge: boolean };
   usage: AssistantUsage;
 }
 
@@ -54,8 +65,6 @@ export interface AssistantRequest {
   focus?: string;
   /** The last few turns, oldest first. Up to 6, each up to 1500 characters. */
   history?: AssistantTurn[];
-  /** True once this person was shown that questions go to Anthropic. Remember it in the browser. */
-  noticeSeen?: boolean;
   /** The person said yes to sending their journal to Anthropic (see topic "journalConsent"). For this question only. */
   allowJournal?: boolean;
 }
@@ -113,8 +122,8 @@ export interface AssistantAnswer {
    * fixed   a prepared reply, for example to "what should I buy?" or to someone in distress. Does not use up a question
    */
   mode: "ai" | "search" | "fixed";
-  /** Only for search. "limit": no questions left today. "off": see AssistantStatusResponse.mode. "notice": noticeSeen was missing. */
-  reason: "off" | "notice" | "busy" | "slow" | "failed" | "limit" | "unsure" | null;
+  /** Only for search. "limit": no questions left today. "off": see AssistantStatusResponse.mode. */
+  reason: "off" | "busy" | "slow" | "failed" | "limit" | "unsure" | null;
   /** Only for fixed: which prepared reply it is. */
   topic: AssistantTopic | null;
   /** Plain text. Keep the line breaks. Never treat it as HTML or Markdown. */

@@ -20,6 +20,8 @@ Learning and reading signals need no account. Without one, nothing is stored abo
 | Signal emails on or off, language, when turned on | `alert_settings` | Sending the emails they asked for | Account deleted |
 | Which signal emails were sent, and when | `signal_emails` | Never sending the same one twice | 30 days |
 | Saved risk settings: account size, risk per trade, fees, leverage | `risk_settings` | Filling in the calculators | They remove them, or delete the account |
+| Assistant: that they saw the notice, its version and when | `consents` | Proof that they were told | Account deleted |
+| Assistant: how many questions today. Never the words | `assistant_usage` | The daily limit | The next day's clean-up, or account deleted |
 | Deletion links, as a hash | `deletion_tokens` | Deleting without signing in | 1 hour, then the daily clean-up |
 
 ## Stored about a person without an account
@@ -27,15 +29,19 @@ Learning and reading signals need no account. Without one, nothing is stored abo
 | Data | Table | Why | Kept until |
 |---|---|---|---|
 | Email, which list (PRO or the app), language, consent version, date | `waitlist` | One email when PRO or the app is ready | They use the removal link, or delete an account with the same email |
+| Assistant, for a guest who accepted the notice: a random number in a cookie (`cp_guest`), and today's count under a scrambled form of it | `assistant_usage` | The daily limit, and remembering the notice and the 18+ answer | Cookie: 30 days. Count: the next day's clean-up |
 
 The owner can download the waiting list as a file. Copies on a computer are not removed when someone leaves, so delete old copies.
 
 Also stored, but not readable as personal data:
 
-- **Request counts** (`rate_limits`): a scrambled key made from the network address, email or account id, used to stop abuse. Up to 1 hour, then the daily clean-up.
+- **Request counts** (`rate_limits`): a scrambled key made from the network address, email or account id, used to stop abuse. Up to 1 hour, or 24 hours for assistant questions by guests, then the daily clean-up.
+- **Assistant cost** (`assistant_spend`): dollars, calls and word counts for each day. Nothing about who asked or what.
 - **Admin records** (`audit_log`): what admins did, under an internal id with no email. Kept permanently, because an audit log that can be deleted proves nothing.
 
 **Never stored:** names, photos, phone numbers, network addresses, device details, card details, wallet addresses, exchange keys. We never connect to an exchange account: the journal and account size hold only what the person types in.
+
+**Questions to the assistant** are never saved by us, and never written to a log. What a person types can still be sensitive, and it goes to Anthropic. Obvious emails, phone, card, Aadhaar and PAN numbers are taken out first, but a name or a story is not.
 
 **For the lawyer:** the journal and account size are financial details about a person. They were not part of version 2, so the privacy policy must name them.
 
@@ -47,6 +53,7 @@ Also stored, but not readable as personal data:
 | Vercel (hosting) | All web traffic, including network addresses in its own logs | Not set up yet |
 | Resend (email) | Email addresses and the messages sent to them | Not set up yet |
 | Google (optional sign-in) | That a person signed in here | Set up for local testing |
+| Anthropic, USA (the assistant, only if someone uses it) | The question, the recent messages in that chat, matching lesson text, the signal on the page, and journal entries only after a yes each time. No name, email, account number or network address of the visitor: only our server contacts it | Built, not switched on for visitors |
 | Binance (price history) | Nothing about visitors: only our server contacts it | In use |
 
 Choose the regions when these are set up, and list them in the privacy policy.

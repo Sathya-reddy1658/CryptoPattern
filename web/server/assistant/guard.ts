@@ -141,7 +141,7 @@ export function topicOf(question: string): AssistantTopic | null {
 export function isAboutJournal(question: string, page: string): boolean {
   const text = normalise(question);
   if (/\b(how (do|to|should|can)|kaise)\b.*\b(keep|write|start|make|likh\w*|bana\w*|rakh\w*)\b/.test(text)) return false;
-  if (/\b(my|mera|mere|meri|apna|apne|apni)\b.{0,30}\b(journal|trades?|trading|mistakes?|galti|galtiyan|results?|stats|statistics|win rate|setups?|performance|wins|losses)\b/.test(text)) return true;
+  if (/\b(my|mera|mere|meri|apna|apne|apni)\b.{0,30}\b(journal|trades?(?! size)|trading|mistakes?|galti|galtiyan|results?|stats|statistics|win rate|setups?|performance|wins|losses)\b/.test(text)) return true;
   return /\/journal\b/.test(page) && /\b(mistake|galti|setup|costs?|mehngi|win rate|worst|best|week|hafte|number)\b/.test(text);
 }
 

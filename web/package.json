@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "admin": "tsx --env-file-if-exists=.env.local server/cli/admin.ts",
+    "assistant:check": "vitest run --config vitest.check.config.mts",
     "build": "next build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local db/migrate.ts",

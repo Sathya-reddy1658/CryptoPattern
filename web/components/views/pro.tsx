@@ -16,12 +16,12 @@ const words = {
     plain: "A signal is our plan for one trade: when to buy a coin, and when to sell it. PRO shows you every plan while the trade is still running.",
     price: "a month, or ₹{yearly} a year",
     sale: "Not on sale yet. We email you once, when it opens.",
-    plates: "Free opens a few running plans too. Prices in US dollars.",
+    plates: "In Free most running plans are locked and a few are open. Prices in US dollars. Some trades lose: then the plan gives up at the red line.",
     have: "You have PRO. Everything below is open for you.",
     account: "Your account",
-    replay: ["Trade a day that already happened", "Pick a past day. The next price stays hidden until you decide, and the money is pretend."],
-    journal: ["Your costliest mistake", "Write down your trades. After a few weeks, your journal shows which mistake costs you most.", "13 made-up trades that broke the plan. One block is one trade: the longer, the more it lost. Green made money. A stop is the price where you planned to give up."],
-    lessons: ["Eight more lessons, for when you know the basics", "Levels 7 and 8. This is how the first one starts:", "The rest opens with PRO"],
+    replay: ["Trade a day that already happened", "This is Market replay: pick a past day. The next price stays hidden until you decide, and the money is pretend."],
+    journal: ["Your costliest mistake", "Write down your trades. After a few weeks, your journal shows which mistake costs you most.", "13 made-up trades that broke the plan. One block is one trade: the longer, the more it lost. Green made money. A stop is the price where you planned to give up. Move it away, and the loss can grow."],
+    lessons: ["Eight harder lessons", "Levels 7 and 8, for when you know the basics. This is how the first one starts:", "The rest opens with PRO"],
     level: "Level {n}",
     wait: "Start with the {n} free lessons",
     undecided: ["How do I pay, cancel or get a refund?", "Not decided yet. The answer will be here before PRO goes on sale."],
@@ -29,15 +29,15 @@ const words = {
   },
   hinglish: {
     title: "Saare signal dekho, sirf thode nahi.",
-    plain: "Signal matlab ek trade ka plan: coin kab kharidna hai, kab bechna hai. PRO mein har plan tabhi dikhta hai jab trade chal raha ho.",
+    plain: "Signal matlab ek trade ka plan: coin kab kharidna hai, kab bechna hai. PRO mein har plan poora dikhta hai, jab trade abhi chal hi raha hota hai.",
     price: "har mahine, ya ₹{yearly} saal ka",
     sale: "Abhi bik nahi raha. Khulte hi ek email aayega.",
-    plates: "Free mein bhi kuch chalte plan khule hote hain. Price US dollar mein.",
+    plates: "Free mein zyada tar chalte plan band hote hain, kuch khule. Price US dollar mein. Kuch trade haarte bhi hain: tab plan laal line par haar maan leta hai.",
     have: "Tumhare paas PRO hai. Neeche sab khula hai.",
     account: "Tumhara account",
-    replay: ["Beete hue din par trade karo", "Koi purana din chuno. Agla price tab tak chhupa rahega jab tak tum faisla na lo, aur paisa nakli hai."],
-    journal: ["Tumhari sabse mehngi galti", "Apne trade likho. Kuch hafte baad journal dikhata hai kaunsi galti sabse mehngi padi.", "13 banaye hue trade jinme plan toda gaya. Ek block ek trade hai: jitna lamba, utna nuksaan. Hare mein kamai hui. Stop matlab woh price jahan haar maanna tay tha."],
-    lessons: ["Aath aur lesson, jab basics aa jayein", "Level 7 aur 8. Pehla lesson aise shuru hota hai:", "Baaki PRO mein khulta hai"],
+    replay: ["Beete hue din par trade karo", "Yeh Market replay hai: koi purana din chuno. Agla price tab tak chhupa rahega jab tak tum faisla na lo, aur paisa nakli hai."],
+    journal: ["Tumhari sabse mehngi galti", "Apne trade likho. Kuch hafte baad journal dikhata hai kaunsi galti sabse mehngi padi.", "13 banaye hue trade jinme plan toda gaya. Ek block ek trade hai: jitna lamba, utna nuksaan. Hare mein kamai hui. Stop matlab woh price jahan haar maanna tay tha. Use door khiskaya, to nuksaan badh sakta hai."],
+    lessons: ["Aath mushkil lesson", "Level 7 aur 8, jab basics aa jayein. Pehla lesson aise shuru hota hai:", "Baaki PRO mein khulta hai"],
     level: "Level {n}",
     wait: "Pehle {n} free lesson karo",
     undecided: ["Payment, cancel aur refund kaise hoga?", "Abhi tay nahi hua. PRO bikne se pehle jawab yahin hoga."],
@@ -77,7 +77,9 @@ export function ProView({ locale }: { locale: Locale }) {
     <div data-room="pro" className="pro-page">
       <section className="pro-top">
         <div className="shell">
-          <h1 className="big">{w.title}</h1>
+          <h1 className="big" data-locale={locale}>
+            {w.title}
+          </h1>
           <div className="pro-offer">
             <p>{w.plain}</p>
             <NotForPro

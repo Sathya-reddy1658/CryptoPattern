@@ -94,7 +94,7 @@ export function TwoPlates({ locale, example }: { locale: Locale; example: string
               </defs>
               <rect width={100} y={y(TARGETS[2])} height={y(ENTRY) - y(TARGETS[2])} fill="url(#gain)" />
               <rect width={100} y={y(ENTRY)} height={y(STOP) - y(ENTRY)} fill="url(#loss)" />
-              <Bars bars={running} head={running.length} slot={2.3} y={y} />
+              <Bars bars={running} head={running.length} slot={2.05} y={y} />
             </svg>
             <ul className="num">
               {lines.map((l) => (

@@ -214,10 +214,36 @@ b[data-ink="up"] {
   .side > * {
     grid-column: 1;
   }
-  .side > svg {
+  .side > svg,
+  .side > .lined {
     grid-area: 1 / 2 / span 8;
     max-height: 62svh;
   }
+}
+
+/* A chart that fills its place, and prices written on it. */
+.plot {
+  display: block;
+  width: 100%;
+  height: clamp(11rem, 34svh, 26rem);
+  margin-block: 0.4rem 0.8rem;
+}
+.open .plot {
+  height: clamp(11rem, 33svh, 24rem);
+}
+.lined {
+  position: relative;
+}
+.lined span {
+  position: absolute;
+  padding-top: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 750;
+  text-shadow: 0 0 5px #07080d, 0 0 5px #07080d;
+}
+.lined .above {
+  padding: 0;
+  transform: translateY(-120%);
 }
 
 /* Two ways out of an opening. */

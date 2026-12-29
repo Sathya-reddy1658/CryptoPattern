@@ -12,9 +12,6 @@ const css = `
 .thick svg, .boxes svg, .flip svg, .fakeout svg { display: block; width: 100%; height: clamp(12rem, 38svh, 26rem); margin-bottom: 0.8rem; }
 .thick .verdict, .boxes .verdict { min-height: 3.2rem; }
 .thick .verdict small { display: block; margin-top: 0.4rem; color: var(--soft); font-size: 1rem; }
-.lined { position: relative; }
-.lined span { position: absolute; padding-top: 0.25rem; font-size: 0.95rem; font-weight: 750; text-shadow: 0 0 5px #07080d, 0 0 5px #07080d; }
-.lined .above { padding: 0; transform: translateY(-120%); }
 
 .people svg { display: block; width: 100%; max-height: 34svh; font-size: 24px; font-weight: 750; }
 .people .people-now { font-size: 30px; }

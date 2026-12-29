@@ -6,15 +6,12 @@ import type { Ohlc } from "@/lib/ui/chart";
 import { fill } from "@/lib/ui/fill";
 import type { LevelWords } from "@/lib/ui/stories/levels";
 import { walkThrough } from "@/lib/ui/walk";
-import { Bars, scaleY } from "./bars";
+import { Bars, Dot, scaleY } from "./bars";
 import { End, Pull, signed, Sums } from "./hands";
 import { takeFocus } from "./use-hold";
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const [FIRST, SECOND] = [65_809, 65_745];
-
-/** Stays round when the chart is stretched. */
-const Dot = ({ x, y }: { x: number; y: number }) => <path d={`M${x} ${y}h0.01`} stroke="#f6f1e8" strokeWidth={9} strokeLinecap="round" vectorEffect="non-scaling-stroke" />;
 
 /** The opening: aim, let the days pass, miss. The second turn is candle `turn`. */
 export function Aim({ w, name, candles, turn }: { w: LevelWords["aim"]; name: string; candles: Ohlc[]; turn: number }) {

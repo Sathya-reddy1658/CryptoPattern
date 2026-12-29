@@ -4,14 +4,9 @@ import { useState } from "react";
 import type { Ohlc } from "@/lib/ui/chart";
 import type { TrendWords } from "@/lib/ui/stories/trend";
 import { walkThrough } from "@/lib/ui/walk";
-import { averageOf, Bars, lineOf, scaleY } from "./bars";
+import { averageOf, Bars, fit, lineOf, scaleY } from "./bars";
 import { End, inr, Pull, Sums } from "./hands";
 import { takeFocus } from "./use-hold";
-
-const fit = (of: Ohlc[], tall: number, room = 0.06) => {
-  const [low, high] = [Math.min(...of.map((c) => c.low)), Math.max(...of.map((c) => c.high))];
-  return scaleY(low - (high - low) * room, high + (high - low) * room, tall);
-};
 
 /** The opening: the same question twice, the second time with nothing at stake. */
 export function Mood({ w, name, candles }: { w: TrendWords["mood"]; name: string; candles: Ohlc[] }) {

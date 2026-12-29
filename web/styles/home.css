@@ -100,7 +100,7 @@
 
 /* 1. The board: one straight track for each trade. It slides over the end of the story like a dark curtain. */
 .board {
-  background: linear-gradient(transparent, var(--bg) 7rem);
+  background: linear-gradient(transparent, var(--night) 5rem calc(100% - 9rem), transparent);
 }
 .tracks {
   margin-top: 2.5rem;

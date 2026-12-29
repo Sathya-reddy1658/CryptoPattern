@@ -1,5 +1,56 @@
 # Backend handover
 
+## Version 4: AI assistant and Weekly review (29 December 2026)
+
+On branch `backend`, on this Mac only. **Not pushed, not merged into `main`, not switched on for visitors.**
+
+| Item | Status |
+|---|---|
+| Assistant: Claude Haiku 5.5, search of our own lessons, calculators | **Done with a pretend model.** The real model has not been asked anything yet from this code |
+| 69 test questions in both languages | **Ready.** All pass with a pretend model that misbehaves on purpose. The real run costs money, so it waits for your yes |
+| Notice and 18+ before the first question | **Done.** The server refuses questions without it, from guests too |
+| Limits: guests 3, free 5, PRO 50 a day | **Done.** Back at midnight, India time |
+| Daily spending stop | **Done.** $0.50 a day, then search only. The admin overview shows each day's cost and the last problem |
+| Journal in answers | **Done.** PRO only, and only after a yes each time |
+| On and off switch | **Done.** `assistant`, under Settings. Off on the live site until you turn it on |
+| Weekly review for PRO | **Done.** Plain sums, no AI |
+| Paper trades | **Done.** Their own limit of 200, no longer part of the 20 free |
+
+### How an answer is made
+
+1. Fixed replies come first: what to buy, promises, predictions, someone in distress. The AI is never asked, it costs nothing, and help for someone in danger still works with no questions left.
+2. The database finds the matching parts of our lessons. Only parts this person may read are looked at.
+3. Claude gets those parts, the question and the recent chat. Emails, UPI ids, phone, Aadhaar, card and PAN numbers, wallets and keys are taken out where we recognise them. This is a safety net, not a promise.
+4. Every sentence is checked before it is shown: advice, promises, predictions, numbers that were not in the lessons, links, and our own instructions. A bad answer gets one more try, then a prepared reply.
+
+Claude can use calculators, search our lessons and fill in a paper order for the person to confirm. It cannot save, send, open an address or place anything.
+
+### Good to know
+
+- **No key, no credit, Claude down, or money used up:** the assistant shows matching pages instead.
+- **The spending stop is strict.** The most a call can cost is set aside first. A call that breaks stays counted at that highest amount, so the admin number can be a little above the real bill, never below it for a normal call.
+- **Also set a monthly limit in your Anthropic account.** Ours protects against heavy use of this site, not against a stolen key.
+- **No words are kept** in the database or the logs. Tests check both. Anthropic keeps its own copy for a time: see `docs/privacy-assistant-draft.md`.
+- **On this Mac all guests share one address**, so all guests together have 60 questions a day here.
+
+### Asking the real model the test questions
+
+`ASSISTANT_KEY_FILE=/path/to/.env.local TEST_DATABASE_URL=postgres://localhost:5432/postgres npm run assistant:check`
+
+It reads only the key from that file, uses its own temporary database, stops at $0.25, and writes every answer to `docs/assistant-check.md`. Read the answers yourself too: the program finds broken rules, not poor explanations.
+
+### What was checked
+
+354 automated tests, type check, lint and the production build pass. On a running build I went through the notice, the 18+ step, an answer in pieces and a refusal, with the pretend model. 29 faults were added on purpose: the tests caught 26, and all 29 after I closed the gaps. The key's name and the assistant's instructions are in no file sent to browsers.
+
+### Before visitors can use it
+
+1. The real check passes, every question.
+2. The privacy page names Anthropic (draft ready), and the lawyer has seen it.
+3. The notice, the 18+ box and the journal question are on screen.
+
+New library: `@anthropic-ai/sdk`, the official one from Anthropic. New settings, all optional: `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL`, `ASSISTANT_DAILY_USD`, `ASSISTANT_FAKE` (local only: test answers without AI or cost).
+
 ## Version 3: PRO tools (29 December 2026)
 
 On branch `backend`, committed on this Mac only. **Not pushed, not merged into `main`.**
@@ -39,7 +90,6 @@ Run it again after any change. It checks every file first and changes nothing if
 ### For you to decide
 
 - **Price data licence, most important.** See point 5 under "What you need to do" below.
-- Paper trades count towards the 20 free ones. Say if they should not.
 - The privacy policy must name the journal and account size. Show the lawyer `docs/data-map.md`.
 
 Shared files changed: `package.json` (added `lessons:import`) and `next.config.ts` (keeps the course map with the server code). No new libraries.

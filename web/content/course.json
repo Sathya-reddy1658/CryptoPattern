@@ -1,5 +1,5 @@
 {
-  "note": "The Zero to Pro course map. A lesson page exists once content/<locale>/lessons/<slug>.mdx exists. content/check.mjs keeps the two in step. PRO lessons: public files hold the preview only.",
+  "note": "The Zero to Pro course map. A lesson page exists once content/<locale>/lessons/<slug>.mdx exists. content/check.mjs keeps the two in step. PRO lessons have no file here: their preview is the promise, opening and inside list in this file, and the full text lives only on the local branch content-pro.",
   "levels": [
     {
       "level": 1,
@@ -528,6 +528,20 @@
           "opening": {
             "en": "You were right about the coin. You held for a month. The price barely moved, and your balance still shrank. Nobody robbed you. You were paying rent.",
             "hinglish": "Coin ke baare mein tum sahi the. Mahina bhar pakde rahe. Price wahin ka wahin, phir bhi balance kam. Kisi ne loota nahi. Kiraya kat raha tha."
+          },
+          "inside": {
+            "en": [
+              "What a perpetual is, and who is on the other side",
+              "The rent sum, on your money and not on the position",
+              "A real flat month that cost a long 10%",
+              "Four questions before you hold one overnight"
+            ],
+            "hinglish": [
+              "Perpetual kya hai, aur saamne kaun baitha hai",
+              "Kiraye ka hisaab, position par nahi, tumhare paise par",
+              "Ek asli seedha mahina jisme long 10% haara",
+              "Raat bhar rakhne se pehle chaar sawaal"
+            ]
           }
         },
         {
@@ -545,6 +559,20 @@
           "opening": {
             "en": "Two rallies look exactly the same on the chart. In one, new traders are piling in. In the other, trapped sellers are buying their way out. One number tells them apart.",
             "hinglish": "Do rally chart par bilkul judwa. Ek mein naye log aa rahe hain. Doosri mein phanse hue seller khareed ke nikal rahe hain. Ek number dono ka fark batata hai."
+          },
+          "inside": {
+            "en": [
+              "Volume and open interest, told apart with handshakes",
+              "Four boxes for price and open interest",
+              "Three wild days in February 2026, box by box",
+              "Whether the boxes predict anything, on 1,731 real days"
+            ],
+            "hinglish": [
+              "Volume aur open interest ka fark, haath mila ke",
+              "Price aur open interest ke chaar dabbe",
+              "February 2026 ke teen toofani din, dabba dar dabba",
+              "Dabbe aage ka batate hain ya nahi, 1,731 asli dinon par"
+            ]
           }
         },
         {
@@ -562,6 +590,20 @@
           "opening": {
             "en": "A huge buy order sits just below the price. It looks like a floor. You lean on it. Two seconds later it is gone, and nobody broke any glass.",
             "hinglish": "Price ke theek neeche ek bahut bada buy order. Lagta hai farsh hai. Tum us par khade ho gaye. Do second baad farsh hi gayab."
+          },
+          "inside": {
+            "en": [
+              "How to read both sides of the book",
+              "What your order really costs, step by step",
+              "How long big walls stayed when we timed them",
+              "A check to do before trading a small coin"
+            ],
+            "hinglish": [
+              "Order book ke dono taraf padhna",
+              "Tumhare order ka asli kharcha, step by step",
+              "Badi walls kitni der tiki, ghadi se naapa hua",
+              "Chhote coin se pehle ek check"
+            ]
           }
         },
         {
@@ -579,6 +621,20 @@
           "opening": {
             "en": "On calm days, everybody is a careful trader. Then one candle covers a week of price in ten minutes, the app starts to lag, and you find out what your plan was made of.",
             "hinglish": "Shaant dinon mein sab samajhdaar trader hain. Phir ek candle das minute mein hafte bhar ka raasta naap leti hai, app atakne lagta hai, aur pata chalta hai plan mein kitna dum tha."
+          },
+          "inside": {
+            "en": [
+              "Why wild days come in groups",
+              "A three-position switch: normal, small, out",
+              "Position size when the stop has to be wider",
+              "What to do if you're already in a trade"
+            ],
+            "hinglish": [
+              "Tez din jhund mein kyun aate hain",
+              "Teen setting ka switch: normal, chhota, bahar",
+              "Stop door ho to size kaise nikaalein",
+              "Trade pehle se khula ho to kya karein"
+            ]
           }
         }
       ]
@@ -610,6 +666,20 @@
           "opening": {
             "en": "Most lessons show you the perfect moment to enter. This one shows the forty minutes before it, when nothing was clear and three charts disagreed.",
             "hinglish": "Zyada tar lesson entry ka perfect pal dikhate hain. Yeh wala usse pehle ke chaalis minute dikhata hai, jab kuch saaf nahi tha aur teeno chart alag bol rahe the."
+          },
+          "inside": {
+            "en": [
+              "An example trade, minute by minute",
+              "What each timeframe is allowed to decide",
+              "The sums before the order goes in",
+              "The same steps ending in a loss"
+            ],
+            "hinglish": [
+              "Ek example trade, minute dar minute",
+              "Kaunsa timeframe kya tay karega",
+              "Order se pehle ka poora hisaab",
+              "Wahi kadam, aur haar"
+            ]
           }
         },
         {
@@ -627,6 +697,20 @@
           "opening": {
             "en": "Selling half at the first target feels wonderful. It also has a price, and almost nobody works it out. We did.",
             "hinglish": "Pehle target par aadha bech do, dil khush. Par is khushi ka bhi ek daam hai, jo lagbhag koi nahi nikaalta. Humne nikaala."
+          },
+          "inside": {
+            "en": [
+              "Four exit plans on one trade, in rupees",
+              "A real trade that ran on without us",
+              "The same four plans on 9,694 tested trades",
+              "How to choose the plan you can stick to"
+            ],
+            "hinglish": [
+              "Ek trade ke chaar exit plan, rupaye mein",
+              "Ek asli trade jo hamare bina bhaag gaya",
+              "Wahi chaar plan 9,694 test kiye trade par",
+              "Apne layak plan kaise chunein"
+            ]
           }
         },
         {
@@ -644,6 +728,20 @@
           "opening": {
             "en": "You made money on a terrible trade once. It taught you exactly the wrong thing. This is how to catch that before it costs you.",
             "hinglish": "Kabhi ek bekaar trade mein paisa bana tha. Usne tumhe ulta sabak sikhaya. Mehnga padne se pehle use pakadna seekho."
+          },
+          "inside": {
+            "en": [
+              "Plan, hands and luck: three separate marks",
+              "A win that hid two mistakes, priced in rupees",
+              "A real loss with nothing wrong in it",
+              "A card for taking any trade apart"
+            ],
+            "hinglish": [
+              "Plan, haath, kismat: teen alag number",
+              "Ek jeet jisme do galtiyan chhupi thi, rupaye mein",
+              "Ek asli haar jisme galti nahi thi",
+              "Kisi bhi trade ko kholne ka card"
+            ]
           }
         },
         {
@@ -661,6 +759,20 @@
           "opening": {
             "en": "You don't need more setups. You need to know which one of yours is quietly losing money, and the page that tells you already exists. You wrote it.",
             "hinglish": "Tumhe naye setup nahi chahiye. Yeh jaanna hai ki apna kaunsa setup chupke se paisa kha raha hai. Jawaab wale panne tum likh chuke ho."
+          },
+          "inside": {
+            "en": [
+              "Sorting your journal to find the weak setup",
+              "Is it bad, or just unlucky? A coin test",
+              "A filled-in one-page playbook to copy",
+              "How to change one thing and learn from it"
+            ],
+            "hinglish": [
+              "Journal baant ke kamzor setup dhoondhna",
+              "Kharab hai ya kismat kharab? Sikke wala test",
+              "Bhara hua ek panne ka playbook, copy karne ke liye",
+              "Ek cheez badal ke usse seekhna"
+            ]
           }
         }
       ]

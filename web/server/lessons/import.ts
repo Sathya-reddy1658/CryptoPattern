@@ -6,6 +6,7 @@ import { proLessons } from "@/db/schema";
 import type { Locale } from "@/lib/contracts";
 import { frontmatterValue } from "../admin/content-status";
 import { audit } from "../audit";
+import { indexProLessons } from "../search/build";
 
 const LOCALES: Locale[] = ["en", "hinglish"];
 
@@ -55,6 +56,7 @@ export async function importProLessons(folder: string) {
         set: { title: sql`excluded.title`, body: sql`excluded.body`, updatedAt: sql`excluded.updated_at` },
         setWhere: sql`(${proLessons.title}, ${proLessons.body}) is distinct from (excluded.title, excluded.body)`,
       });
+    await indexProLessons(tx);
     await audit(tx, "cli", "lessons.import", { files: lessons.length });
     const stored = await tx.select({ slug: proLessons.slug, locale: proLessons.locale }).from(proLessons);
     const notInFolder = stored.filter((s) => !lessons.some((l) => l.slug === s.slug && l.locale === s.locale));

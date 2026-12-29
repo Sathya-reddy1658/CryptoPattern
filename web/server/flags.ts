@@ -6,7 +6,9 @@ import { isLocal } from "./local";
 
 /** Every switch the code knows. */
 export const FLAGS = {
-  public_signals: "Shows signals and results to visitors. This is the only switch. Until you change it, it is on for local work and off on the live site.",
+  assistant:
+    "The AI assistant on public pages. Until you change it, it is on for local work and off on the live site. Without a key, or after the daily spending stop, it only searches the lessons.",
+  public_signals: "Shows signals and results to visitors. Until you change it, it is on for local work and off on the live site.",
 } as const;
 export type Flag = keyof typeof FLAGS;
 

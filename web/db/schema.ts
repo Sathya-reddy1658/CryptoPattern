@@ -3,10 +3,13 @@ import {
   bigint,
   boolean,
   check,
+  customType,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -14,7 +17,21 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { CandleInterval, JournalMistake, LessonStatus, Locale, SignalDirection, SignalStatus, WaitlistName } from "@/lib/contracts";
+import type {
+  CandleInterval,
+  JournalMistake,
+  LessonAccess,
+  LessonStatus,
+  Locale,
+  PaperFill,
+  PaperFillKind,
+  PaperOrderType,
+  PaperStatus,
+  PaperTarget,
+  SignalDirection,
+  SignalStatus,
+  WaitlistName,
+} from "@/lib/contracts";
 import type { LogKind, LogPayload } from "@/server/signals/hash";
 
 const time = (name: string) => timestamp(name, { withTimezone: true, precision: 3, mode: "date" });
@@ -193,6 +210,60 @@ export const proLessons = pgTable(
   },
   (t) => [primaryKey({ columns: [t.slug, t.locale] })],
 );
+
+/* ---------- Search and assistant ---------- */
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
+/** Every page cut at its headings. Built by the server itself from the content files, so it can always be made again. */
+export const searchPassages = pgTable(
+  "search_passages",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    locale: text("locale").$type<Locale>().notNull(),
+    /** "pro" passages come from pro_lessons and are only for people with PRO. */
+    access: text("access").$type<LessonAccess>().notNull(),
+    path: text("path").notNull(),
+    title: text("title").notNull(),
+    /** Order inside the page. */
+    position: integer("position").notNull(),
+    heading: text("heading").notNull(),
+    body: text("body").notNull(),
+    /** Says which version of the content files this was built from. */
+    fingerprint: text("fingerprint").notNull(),
+    words: tsvector("words")
+      .notNull()
+      .generatedAlwaysAs(
+        sql`setweight(to_tsvector('english', title), 'A') || setweight(to_tsvector('english', heading), 'B') || setweight(to_tsvector('english', body), 'D')`,
+      ),
+  },
+  (t) => [index("search_passages_words_idx").using("gin", t.words), index("search_passages_path_idx").on(t.path)],
+);
+
+/** How many questions someone asked today. Never the words. One row per person, reused every day. */
+export const assistantUsage = pgTable("assistant_usage", {
+  /** Keyed hash of the account id, or of a random browser id for guests. */
+  subject: text("subject").primaryKey(),
+  /** YYYY-MM-DD in India time. */
+  day: text("day").notNull(),
+  questions: integer("questions").notNull(),
+  /** Times the model was started, including answers that were not counted. */
+  runs: integer("runs").notNull(),
+});
+
+/** What the assistant cost each day. Nothing about who asked or what. */
+export const assistantSpend = pgTable("assistant_spend", {
+  /** YYYY-MM-DD in India time. */
+  day: text("day").primaryKey(),
+  /** Billionths of a US dollar. Holds the most a running call can cost until its real cost is known. */
+  nanoDollars: bigint("nano_dollars", { mode: "number" }).notNull().default(0),
+  calls: integer("calls").notNull().default(0),
+  inputTokens: integer("input_tokens").notNull().default(0),
+  outputTokens: integer("output_tokens").notNull().default(0),
+  /** The last thing that went wrong, for the admin panel: a short code, never a message from the model. */
+  problem: text("problem"),
+  problemAt: time("problem_at"),
+});
 
 /* ---------- PRO tools ---------- */
 
@@ -451,4 +522,87 @@ export const entitlements = pgTable(
     endsAt: time("ends_at"),
   },
   (t) => [index("entitlements_user_idx").on(t.userId)],
+);
+
+/* ---------- Paper trading (virtual money) ---------- */
+
+export const paperAccounts = pgTable("paper_accounts", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  startedAt: time("started_at").notNull(),
+  /** A guest account can be brought over once. Stays after a reset. */
+  guestImportedAt: time("guest_imported_at"),
+});
+
+/** One order and the position it became. Balances are worked out from these rows, so they cannot disagree with them. */
+export const paperTrades = pgTable(
+  "paper_trades",
+  {
+    userId: userId(),
+    /** Made by the page, so sending an order twice opens one trade. Unique per person only. */
+    id: uuid("id").notNull(),
+    symbol: text("symbol").notNull(),
+    side: text("side").$type<SignalDirection>().notNull(),
+    type: text("type").$type<PaperOrderType>().notNull(),
+    status: text("status").$type<PaperStatus>().notNull(),
+    price: numeric("price"),
+    leverage: integer("leverage").notNull(),
+    margin: numeric("margin").notNull(),
+    startMargin: numeric("start_margin").notNull(),
+    trail: boolean("trail").notNull(),
+    stop: numeric("stop"),
+    firstStop: numeric("first_stop"),
+    targets: jsonb("targets").$type<PaperTarget[]>().notNull(),
+    qty: numeric("qty").notNull(),
+    remaining: numeric("remaining").notNull(),
+    entry: numeric("entry"),
+    liquidation: numeric("liquidation"),
+    realised: numeric("realised").notNull(),
+    fees: numeric("fees").notNull(),
+    createdAt: time("created_at").notNull(),
+    openedAt: time("opened_at"),
+    closedAt: time("closed_at"),
+    /** Candles up to this moment (Unix milliseconds) have been compared with the trade. */
+    checkedUntil: ms("checked_until").notNull(),
+    signalId: uuid("signal_id"),
+    setup: text("setup"),
+    imported: boolean("imported").notNull(),
+    /** Goes up with every change. A change worked out from an older version is thrown away. */
+    revision: integer("revision").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    index("paper_trades_status_idx").on(t.userId, t.status, t.closedAt),
+    check("paper_trades_status_check", sql`${t.status} in ('pending', 'open', 'closed', 'cancelled')`),
+    check("paper_trades_money_check", sql`${t.margin} >= 0 and ${t.remaining} >= 0 and ${t.remaining} <= ${t.qty}`),
+  ],
+);
+
+/** Every entry, part closed, stop, target and liquidation. Rows are added, never changed. */
+export const paperFills = pgTable(
+  "paper_fills",
+  {
+    userId: text("user_id").notNull(),
+    tradeId: uuid("trade_id").notNull(),
+    number: integer("number").notNull(),
+    kind: text("kind").$type<PaperFillKind>().notNull(),
+    at: time("at").notNull(),
+    price: numeric("price").notNull(),
+    qty: numeric("qty").notNull(),
+    fee: numeric("fee").notNull(),
+    pnl: numeric("pnl").notNull(),
+    target: integer("target"),
+    seenOn: text("seen_on").$type<PaperFill["seenOn"]>().notNull(),
+    unclear: boolean("unclear").notNull(),
+    actionId: uuid("action_id"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.tradeId, t.number] }),
+    foreignKey({ columns: [t.userId, t.tradeId], foreignColumns: [paperTrades.userId, paperTrades.id] }).onDelete("cascade"),
+    /** The database itself refuses a second entry, the same target twice, or the same tap twice. */
+    uniqueIndex("paper_fills_entry_idx").on(t.userId, t.tradeId).where(sql`${t.kind} = 'entry'`),
+    uniqueIndex("paper_fills_target_idx").on(t.userId, t.tradeId, t.target).where(sql`${t.target} is not null`),
+    uniqueIndex("paper_fills_action_idx").on(t.userId, t.tradeId, t.actionId).where(sql`${t.actionId} is not null`),
+  ],
 );

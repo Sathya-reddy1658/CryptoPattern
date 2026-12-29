@@ -3,18 +3,30 @@ import { getDb } from "@/db/client";
 import { proLessons, users } from "@/db/schema";
 import { listContent } from "@/server/admin/content-status";
 import { adminPage } from "@/server/admin/page";
+import { recentSpend } from "@/server/assistant/spend";
 import { listFlags } from "@/server/flags";
 import { checkLog } from "@/server/signals/log";
 import { lastChecked } from "@/server/signals/tracker";
 import { listSignals } from "@/server/signals/view";
 import { AdminHeader, Table, Time } from "./ui";
 
+const dollars = (n: number) => `$${n.toFixed(4)}`;
+const NO_CALLS = (day: string) => ({ day, nanoDollars: 0, calls: 0, inputTokens: 0, outputTokens: 0, problem: null, problemAt: null });
+const PROBLEMS: Record<string, string> = {
+  "daily-stop": "Daily stop reached",
+  "no-credit": "No credit left at Anthropic",
+  "bad-key": "Anthropic did not accept the key",
+  busy: "Anthropic was busy",
+  slow: "Took too long",
+  failed: "Did not work",
+};
+
 /** Depends on who is asking, so it is built on every visit. */
 export const instant = false;
 
 export default async function OverviewPage() {
   await adminPage("/admin");
-  const [[{ total }], flags, check, { counts }, checkedAt, content, proFiles] = await Promise.all([
+  const [[{ total }], flags, check, { counts }, checkedAt, content, proFiles, assistant] = await Promise.all([
     getDb().select({ total: count() }).from(users),
     listFlags(),
     checkLog(),
@@ -22,6 +34,7 @@ export default async function OverviewPage() {
     lastChecked(),
     listContent(),
     getDb().$count(proLessons),
+    recentSpend(),
   ]);
   const groups = Object.entries(Object.groupBy(content, (p) => `${p.locale} / ${p.type}`));
   const unfinished = content.filter((p) => p.status !== "reviewed");
@@ -59,6 +72,25 @@ export default async function OverviewPage() {
             </tr>
           ))}
         </Table>
+        <section>
+          <h2 className="mb-2 text-xl font-bold">Assistant</h2>
+          <p className="mb-2">
+            Model {assistant.model}. Key: {assistant.keySet ? "set" : "missing, so it only searches"}. Daily stop: {dollars(assistant.dailyStopUsd)}, then
+            search only until midnight India time.
+          </p>
+          <Table head={["Day", "Spent", "Calls", "Tokens in", "Tokens out", "Last problem"]}>
+            {(assistant.days[0]?.day === assistant.today ? assistant.days : [NO_CALLS(assistant.today), ...assistant.days]).map((d) => (
+              <tr key={d.day}>
+                <td>{d.day}</td>
+                <td>{dollars(d.nanoDollars / 1e9)}</td>
+                <td>{d.calls}</td>
+                <td>{d.inputTokens.toLocaleString("en-IN")}</td>
+                <td>{d.outputTokens.toLocaleString("en-IN")}</td>
+                <td>{d.problem && d.problemAt ? <>{PROBLEMS[d.problem] ?? d.problem}, <Time at={d.problemAt} /></> : "None"}</td>
+              </tr>
+            ))}
+          </Table>
+        </section>
         <section>
           <h2 className="mb-2 text-xl font-bold">Content</h2>
           {content.length === 0 && <p>No content files yet.</p>}

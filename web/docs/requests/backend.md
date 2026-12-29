@@ -4,6 +4,21 @@
 
 Version 3, PRO tools. Types and rules are in `lib/contracts/pro.ts` and `lib/contracts/course.ts`.
 
+**Version 4: assistant and Weekly review.** Types: `lib/contracts/assistant.ts`, and the end of `lib/contracts/pro.ts`.
+
+1. **First,** `GET /api/assistant`. 404: hide the button. `consent.needed`: show `first` from `assistant.json` before any question, and with `consent.askAge` a box "I am 18 or older", not ticked. Then `POST /api/assistant/consent` with `noticeVersion` (`config/assistant.ts`) and `ageConfirmed`. Without it every question gets 403 `CONSENT_REQUIRED`.
+2. **Ask** with `Accept: application/x-ndjson` to show the answer as it is written. Each line is one `AssistantEvent`. At "done", replace everything with `answer`: a late check can change it.
+3. **Topic `journalConsent`:** ask with the `journalConsent` words, every time. On yes, send the same question with `allowJournal: true`.
+4. **History:** send at most 6 turns, and copy `fromJournal` from the answer onto its turn.
+5. **Topics `heavy`, `loss`, `debt`:** nothing cheerful and no suggested questions. Show `calls` as phone buttons.
+6. **Text is plain text.** Never use it as HTML. Links come only from `sources`.
+7. **`paperDraft`** only fills in the order form. The person presses the button.
+8. **Clear the chat** in the browser when someone signs out.
+9. **Building without cost:** `ASSISTANT_FAKE=1` in `.env.local`.
+10. **Weekly review:** `GET /api/journal/weekly-review`. PRO only. With `findings: null`, say there is not enough to judge yet.
+
+Version 3, still true:
+
 1. **Price.** Import `config/plan.ts`. Never type the numbers elsewhere. `GET /api/plan` also gives the free limits.
 2. **PRO lesson page.** In a server component inside `<Suspense>`: `readProLesson(await headers(), slug, locale)` from `server/lessons/pro.ts`, then turn the MDX into HTML on the server. Never call it in a `"use cache"` function, and never pass the MDX to a client component. `missing` means the lesson has not been imported yet: show the preview and say so.
 3. **Journal.** The page makes the id with `crypto.randomUUID()` and keeps it while the form is open, so a retry saves one trade. Use `canAdd` and `limit`. When full, reading, changing, deleting and exporting still work.

@@ -12,7 +12,7 @@ Written 29 December 2026. Judgements are marked as judgements. Nothing here is a
 
 ## What we launch with
 
-Per language: 45 patterns, 65 glossary terms, 40 course lessons (8 of them PRO previews), 16 guides, 3 scam-safety pages, and How to use, About, FAQ and Risk. That is 173 pages in English and 173 in Hinglish. All are `draft` until the owner reviews them, and drafts are hidden from Google.
+Per language: 45 patterns, 65 glossary terms, 32 free course lessons, 16 guides, 3 scam-safety pages, and How to use, About, FAQ and Risk. That is 166 pages in English and 166 in Hinglish. All are `draft` until the owner reviews them, and drafts are hidden from Google.
 
 **What rivals usually lack:** our own nine-year test for every pattern, a real failed example with dates, rupee sums, and Hinglish written fresh.
 

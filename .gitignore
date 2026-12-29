@@ -20,8 +20,3 @@ web/build/
 .claude/worktrees/
 .worktrees/
 worktrees/
-
-# Private planning files, kept on the owner's computer only
-/build/
-/reports/
-/research_notes/

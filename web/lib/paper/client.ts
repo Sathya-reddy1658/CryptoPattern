@@ -2,13 +2,14 @@ import type {
   PaperEditRequest,
   PaperGuestAction,
   PaperGuestTrade,
+  PaperHistoryResponse,
   PaperImportResponse,
   PaperOrderInput,
   PaperResponse,
   PaperTrade,
 } from "@/lib/contracts";
 import { BINANCE_REST, binanceCandles } from "@/lib/live-prices/feeds";
-import { accountOf, checkBalance } from "./account";
+import { accountOf, checkBalance, endedAt } from "./account";
 import { createCandles } from "./candles";
 import { cancelTrade, closeTrade, editTrade, followTrade, isActive, PaperProblem, placeTrade, type Now } from "./engine";
 import { MAX_ACTIONS, MAX_ACTIVE, MAX_IMPORT, SETTLE_MS } from "./rules";
@@ -23,6 +24,8 @@ export interface PaperClient {
   cancel(id: string): Promise<PaperResponse>;
   closeAll(actionId: string): Promise<PaperResponse>;
   reset(): Promise<PaperResponse>;
+  /** Finished trades, newest first. */
+  past(cursor: string | null): Promise<PaperHistoryResponse>;
 }
 
 /** `problem` has a sentence in lib/paper/words.ts. */
@@ -61,6 +64,7 @@ export const serverClient: PaperClient = {
   cancel: (id) => call("DELETE", `/trades/${id}`),
   closeAll: (actionId) => call("POST", "/close-all", { actionId }),
   reset: () => call("POST", "/reset", { confirm: true }),
+  past: (cursor) => call<PaperHistoryResponse>("GET", `/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`),
 };
 
 /* ---------- Guest: the same engine, saved on this device ---------- */
@@ -281,6 +285,7 @@ export const guestClient: PaperClient = {
       save(next);
       return view(next, true);
     }),
+  past: async () => ({ trades: load().trades.filter((t) => !isActive(t)).sort((a, b) => endedAt(b) - endedAt(a)), nextCursor: null }),
 };
 
 /** How many guest trades wait on this device. */

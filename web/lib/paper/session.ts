@@ -163,6 +163,9 @@ export async function reset() {
   return ok;
 }
 
+/** One page of finished trades. */
+export const pastTrades = (cursor: string | null) => (client ?? guestClient).past(cursor);
+
 /* ---------- Levels ---------- */
 
 let following = new Map<string, () => void>();

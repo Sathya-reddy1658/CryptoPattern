@@ -17,7 +17,7 @@
   padding: 1.5rem var(--edge) 1.6rem;
 }
 .sunday-word {
-  max-width: 17ch;
+  max-width: 15ch;
   margin-top: 0.6rem;
   font-size: clamp(2.3rem, 1.3rem + 4.4vw, 5.4rem);
   line-height: 0.95;
@@ -38,27 +38,14 @@
     height: 24rem;
   }
 }
-.sunday-facts,
-.sunday-pair {
-  display: grid;
-  gap: 1.5rem;
-  padding: 1.75rem var(--edge);
+.sunday-week {
+  padding: 1.9rem var(--edge) 0;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
 }
-.sunday-facts {
-  grid-template-columns: 1fr 1fr;
-}
-@media (min-width: 768px) {
-  .sunday-facts {
-    grid-template-columns: 1fr 1fr 2fr;
-  }
-  .sunday-pair {
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-  }
-}
-.sunday-pair {
-  background: linear-gradient(100deg, rgb(25 245 140 / 0.09), transparent 45%, rgb(255 60 90 / 0.09));
+.sunday-week .sunday-scene {
+  margin-inline: calc(var(--edge) * -1);
 }
 .sunday-part {
-  padding: 1.9rem var(--edge) 2.2rem;
+  padding: 1.7rem var(--edge);
+  border-top: 1px solid rgb(255 255 255 / 0.1);
 }

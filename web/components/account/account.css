@@ -52,17 +52,18 @@
   padding-block: 5.25rem 3.5rem;
 }
 .gate .glow-back {
+  top: 3.5rem;
   bottom: auto;
   height: 23rem;
 }
 .gate-title {
-  max-width: 11ch;
-  font-size: clamp(2.2rem, 1.2rem + 4.2vw, 4.7rem);
+  max-width: 21ch;
+  font-size: clamp(2.05rem, 1.35rem + 2.7vw, 3.9rem);
   line-height: 0.95;
   text-shadow: 0 0 26px var(--night);
 }
 .gate-words {
-  min-height: 11.5rem;
+  min-height: 16rem;
 }
 .gate-panel {
   position: relative;
@@ -77,7 +78,7 @@
 }
 @media (min-width: 640px) {
   .gate .glow-back {
-    height: 46rem;
+    height: 44rem;
   }
   .gate-panel {
     padding: 2rem 2.25rem 1.1rem;
@@ -85,6 +86,7 @@
 }
 @media (min-width: 1024px) {
   .gate .glow-back {
+    top: 0;
     height: 100%;
   }
   .gate-in {
@@ -223,7 +225,7 @@
 .base .glow-back {
   top: 9rem;
   bottom: auto;
-  height: 25rem;
+  height: 22rem;
 }
 .base .glow-back::after {
   background: linear-gradient(var(--night), transparent 18%, transparent 74%, var(--night));
@@ -238,7 +240,7 @@
   line-height: 1.12;
 }
 .base-gap {
-  height: 18.5rem;
+  height: 12rem;
 }
 @media (min-width: 900px) {
   .base-in {
@@ -313,4 +315,46 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
+}
+
+/* The line of lessons */
+.path-end {
+  z-index: 1;
+  color: #d9dbe6;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.path-here {
+  max-width: 13rem;
+  color: var(--gold);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.calm-open {
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+.calm-open > summary {
+  position: relative;
+  padding: 1.6rem 3rem 1.6rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+.calm-open > summary::-webkit-details-marker {
+  display: none;
+}
+.calm-open > summary::after {
+  content: "+";
+  position: absolute;
+  right: 0.5rem;
+  top: 1.35rem;
+  color: var(--gold);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.calm-open[open] > summary::after {
+  content: "−";
+}
+.calm-open > :last-child {
+  max-width: 44rem;
+  padding-bottom: 2rem;
 }

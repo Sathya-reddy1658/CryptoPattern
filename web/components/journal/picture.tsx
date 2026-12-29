@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { GlowScene } from "@/components/account/glow/glow-scene";
-import type { JournalGroup, JournalStatsResponse, JournalTrade, Locale } from "@/lib/contracts";
+import type { JournalMistake, JournalGroup, JournalStatsResponse, JournalTrade, Locale } from "@/lib/contracts";
 import { fill } from "@/lib/ui/fill";
 import { href, rupees, shortDate } from "@/lib/ui/i18n";
 import { exampleGroups, exampleTrades } from "./example";
-import { groupName, keysOf, one, shortName, signed, toneOf, totalOf, type View, type Words } from "./words";
+import { coin, groupName, keysOf, signed, toneOf, totalOf, type View, type Words } from "./words";
+import { LATEST } from "@/components/account/glow/latest";
 
-const loadTrades = () => import("@/components/account/glow/trades").then((m) => m.default);
+export const loadTrades = () => import("@/components/account/glow/trades").then((m) => m.default);
 const watchWidth = (fn: () => void) => {
   window.addEventListener("resize", fn);
   return () => window.removeEventListener("resize", fn);
@@ -31,7 +32,7 @@ interface Props {
   ghost?: number | null;
 }
 
-/** All trades as candles. In order they are the person's own chart. Asked a question, they fly into piles. */
+/** Every trade is one thin bar: in a row, or grouped by what the person asks. */
 export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) {
   const [view, setView] = useState<View | null>(trades === null || (pro && trades.length >= 10) ? "byMistake" : null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -66,92 +67,95 @@ export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) 
   }, [shown, piles, view, costly, ghost, row]);
 
   const total = (g: JournalGroup) => `${signed(totalOf(g), 1)}${g.totalAmount !== null ? ` (${g.totalAmount > 0 ? "+" : ""}${rupees(g.totalAmount)})` : ""}`;
-  const closed = own ? (stats?.all ?? null) : null;
-  const seen = picked ? shown.find((x) => x.id === picked) : null;
-  const empty = own && trades.length === 0;
+  const won = (g: JournalGroup) => fill(t.wonOf, { wins: g.wins, trades: g.trades });
+  const all = own ? (stats?.all ?? null) : null;
+  const seen = picked && view === null ? shown.find((x) => x.id === picked) : null;
+  // A question needs some trades to have an answer.
+  const asks = trades === null || trades.length >= 5;
 
   return (
     <figure className="picture">
       <div className="picture-words">
         <div aria-live="polite" className="min-w-0">
           {!own && (
-            <p className="mb-2 flex flex-wrap items-center gap-2">
+            <p className="mb-3 flex flex-wrap items-center gap-2">
               <span className="tag tag-example">Example</span> <span className="text-muted">{t.made}</span>
             </p>
           )}
           {view === null ? (
             <>
-              <p className="display picture-answer">{empty ? t.noneYet : t.orderTitle}</p>
-              <p className="mt-2 max-w-[52ch] text-lg">
-                {closed ? (
-                  <span className="num">
-                    {t.average} <strong className={toneOf(closed.averageResult)}>{signed(closed.averageResult)}</strong>. {one(fill(t.group, { trades: closed.trades, wins: closed.wins }))}. {shown.length > row && fill(t.latest, { n: row })}
-                  </span>
-                ) : (
-                  t.orderText
-                )}
+              <h2 className="picture-answer">{all && all.trades >= 5 ? fill(t.wonOf, { wins: all.wins, trades: all.trades }) : t.orderTitle}</h2>
+              <p className="mt-3 max-w-[56ch] text-lg">
+                {t.orderText} {shown.length > row && fill(t.latest, { n: row })}
               </p>
             </>
           ) : costly ? (
             <>
-              <p className="display picture-answer">{fill(t.costs, { name: groupName(t, view, costly.key) })}</p>
-              <p className="num mt-2 text-lg">
-                {one(fill(t.costsText, { trades: `${costly.trades} trades`, sum: "" }))}
-                <strong className="text-[var(--down-text)]">{total(costly)}</strong>
+              <p className="text-lg font-semibold text-gold">{t.costsMost}</p>
+              <h2 className="picture-answer mt-1">{groupName(t, view, costly.key)}</h2>
+              <p className="num mt-3 text-lg">
+                {view === "byMistake" && costly.key && t.explain[costly.key as JournalMistake]} {won(costly)}. {(costly.totalAmount ?? 0) < 0 && <strong className="text-[var(--down-text)]">{fill(t.gone, { sum: rupees(-costly.totalAmount!) })}</strong>}
+              </p>
+              <p className="mt-1 text-muted">
+                {t.zero}
               </p>
             </>
           ) : (
-            <>
-              <p className="display picture-answer">{own && !stats ? t.loading : groups.length ? t.noCost : t.noClosed}</p>
-              {groups.length > 0 && <p className="mt-2 text-lg">{t.noCostText}</p>}
-            </>
+            <h2 className="picture-answer">{own && !stats ? t.loading : groups.length ? t.noCost : t.noClosed}</h2>
           )}
         </div>
-        <div role="group" aria-label={t.ask} className="picture-asks">
-          <button type="button" className="chip" aria-pressed={view === null} onClick={() => setView(null)}>
-            {t.order}
-          </button>
-          {VIEWS.map((k) => (
-            <button key={k} type="button" className="chip" aria-pressed={view === k} onClick={() => setView(k)}>
-              {t.asks[k]}
+        {asks && (
+          <div role="group" aria-label={t.ask} className="picture-asks">
+            {VIEWS.map((k) => (
+              <button key={k} type="button" className="chip" aria-pressed={view === k} onClick={() => setView(k)}>
+                {t.asks[k]}
+              </button>
+            ))}
+            <button type="button" className="chip" aria-pressed={view === null} onClick={() => setView(null)}>
+              {t.order}
             </button>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
 
       <GlowScene load={loadTrades} input={input} max={1400} className="picture-scene" onPick={setPicked}>
+        <span data-pin="start" className="picture-start">
+          {t.start}
+        </span>
         {piles.map((g, i) => (
           <span key={i} data-pin={`pile-${i}`} className="num picture-pile">
-            <span className={g === costly ? "text-gold" : ""}>{shortName(t, view!, g.key)}</span>
-            <strong className={`block ${toneOf(totalOf(g))}`}>{signed(totalOf(g), 1)}</strong>
+            <strong className={`block ${g === costly ? "text-gold" : ""}`}>{groupName(t, view!, g.key)}</strong>
+            {fill(t.ofAll, { wins: g.wins, trades: g.trades })}
           </span>
         ))}
-        {seen && view === null && (
+        {seen && (
           <span className="num picture-note">
-            <strong>{seen.market}</strong> {shortDate(seen.openedAt)} <strong className={toneOf(seen.result ?? 0)}>{seen.result === null ? t.open : signed(seen.result)}</strong>
+            <strong>{coin(seen.market)}</strong> {shortDate(seen.openedAt)} <strong className={toneOf(seen.result ?? 0)}>{seen.result === null ? t.open : signed(seen.result)}</strong>
           </span>
         )}
       </GlowScene>
 
       {view !== null && groups.length > 0 && (
         <figcaption className="picture-list">
-          <p className="text-base text-muted">{t.zero}</p>
-          <details className="mt-1">
-            <summary className="link inline-flex min-h-11 items-center">{t.allGroups}</summary>
+          {piles.some((g) => g.trades > LATEST) && <p className="text-base text-muted">{fill(t.zeroMany, { n: LATEST })}</p>}
+          {view === "byMistake" && piles.some((g) => g.key === "no-stop" || g.key === "moved-stop") && <p className="text-muted">{t.exits}</p>}
+          <details>
+            <summary className="link inline-flex min-h-11 items-center">{fill(t.allGroups, { n: groups.length })}</summary>
             <ul className="num grid gap-x-12 md:grid-cols-2">
               {groups.map((g) => (
                 <li key={g.key ?? "none"} className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-rule py-2.5">
                   <strong>{groupName(t, view, g.key)}</strong>
                   <strong className={`text-right ${toneOf(totalOf(g))}`}>{total(g)}</strong>
-                  <span className="text-base text-muted">{one(fill(t.group, { trades: g.trades, wins: g.wins }))}</span>
+                  <span className="text-base text-muted">{won(g)}</span>
                   <span className="text-right text-base text-muted">
                     {t.average} {signed(g.averageResult)}
                   </span>
+                  {view === "byMistake" && g.key && <span className="col-span-2 text-base text-muted">{t.explain[g.key as JournalMistake]}</span>}
                 </li>
               ))}
             </ul>
           </details>
-          {own && (closed?.trades ?? 0) < 20 && <p className="mt-2 text-muted">{t.few}</p>}
+          {own && (all?.trades ?? 0) < 20 && <p className="mt-2 text-muted">{t.few}</p>}
           {!own && trades !== null && (
             <p className="mt-3 text-lg font-semibold">
               {t.exampleLock}{" "}
@@ -162,6 +166,7 @@ export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) 
           )}
         </figcaption>
       )}
+      {!asks && <p className="picture-list text-lg text-muted">{t.later}</p>}
     </figure>
   );
 }

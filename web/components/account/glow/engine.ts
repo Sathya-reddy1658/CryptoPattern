@@ -15,12 +15,12 @@ const STRIDE = 11;
 const HEAD = `#version 300 es
 precision highp float;
 uniform mat4 uView;
-uniform vec4 uMix;   // time, mirror (1 or -1), aspect, gain
+uniform vec4 uMix;   // time, unused, aspect, gain
 uniform vec3 uGlow;  // colour of the light at the end of the floor
 `;
 const BOX_VERTEX = `${HEAD}
 layout(location=0) in vec3 aAt; layout(location=1) in vec3 aSize; layout(location=2) in vec3 aColor; layout(location=3) in vec2 aHeat;
-out vec3 vPos, vSize, vColor, vNormal; out vec2 vHeat; out float vDepth, vY;
+out vec3 vPos, vSize, vColor, vNormal; out vec2 vHeat; out float vDepth;
 const vec3 N[6] = vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 const vec2 C[6] = vec2[6](vec2(-1,-1),vec2(1,-1),vec2(1,1),vec2(-1,-1),vec2(1,1),vec2(-1,1));
 void main() {
@@ -28,11 +28,11 @@ void main() {
   vec3 u = n.yzx, v = n.zxy;
   vec3 p = (n + u * c.x + v * c.y) * 0.5;
   vPos = p * aSize; vSize = aSize; vColor = aColor; vHeat = aHeat; vNormal = abs(n);
-  vec3 w = aAt + vPos; vY = w.y; w.y *= uMix.y;
+  vec3 w = aAt + vPos;
   gl_Position = uView * vec4(w, 1.0); vDepth = gl_Position.w;
 }`;
 const BOX_FRAGMENT = `${HEAD}
-in vec3 vPos, vSize, vColor, vNormal; in vec2 vHeat; in float vDepth, vY; out vec4 color;
+in vec3 vPos, vSize, vColor, vNormal; in vec2 vHeat; in float vDepth; out vec4 color;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -47,7 +47,7 @@ void main() {
   float brim = lit * exp(-abs(vHeat.y - h) * vSize.y * 9.0) * step(0.001, vHeat.y) * step(vHeat.y, 0.999);
   float ember = noise(vec2(vPos.x + vPos.z, vPos.y - uMix.x * 0.45) * 2.6 + vSize.y * 17.0);
   float shade = 0.62 + vNormal.y * 0.5 + vNormal.z * 0.2;
-  vec3 base = vColor * lit * shade * (0.2 + 0.34 * h + ember * ember * (0.3 + vHeat.x * 0.7));
+  vec3 base = vColor * lit * shade * (0.24 + 0.4 * h + ember * ember * 0.06);
   vec3 glass = vColor * (0.05 + 0.05 * h + vHeat.x * (0.14 + 0.5 * exp(-edge * 7.0))) * shade;
   vec3 c = mix(glass, base + vColor * vHeat.x * 0.22, lit);
   c += mix(vColor, vec3(1.0), 0.3 * lit) * line * (0.3 + lit * 0.75 + vHeat.x * 0.8);
@@ -56,7 +56,6 @@ void main() {
   c = mix(c, vec3(0.02, 0.024, 0.04) + uGlow * 0.1, fog);
   // Empty glass can be seen through.
   float alpha = uMix.w * mix(clamp(0.42 + line, 0.0, 1.0), 1.0, lit);
-  if (uMix.y < 0.0) { if (vY < 0.0) discard; alpha *= 0.26 * exp(-vY * 0.42); }
   color = vec4(c, alpha);
 }`;
 /** A soft light around every hot candle. Cheaper than real bloom, and phones can afford it. */
@@ -96,25 +95,10 @@ void main() {
   if (r.y < -0.002) {
     vec3 at = uEye + r * (-uEye.y / r.y);
     float far = length(at - uEye);
-    c = c * 0.45 + uGlow * grid(at.xz / 1.5) * 0.24 * exp(-far * 0.055) + uGlow * exp(-abs(s.x) * 5.0) * exp(r.y * 5.0) * 0.12 * uSun.z;
+    c = c * 0.45 + uGlow * grid(at.xz / 1.5) * 0.24 * exp(-far * 0.055) * 0.55 + uGlow * exp(-abs(s.x) * 5.0) * exp(r.y * 5.0) * 0.12 * uSun.z;
   }
   color = vec4(c, 1.0);
 }`;
-const SPARK_VERTEX = `${HEAD}
-uniform float uDots; out float vGlow;
-float r(float n) { return fract(sin(n * 91.17) * 47453.23); }
-void main() {
-  float i = float(gl_VertexID);
-  vec3 p = vec3((r(i) - 0.5) * 24.0, mod(r(i + 7.0) * 11.0 + uMix.x * (0.18 + r(i + 3.0) * 0.4), 11.0), -r(i + 11.0) * 22.0 + 5.0);
-  p.x += sin(uMix.x * 0.5 + i) * 0.4;
-  gl_Position = uView * vec4(p, 1.0);
-  vGlow = (0.35 + 0.65 * sin(uMix.x * 2.0 + i * 5.0)) * smoothstep(0.8, 4.0, gl_Position.w) * smoothstep(11.0, 7.0, p.y);
-  gl_PointSize = min(uDots * (0.5 + r(i + 5.0)) / gl_Position.w, 14.0);
-}`;
-const SPARK_FRAGMENT = `${HEAD}
-in float vGlow; out vec4 color;
-void main() { float d = max(0.0, 1.0 - length(gl_PointCoord - 0.5) * 2.0); color = vec4(mix(uGlow, vec3(1.0, 0.85, 0.5), 0.5) * d * d * max(vGlow, 0.0) * uMix.w, 0.0); }`;
-
 type Mat = Float32Array;
 function multiply(a: Mat, b: Mat): Mat {
   const o = new Float32Array(16);
@@ -130,7 +114,7 @@ const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2
 
 export class Glow {
   private readonly gl: WebGL2RenderingContext;
-  private readonly programs: Record<"box" | "halo" | "room" | "spark", { id: WebGLProgram; at: (name: string) => WebGLUniformLocation | null }>;
+  private readonly programs: Record<"box" | "halo" | "room", { id: WebGLProgram; at: (name: string) => WebGLUniformLocation | null }>;
   private readonly store: Float32Array;
   private readonly buffer: WebGLBuffer;
   private readonly cloth: WebGLVertexArrayObject;
@@ -148,7 +132,6 @@ export class Glow {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly max: number,
-    private readonly sparks: number,
   ) {
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "low-power" });
     if (!gl) throw new Error("No WebGL");
@@ -166,7 +149,7 @@ export class Glow {
       const known = new Map<string, WebGLUniformLocation | null>();
       return { id, at: (name: string) => known.get(name) ?? (known.set(name, gl.getUniformLocation(id, name)), known.get(name)!) };
     };
-    this.programs = { box: make(BOX_VERTEX, BOX_FRAGMENT), halo: make(HALO_VERTEX, HALO_FRAGMENT), room: make(ROOM_VERTEX, ROOM_FRAGMENT), spark: make(SPARK_VERTEX, SPARK_FRAGMENT) };
+    this.programs = { box: make(BOX_VERTEX, BOX_FRAGMENT), halo: make(HALO_VERTEX, HALO_FRAGMENT), room: make(ROOM_VERTEX, ROOM_FRAGMENT) };
     this.store = new Float32Array(max * STRIDE);
     this.buffer = gl.createBuffer();
     this.bare = gl.createVertexArray();
@@ -236,10 +219,10 @@ export class Glow {
 
   end(time: number, gain = 1) {
     const { gl, programs: p } = this;
-    const bind = (one: (typeof p)["box"], mirror: number) => {
+    const bind = (one: (typeof p)["box"]) => {
       gl.useProgram(one.id);
       gl.uniformMatrix4fv(one.at("uView"), false, this.view);
-      gl.uniform4f(one.at("uMix"), time, mirror, this.width / this.height, gain);
+      gl.uniform4f(one.at("uMix"), time, 1, this.width / this.height, gain);
       gl.uniform3f(one.at("uGlow"), ...this.light);
     };
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -248,7 +231,7 @@ export class Glow {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE);
 
-    bind(p.room, 1);
+    bind(p.room);
     gl.uniformMatrix4fv(p.room.at("uBack"), false, this.back);
     gl.uniform3f(p.room.at("uEye"), this.eye[0], this.eye[1], this.eye[2]);
     gl.uniform3f(p.room.at("uSun"), this.sun[0], this.sun[1], this.sun[2]);
@@ -262,22 +245,13 @@ export class Glow {
     gl.bindVertexArray(this.cloth);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.store, 0, this.count * STRIDE);
-    bind(p.box, -1);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, this.count);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    bind(p.box, 1);
+    bind(p.box);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, this.count);
 
     gl.depthMask(false);
     gl.blendFunc(gl.ONE, gl.ONE);
-    bind(p.halo, 1);
+    bind(p.halo);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.count);
-    if (this.sparks) {
-      bind(p.spark, 1);
-      gl.uniform1f(p.spark.at("uDots"), this.canvas.height * 0.05);
-      gl.bindVertexArray(this.bare);
-      gl.drawArrays(gl.POINTS, 0, this.sparks);
-    }
     gl.depthMask(true);
   }
 }

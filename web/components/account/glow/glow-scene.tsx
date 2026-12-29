@@ -40,7 +40,7 @@ export function GlowScene<I>({ load, input, className = "", max = 200, onPick, c
     const start = async () => {
       const [{ Glow }, SceneClass] = await Promise.all([import("./engine"), load()]);
       if (gone) return;
-      const glow = new Glow(surface, max, !moving ? 0 : device.light ? 50 : 130);
+      const glow = new Glow(surface, max);
       const scene = new SceneClass();
       const aim = { x: 0, y: 0 };
       let seen = true;

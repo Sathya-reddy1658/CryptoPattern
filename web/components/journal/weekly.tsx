@@ -14,12 +14,20 @@ import { useRemote } from "@/lib/ui/remote";
 import { accountStore } from "@/lib/ui/store";
 import "./journal.css";
 import "./weekly.css";
-import { mistakeNames, one, signed, toneOf } from "./words";
+import { mistakeNames, signed, toneOf } from "./words";
 
 const loadTrades = () => import("@/components/account/glow/trades").then((m) => m.default);
 
 const copy = {
   en: {
+    minus: "Together they lost {sum}.",
+    plus: "Together they made {sum}.",
+    madeOf: "{wins} of {trades} made money",
+    daysText: "Each line is one trade, on the day it ended. Up: it made money. Down: it lost money.",
+    wonOf: "This week, {wins} of {trades} trades made money",
+    outText: "This page reads the trades you wrote down and picks the one habit that costs you the most.",
+    outTitle: "One thing to fix, every Sunday",
+    page: "Your week",
     back: "Your journal",
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     pick: "Choose a week",
@@ -32,38 +40,53 @@ const copy = {
     earlier: "Week before",
     later: "Week after",
     running: "This week is still running",
-    trades: "Closed trades",
-    won: "Won",
-    average: "Average result",
+    average: "Average for each trade this week",
     before: "Week before: {v}",
     noBefore: "Nothing closed the week before",
-    empty: "No real trade closed in this week. Not trading is allowed too.",
-    fixTitle: "One thing to fix",
-    worked: "What worked",
-    workedText: "{trades} trades, {average} on average",
-    noWorked: "No setup with three trades or more made money yet.",
-    mistake: "Your most expensive mistake",
-    mistakeText: "{trades} trades with this written on them. Added up: {total}",
-    noMistake: "No mistake you wrote down lost money.",
-    numbers: "The numbers behind it",
+    empty: "No trade ended in this week. Not trading is allowed too.",
+    fixTitle: "Next week, change one thing",
+    worked: "What worked best",
+    workedText: "Since {from}, on trades where you wrote \"{reason}\" as your reason. Of the reasons you use often, this one worked best.",
+    mistake: "Your most expensive habit",
+    mistakeText: "Since {from}: {wins} of {trades} made money.",
+    numbers: "Show all the numbers",
     win: "Average win",
     loss: "Average loss",
-    noStop: "Trades without a stop",
+    noStop: "Trades without a safety exit (stop)",
     fees: "Fees",
     feesShare: "{share} of what your winners made",
-    basis: "Findings use your {trades} real trades closed from {from} to {to}. One week alone is too few to judge.",
-    few: "The week above is counted. What it means has to wait.",
+    basis: "The advice uses your {trades} finished trades from {from} to {to}. One week alone is too short.",
+    few: "This week is counted. What it means has to wait.",
+    habit: {
+      "no-plan": ["Write your plan before you buy", "You marked trades with no plan."],
+      "no-stop": ["Decide your exit before you buy", "You marked trades with no safety exit, the price where you get out if you were wrong."],
+      "moved-stop": ["Leave your safety exit where it is", "You marked trades where you moved the price you planned to get out at."],
+      "too-big": ["Put less money in each trade", "You marked trades where you put in too much money."],
+      "entered-late": ["If you missed it, let it go", "You marked trades where you got in too late."],
+      "closed-early": ["Stay until your planned exit", "You marked trades where you got out too early."],
+      "revenge-trade": ["After a loss, stop for the day", "You marked trades you only made to win money back."],
+      other: ["Drop the habit you marked", "You marked trades with \"Something else\"."],
+    } satisfies Record<JournalMistake, [string, string]>,
+    habitWon: "Since {from} there were {trades}, and {wins} made money.",
     fix: {
-      "use-a-stop": ["Put a stop on every trade", "{n} of your {trades} trades had none. Before you press buy, know the price where you are wrong."],
-      "costliest-mistake": ["Stop this one: {mistake}", "It cost you more than any other habit. Write it on paper and read it before each trade next week."],
-      "losses-too-big": ["Make your losses smaller", "You lose {loss} on average and win {win}. Close at the stop you planned, not later."],
-      "fees-too-high": ["Trade less often", "Fees ate {share} of what your winning trades made. Skip the setups you are unsure about."],
-      "keep-going": ["Change nothing", "No habit stands out as costly. Do the same next week, with the same size."],
+      "use-a-stop": ["Decide your exit before you buy", "{n} of your last {trades} trades had no safety exit: the price where you get out if you were wrong. Traders call it a stop."],
+      "costliest-mistake": ["", ""],
+      "losses-too-big": ["Get out of losing trades sooner", "Your average loss is {loss}, your average win only {win}. Leave at the price you planned, not later."],
+      "fees-too-high": ["Trade less often", "Fees ate {share} of what your winning trades made. Skip the trades you are unsure about."],
+      "keep-going": ["Change nothing", "No habit is costing you much. Do the same next week, with the same amount of money."],
     } satisfies Record<WeeklyFix, [string, string]>,
     lesson: "Read the lesson",
     made: "Made-up trades",
   },
   hinglish: {
+    minus: "Sab mila ke {sum} gaya.",
+    plus: "Sab mila ke {sum} kamaaya.",
+    madeOf: "{trades} mein se {wins} mein paisa bana",
+    daysText: "Har line ek trade hai, jis din khatam hua. Upar: paisa kamaaya. Neeche: paisa gaya.",
+    wonOf: "Is hafte {trades} mein se {wins} trades mein paisa bana",
+    outText: "Yeh page aapke likhe hue trades padhta hai aur sabse mehngi aadat chunta hai.",
+    outTitle: "Har Sunday, theek karne ki ek cheez",
+    page: "Aapka hafta",
     back: "Aapka journal",
     days: ["Som", "Man", "Budh", "Guru", "Shuk", "Shani", "Ravi"],
     pick: "Hafta chuno",
@@ -76,33 +99,40 @@ const copy = {
     earlier: "Pichla hafta",
     later: "Agla hafta",
     running: "Yeh hafta abhi chal raha hai",
-    trades: "Band trades",
-    won: "Jeete",
-    average: "Average result",
+    average: "Is hafte har trade ka average",
     before: "Pichle hafte: {v}",
     noBefore: "Pichle hafte kuch band nahi hua",
-    empty: "Is hafte koi asli trade band nahi hua. Trade na karna bhi theek hai.",
-    fixTitle: "Theek karne ki ek cheez",
-    worked: "Kya chala",
-    workedText: "{trades} trades, average {average}",
-    noWorked: "Teen ya zyada trade wale kisi setup ne abhi paisa nahi banaya.",
-    mistake: "Sabse mehngi galti",
-    mistakeText: "{trades} trades par yeh likha hai. Total: {total}",
-    noMistake: "Jo galtiyan likhi, unse loss nahi hua.",
-    numbers: "Iske peeche ke numbers",
+    empty: "Is hafte koi trade khatam nahi hua. Trade na karna bhi theek hai.",
+    fixTitle: "Agle hafte bas ek cheez badlo",
+    worked: "Sabse accha kya chala",
+    workedText: "{from} se, un trades par jinki wajah aapne \"{reason}\" likhi. Jo wajah aap aksar likhte ho, unmein yeh sabse acchi chali.",
+    mistake: "Sabse mehngi aadat",
+    mistakeText: "{from} se: {trades} mein se {wins} mein paisa bana.",
+    numbers: "Saare numbers dikhao",
     win: "Average jeet",
     loss: "Average loss",
-    noStop: "Bina stop ke trades",
+    noStop: "Bina safety exit (stop) ke trades",
     fees: "Fees",
     feesShare: "Jeete hue trades ki kamaai ka {share}",
-    basis: "Yeh baatein {from} se {to} tak band hue aapke {trades} asli trades se nikli hain. Sirf ek hafta kam hota hai.",
-    few: "Upar wala hafta gin liya hai. Uska matlab nikaalne ke liye rukna padega.",
+    basis: "Yeh salaah {from} se {to} tak ke {trades} khatam trades se nikli hai. Sirf ek hafta kam hota hai.",
+    few: "Yeh hafta gin liya. Uska matlab nikaalne ke liye thoda rukna padega.",
+    habit: {
+      "no-plan": ["Khareedne se pehle plan likho", "Aapne bina plan wale trades mark kiye."],
+      "no-stop": ["Khareedne se pehle nikalna tay karo", "Aapne woh trades mark kiye jinmein safety exit nahi tha, yaani galat hone par nikalne ka price."],
+      "moved-stop": ["Safety exit ko mat chhedo", "Aapne woh trades mark kiye jinmein nikalne ka tay price badla."],
+      "too-big": ["Har trade mein kam paisa lagao", "Aapne woh trades mark kiye jinmein zyada paisa lagaya."],
+      "entered-late": ["Chhoot gaya to jaane do", "Aapne woh trades mark kiye jinmein der se ghuse."],
+      "closed-early": ["Jahan socha tha wahin niklo", "Aapne woh trades mark kiye jinse jaldi nikal gaye."],
+      "revenge-trade": ["Loss ke baad us din ruk jao", "Aapne woh trades mark kiye jo sirf loss wapas laane ke liye liye."],
+      other: ["Jo aadat mark ki, use chhodo", "Aapne \"Kuch aur\" wale trades mark kiye."],
+    } satisfies Record<JournalMistake, [string, string]>,
+    habitWon: "{from} se aise {trades} the, aur {wins} mein paisa bana.",
     fix: {
-      "use-a-stop": ["Har trade par stop lagao", "{trades} mein se {n} trades par stop nahi tha. Buy dabane se pehle pata ho ki kis price par aap galat ho."],
-      "costliest-mistake": ["Bas yeh ek band karo: {mistake}", "Is aadat ne sabse zyada paisa khaya. Kaagaz par likho aur agle hafte har trade se pehle padho."],
-      "losses-too-big": ["Loss chhote karo", "Average loss {loss} hai aur jeet {win}. Jo stop socha tha wahin band karo, baad mein nahi."],
-      "fees-too-high": ["Kam trade karo", "Jeete hue trades ki kamaai ka {share} fees kha gayi. Jis setup par doubt ho, chhod do."],
-      "keep-going": ["Kuch mat badlo", "Koi aadat mehngi nahi dikh rahi. Agle hafte bhi yahi karo, same size mein."],
+      "use-a-stop": ["Khareedne se pehle nikalna tay karo", "{trades} mein se {n} trades par safety exit nahi tha: jis price par galat hone par nikal jaate ho. Traders ise stop kehte hain."],
+      "costliest-mistake": ["", ""],
+      "losses-too-big": ["Nuksaan wale trade se jaldi niklo", "Average nuksaan {loss} hai, average jeet sirf {win}. Jo price socha tha wahin niklo, baad mein nahi."],
+      "fees-too-high": ["Kam trade karo", "Jeete hue trades ki kamaai ka {share} fees kha gayi. Jis trade par doubt ho, chhod do."],
+      "keep-going": ["Kuch mat badlo", "Koi aadat mehngi nahi pad rahi. Agle hafte bhi yahi karo, utne hi paise se."],
     } satisfies Record<WeeklyFix, [string, string]>,
     lesson: "Lesson padho",
     made: "Banaye hue trades",
@@ -179,7 +209,7 @@ function useWeekTrades(data: WeeklyReviewResponse): DayTrade[] | null {
   return found?.of === of ? found.list : null;
 }
 
-export function Weekly({ locale, title, sub, tooFew }: { locale: Locale; title: string; sub: string; tooFew: string }) {
+export function Weekly({ locale, tooFew }: { locale: Locale; tooFew: string }) {
   const t = copy[locale];
   const { signedIn, pro } = accountStore.use();
   const signIn = useSignInLink(locale);
@@ -188,9 +218,15 @@ export function Weekly({ locale, title, sub, tooFew }: { locale: Locale; title: 
       <Link href={href(locale, "/journal")} className="link inline-flex min-h-11 items-center">
         {t.back}
       </Link>
-      <h1 className="journal-title mt-2">{title}</h1>
-      <p className="lead mt-5 max-w-[50ch]">{sub}</p>
-      <div className="mt-10">
+      {signedIn && pro ? (
+        <h1 className="mt-1 text-3xl">{t.page}</h1>
+      ) : (
+        <>
+          <h1 className="journal-title mt-2">{t.outTitle}</h1>
+          <p className="lead mt-5 max-w-[50ch]">{t.outText}</p>
+        </>
+      )}
+      <div className="mt-6">
         {signedIn && pro ? (
           <Mine locale={locale} t={t} tooFew={tooFew} />
         ) : (
@@ -259,15 +295,16 @@ function WithDays(props: MineProps & { data: WeeklyReviewResponse }) {
 /** The page itself: the one fix on top, the seven days it came from, then the reasons. */
 function Sheet({ data, trades, locale, t, tooFew }: MineProps & { data: WeeklyReviewResponse; trades: DayTrade[] | null }) {
   const { week, thisWeek: now, previousWeek: old, basis, findings: f } = data;
-  const mistake = f?.costliestMistake ? mistakeNames[locale][f.costliestMistake.key as JournalMistake] : "";
+  const costly = f?.costliestMistake;
   const values = {
     n: f?.withoutStop ?? 0,
     trades: basis.trades,
-    mistake,
-    loss: percent(Math.abs(f?.averageLoss ?? 0), 2),
-    win: percent(f?.averageWin ?? 0, 2),
+    loss: percent(Math.abs(f?.averageLoss ?? 0), 1),
+    win: percent(f?.averageWin ?? 0, 1),
     share: percent(f?.feesShare ?? 0),
   };
+  const habit = f?.fix === "costliest-mistake" && costly ? t.habit[costly.key as JournalMistake] : null;
+  const [order, why] = f ? (habit ?? t.fix[f.fix]) : ["", ""];
   const max = Math.max(f?.averageWin ?? 0, -(f?.averageLoss ?? 0), 0.0001);
   return (
     <article className="sunday" aria-live="polite">
@@ -283,10 +320,10 @@ function Sheet({ data, trades, locale, t, tooFew }: MineProps & { data: WeeklyRe
           <>
             <h3 className="arrive text-lg font-semibold text-gold">{t.fixTitle}</h3>
             <p className="arrive display sunday-word" style={{ "--i": 1 } as React.CSSProperties}>
-              {fill(t.fix[f.fix][0], values)}
+              {order}
             </p>
             <p className="arrive lead mt-4 max-w-[52ch]" style={{ "--i": 2 } as React.CSSProperties}>
-              {fill(t.fix[f.fix][1], values)}
+              {fill(why, values)} {habit && costly && fill(t.habitWon, { wins: costly.wins, trades: costly.trades, from: day(basis.from) })}
             </p>
             <Link href={href(locale, `/academy/${lessons[f.fix]}`)} className="link mt-2 inline-flex min-h-11 items-center">
               {t.lesson}
@@ -295,9 +332,9 @@ function Sheet({ data, trades, locale, t, tooFew }: MineProps & { data: WeeklyRe
         ) : (
           <>
             <p className="arrive display sunday-word">{t.waiting}</p>
-            <div aria-hidden className="mt-6 grid max-w-md grid-cols-10 gap-2">
+            <div aria-hidden className="mt-6 grid h-10 max-w-md grid-cols-10 items-end gap-2">
               {Array.from({ length: basis.needed }, (_, i) => (
-                <span key={i} className={`h-12 ${i < basis.trades ? "bg-gold" : "shadow-[inset_0_0_0_1px_rgb(255_255_255/0.3)]"}`} />
+                <span key={i} className={`h-full border-l-2 ${i < basis.trades ? "border-gold" : "border-white/20"}`} />
               ))}
             </div>
             <p className="mt-5 text-xl font-semibold">{fill(tooFew, { count: basis.trades })}</p>
@@ -307,78 +344,65 @@ function Sheet({ data, trades, locale, t, tooFew }: MineProps & { data: WeeklyRe
       </div>
 
       {now ? (
-        <>
+        <div className="sunday-week">
+          <h3 className="num text-2xl md:text-3xl">{fill(t.wonOf, { wins: now.wins, trades: now.trades })}</h3>
+          {now.totalAmount !== null && now.totalAmount !== 0 && <p className={`num mt-1 text-lg font-semibold ${toneOf(now.totalAmount)}`}>{fill(now.totalAmount > 0 ? t.plus : t.minus, { sum: rupees(Math.abs(now.totalAmount)) })}</p>}
+          <p className="mt-2 text-muted">{t.daysText}</p>
           <Days key={week.from} trades={trades} t={t} />
-          <dl className="sunday-facts num">
-            <Fact name={t.trades}>{now.trades}</Fact>
-            <Fact name={t.won}>{now.wins}</Fact>
-            <div className="max-md:col-span-2">
-              <Fact name={t.average} className={toneOf(now.averageResult)}>
-                {signed(now.averageResult)}
-              </Fact>
-              <p className="mt-1 text-base text-muted">{old ? fill(t.before, { v: signed(old.averageResult) }) : t.noBefore}</p>
-            </div>
-          </dl>
-        </>
+        </div>
       ) : (
         <div className="sunday-part">
-          <p className="display text-3xl">{t.quiet}</p>
+          <h3 className="text-3xl">{t.quiet}</h3>
           <p className="lead mt-2">{t.empty}</p>
         </div>
       )}
 
+      {f?.worked && (
+        <section className="sunday-part sunday-keep">
+          <h3 className="text-lg font-semibold text-up">{t.worked}</h3>
+          <p className="display num mt-1 text-3xl">{fill(t.madeOf, { wins: f.worked.wins, trades: f.worked.trades })}</p>
+          <p className="num mt-1 text-lg">{fill(t.workedText, { reason: f.worked.key ?? "", from: day(basis.from) })}</p>
+        </section>
+      )}
+
       {f && (
-        <>
-          <div className="sunday-pair">
-            <section>
-              <h3 className="text-xl">{t.worked}</h3>
-              {f.worked ? (
-                <>
-                  <p className="display mt-2 break-words text-3xl text-up">{f.worked.key}</p>
-                  <p className="num mt-1">{one(fill(t.workedText, { trades: f.worked.trades, average: signed(f.worked.averageResult) }))}</p>
-                </>
-              ) : (
-                <p className="mt-2">{t.noWorked}</p>
-              )}
-            </section>
-            <section>
-              <h3 className="text-xl">{t.mistake}</h3>
-              {f.costliestMistake ? (
-                <>
-                  <p className="display mt-2 text-3xl text-[var(--down-text)]">{mistake}</p>
-                  <p className="num mt-1">{one(fill(t.mistakeText, { trades: f.costliestMistake.trades, total: signed(f.costliestMistake.totalResult) }))}</p>
-                </>
-              ) : (
-                <p className="mt-2">{t.noMistake}</p>
-              )}
-            </section>
-          </div>
-          <section className="sunday-part num">
-            <h3 className="text-xl">{t.numbers}</h3>
-            <div className="mt-4 grid gap-3">
-              {([[t.win, f.averageWin, "bg-up"], [t.loss, f.averageLoss, "bg-down"]] as const).map(
-                ([name, v, colour]) =>
-                  v !== null && (
-                    <div key={name} className="grid grid-cols-[7.5rem_1fr_4.5rem] items-center gap-3">
-                      <span>{name}</span>
-                      <span className={`h-6 ${colour}`} style={{ width: `${(Math.abs(v) / max) * 100}%` }} />
-                      <strong className="text-right">{signed(v)}</strong>
-                    </div>
-                  ),
-              )}
-            </div>
-            <p className="mt-4">
-              {t.noStop}: <strong>{f.withoutStop}</strong>
-            </p>
-            {f.fees !== null && (
-              <p className="mt-1">
-                {t.fees}: <strong>{rupees(f.fees)}</strong>
-                {f.feesShare !== null && <span className="text-muted"> ({fill(t.feesShare, { share: percent(f.feesShare) })})</span>}
-              </p>
+        <details className="sunday-part num">
+          <summary className="link inline-flex min-h-11 items-center">{t.numbers}</summary>
+          <div className="mt-4 grid gap-3">
+            {([[t.win, f.averageWin, "bg-up"], [t.loss, f.averageLoss, "bg-down"]] as const).map(
+              ([name, v, colour]) =>
+                v !== null && (
+                  <div key={name} className="grid grid-cols-[7.5rem_1fr_4.5rem] items-center gap-3">
+                    <span>{name}</span>
+                    <span className={`h-1 ${colour}`} style={{ width: `${(Math.abs(v) / max) * 100}%` }} />
+                    <strong className="text-right">{signed(v)}</strong>
+                  </div>
+                ),
             )}
-            <p className="mt-6 max-w-[62ch] text-base text-muted">{fill(t.basis, { trades: basis.trades, from: day(basis.from), to: day(basis.to) })}</p>
-          </section>
-        </>
+          </div>
+          <dl className="mt-5 grid gap-2">
+            {now && (
+              <Fact name={t.average}>
+                <span className={toneOf(now.averageResult)}>{signed(now.averageResult)}</span>
+                <span className="block text-base font-normal text-muted">{old ? fill(t.before, { v: signed(old.averageResult) }) : t.noBefore}</span>
+              </Fact>
+            )}
+            {costly && f.fix !== "costliest-mistake" && (
+              <Fact name={t.mistake}>
+                {mistakeNames[locale][costly.key as JournalMistake]}
+                <span className="block text-base font-normal text-muted">{fill(t.mistakeText, { wins: costly.wins, trades: costly.trades, from: day(basis.from) })}</span>
+              </Fact>
+            )}
+            <Fact name={t.noStop}>{f.withoutStop}</Fact>
+            {f.fees !== null && (
+              <Fact name={t.fees}>
+                {rupees(f.fees)}
+                {f.feesShare !== null && <span className="block text-base font-normal text-muted">{fill(t.feesShare, { share: percent(f.feesShare) })}</span>}
+              </Fact>
+            )}
+          </dl>
+          <p className="mt-6 max-w-[62ch] text-base text-muted">{fill(t.basis, { trades: basis.trades, from: day(basis.from), to: day(basis.to) })}</p>
+        </details>
       )}
     </article>
   );
@@ -404,11 +428,11 @@ function Days({ trades, t }: { trades: DayTrade[] | null; t: Words }) {
   );
 }
 
-function Fact({ name, className = "", children }: { name: string; className?: string; children: React.ReactNode }) {
+function Fact({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <div>
-      <dt className="text-base text-muted">{name}</dt>
-      <dd className={`display text-4xl leading-none md:text-5xl ${className}`}>{children}</dd>
+    <div className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-rule pt-2">
+      <dt>{name}</dt>
+      <dd className="text-right font-semibold">{children}</dd>
     </div>
   );
 }

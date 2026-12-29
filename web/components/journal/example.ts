@@ -27,8 +27,8 @@ export function exampleTrades(): JournalTrade[] {
     const result = Math.round((setup[1] + (mistake?.[2] ?? 0.006) + late + (rand() - 0.5) * 0.036) * 1e4) / 1e4;
     const openedAt = new Date(Date.UTC(2026, 8, 1, hour) + i * 86_400_000 * 1.6 - 5.5 * 3_600_000).toISOString();
     return {
-      id: `example-${i}`, market: "BTC/USDT", direction: "long", openedAt, closedAt: openedAt, entry: "100", exit: "100", stop: null, amount: null, fees: null,
-      setup: setup[0], mistakes: mistake ? [mistake[0]] : [], note: null, signalId: null, paper: false, result, resultAmount: null, resultR: null, createdAt: openedAt, updatedAt: openedAt,
+      id: `example-${i}`, market: "BTC/USDT", direction: "long", openedAt, closedAt: openedAt, entry: "100", exit: "100", stop: null, amount: 10000, fees: null,
+      setup: setup[0], mistakes: mistake ? [mistake[0]] : [], note: null, signalId: null, paper: false, result, resultAmount: Math.round(result * 10000), resultR: null, createdAt: openedAt, updatedAt: openedAt,
     };
   });
 }
@@ -42,7 +42,7 @@ export function exampleGroups(trades: JournalTrade[], view: View): JournalGroup[
     trades: list.length,
     wins: list.filter((t) => t.result! > 0).length,
     averageResult: list.reduce((n, t) => n + t.result!, 0) / list.length,
-    totalAmount: null,
+    totalAmount: list.reduce((n, t) => n + t.resultAmount!, 0),
     averageR: null,
   }));
 }

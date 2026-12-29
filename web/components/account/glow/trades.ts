@@ -1,4 +1,5 @@
 import { DOWN, ease, FIRE, GLASS, GOLD, mix, UP, type Frame, type Glow, type Rgb, type Scene } from "./engine";
+import { LATEST } from "./latest";
 
 export interface TradeDot {
   id: string;
@@ -10,9 +11,9 @@ export interface TradeDot {
 export interface TradesInput {
   /** Oldest first. */
   trades: TradeDot[];
-  /** Null: one after another, as a chart. A number: that many piles. */
+  /** Null: one after another, as a chart. A number: that many groups side by side. */
   piles: number | null;
-  /** The pile to put light on, or -1. */
+  /** The group to put light on, or -1. */
   hot: number;
   /** A trade that is being written down now. */
   ghost: number | null;
@@ -30,10 +31,12 @@ interface Body {
 }
 type Place = Omit<Body, "speed">;
 
-const LINE = 3.1;
+const LINE = 2.9;
+const MIDDLE = 2.9;
+const GAP = 2.1;
 const colourOf = (r: number | null): Rgb => (r === null ? GOLD : r > 0 ? UP : r < 0 ? DOWN : GLASS);
 
-/** Every trade is one candle. In a row they are the person's own chart; asked a question, they fly into piles. */
+/** Every trade is one candle. In a row they are the person's own chart; asked a question, they line up in groups, one thin line each. */
 export default class Trades implements Scene<TradesInput> {
   private input: TradesInput = { trades: [], piles: null, hot: -1, ghost: null };
   private readonly bodies = new Map<string, Body>();
@@ -41,6 +44,9 @@ export default class Trades implements Scene<TradesInput> {
   private span = 12;
   private width = 12;
   private shape = 0;
+  /** Height of "nothing won, nothing lost" in the chart. */
+  private start = MIDDLE;
+  private under = false;
 
   set(input: TradesInput) {
     this.input = input;
@@ -57,50 +63,46 @@ export default class Trades implements Scene<TradesInput> {
       const steps = all.map((t) => ({ t, from: level, to: (level += t.result ?? 0) }));
       const top = Math.max(0, ...steps.map((s) => s.to));
       const low = Math.min(0, ...steps.map((s) => s.to));
-      const room = Math.max(1.4, Math.min(aspect, 2.6)) * 4.6;
-      const tall = 4.4 / Math.max(0.03, top - low);
-      const step = room / Math.max(9, all.length);
+      const room = Math.max(1.2, Math.min(aspect, 2.6)) * 4.4;
+      const tall = 4 / Math.max(0.08, top - low);
+      const yOf = (v: number) => MIDDLE + (v - (top + low) / 2) * tall;
+      const step = Math.min(0.8, room / Math.max(1, all.length));
       this.span = room;
+      this.start = yOf(0);
+      // The name of the line keeps out of the way of the first bar.
+      this.under = all.length > 0 && (all[0].result ?? 0) > 0;
       steps.forEach(({ t, from, to }, i) => {
-        const h = Math.max(0.05, Math.abs(to - from) * tall);
         goals.set(t.id, {
           x: (i + 0.5 - all.length / 2) * step,
-          y: 0.7 + (Math.min(from, to) - low) * tall,
+          y: yOf(Math.min(from, to)),
           z: 0,
-          w: step * 0.62,
-          h: t.result === null ? 0.5 : h,
+          w: Math.min(0.3, step * 0.6),
+          h: t.result === null ? 0.4 : Math.max(0.04, Math.abs(to - from) * tall),
           colour: colourOf(t.result),
-          heat: t.id === "ghost" ? 1.2 : i === all.length - 1 ? 0.6 : 0.16,
+          heat: t.id === "ghost" ? 0.8 : 0.14,
         });
       });
     } else {
-      const gap = 2.1;
-      const members = Array.from({ length: piles }, (_, p) => trades.filter((t) => t.result !== null && t.groups.includes(p)));
-      // The same number of columns in every pile, so their heights can be compared.
-      const side = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, ...members.map((m) => m.length)) / 9)));
-      const sums = members.map((m) => [m.reduce((n, t) => n + Math.max(0, t.result!), 0), m.reduce((n, t) => n + Math.max(0, -t.result!), 0)]);
-      const scale = Math.min(2 / Math.max(0.01, ...sums.map((s) => s[0])), 2.6 / Math.max(0.01, ...sums.map((s) => s[1])));
-      const wide = 1.15 / side;
-      this.span = piles * gap;
-      members.forEach((list, p) => {
-        const stacks = Array.from({ length: side * side }, () => [0.05, 0.05]);
-        for (const t of [...list].sort((a, b) => Math.abs(b.result!) - Math.abs(a.result!))) {
-          const down = t.result! < 0 ? 1 : 0;
-          const column = stacks.reduce((best, s, i) => (s[down] < stacks[best][down] ? i : best), 0);
-          const h = Math.max(0.015, Math.abs(t.result!) * scale * side * side);
-          const id = goals.has(t.id) ? `${t.id}+${p}` : t.id;
-          goals.set(id, {
-            x: (p + 0.5 - piles / 2) * gap + ((column % side) + 0.5 - side / 2) * wide,
-            y: down ? LINE - stacks[column][1] - h : LINE + stacks[column][0],
-            z: (Math.floor(column / side) + 0.5 - side / 2) * wide,
-            w: wide * 0.88,
-            h: h * 0.94,
+      // One thin line for each trade, side by side: the best on the left, the worst on the right.
+      const most = Math.max(0.01, ...trades.map((t) => Math.abs(t.result ?? 0)));
+      const scale = 2.2 / most;
+      this.span = piles * GAP;
+      for (let p = 0; p < piles; p++) {
+        const list = trades.filter((t) => t.result !== null && t.groups.includes(p)).slice(-LATEST).sort((a, b) => b.result! - a.result!);
+        const step = Math.min(0.24, 1.6 / Math.max(1, list.length));
+        list.forEach((t, i) => {
+          const h = Math.max(0.02, Math.abs(t.result!) * scale);
+          goals.set(goals.has(t.id) ? `${t.id}+${p}` : t.id, {
+            x: (p + 0.5 - piles / 2) * GAP + (i + 0.5 - list.length / 2) * step,
+            y: t.result! < 0 ? LINE - h : LINE,
+            z: 0,
+            w: step * 0.6,
+            h,
             colour: colourOf(t.result),
-            heat: hot === p ? 0.55 / side : hot < 0 ? 0.2 : 0.04,
+            heat: hot === p ? 0.28 : hot < 0 ? 0.16 : 0.05,
           });
-          stacks[column][down] += h;
-        }
-      });
+        });
+      }
     }
     // A trade with two mistakes stands in two piles, and is one candle again in the chart.
     for (const id of this.bodies.keys()) if (!goals.has(id)) this.bodies.delete(id);
@@ -110,7 +112,7 @@ export default class Trades implements Scene<TradesInput> {
   frame(g: Glow, f: Frame) {
     const aspect = g.width / g.height;
     if (this.shape !== aspect) this.plan((this.shape = aspect));
-    const { piles, trades } = this.input;
+    const { piles } = this.input;
     let n = 0;
     for (const [id, to] of this.goals) {
       let b = this.bodies.get(id);
@@ -135,32 +137,29 @@ export default class Trades implements Scene<TradesInput> {
     const fov = 34;
     const half = Math.tan((fov * Math.PI) / 360);
     const away = Math.max((piles === null ? 8 : 7.4) / (2 * half), (this.width + 1.6) / (2 * half * aspect));
-    const swing = (piles === null ? -0.2 : 0.16) + Math.sin(f.time * 0.24) * 0.07 + f.aim.x * 0.12;
-    g.look([Math.sin(swing) * away, 3.7 - f.aim.y * 0.4, Math.cos(swing) * away], [0, 2.95, 0], fov);
+    const swing = (piles === null ? -0.12 : 0.08) + Math.sin(f.time * 0.2) * 0.04 + f.aim.x * 0.08;
+    g.look([Math.sin(swing) * away, 3.3 - f.aim.y * 0.3, Math.cos(swing) * away], [0, 2.9, 0], fov);
     g.light = mix(FIRE, GOLD, 0.1);
-    g.sun = [0, 0.05, 0.55];
+    g.sun = [0, 0.05, 0.28];
 
-    // Zero: nothing made, nothing lost.
-    if (piles !== null) g.box(0, LINE, 0, this.width, 0.03, 1.5, GOLD, 0.16, 0);
+    // The gold line: nothing won, nothing lost.
+    g.box(0, piles === null ? this.start : LINE, 0, this.width + (piles === null ? 0.6 : 0), 0.022, 0.022, GOLD, 0.35, 1);
     for (const b of this.bodies.values()) {
-      if (piles === null) g.candle(b.x, b.y, b.z, Math.min(b.w, 0.62), b.h, Math.min(0.3, b.h * 0.3), b.colour, b.heat, b.colour === GOLD ? 0 : 1);
-      else g.box(b.x, b.y + b.h / 2, b.z, b.w, b.h, b.w, b.colour, b.heat, 1);
+      if (piles === null) g.candle(b.x, b.y, b.z, b.w, b.h, Math.min(0.22, b.h * 0.25), b.colour, b.heat, b.colour === GOLD ? 0 : 1);
+      else g.box(b.x, b.y + b.h / 2, b.z, b.w, b.h, Math.min(b.w, 0.14), b.colour, b.heat, 1);
     }
-    if (piles === null && trades.length < 9) {
-      // Empty places for the next trades.
-      const step = this.span / 9;
-      const from = trades.length + (this.input.ghost === null ? 0 : 1);
-      const last = [...this.goals.values()].at(-1);
-      for (let i = 0; i < Math.min(4, 9 - from); i++) {
-        const y = (last ? last.y : 2) + i * 0.24;
-        g.candle((last ? last.x : -step * 1.5) + (last ? i + 1 : i) * step, y, 0, 0.5, 1.1, 0.25, i ? GLASS : GOLD, (0.35 + 0.25 * Math.sin(f.time * 2.2 - i)) / (i + 1), 0);
-      }
+    if (piles === null) {
+      const g1 = this.goals.get("ghost");
+      f.pin("ghost", g1?.x ?? 0, (g1 ? Math.max(g1.y + g1.h, this.start) : this.start + 1.3) + 0.45, 0);
     }
+    f.pin("start", -this.width / 2, this.start + (this.under ? -0.42 : 0.12), 0, piles === null);
+    if (piles === null && !this.goals.size) g.candle(0, this.start, 0, 0.3, 1.3, 0.25, GLASS, 0.35 + 0.15 * Math.sin(f.time * 2), 0);
     if (piles !== null)
       for (let p = 0; p < piles; p++) {
-        let top = LINE + 0.1;
-        for (const to of this.goals.values()) if (Math.abs(to.x - (p + 0.5 - piles / 2) * 2.1) < 0.9) top = Math.max(top, to.y + to.h);
-        f.pin(`pile-${p}`, (p + 0.5 - piles / 2) * 2.1, top + 0.28, 0);
+        let top = LINE;
+        const x = (p + 0.5 - piles / 2) * GAP;
+        for (const to of this.goals.values()) if (Math.abs(to.x - x) < GAP / 2) top = Math.max(top, to.y + to.h);
+        f.pin(`pile-${p}`, x, top + 0.2, 0);
       }
   }
 

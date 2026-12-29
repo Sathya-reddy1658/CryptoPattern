@@ -1,6 +1,6 @@
 /* The journal: every trade is a candle. */
 .journal-title {
-  max-width: 13ch;
+  max-width: 15ch;
   font-size: clamp(2.5rem, 1.5rem + 4vw, 5.2rem);
 }
 .journal-head {
@@ -33,7 +33,7 @@
   position: relative;
   margin-top: 1.5rem;
   background: #06070c;
-  box-shadow: inset 0 3px 0 var(--room);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 .desk-row .picture {
   margin-top: 0;
@@ -104,7 +104,7 @@
 }
 @media (min-width: 1024px) {
   .picture-scene {
-    height: 31rem;
+    height: 26rem;
   }
   .desk-writing .picture-scene {
     height: 24rem;
@@ -155,14 +155,12 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
 }
 .way-long[aria-pressed="true"] {
-  background: var(--up);
-  color: #00170b;
-  box-shadow: none;
+  background: color-mix(in srgb, var(--up) 16%, transparent);
+  box-shadow: inset 0 0 0 2px var(--up);
 }
 .way-short[aria-pressed="true"] {
-  background: var(--down);
-  color: #21000a;
-  box-shadow: none;
+  background: color-mix(in srgb, var(--down) 18%, transparent);
+  box-shadow: inset 0 0 0 2px var(--down);
 }
 .trade-row {
   position: relative;
@@ -202,4 +200,46 @@
   .week-door {
     padding: 1.6rem 2.25rem;
   }
+}
+
+.first-trade {
+  display: grid;
+  gap: 1.75rem 4rem;
+}
+.first-trade .ticket {
+  grid-row: 2;
+}
+.first-scene {
+  height: 17rem;
+}
+@media (min-width: 1024px) {
+  .first-trade {
+    grid-template-columns: minmax(0, 1fr) 29rem;
+    grid-template-rows: auto 1fr;
+  }
+  .first-trade .ticket {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  .first-scene {
+    height: 22rem;
+  }
+}
+.picture-start {
+  color: var(--gold);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .picture-pile {
+    max-width: 5.6rem;
+    font-size: 0.8125rem;
+  }
+}
+.first-label {
+  max-width: 17rem;
+  text-align: center;
+  white-space: normal;
 }

@@ -1,38 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useDone } from "@/components/academy/climb";
 import { NumberField } from "@/components/tools/field";
 import type { AlertSettingsResponse, JournalResponse, Locale, PaperResponse, RiskSettings, RiskSettingsResponse, SessionResponse } from "@/lib/contracts";
 import { deleteAccount, getSession, getTickers, readAccount, saveAlerts, saveRisk, signOut, signOutEverywhere } from "@/lib/ui/api";
 import { openProfit } from "@/lib/paper/account";
-import type { LessonCard, LevelCardData } from "@/lib/ui/course";
+import type { LevelCardData } from "@/lib/ui/course";
 import { fill } from "@/lib/ui/fill";
 import { href } from "@/lib/ui/i18n";
 import { readNumber } from "@/lib/ui/money";
 import { visibleStreak } from "@/lib/ui/progress";
 import { useRemote } from "@/lib/ui/remote";
 import { accountStore, progressStore, useIndiaToday } from "@/lib/ui/store";
-import { SyncNote } from "./account-menu";
 import "./account.css";
-import { GlowScene } from "./glow/glow-scene";
+import { LessonPath } from "./lesson-path";
 import { OwnChart } from "./own-chart";
 import { ProLock } from "./pro-lock";
-
-const loadSpiral = () => import("./glow/spiral").then((m) => m.default);
 
 const copy = {
   en: {
     title: "Your account",
-    hello: "Your chart starts here.",
-    climbed: "{n} lit. {left} to go.",
-    all: "All 40 are burning.",
-    signedOutTitle: "Your own chart lives here.",
+    hello: "Start with lesson 1.",
+    climbed: "{n} of 40 lessons done.",
+    all: "All 40 lessons done.",
+    signedOutTitle: "Your place is kept here.",
     onPhone: "{n} lessons done on this device. Sign in and they move into your account.",
     onPhoneOne: "1 lesson done on this device. Sign in and it moves into your account.",
-    nextUp: "Next",
-    here: "You are here",
+    nextUp: "Next lesson",
+    here: "Carry on here",
+    up: "expected up",
+    down: "expected down",
+    lesson: "Lesson {n}",
     minutes: "{n} min",
     allDone: "Read any lesson again",
     keeps: "What your account keeps",
@@ -42,25 +42,21 @@ const copy = {
       ["Your journal", "Every trade you write down, wins and losses."],
       ["Your settings", "And a button to download or delete everything."],
     ],
-    paper: "Practice trades",
-    paperOpen: "Open now",
-    paperNone: "No practice trade is open. It's virtual money, so a mistake costs nothing.",
-    paperGo: "Open paper trading",
-    paperMoney: "Virtual balance: {n} USDT",
-    waits: "Waiting",
-    entry: "Entry",
-    stop: "Stop",
-    noStop: "No stop",
+    paper: "Practice with pretend money",
+    paperOpen: "Running",
+    paperNone: "Try a trade at real prices without risking a rupee.",
+    paperGo: "Open practice",
+    waits: "Not started yet",
     atStop: "{n} USDT now",
     more: "and {n} more",
-    journal: "Your journal",
-    journalNone: "Nothing written yet. Start with the last trade you remember.",
+    journal: "Your trade journal",
+    journalNone: "Write down your trades and see which habit costs you money.",
     journalCount: "{n} trades",
     journalCountOne: "1 trade",
     journalGo: "Open your journal",
-    lastTrades: "Your latest closed trades, one candle each",
+    lastTrades: "Your latest trades. Green made money, red lost money.",
     settings: "Settings",
-    settingsText: "Quiet part. Change what you need and go.",
+    settingsText: "Change your trade settings, emails and account.",
     privacy: "Privacy page",
     out: "You are signed out",
     outText: "Sign in to see your progress, plan and settings on any device. Lessons and tools work without an account.",
@@ -75,17 +71,14 @@ const copy = {
     proText: "Everything on the site is open for you.",
     seePro: "See what PRO includes",
     carry: "Go to lesson {n}",
-    streak: "Streak",
-    days: "{n} days",
-    day: "1 day",
-    streakText: "Best: {n}. Freeze days left: {f}.",
-    risk: "Risk settings",
-    riskText: "Saved once, then filled in on the calculators.",
-    size: "Trading account",
-    share: "Risk on one trade",
+    streak: "Learning days in a row",
+    risk: "Your trading numbers",
+    riskText: "Save them once and every calculator on the site fills itself in.",
+    size: "Money you trade with",
+    share: "Most you risk on one trade",
     fees: "Fees, in and out together",
-    lev: "Leverage",
-    levHint: "1 means none.",
+    lev: "Borrowed money (leverage)",
+    levHint: "1 means you borrow nothing.",
     save: "Save settings",
     clear: "Remove them",
     saved: "Saved to your account.",
@@ -114,14 +107,17 @@ const copy = {
   },
   hinglish: {
     title: "Aapka account",
-    hello: "Aapka chart yahan se shuru.",
-    climbed: "{n} jal gayi. {left} baaki.",
-    all: "Poori 40 jal rahi hain.",
-    signedOutTitle: "Aapka apna chart yahan rehta hai.",
+    hello: "Lesson 1 se shuru karo.",
+    climbed: "40 mein se {n} lesson ho gaye.",
+    all: "Poore 40 lesson ho gaye.",
+    signedOutTitle: "Aapki jagah yahan rehti hai.",
     onPhone: "Is device par {n} lesson ho chuke hain. Sign in karo, account mein aa jaayenge.",
     onPhoneOne: "Is device par 1 lesson ho chuka hai. Sign in karo, account mein aa jaayega.",
-    nextUp: "Ab yeh",
-    here: "Aap yahan ho",
+    nextUp: "Agla lesson",
+    here: "Yahan se aage",
+    up: "upar jaane ki ummeed",
+    down: "neeche jaane ki ummeed",
+    lesson: "Lesson {n}",
     minutes: "{n} min",
     allDone: "Koi bhi lesson phir se padho",
     keeps: "Account mein kya rehta hai",
@@ -131,25 +127,21 @@ const copy = {
       ["Aapka journal", "Har trade jo aap likhte ho, jeet bhi, loss bhi."],
       ["Aapki settings", "Aur sab kuch download ya delete karne ka button."],
     ],
-    paper: "Practice trades",
-    paperOpen: "Abhi khule",
-    paperNone: "Koi practice trade khula nahi hai. Paisa nakli hai, isliye galti bhi free hai.",
-    paperGo: "Paper trading kholo",
-    paperMoney: "Nakli balance: {n} USDT",
-    waits: "Intezaar mein",
-    entry: "Entry",
-    stop: "Stop",
-    noStop: "Stop nahi hai",
+    paper: "Nakli paise se practice",
+    paperOpen: "Chal raha hai",
+    paperNone: "Asli price par trade karke dekho, ek rupaya bhi risk nahi.",
+    paperGo: "Practice kholo",
+    waits: "Abhi shuru nahi hua",
     atStop: "Abhi {n} USDT",
     more: "aur {n}",
-    journal: "Aapka journal",
-    journalNone: "Abhi kuch nahi likha. Jo aakhri trade yaad hai, usi se shuru karo.",
+    journal: "Aapka trade journal",
+    journalNone: "Apne trades likho aur dekho kaunsi aadat paisa kha rahi hai.",
     journalCount: "{n} trades",
     journalCountOne: "1 trade",
     journalGo: "Apna journal kholo",
-    lastTrades: "Aapke aakhri band trades, har ek ki ek candle",
+    lastTrades: "Aapke naye trades. Green mein kamaaya, red mein gaya.",
     settings: "Settings",
-    settingsText: "Yahan shor nahi. Jo badalna hai badlo, bas.",
+    settingsText: "Trade settings, emails aur account yahan badlo.",
     privacy: "Privacy page",
     out: "Aap sign in nahi ho",
     outText: "Sign in karo, phir progress, plan aur settings har device par dikhenge. Lessons aur tools bina account ke bhi chalte hain.",
@@ -164,17 +156,14 @@ const copy = {
     proText: "Site ki har cheez aapke liye khuli hai.",
     seePro: "Dekho PRO mein kya hai",
     carry: "Lesson {n} par jao",
-    streak: "Streak",
-    days: "{n} din",
-    day: "1 din",
-    streakText: "Sabse lambi: {n}. Freeze days bache: {f}.",
-    risk: "Risk settings",
-    riskText: "Ek baar save karo, calculators mein apne aap bhar jaayega.",
-    size: "Trading account",
-    share: "Ek trade par risk",
+    streak: "Lagataar seekhne ke din",
+    risk: "Aapke trading numbers",
+    riskText: "Ek baar save karo, phir har calculator apne aap bhar jaata hai.",
+    size: "Trading ka kul paisa",
+    share: "Ek trade par zyada se zyada risk",
     fees: "Fees, aana aur jaana dono",
-    lev: "Leverage",
-    levHint: "1 matlab leverage nahi.",
+    lev: "Udhaar ka paisa (leverage)",
+    levHint: "1 matlab kuch udhaar nahi.",
     save: "Settings save karo",
     clear: "Hata do",
     saved: "Account mein save ho gaya.",
@@ -252,14 +241,18 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
   const next = all.find((l) => l.href && (pro || !l.pro) && !done.has(l.slug));
   const count = all.filter((l) => done.has(l.slug)).length;
   const days = today ? visibleStreak(streak, today) : 0;
+  const at = next ? all.indexOf(next) : -1;
   const scene = (
-    <Stairs lessons={all} done={done} next={next ? all.indexOf(next) : -1}>
-      {next && (
-        <span data-pin="next" className="display text-lg text-gold">
-          {t.here}
-        </span>
-      )}
-    </Stairs>
+    <LessonPath
+      side="right"
+      done={all.map((l) => done.has(l.slug))}
+      next={at}
+      heat={0.5}
+      first={fill(t.lesson, { n: 1 })}
+      last={fill(t.lesson, { n: all.length })}
+      here={t.here}
+      names={all.map((l) => `${l.order}. ${l.title}`)}
+    />
   );
 
   if (!inside)
@@ -303,19 +296,18 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
             <p className="eyebrow">{t.title}</p>
             <h1 className="base-title num mt-3">{count === 0 ? t.hello : count === all.length ? t.all : fill(t.climbed, { n: count, left: all.length - count })}</h1>
             <p className="mt-4 break-all text-lg text-muted">{session?.email ?? t.loading}</p>
-            <SyncNote locale={locale} />
             <div aria-hidden className="base-gap" />
             {next?.href ? (
               <div className="mt-7">
-                <h2 className="base-next">
-                  <span className="text-gold">{t.nextUp}:</span> {next.title}
-                </h2>
+                <p className="num font-semibold text-gold">
+                  {t.nextUp}, {fill(t.minutes, { n: next.minutes })}
+                </p>
+                <h2 className="base-next mt-1">{next.title}</h2>
                 <p className="mt-2 max-w-[44ch] text-lg">{next.promise}</p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
                   <Link href={next.href} className="btn btn-solid num">
                     {fill(t.carry, { n: next.order })}
                   </Link>
-                  <span className="num text-muted">{fill(t.minutes, { n: next.minutes })}</span>
                 </div>
               </div>
             ) : (
@@ -325,7 +317,7 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
             )}
             {days > 0 && (
               <p className="num mt-6 text-muted">
-                {t.streak}: <strong className="text-fg">{days === 1 ? t.day : fill(t.days, { n: days })}</strong>. {fill(t.streakText, { n: streak.longestDays, f: streak.freezeDaysLeft })}
+                {t.streak}: {days}
               </p>
             )}
           </div>
@@ -355,9 +347,16 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
 
           <h2 className="part-title mt-24">{t.settings}</h2>
           <p className="mt-2 text-muted">{t.settingsText}</p>
-          <div className="mt-8 grid gap-x-14 gap-y-12 lg:grid-cols-2">
-            <Risk locale={locale} t={t} />
-            <Alerts locale={locale} t={t} />
+          <div className="calm mt-8">
+            {([[t.risk, t.riskText, Risk], [t.alerts, t.alertsText, Alerts]] as const).map(([name, text, Part]) => (
+              <details key={name} className="calm-open">
+                <summary>
+                  <span className="display text-2xl">{name}</span>
+                  <span className="mt-1.5 block max-w-[60ch] text-muted">{text}</span>
+                </summary>
+                <Part locale={locale} t={t} />
+              </details>
+            ))}
           </div>
           <Leave locale={locale} t={t} onGone={() => setGone(true)} />
         </div>
@@ -365,18 +364,6 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
         <div className="min-h-svh" />
       )}
     </>
-  );
-}
-
-/** Forty candles, one for each lesson. */
-function Stairs({ lessons, done, next, children }: { lessons: LessonCard[]; done: Set<string>; next: number; children: ReactNode }) {
-  // A plain word that changes only when the picture has to.
-  const key = lessons.map((l) => (done.has(l.slug) ? 1 : 0)).join("");
-  const input = useMemo(() => ({ next, steps: lessons.map((l, i) => ({ done: key[i] === "1", pro: l.pro })) }), [key, next, lessons]);
-  return (
-    <GlowScene load={loadSpiral} input={input} max={140} className="glow-back">
-      {children}
-    </GlowScene>
   );
 }
 
@@ -395,7 +382,7 @@ function Practice({ locale, t }: { locale: Locale; t: Words }) {
     );
   }, [running]);
   if (!data) return <div className="desk-tile" data-room="signals"><Waiting title={t.paper} failed={failed} t={t} again={reload} /></div>;
-  const { active, balance } = data.account;
+  const { active } = data.account;
   return (
     <section className="desk-tile flex flex-col" data-room="signals">
       <h2 className="part-title">{t.paper}</h2>
@@ -403,29 +390,25 @@ function Practice({ locale, t }: { locale: Locale; t: Words }) {
         <p className="mt-3 max-w-[44ch] text-lg">{t.paperNone}</p>
       ) : (
         <ul className="num mt-4">
-          {active.slice(0, 4).map((x) => {
+          {active.slice(0, 3).map((x) => {
             const price = prices.get(x.symbol);
             const now = x.status === "open" && price ? openProfit(x, price) : null;
             return (
               <li key={x.id} className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-rule py-3">
                 <span className="text-lg font-semibold">
-                  {x.symbol.replace(/USDT$/, "")} <span className={x.side === "long" ? "text-up" : "text-[var(--down-text)]"}>{x.side === "long" ? "Long" : "Short"}</span> <span className="font-normal text-muted">{x.leverage}x</span>
+                  {x.symbol.replace(/USDT$/, "")} <span className="font-normal text-muted">{x.side === "long" ? t.up : t.down}</span>
                 </span>
                 <span className={`text-right font-semibold ${now === null ? "text-muted" : now > 0 ? "text-up" : now < 0 ? "text-[var(--down-text)]" : ""}`}>{x.status === "pending" ? t.waits : now === null ? t.paperOpen : fill(t.atStop, { n: usdt(now) })}</span>
-                <span className="col-span-2 text-base text-muted">
-                  {t.entry} {x.entry ?? x.price} · {x.stop ? `${t.stop} ${x.stop}` : t.noStop}
-                </span>
               </li>
             );
           })}
         </ul>
       )}
-      {active.length > 4 && <p className="num mt-2 text-muted">{fill(t.more, { n: active.length - 4 })}</p>}
+      {active.length > 3 && <p className="num mt-2 text-muted">{fill(t.more, { n: active.length - 3 })}</p>}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 pt-4">
         <Link href={href(locale, "/paper-trading")} className="link inline-flex min-h-11 items-center">
           {t.paperGo}
         </Link>
-        <p className="num text-muted">{fill(t.paperMoney, { n: Number(balance).toLocaleString("en-US", { maximumFractionDigits: 2 }) })}</p>
       </div>
     </section>
   );
@@ -500,9 +483,7 @@ function RiskForm({ start, t, onSaved }: { start: RiskSettings | null; t: Words;
   };
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="part-title">{t.risk}</h2>
-      <p className="mt-2 text-muted">{t.riskText}</p>
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <NumberField label={t.size} value={size} onChange={setSize} prefix="₹" invalid={t.bad} />
         <NumberField label={t.share} value={share} onChange={setShare} suffix="%" invalid={t.bad} />
         <NumberField label={t.fees} value={fees} onChange={setFees} suffix="%" invalid={t.bad} />
@@ -552,9 +533,7 @@ function Alerts({ locale, t }: { locale: Locale; t: Words }) {
   };
   return (
     <section>
-      <h2 className="part-title">{t.alerts}</h2>
-      <p className="mt-2 max-w-[56ch] text-muted">{t.alertsText}</p>
-      <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-lg font-semibold">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-lg font-semibold">
         <input type="checkbox" checked={data.signalEmails} onChange={(e) => void send(e.target.checked, data.signalEmails ? data.locale : locale)} className="size-6 accent-gold" />
         {t.alertsOn}
       </label>
@@ -616,7 +595,7 @@ function Leave({ locale, t, onGone }: { locale: Locale; t: Words; onGone: () => 
     }
   };
   return (
-    <div className="calm mt-14">
+    <div className="calm-next">
       <section className="calm-row">
         <div>
           <h2 className="text-2xl">{t.data}</h2>

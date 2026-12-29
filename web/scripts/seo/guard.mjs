@@ -16,6 +16,7 @@ import { lookAt } from "./browser.mjs";
 import { compare, snapshot, summary } from "./compare.mjs";
 import { build, crawl, start, stop } from "./crawl.mjs";
 import { check } from "./rules.mjs";
+import { isListPage } from "./site.mjs";
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(WEB, ".seo-guard");
@@ -59,7 +60,7 @@ function kinds(pages) {
   return pages.filter((p) => {
     if (p.includes("seo-check")) return false;
     const kind = p.replace(/^(\/hinglish)?(\/academy(?:\/(?:patterns|guides|glossary))?)\/[^/]+$/, "$1$2/*");
-    if (kind === p) return true;
+    if (kind === p || isListPage(p)) return true;
     count.set(kind, (count.get(kind) ?? 0) + 1);
     return [1, 9].includes(count.get(kind));
   });
@@ -89,7 +90,7 @@ async function look() {
   const { base, server } = await start(web, false);
   const site = await crawl(base, web, process.env.SEO_PRO_FOLDER);
   const good = [...site.pages].filter(([, p]) => p.status === 200).map(([p]) => p).sort();
-  const seen = has("no-browser") ? null : await lookAt(base, has("every-page") ? good.filter((p) => !p.includes("seo-check")) : before && !has("every-page") ? Object.keys(before.pages).filter((p) => before.pages[p].seen && good.includes(p)) : kinds(good));
+  const seen = has("no-browser") ? null : await lookAt(base, has("every-page") ? good.filter((p) => !p.includes("seo-check")) : kinds(good));
   server.kill();
   console.log(`Read ${good.length} pages${seen ? `, ${Object.keys(seen).length} of them in Chrome` : ""}, ${seconds()} s in all`);
   return snapshot(site, check(site), seen, { branch, commit, at: new Date().toISOString() });

@@ -97,12 +97,13 @@ function look(pieces, pro) {
   }
 }
 
+const isSettingsFile = (f) => /(^|\/)\.env(\.|$)/.test(f) && !f.endsWith(".env.example");
 const numbered = (text) => text.split("\n").map((l, i) => [i + 1, l]);
 
 function trackedFiles() {
   const files = git("ls-files", "-z").split("\0").filter(Boolean);
   for (const f of files) {
-    if (/(^|\/)\.env(\.|$)/.test(f) && !f.endsWith(".env.example")) problem(`${f}: a settings file with secrets must never be in git`);
+    if (isSettingsFile(f)) problem(`${f}: a settings file with secrets must never be in git`);
     if (f.startsWith(PRO_FOLDER)) problem(`${f}: PRO lessons belong only on the local branch ${PRO_BRANCH}`);
   }
   return files
@@ -117,6 +118,8 @@ function newCommits(tips) {
   const range = [...tips, "--not", "--remotes"];
   for (const line of git("log", "--format=%h", "--name-only", ...range, "--", PRO_FOLDER).split("\n").filter((l) => l.startsWith(PRO_FOLDER)).slice(0, 1))
     problem(`These commits hold PRO lessons (${line}). They can never be pushed.`);
+  const names = new Set(git("log", "--format=", "--name-only", "--diff-filter=d", ...range).split("\n"));
+  for (const f of names) if (isSettingsFile(f)) problem(`These commits hold ${f}: a settings file with secrets must never be in git`);
   const pieces = new Map();
   let commit = "", file = "", n = 0;
   for (const line of git("log", "-p", "--diff-merges=first-parent", "--no-color", "--no-ext-diff", "--unified=0", "--format=commit %h", ...range).split("\n")) {

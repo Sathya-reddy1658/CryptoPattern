@@ -14,7 +14,7 @@ const Panel = dynamic(() => import("./panel").then((m) => m.Panel), { ssr: false
 const KEEP_CLEAR = "[data-keep-clear], main :is(a, button, input, select, textarea, summary), footer :is(a, button)";
 
 /** The candle at the bottom left. It steps aside when it would cover something that matters. */
-export function Assistant({ locale, words }: { locale: Locale; words: { label: string; open: string } }) {
+export function Assistant({ locale, words, test }: { locale: Locale; test: boolean; words: { label: string; open: string } }) {
   const [status, setStatus] = useState<AssistantStatusResponse | null>(null);
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
@@ -95,7 +95,7 @@ export function Assistant({ locale, words }: { locale: Locale; words: { label: s
         </button>
       )}
       {used && (
-        <Panel
+        <Panel test={test}
           locale={locale}
           open={open}
           status={status}

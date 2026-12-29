@@ -1,6 +1,7 @@
-import { TermsView, terms } from "@/components/views/terms";
+import { sitePageMetadata } from "@/lib/seo";
+import { TermsView } from "@/components/views/terms";
 
-export const metadata = { title: terms.title.hinglish, description: terms.description.hinglish };
+export const metadata = sitePageMetadata("hinglish", "terms");
 
 export default function Page() {
   return <TermsView locale="hinglish" />;

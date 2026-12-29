@@ -1,7 +1,7 @@
+import { privateMetadata } from "@/lib/seo";
 import { JournalView } from "@/components/views/journal";
-import { metaFor } from "@/lib/ui/page-meta";
 
-export const metadata = metaFor("journal", "hinglish");
+export const metadata = privateMetadata("hinglish", "journal");
 
 export default function Page() {
   return <JournalView locale="hinglish" />;

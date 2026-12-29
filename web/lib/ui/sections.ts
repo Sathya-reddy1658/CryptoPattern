@@ -19,6 +19,9 @@ export const slugify = (text: string) =>
     .trim()
     .replace(/\s+/g, "-");
 
+/** The old teaser for the next lesson. The page now links it from the course map, which has a different order. */
+export const withoutTeaser = (md: string) => md.replace(/\n(Next|Final|Agla|Aakhri) episode:[^\n]*\s*$/, "").trim();
+
 export interface Section {
   id: string;
   heading: string;

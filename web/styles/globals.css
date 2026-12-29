@@ -152,6 +152,16 @@
     padding-block: clamp(5rem, 3rem + 7vw, 10rem);
   }
   .room-light {
+    position: relative;
+    isolation: isolate;
+  }
+  .room-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 45%, transparent);
     background:
       radial-gradient(60rem 34rem at 82% 0%, color-mix(in oklab, var(--room) 24%, transparent), transparent 70%),
       radial-gradient(46rem 30rem at 4% 78%, color-mix(in oklab, var(--room-2) 9%, transparent), transparent 70%);
@@ -818,6 +828,167 @@
   padding: 0.75rem 1.1rem 0.75rem 0;
   vertical-align: top;
   border-bottom: 1px solid var(--rule);
+}
+
+/* The academy climb: each level is a candle, and what you finished glows from the bottom. */
+.climb-candle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding-top: 0.75rem;
+  background: linear-gradient(180deg, var(--room), color-mix(in oklab, var(--room) 45%, #2a0b06) 45%, color-mix(in oklab, var(--room) 10%, var(--night)));
+  text-shadow: 0 0 10px #000, 0 0 3px #000;
+  transition: filter 0.2s, translate 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.climb-candle::before {
+  content: "";
+  position: absolute;
+  top: -1.6rem;
+  width: 3px;
+  height: 1.6rem;
+  background: var(--room);
+}
+.climb-candle:hover {
+  translate: 0 -8px;
+}
+.climb-candle:active {
+  translate: 0 -2px;
+}
+.climb-candle[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    0 0 50px color-mix(in oklab, var(--room) 70%, transparent);
+}
+.climb-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--room-2), var(--room));
+  transform-origin: bottom;
+  transform: scaleY(var(--share));
+  transition: transform 0.8s;
+  opacity: 0.85;
+}
+.climb-pro {
+  background: linear-gradient(180deg, #ffe08a, #8a5a10 55%, #2c1d06);
+  color: #fff;
+}
+.climb-pro::before {
+  background: #ffe08a;
+}
+.lesson-card {
+  display: block;
+  height: 100%;
+  padding: 1.1rem 1.25rem 1.4rem;
+  background: linear-gradient(170deg, color-mix(in oklab, var(--room) 13%, var(--night-2)), var(--night-2) 60%);
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--room) 70%, transparent);
+  transition: background 0.2s, translate 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+a.lesson-card:hover {
+  translate: 0 -6px;
+  background: color-mix(in oklab, var(--room) 22%, var(--night-2));
+}
+.lesson-pro {
+  background: linear-gradient(150deg, #2b1f0a, #0b0906 70%);
+  box-shadow: inset 0 2px 0 #ffe08a;
+}
+a.lesson-pro:hover {
+  background: #3a2a0d;
+}
+a:is(:hover, :focus-visible) > .mini-chart g {
+  animation: hop 0.5s calc(var(--i) * 28ms) cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@keyframes hop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  60% {
+    transform: translateY(-4px);
+  }
+}
+.chip {
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+.chip:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.chip[aria-pressed="true"] {
+  background: var(--room-2);
+  color: #140a04;
+  box-shadow: none;
+}
+.level-card {
+  display: flex;
+  flex-direction: column;
+  width: min(20rem, 100%);
+  aspect-ratio: 4 / 5;
+  padding: 1.6rem;
+  background: linear-gradient(180deg, #11141e, #4a1a0c 78%, #ff7d2a);
+  box-shadow: 0 30px 80px rgb(255 107 26 / 0.3);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.15s;
+}
+
+.lesson-title {
+  max-width: 17ch;
+  font-size: clamp(2.6rem, 1.7rem + 3.9vw, 5rem);
+}
+.part-title {
+  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.6rem);
+  line-height: 1.06;
+}
+.lead-prose {
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  line-height: 1.55;
+}
+.gold-edge {
+  background: linear-gradient(150deg, #241a08, #0b0906 75%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 224 138 / 0.45),
+    inset 0 2px 0 #ffe08a;
+}
+
+/* A trading word with its meaning one tap away. */
+.prose a.term {
+  text-decoration-style: dotted;
+}
+.term-box {
+  position: fixed;
+  margin: 0;
+  width: min(21rem, calc(100vw - 1.5rem));
+  padding: 1rem 1.2rem 0.4rem;
+  background: #171b27;
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1.5;
+  box-shadow:
+    inset 0 2px 0 var(--room),
+    0 20px 60px rgb(0 0 0 / 0.7);
+}
+.read-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 3px;
+  background: linear-gradient(90deg, var(--room), var(--room-2));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .read-line {
+    animation: read-line linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes read-line {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* The candles that follow the cursor. */

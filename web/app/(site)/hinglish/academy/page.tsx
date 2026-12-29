@@ -1,8 +1,8 @@
-import { SoonView } from "@/components/views/plain";
-import { metaFor } from "@/lib/ui/page-meta";
+import { AcademyView } from "@/components/views/academy";
+import { hubMetadata } from "@/lib/seo";
 
-export const metadata = metaFor("academy", "hinglish");
+export const metadata = hubMetadata("hinglish", "lessons");
 
 export default function Page() {
-  return <SoonView locale="hinglish" page="academy" />;
+  return <AcademyView locale="hinglish" />;
 }

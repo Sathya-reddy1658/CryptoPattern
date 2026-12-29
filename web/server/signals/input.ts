@@ -12,6 +12,9 @@ const price = z
   })
   .refine((v) => v !== "0", "must be more than zero");
 
+/** Set only by the warning page, after the owner has seen the market price. */
+const acceptFar = z.literal("yes").optional();
+
 const confirmed = z.literal("yes", "tick the box to confirm: this entry can never be edited or deleted");
 
 export const openForm = z
@@ -30,6 +33,7 @@ export const openForm = z
       .pipe(z.array(price).min(1, "add at least one target").max(6, "at most 6 targets")),
     reason: z.string().trim().min(10, "write at least 10 characters").max(2000),
     confirm: confirmed,
+    acceptFar,
   })
   .superRefine(({ direction, entry, stop, targets }, ctx) => {
     const sign = direction === "long" ? 1 : -1;
@@ -50,6 +54,7 @@ export const closeForm = z.object({
     .regex(/^\d{1,2}(\.\d{1,4})?$/, "use a percentage, for example 0.15"),
   note: z.string().trim().max(1000).default(""),
   confirm: confirmed,
+  acceptFar,
 });
 
 /** "0.15" percent to "0.0015", moving the decimal point as text. */

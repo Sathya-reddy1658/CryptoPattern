@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
+import type { MarketCheck } from "./price-check";
 
-export interface OpenPayload {
+export interface OpenPayload extends MarketCheck {
   symbol: string;
   direction: "long" | "short";
   entry: string;
@@ -9,7 +10,7 @@ export interface OpenPayload {
   reason: string;
 }
 
-export interface ClosePayload {
+export interface ClosePayload extends MarketCheck {
   exit: string;
   /** Round-trip fees as a fraction, for example "0.0015". */
   feesRate: string;

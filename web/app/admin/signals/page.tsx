@@ -31,7 +31,7 @@ export default async function SignalsPage() {
 
         <form method="post" action="/api/admin/signals/open" className="max-w-xl space-y-3">
           <h2 className="text-xl font-bold">Record a new call</h2>
-          <p>Record it when you make it. The time is set by the server and cannot be chosen.</p>
+          <p>Record it when you make it. The server sets the time and saves the live market price next to yours.</p>
           <Field label="Coin pair" name="symbol" placeholder="BTCUSDT" required />
           <fieldset className="flex gap-6">
             <legend className="font-medium">Direction</legend>
@@ -100,12 +100,21 @@ export default async function SignalsPage() {
   );
 }
 
+const CHECKS = {
+  "near-market": "close to the market",
+  "far-from-market": "FAR FROM MARKET",
+  "not-verified": "PRICE NOT VERIFIED",
+};
+
+const describeCheck = ({ marketPrice, priceCheck }: OpenPayload | ClosePayload) =>
+  marketPrice === null ? CHECKS[priceCheck] : `Market price then: ${marketPrice} (${CHECKS[priceCheck]})`;
+
 function describe(kind: "open" | "close", payload: OpenPayload | ClosePayload) {
   if (kind === "open") {
     const p = payload as OpenPayload;
-    return `OPEN ${p.symbol} ${p.direction}: entry ${p.entry}, stop ${p.stop}, targets ${p.targets.join(", ")}\n${p.reason}`;
+    return `OPEN ${p.symbol} ${p.direction}: entry ${p.entry}, stop ${p.stop}, targets ${p.targets.join(", ")}\n${describeCheck(p)}\n${p.reason}`;
   }
   const p = payload as ClosePayload;
   const percent = (Number(p.resultAfterFees) * 100).toFixed(2);
-  return `CLOSE at ${p.exit}: ${percent}% after ${(Number(p.feesRate) * 100).toFixed(2)}% fees, no leverage\n${p.note}`;
+  return `CLOSE at ${p.exit}: ${percent}% after ${(Number(p.feesRate) * 100).toFixed(2)}% fees, no leverage\n${describeCheck(p)}\n${p.note}`;
 }

@@ -6,6 +6,7 @@ import type { Signal } from "@/lib/contracts";
 import { audit } from "../audit";
 import { HttpError } from "../http";
 import { hashEntry, verifyChain, type ChainCheck, type ClosePayload, type LogEntry, type OpenPayload } from "./hash";
+import { checkPrice, type MarketCheck } from "./price-check";
 import { resultAfterFees } from "./result";
 
 /** Any fixed number: whoever holds this lock is the only one adding to the log. */
@@ -31,7 +32,13 @@ async function append(tx: Db, entry: Pick<LogEntry, "kind" | "signalId" | "paylo
 
 const lockLog = (tx: Db) => tx.execute(sql`select pg_advisory_xact_lock(${LOG_LOCK})`);
 
-export function openSignal(actor: string, payload: OpenPayload): Promise<LogEntry> {
+export async function openSignal(
+  actor: string,
+  call: Omit<OpenPayload, keyof MarketCheck>,
+  acceptFar = false,
+): Promise<LogEntry> {
+  // Checked here, not in the form, so no entry can be saved without it.
+  const payload = { ...call, ...(await checkPrice(call.symbol, call.entry, acceptFar)) };
   return getDb().transaction(async (tx) => {
     await lockLog(tx);
     const row = await append(tx, { kind: "open", signalId: randomUUID(), payload });
@@ -40,23 +47,32 @@ export function openSignal(actor: string, payload: OpenPayload): Promise<LogEntr
   });
 }
 
-export function closeSignal(
+export async function closeSignal(
   actor: string,
   signalId: string,
-  close: Omit<ClosePayload, "resultAfterFees">,
+  close: Omit<ClosePayload, "resultAfterFees" | keyof MarketCheck>,
+  acceptFar = false,
 ): Promise<LogEntry> {
+  const known = await findCall(getDb(), signalId);
+  const check = await checkPrice(known.symbol, close.exit, acceptFar);
   return getDb().transaction(async (tx) => {
     await lockLog(tx);
-    const entries = await tx.select().from(signalLog).where(eq(signalLog.signalId, signalId));
-    const open = entries.find((e) => e.kind === "open");
-    if (!open) throw new HttpError(404, "NOT_FOUND", "This call is not in the log.");
-    if (entries.some((e) => e.kind === "close")) throw new HttpError(409, "BAD_REQUEST", "This call is already closed.");
-    const { direction, entry } = open.payload as OpenPayload;
-    const payload = { ...close, resultAfterFees: resultAfterFees(direction, entry, close.exit, close.feesRate) };
+    // Looked up again under the lock: another tab may have closed it while the price was fetched.
+    const { direction, entry } = await findCall(tx, signalId);
+    const payload = { ...close, ...check, resultAfterFees: resultAfterFees(direction, entry, close.exit, close.feesRate) };
     const row = await append(tx, { kind: "close", signalId, payload });
     await audit(tx, actor, "signal.close", { sequence: row.sequence, signalId, hash: row.hash });
     return row;
   });
+}
+
+/** An open call. Refuses unknown and already closed ones. */
+async function findCall(db: Db, signalId: string): Promise<OpenPayload> {
+  const entries = await db.select().from(signalLog).where(eq(signalLog.signalId, signalId));
+  const open = entries.find((e) => e.kind === "open");
+  if (!open) throw new HttpError(404, "NOT_FOUND", "This call is not in the log.");
+  if (entries.some((e) => e.kind === "close")) throw new HttpError(409, "BAD_REQUEST", "This call is already closed.");
+  return open.payload as OpenPayload;
 }
 
 export function readLog(): Promise<LogEntry[]> {
@@ -99,7 +115,7 @@ export function toSignals(entries: LogEntry[]): Signal[] {
       };
       const close = closes.get(open.signalId);
       if (!close) return { ...base, status: "open" };
-      const { exit, feesRate, resultAfterFees: result, note } = close.payload as ClosePayload;
+      const { exit, feesRate, resultAfterFees: result, note, marketPrice, priceCheck } = close.payload as ClosePayload;
       return {
         ...base,
         status: "closed",
@@ -108,6 +124,8 @@ export function toSignals(entries: LogEntry[]): Signal[] {
         feesRate,
         resultAfterFees: Number(result),
         closeNote: note,
+        exitMarketPrice: marketPrice,
+        exitPriceCheck: priceCheck,
         closeEntry: { sequence: close.sequence, previousHash: close.previousHash, hash: close.hash },
       };
     });

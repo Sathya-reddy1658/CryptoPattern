@@ -161,6 +161,12 @@ export interface QuizResultResponse {
 
 // GET /api/signals (404 with ApiError unless the feature flag is on)
 
+/**
+ * How a typed price compared with the live market price when the entry was saved.
+ * "far-from-market" is more than 1% away. "not-verified" means the live price could not be fetched.
+ */
+export type PriceCheck = "near-market" | "far-from-market" | "not-verified";
+
 interface SignalBase {
   id: string;
   /** Position in the append-only log, starting at 1. */
@@ -172,6 +178,9 @@ interface SignalBase {
   stop: string;
   targets: string[];
   reason: string;
+  /** Live price fetched by the server when the call was saved. Null when not verified. */
+  marketPrice: string | null;
+  priceCheck: PriceCheck;
   createdAt: string;
   /** Hash of the previous log entry. Null for the first entry. */
   previousHash: string | null;
@@ -192,6 +201,9 @@ export interface ClosedSignal extends SignalBase {
   resultAfterFees: number;
   /** Optional comment written when the call was closed. May be empty. */
   closeNote: string;
+  /** The same check for the exit price. */
+  exitMarketPrice: string | null;
+  exitPriceCheck: PriceCheck;
   /** The close is its own entry in the same chain, so the original call is never edited. */
   closeEntry: { sequence: number; previousHash: string | null; hash: string };
 }

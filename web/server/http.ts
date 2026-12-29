@@ -36,7 +36,9 @@ function errorResponse(error: unknown): Response {
 
 /** Vercel sets this header itself, so a visitor cannot fake it. Elsewhere there is no address we can trust. */
 export function clientIp(req: Request): string {
-  return (process.env.VERCEL && req.headers.get("x-vercel-forwarded-for")) || "local";
+  // Read before anything else: touching the request tells Next.js never to run a route at build time and save the answer.
+  const address = req.headers.get("x-vercel-forwarded-for");
+  return (process.env.VERCEL && address) || "local";
 }
 
 /**

@@ -11,6 +11,9 @@
 7. **Content security policy** (`server/security-headers.ts`). Scripts, fonts and requests may only come from our own site. Videos must use `https://www.youtube-nocookie.com/embed/...`. Ask here if something is blocked.
 8. **Favicon** is missing, so browsers log a 404.
 
+9. **Google errors.** If Google sign-in fails or is cancelled, the visitor comes back to `returnTo` with `?error=` added. Show a plain message for `access_denied` (they cancelled) and `CONSENT_REQUIRED` (new account, boxes not ticked). Treat anything else as "Please try again".
+10. **Signals types.** Each call now has `marketPrice` and `priceCheck`, and closed ones `exitMarketPrice` and `exitPriceCheck`.
+
 ## To the content and SEO session
 
 1. Block `/admin` and `/api` in `app/robots.ts`.

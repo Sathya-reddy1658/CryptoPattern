@@ -9,7 +9,29 @@ const row = z
 
 export const EXCHANGE_MAX_CANDLES = 1000;
 
-/** The only place that talks to the exchange (Binance's public data address, no key). To switch exchange, rewrite this file. */
+/*
+ * The only place that talks to the exchange (Binance's public data address, no key).
+ * To switch exchange, rewrite this file.
+ */
+
+const ticker = z.object({ symbol: z.string(), price: z.string().regex(/^\d+(\.\d+)?$/) });
+
+/** Latest traded price as plain digits, or null if the exchange does not answer or does not know the pair. */
+export async function fetchLivePrice(symbol: string): Promise<string | null> {
+  const url = new URL("/api/v3/ticker/price", env().MARKET_DATA_BASE_URL);
+  url.searchParams.set("symbol", symbol);
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(4_000), cache: "no-store" });
+    if (!response.ok) throw new Error(`Exchange answered ${response.status}`);
+    const latest = ticker.parse(await response.json());
+    if (latest.symbol !== symbol || Number(latest.price) <= 0) throw new Error("Exchange sent an unusable price");
+    return latest.price.includes(".") ? latest.price.replace(/\.?0+$/, "") : latest.price;
+  } catch (error) {
+    console.error(`No live price for ${symbol}:`, error);
+    return null;
+  }
+}
+
 export async function fetchCandles(
   symbol: string,
   interval: CandleInterval,

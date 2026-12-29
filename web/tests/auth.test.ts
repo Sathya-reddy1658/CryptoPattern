@@ -92,14 +92,14 @@ describe("email sign-in", () => {
 });
 
 describe("Google sign-in", () => {
-  async function throughGoogle(email: string, given: object) {
+  async function throughGoogle(email: string, given: object, { verified = true } = {}) {
     const started = await googleStart(post("/api/auth/google/start", { returnTo: "/lessons", ...given }));
     expect(started.status).toBe(200);
     const url = new URL((await started.json()).url);
     expect(url.host).toBe("accounts.google.com");
     const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
     const now = Math.floor(Date.now() / 1000);
-    const idToken = `${part({ alg: "RS256" })}.${part({ iss: "https://accounts.google.com", aud: "client", sub: `google-${email}`, email, email_verified: true, name: "Real Name", picture: "https://x.test/p.png", iat: now, exp: now + 600 })}.c2ln`;
+    const idToken = `${part({ alg: "RS256" })}.${part({ iss: "https://accounts.google.com", aud: "client", sub: `google-${email}`, email, email_verified: verified, name: "Real Name", picture: "https://x.test/p.png", iat: now, exp: now + 600 })}.c2ln`;
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       expect(String(input instanceof Request ? input.url : input)).toContain("oauth2.googleapis.com/token");
       return Response.json({ access_token: "google-access", id_token: idToken, token_type: "Bearer", expires_in: 3600 });
@@ -123,6 +123,46 @@ describe("Google sign-in", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const response = await throughGoogle("gminor@example.com", { privacyAccepted: true });
     expect(await userCount("gminor@example.com")).toBe(0);
+    const location = new URL(response.headers.get("location")!);
+    expect(location.origin + location.pathname).toBe(`${SITE}/lessons`);
+    expect(location.searchParams.get("error")).toBe("CONSENT_REQUIRED");
+    expect(cookiesOf(response)).not.toMatch(/session_token=[^;]/);
+  });
+
+  it("signs a returning person in without the confirmations, on the same account", async () => {
+    const first = await throughGoogle("greturn@example.com", { ageConfirmed: true, privacyAccepted: true });
+    const again = await throughGoogle("greturn@example.com", {});
+    const id = async (r: Response) => (await getUser(new Headers({ cookie: cookiesOf(r) })))?.id;
+    expect(await id(again)).toBe(await id(first));
+    expect(again.headers.get("location")).toBe(`${SITE}/lessons`);
+    expect(await userCount("greturn@example.com")).toBe(1);
+  });
+
+  it("joins the account that first signed up with a code, and both ways in keep working", async () => {
+    const byCode = (await getUser(new Headers({ cookie: await signIn(emails, "both@example.com") })))!;
+    const response = await throughGoogle("both@example.com", {});
+    expect((await getUser(new Headers({ cookie: cookiesOf(response) })))?.id).toBe(byCode.id);
+    expect(await userCount("both@example.com")).toBe(1);
+    const [linked] = await getDb().select().from(accounts).where(eq(accounts.userId, byCode.id));
+    expect(linked).toMatchObject({ providerId: "google", accessToken: null, idToken: null });
+    expect((await getUser(new Headers({ cookie: await signIn(emails, "both@example.com") })))?.id).toBe(byCode.id);
+    expect(await getDb().select().from(consents).where(eq(consents.userId, byCode.id))).toHaveLength(2);
+  });
+
+  it("does not join accounts when Google has not verified the email", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await signIn(emails, "victim@example.com");
+    const response = await throughGoogle("victim@example.com", {}, { verified: false });
+    expect(cookiesOf(response)).not.toMatch(/session_token=[^;]/);
+  });
+
+  it("returns a person who cancels to where they started, signed out", async () => {
+    const started = await googleStart(post("/", { returnTo: "/lessons", ageConfirmed: true, privacyAccepted: true }));
+    const state = new URL((await started.json()).url).searchParams.get("state");
+    const response = await callback(get(`/api/auth/callback/google?error=access_denied&state=${state}`, cookiesOf(started)));
+    const location = new URL(response.headers.get("location")!);
+    expect(location.origin + location.pathname).toBe(`${SITE}/lessons`);
+    expect(location.searchParams.get("error")).toBe("access_denied");
     expect(cookiesOf(response)).not.toMatch(/session_token=[^;]/);
   });
 

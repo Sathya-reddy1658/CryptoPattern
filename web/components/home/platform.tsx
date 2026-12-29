@@ -55,7 +55,7 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
     if (id === "signals") return <SignalRoom board={board} w={w} />;
     if (id === "paper") return <PaperRoom on={on} w={w.paper} />;
     if (id === "patterns") return <PatternRoom on={on} patterns={patterns} w={w} />;
-    if (id === "academy") return <AcademyRoom w={w.quiz} />;
+    if (id === "academy") return <AcademyRoom w={w.candle} />;
     if (id === "tools") return <ToolsRoom w={w} />;
     return <ProRoom w={w.vault} {...pro} />;
   };

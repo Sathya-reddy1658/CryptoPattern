@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Locale, PaperAccount, PaperTrade } from "@/lib/contracts";
 import { openProfit } from "@/lib/paper/account";
 import { START_BALANCE } from "@/lib/paper/rules";
@@ -405,9 +405,36 @@ function Columns({ kind, words: w }: { kind: "open" | "waiting"; words: PaperWor
 }
 
 /** Open trades, waiting orders, history and statistics. Always partly visible below the chart. */
+/**
+ * Keeps the keyboard where it was. A button that is off while an order is sent loses the focus, and one that is gone
+ * afterwards would throw it back to the top of the page: then the open list takes it.
+ */
+function useKeptFocus() {
+  const last = useRef<{ el: HTMLElement; off: boolean } | null>(null);
+  useEffect(() => {
+    const seen = (e: FocusEvent) => {
+      const el = e.target as HTMLElement;
+      last.current = el.closest?.(".paper-room") ? { el, off: false } : null;
+    };
+    document.addEventListener("focusin", seen);
+    return () => document.removeEventListener("focusin", seen);
+  }, []);
+  // After every change of the account or the tab. Prices do not come through here.
+  useEffect(() => {
+    const was = last.current;
+    if (!was) return;
+    if (was.el.isConnected && was.el.matches(":disabled")) was.off = true;
+    else if (document.activeElement === document.body && (was.off || !was.el.isConnected)) {
+      last.current = null;
+      (was.el.isConnected ? was.el : document.querySelector<HTMLElement>('.paper-tab[aria-pressed="true"]'))?.focus({ preventScroll: true });
+    }
+  });
+}
+
 export function Desk({ state, account, tab, onTab, onShow, shown, folded, onFold, locale, words: w }: Props & { shown: string | null }) {
   const { act } = usePaperHost();
   const [sure, setSure] = useState(false);
+  useKeptFocus();
   const open = account.active.filter((t) => t.status === "open");
   const waiting = account.active.filter((t) => t.status === "pending");
   const count = { open: open.length, waiting: waiting.length, past: 0, record: 0 };

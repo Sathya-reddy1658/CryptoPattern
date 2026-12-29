@@ -131,7 +131,7 @@ export function Toolbar<T extends LiveInterval>({ times, chart, interval, studie
   const on = (Object.keys(studies) as (keyof Studies)[]).filter((k) => studies[k] && k !== "volume").length;
   return (
     <div role="toolbar" aria-label={w.tools} className="paper-tools">
-      <div role="group" aria-label={w.times} className="paper-only-wide flex">
+      <div role="group" aria-label={w.times} className="paper-only-wide paper-times flex">
         {times.map((t) => (
           <button key={t} type="button" aria-pressed={t === interval} onClick={() => onInterval(t)} className="paper-tool num">
             {t}
@@ -164,7 +164,7 @@ export function Toolbar<T extends LiveInterval>({ times, chart, interval, studie
         </div>
       </Pop>
       <div role="group" aria-label={w.zoom} className="paper-only-wide ml-auto flex items-center">
-        <span aria-hidden className="px-2 text-sm text-muted">
+        <span aria-hidden className="paper-tool-name px-2 text-sm text-muted">
           {w.zoom}
         </span>
         <button type="button" aria-label={w.zoomOut} title={w.zoomOut} className="paper-tool" onClick={() => chart.current?.zoom(1.35)}>
@@ -175,7 +175,7 @@ export function Toolbar<T extends LiveInterval>({ times, chart, interval, studie
         </button>
         <button type="button" aria-label={w.latest} title={w.latest} className="paper-tool gap-2" onClick={() => chart.current?.latest()}>
           <Icon name="latest" />
-          {w.newest}
+          <span className="paper-tool-name">{w.newest}</span>
         </button>
       </div>
       {children}

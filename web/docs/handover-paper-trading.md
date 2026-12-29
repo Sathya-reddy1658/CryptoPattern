@@ -2,6 +2,8 @@
 
 29 December 2026, branch `paper-trading`, on this Mac only. **Not pushed, not merged into `main`, not online.** Virtual money only: nothing here can reach an exchange account.
 
+The screen was rebuilt on branch `claude/paper-trading-redesign-e2b196`, see "The screen" below. The engine, the API and the database are unchanged.
+
 ## Your decisions, most important first
 
 1. **Price licence. This blocks going live.** No free exchange feed we found allows its prices on a site that sells something. Binance says so plainly: commercial display needs a paid licence, also for free or not yet launched products. Options:
@@ -30,6 +32,16 @@
 | Data export and account deletion | **Done** |
 | English and Hinglish, computer and phone | **Done** |
 | Market replay for PRO | **Done**, see below |
+
+## The screen
+
+- **Simple is the default.** Up or down, where am I wrong, how much may I lose. Then two lines, "If you are wrong, you lose 100" and "If you are right, you make 200", then the button. Leverage and target are worked out in `lib/paper/simple.ts`. The normal plan and engine run after that, so both figures include fees and equal the result to the cent.
+- **Full** shows every control: order types, amount in three ways, leverage, several targets. Without a stop, the main button adds one instead of being grey. The choice is remembered on the device (`cp.paper.view`).
+- **Computer:** market bar, coins, chart with tools, order panel, and a dock with open trades, waiting orders, history and statistics. The edges can be dragged or moved with the arrow keys. Sizes are kept in `cp.paper.layout`.
+- **Phone:** chart first, the order comes from below in three steps, and a running trade stays visible as a bar above Up and Down.
+- **Guided first trade** (`guide.tsx`): five steps that point at the real controls. It is offered once and can be started again from the menu.
+- **One order for live and replay:** `order.ts` holds the plan, `simple.tsx` and `ticket.tsx` show it, `lines.ts` draws it. `host.tsx` says whether the prices are live or from a past day.
+- **Every figure on a line** of a running trade is the final result after fees, the same number as in the dock (`ifStopped`, `atTargets`).
 
 ## How a trade is decided
 
@@ -101,4 +113,5 @@ Still missing beside them: a small working preview on our homepage. That is Fron
 - **Live prices anywhere:** `useLivePrice` and `useLiveState`, see [live-prices.md](live-prices.md).
 - **Market replay** is switched on in `lib/ui/ready.ts`, so the PRO page now mentions it.
 - Shared files I changed: `lib/ui/ready.ts`, `tests/doors.ts` (the new route), `db/schema.ts`, `lib/contracts/index.ts`, `lib/contracts/api.ts`, `server/account/export.ts`, `server/security-headers.ts`, `lib/ui/store.ts` (one `export`), `docs/data-map.md`.
+- Shared files the redesign changed: `lib/live-prices/feeds.ts` and `index.ts` (`loadFirstPrices`: one request gives every coin a first price), `lib/ui/store.ts` (`OPEN_ASSISTANT`) and `components/assistant/assistant.tsx`, which opens on that event from the menu of paper trading.
 - New tables: `paper_accounts`, `paper_trades`, `paper_fills`. Run `npm run db:migrate` once.

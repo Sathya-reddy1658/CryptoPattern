@@ -46,6 +46,19 @@ export function SimplePanel({ order, market, balance, riskPercent, busy, refusal
   };
   const ready = chosen && !problem && !passed && !busy;
 
+  /** The one sentence that counts. On a low screen it stands beside the button, so it is always seen before placing. */
+  const ends = (
+    <>
+      <p>
+        {plan.risk !== null && plan.risk < 0 ? w.ifWrongPlus : w.ifWrong}
+        <b className="num text-down-soft">{plan.risk === null ? "–" : usdt(Math.abs(plan.risk))}</b>
+      </p>
+      <p>
+        {d.targets.length > 1 ? w.ifRightFew : w.ifRight}
+        <b className="num text-up">{plan.reward === null ? "–" : usdt(plan.reward)}</b>
+      </p>
+    </>
+  );
   return (
     <form
       className="paper-simple"
@@ -143,14 +156,7 @@ export function SimplePanel({ order, market, balance, riskPercent, busy, refusal
               </p>
             ) : (
               <>
-                <p>
-                  {plan.risk !== null && plan.risk < 0 ? w.ifWrongPlus : w.ifWrong}
-                  <b className="num text-down-soft">{plan.risk === null ? "–" : usdt(Math.abs(plan.risk))}</b>
-                </p>
-                <p>
-                  {d.targets.length > 1 ? w.ifRightFew : w.ifRight}
-                  <b className="num text-up">{plan.reward === null ? "–" : usdt(plan.reward)}</b>
-                </p>
+                <div className="paper-ends">{ends}</div>
                 {plan.risk !== null && plan.reward !== null && plan.reward > 0 && plan.risk > 0 && (
                   <div aria-hidden className="paper-odds" style={{ gridTemplateColumns: `${plan.risk}fr ${plan.reward}fr` }}>
                     <i />
@@ -189,6 +195,7 @@ export function SimplePanel({ order, market, balance, riskPercent, busy, refusal
           </section>
 
           <div className="paper-place">
+            <div className="paper-brief">{ends}</div>
             <p role="status" className="empty:hidden pb-2 font-semibold text-gold">
               {refusal ? problemText(w, refusal) : problem ? problemText(w, problem) : ""}
             </p>

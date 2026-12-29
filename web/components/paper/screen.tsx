@@ -318,7 +318,7 @@ function Workspace({ symbol, signal, given, coins, state, onPick, locale, words:
             </button>
           </p>
         )}
-        {untouched && state.offer === 0 && !guide.offered && !guided && !signal && !given && <GuideOffer onStart={startGuide} onSkip={() => guideStore.set({ offered: true })} words={w} />}
+        {untouched && !order.chosen && state.offer === 0 && !guide.offered && !guided && !signal && !given && <GuideOffer onStart={startGuide} onSkip={() => guideStore.set({ offered: true })} words={w} />}
       </div>
 
       <aside data-keep-clear data-name="coins" aria-label={w.coins} className="paper-panel paper-coins">

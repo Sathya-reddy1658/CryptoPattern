@@ -430,6 +430,20 @@
     }
   }
 
+  /* Market replay. */
+  .paper-setup {
+    max-width: 44rem;
+    padding: 2rem 1rem 3rem;
+  }
+  .paper-player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-top: 1px solid var(--rule);
+    padding: 0.5rem 1rem;
+  }
+
   .paper-thumb,
   .paper-sheet-top {
     display: none;
@@ -449,6 +463,10 @@
       grid-template-columns: 13.5rem minmax(0, 1fr) 21.5rem;
       grid-template-areas: "head head head" "notes notes notes" "coins main ticket" "desk desk desk";
       column-gap: 0.5rem;
+    }
+    .paper-grid[data-replay] {
+      grid-template-columns: minmax(0, 1fr) 21.5rem;
+      grid-template-areas: "head head" "notes notes" "main ticket" "desk desk";
     }
     .paper-head {
       grid-area: head;
@@ -479,6 +497,9 @@
   @media (min-width: 1400px) {
     .paper-grid {
       grid-template-columns: 16rem minmax(0, 1fr) 24rem;
+    }
+    .paper-grid[data-replay] {
+      grid-template-columns: minmax(0, 1fr) 24rem;
     }
   }
 
@@ -569,7 +590,7 @@
       border-bottom: 1px solid var(--rule);
     }
     /* The chart makes room, so the lines can be dragged while the order is open. */
-    .paper-grid[data-sheet="ticket"] :is(.paper-head, .paper-notes, .paper-tools) {
+    .paper-grid[data-sheet="ticket"] :is(.paper-head, .paper-notes, .paper-tools, .paper-player) {
       display: none;
     }
     .paper-grid[data-sheet="ticket"] .paper-stage {

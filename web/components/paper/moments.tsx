@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { dismissAway, dismissMoment, type Moment } from "@/lib/paper/session";
+import { dismissAway, type Moment } from "@/lib/paper/session";
 import { coinOf, showPrice, signed, usdt } from "./format";
+import { usePaperHost } from "./host";
 import { put, type PaperWords } from "./words";
 
 const TONE = { entry: "var(--gold)", target: "var(--up)", stop: "var(--down)", liquidation: "#c77dff", manual: "var(--room-2)" } as const;
@@ -25,11 +26,12 @@ function why({ trade: t, fill: f }: Moment, w: PaperWords): string {
 /** One thing that just happened, large, with one plain line. Shown over the chart, where it happened. */
 export function MomentBox({ moment, words: w }: { moment: Moment; words: PaperWords }) {
   const { key, fill } = moment;
+  const { dismissMoment } = usePaperHost();
   const quick = fill.kind === "entry" || fill.kind === "manual";
   useEffect(() => {
     const timer = setTimeout(() => dismissMoment(key), quick ? 6_000 : 14_000);
     return () => clearTimeout(timer);
-  }, [key, quick]);
+  }, [key, quick, dismissMoment]);
   return (
     <div role="status" data-kind={fill.kind} className="paper-moment" style={{ "--tone": TONE[fill.kind] } as React.CSSProperties}>
       <p className="display">{put(w.moments[fill.kind], { n: fill.target ?? "" })}</p>

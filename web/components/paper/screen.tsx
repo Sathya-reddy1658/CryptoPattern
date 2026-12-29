@@ -3,22 +3,22 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import type { FullSignal, LiveInterval, Locale, PaperResponse, PaperTrade, RiskSettingsResponse, SignalResponse } from "@/lib/contracts";
+import type { FullSignal, LiveInterval, Locale, PaperTrade, RiskSettingsResponse, SignalResponse } from "@/lib/contracts";
 import { LIVE_PRICES_ON, useLivePrice, useLiveState, useSteadyPrice } from "@/lib/live-prices";
 import { FEEDS } from "@/lib/live-prices/feeds";
-import type { PaperClient } from "@/lib/paper/client";
-import { openProfit } from "@/lib/paper/account";
 import { swing } from "@/lib/paper/indicators";
-import { draftFromSignal, orderOf, planOf, priceText, SHARES, suggest, type Draft, type Sizing } from "@/lib/paper/plan";
+import { draftFromLink, readPaperLink } from "@/lib/paper/link";
+import { draftFromSignal, orderOf, planOf, suggest, type Draft, type Sizing } from "@/lib/paper/plan";
 import { MAKER_FEE, MAX_LEVERAGE, SLIPPAGE, START_BALANCE, TAKER_FEE } from "@/lib/paper/rules";
 import { act, bringGuest, declineGuest, dismissBrought, dismissProblem, retry, start, usePaper, type PaperState } from "@/lib/paper/session";
 import { href } from "@/lib/ui/i18n";
 import { createStore } from "@/lib/ui/store";
-import { PaperChart, type ChartControls, type Handle } from "./chart";
+import { PaperChart, type ChartControls } from "./chart";
 import { CoinList, useMoves } from "./coins";
 import { Desk, OpenResult, type DeskTab } from "./desk";
-import type { ChartMark, Studies } from "./draw";
-import { coinOf, share, showPrice, signed, toneOf, usdt } from "./format";
+import type { Studies } from "./draw";
+import { coinOf, share, showPrice, toneOf, usdt } from "./format";
+import { linesOf, marksOf, type Moving } from "./lines";
 import { Away, MomentBox } from "./moments";
 import { Ticket } from "./ticket";
 import { paperWords, problemText, put, type PaperWords } from "./words";
@@ -26,7 +26,7 @@ import { paperWords, problemText, put, type PaperWords } from "./words";
 const TIMES: LiveInterval[] = ["1m", "5m", "15m", "1h", "4h", "1d", "1w"];
 
 /** What this device remembers about how someone likes to work. No trades. */
-const prefs = createStore<{ interval: LiveInterval; studies: Studies; leverage: number; sizing: Sizing; amount: string }>("cp.paper.view", {
+export const prefs = createStore<{ interval: LiveInterval; studies: Studies; leverage: number; sizing: Sizing; amount: string }>("cp.paper.view", {
   interval: "5m",
   studies: { ema: false, bands: false, rsi: false, volume: true },
   leverage: 5,
@@ -43,13 +43,14 @@ export function PaperScreen({ locale, coins }: { locale: Locale; coins: readonly
   useEffect(() => start(), []);
   const signal = useSignal(signalId);
   const full = signal?.kind === "open" ? signal.signal : null;
+  const given = useMemo(() => (signalId ? null : readPaperLink(query)), [signalId, query]);
   const symbol = full && coins.includes(full.symbol) ? full.symbol : coins.includes(asked) ? asked : coins[0];
   const pick = useCallback((next: string) => window.history.pushState(null, "", `?symbol=${next}`), []);
 
   return (
     <div data-room="signals" className="room-light paper-room">
       <div className="paper-shell">
-        <Workspace key={`${symbol}|${full?.id ?? ""}`} symbol={symbol} signal={full} coins={coins} state={state} onPick={pick} locale={locale} words={w}>
+        <Workspace key={`${symbol}|${full?.id ?? (given ? query : "")}`} symbol={symbol} signal={full} given={given} coins={coins} state={state} onPick={pick} locale={locale} words={w}>
           {signalId && (
             <p role="status" className="paper-note">
               {!signal
@@ -87,7 +88,7 @@ function useSignal(id: string | null): SignalState | null {
 }
 
 /** PRO members have saved how much they risk. Everyone else starts at 1%. */
-function useSavedRisk(guest: boolean): string {
+export function useSavedRisk(guest: boolean): string {
   const [percent, setPercent] = useState("1");
   useEffect(() => {
     if (guest) return;
@@ -106,6 +107,8 @@ function useSavedRisk(guest: boolean): string {
 interface WorkProps {
   symbol: string;
   signal: FullSignal | null;
+  /** A trade the link brought along. */
+  given: ReturnType<typeof readPaperLink>;
   coins: readonly string[];
   state: PaperState;
   onPick: (symbol: string) => void;
@@ -116,7 +119,7 @@ interface WorkProps {
 
 const NO_TRADES: PaperTrade[] = [];
 
-function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, children }: WorkProps) {
+function Workspace({ symbol, signal, given, coins, state, onPick, locale, words: w, children }: WorkProps) {
   const view = prefs.use();
   const { data } = state;
   const live = useSteadyPrice(symbol);
@@ -128,17 +131,24 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
     const p = prefs.get();
     return { symbol, side: "long", type: "market", price: "", sizing: p.sizing, amount: p.amount, leverage: Math.min(MAX_LEVERAGE, p.leverage), stop: "", targets: [], trail: true, signalId: null, setup: null };
   });
-  // A signal needs the live price first, to know which kind of order it is.
+  // A signal or a link needs the live price first, to know which kind of order it is.
   const [filled, setFilled] = useState(false);
-  if (signal && market !== null && !filled) {
+  if ((signal || given) && market !== null && !filled) {
     setFilled(true);
-    setDraft(draftFromSignal(signal, market, draft));
+    setDraft(signal ? draftFromSignal(signal, market, draft) : draftFromLink(given!, market, draft));
   }
-  const [sheet, setSheet] = useState<"none" | "ticket" | "coins">("none");
+  // A signal opens on the candles it was made for. Choosing another size goes back to the person's own.
+  const [asMade, setAsMade] = useState<LiveInterval | null>(() => TIMES.find((t) => t === signal?.timeframe) ?? null);
+  const interval = asMade ?? view.interval;
+  const chooseInterval = (next: LiveInterval) => {
+    setAsMade(null);
+    prefs.set({ ...prefs.get(), interval: next });
+  };
+  // On a phone, a trade that came with the link is shown at once.
+  const [sheet, setSheet] = useState<"none" | "ticket" | "coins">(signal || given ? "ticket" : "none");
   const [tab, setTab] = useState<DeskTab>("open");
   const [focus, setFocus] = useState<string | null>(null);
-  /** Lines of a running trade, while they are dragged and until the change is saved. */
-  const [moving, setMoving] = useState<Record<string, number>>({});
+  const [moving, setMoving] = useState<Moving>({});
   /** One id for one planned trade: sending it again never opens a second. */
   const [orderId, setOrderId] = useState(() => crypto.randomUUID());
 
@@ -147,7 +157,6 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
   const shown = here.find((t) => t.id === focus) ?? here[0] ?? null;
   const plan = useMemo(() => planOf(draft, market, data?.account ?? { balance: START_BALANCE, available: START_BALANCE }), [draft, market, data]);
 
-  const edit = (next: Partial<Draft>) => setDraft((old) => ({ ...old, ...next }));
   const place = async () => {
     const ok = await act("open", (c) => c.open(orderId, orderOf(draft, plan)));
     if (!ok) return;
@@ -159,89 +168,9 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
     setSheet("none");
   };
 
-  /* ---------- Lines on the chart ---------- */
-
-  const handles: Handle[] = [];
-  const planning = draft.stop !== "" || draft.targets.length > 0 || draft.type !== "market";
-  if (planning && plan.entry !== null) {
-    const typed = Number(draft.price);
-    if (draft.type === "market") handles.push({ id: "d:entry", price: plan.entry, tone: "gold", dashed: true, label: w.entry, detail: `${usdt(plan.value)} USDT` });
-    else if (typed > 0)
-      handles.push({ id: "d:entry", price: typed, tone: "gold", dashed: true, label: w.entry, detail: `${usdt(plan.value)} USDT`, onMove: (p) => edit({ price: priceText(p) }) });
-    if (plan.liquidation !== null && plan.value > 0) handles.push({ id: "d:wipe", price: plan.liquidation, tone: "wipe", dashed: true, label: w.liquidation, detail: showPrice(plan.liquidation) });
-    if (Number(draft.stop) > 0)
-      handles.push({
-        id: "d:stop",
-        price: Number(draft.stop),
-        tone: "down",
-        dashed: true,
-        label: w.stop,
-        detail: plan.risk === null ? undefined : `${signed(-plan.risk)} (${share(-(plan.riskShare ?? 0), 1)})`,
-        onMove: (p) => edit({ stop: priceText(p) }),
-        onRemove: () => edit({ stop: "" }),
-      });
-    draft.targets.forEach((t, i) => {
-      if (Number(t) > 0)
-        handles.push({
-          id: `d:t${i}`,
-          price: Number(t),
-          tone: "up",
-          dashed: true,
-          label: put(w.targetShort, { n: i + 1 }),
-          detail: `${signed(((plan.atTarget[i] ?? 0) * SHARES[draft.targets.length][i]) / 100)}`,
-          onMove: (p) => setDraft((old) => ({ ...old, targets: old.targets.map((x, n) => (n === i ? priceText(p) : x)) })),
-          onRemove: () => setDraft((old) => ({ ...old, targets: old.targets.filter((_, n) => n !== i) })),
-        });
-    });
-  }
-  if (shown) {
-    const t = shown;
-    const at = (key: string, price: string) => moving[`${t.id}:${key}`] ?? Number(price);
-    const gainAt = (price: number, part = 1) => signed(openProfit(t, price) * part);
-    const line = (key: string, save: (price: string) => (c: PaperClient) => Promise<PaperResponse>) => ({
-      onMove: (p: number) => setMoving((m) => ({ ...m, [`${t.id}:${key}`]: p })),
-      onDrop: (p: number) =>
-        void act(`edit:${t.id}`, save(priceText(p))).finally(() =>
-          setMoving((m) => {
-            const rest = { ...m };
-            delete rest[`${t.id}:${key}`];
-            return rest;
-          }),
-        ),
-    });
-    if (t.status === "open") {
-      handles.push({ id: "entry", price: Number(t.entry), tone: "gold", label: w.yourEntry, detail: market === null ? undefined : gainAt(market) });
-      if (!planning) {
-        if (t.liquidation) handles.push({ id: "wipe", price: Number(t.liquidation), tone: "wipe", label: w.liquidation, detail: showPrice(Number(t.liquidation)) });
-        if (t.stop) handles.push({ id: "stop", price: at("stop", t.stop), tone: "down", label: w.stop, detail: gainAt(at("stop", t.stop)), ...line("stop", (stop) => (c) => c.edit(t.id, { stop })) });
-        const ahead = t.targets.filter((x) => x.hitAt === null);
-        const total = ahead.reduce((s, x) => s + x.share, 0);
-        ahead.forEach((x, i) => {
-          const key = `t${i}`;
-          const n = t.targets.indexOf(x) + 1;
-          handles.push({
-            id: key,
-            price: at(key, x.price),
-            tone: "up",
-            label: put(w.targetShort, { n }),
-            detail: gainAt(at(key, x.price), x.share / total),
-            ...line(key, (price) => (c) => c.edit(t.id, { targets: ahead.map((y, k) => ({ price: k === i ? price : y.price, share: y.share })) })),
-          });
-        });
-      }
-    } else if (!planning) {
-      handles.push({ id: "entry", price: at("price", t.price!), tone: "gold", label: w.types[t.type], detail: `${usdt(Number(t.margin) * t.leverage)} USDT`, ...line("price", (price) => (c) => c.edit(t.id, { price })) });
-      if (t.stop) handles.push({ id: "stop", price: at("stop", t.stop), tone: "down", label: w.stop, ...line("stop", (stop) => (c) => c.edit(t.id, { stop })) });
-      t.targets.forEach((x, i) =>
-        handles.push({ id: `t${i}`, price: at(`t${i}`, x.price), tone: "up", label: put(w.targetShort, { n: i + 1 }), ...line(`t${i}`, (price) => (c) => c.edit(t.id, { targets: t.targets.map((y, k) => ({ price: k === i ? price : y.price, share: y.share })) })) }),
-      );
-    }
-  }
+  const handles = linesOf({ draft, setDraft, plan, shown, market, moving, setMoving, act, words: w });
   const recent = data?.account.recent ?? NO_TRADES;
-  const marks = useMemo<ChartMark[]>(
-    () => [...here, ...recent.filter((t) => t.symbol === symbol).slice(0, 10)].flatMap((t) => t.fills.map((f) => ({ at: Date.parse(f.at), price: Number(f.price), buy: (f.kind === "entry") === (t.side === "long") }))),
-    [here, recent, symbol],
-  );
+  const marks = useMemo(() => marksOf([...here, ...recent.filter((t) => t.symbol === symbol).slice(0, 10)]), [here, recent, symbol]);
 
   const top = useRef<HTMLDivElement>(null);
   const openSheet = (next: "ticket" | "coins") => {
@@ -273,6 +202,9 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
           <span className="tag tag-example" title={w.virtualLong}>
             {w.virtual}
           </span>
+          <Link href={href(locale, "/paper-trading/replay")} className="link inline-flex min-h-11 items-center">
+            {w.replayLink}
+          </Link>
         </div>
         <dl className="num flex flex-wrap gap-x-6 gap-y-1">
           <Money name={w.balance}>{data ? usdt(data.account.balance) : "…"}</Money>
@@ -354,10 +286,10 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
           <BigPrice symbol={symbol} stale={stale} words={w} />
           <LiveBadge words={w} />
         </div>
-        <Tools chart={chart} interval={view.interval} studies={view.studies} onInterval={(interval) => prefs.set({ ...view, interval })} onStudy={toggle} words={w} />
+        <Tools times={TIMES} chart={chart} interval={interval} studies={view.studies} onInterval={chooseInterval} onStudy={toggle} words={w} />
         <div className="paper-stage">
           {LIVE_PRICES_ON ? (
-            <PaperChart ref={chart} symbol={symbol} coin={coinOf(symbol)} interval={view.interval} studies={view.studies} handles={handles} marks={marks} words={w} />
+            <PaperChart ref={chart} symbol={symbol} coin={coinOf(symbol)} interval={interval} studies={view.studies} handles={handles} marks={marks} words={w} />
           ) : (
             <p className="grid h-full place-content-center px-6 text-center font-semibold">{w.chartOff}</p>
           )}
@@ -418,7 +350,7 @@ function Workspace({ symbol, signal, coins, state, onPick, locale, words: w, chi
   );
 }
 
-function SheetTop({ title, onClose, words: w }: { title: string; onClose: () => void; words: PaperWords }) {
+export function SheetTop({ title, onClose, words: w }: { title: string; onClose: () => void; words: PaperWords }) {
   return (
     <div className="paper-sheet-top">
       <b className="text-xl">{title}</b>
@@ -429,7 +361,7 @@ function SheetTop({ title, onClose, words: w }: { title: string; onClose: () => 
   );
 }
 
-function Money({ name, children }: { name: string; children: React.ReactNode }) {
+export function Money({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div>
       <dt className="text-sm text-muted">{name}</dt>
@@ -465,11 +397,11 @@ function LiveBadge({ words: w }: { words: PaperWords }) {
   );
 }
 
-function Tools({ chart, interval, studies, onInterval, onStudy, words: w }: { chart: RefObject<ChartControls | null>; interval: LiveInterval; studies: Studies; onInterval: (i: LiveInterval) => void; onStudy: (key: keyof Studies) => void; words: PaperWords }) {
+export function Tools<T extends LiveInterval>({ times, chart, interval, studies, onInterval, onStudy, words: w }: { times: readonly T[]; chart: RefObject<ChartControls | null>; interval: T; studies: Studies; onInterval: (i: T) => void; onStudy: (key: keyof Studies) => void; words: PaperWords }) {
   return (
     <div className="paper-tools">
       <div role="group" aria-label={w.times} className="flex">
-        {TIMES.map((t) => (
+        {times.map((t) => (
           <button key={t} type="button" aria-pressed={t === interval} onClick={() => onInterval(t)} className="paper-tool">
             {t}
           </button>
@@ -501,7 +433,7 @@ function Tools({ chart, interval, studies, onInterval, onStudy, words: w }: { ch
   );
 }
 
-function Rules({ words: w }: { words: PaperWords }) {
+export function Rules({ words: w }: { words: PaperWords }) {
   const part = (v: string) => `${Number((Number(v) * 100).toFixed(3))}%`;
   const values = { start: usdt(START_BALANCE), taker: part(TAKER_FEE), maker: part(MAKER_FEE), slip: part(SLIPPAGE) };
   return (

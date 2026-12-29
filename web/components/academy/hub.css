@@ -716,24 +716,6 @@ a.lesson-row:hover b {
   position: absolute;
   inset: 0;
 }
-.way-solids {
-  perspective: 900px;
-}
-.way-solids > span {
-  position: absolute;
-  left: 50%;
-  top: 40%;
-  width: 21rem;
-  height: 10.5rem;
-  margin: -5.25rem -10.5rem;
-  transform-style: preserve-3d;
-  animation: carousel 18s calc(var(--i) * -6s) linear infinite;
-}
-.way-solids .pattern-shape {
-  width: 100%;
-  height: 100%;
-  background: color-mix(in oklab, var(--room) 24%, #0a0a18);
-}
 .way-stream {
   display: grid;
   align-content: start;
@@ -770,9 +752,4 @@ a.lesson-row:hover b {
 .way:hover .way-notes > span {
   rotate: 0deg;
   translate: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-.way-solids > span {
-    transform: rotateY(calc((var(--i) - 1) * -24deg)) translate3d(calc((var(--i) - 1) * 4rem), calc((var(--i) - 1) * 2.5rem), 0);
-  }
 }

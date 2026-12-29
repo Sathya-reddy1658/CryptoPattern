@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { useMotionAllowed } from "@/lib/ui/motion";
 import { seeded } from "@/lib/ui/random";
+import { candlePath } from "./kit/frame";
 import { walkThrough } from "@/lib/ui/walk";
 
 /** What each level adds to the chart, in a few words. The same order as the levels. */
@@ -42,16 +43,17 @@ const wires = (() => {
 })();
 const JARGON: [string, number, number][] = [["RSI 43.2", 6, 8], ["MACD", 62, 5], ["EMA 200", 34, 17], ["0.618", 78, 27], ["OI +2.1%", 9, 38], ["VWAP", 52, 44], ["ATR", 83, 58], ["FVG", 24, 63], ["CVD −88", 58, 74], ["BOS?", 8, 82], ["20x", 82, 86], ["LONG???", 33, 90]];
 
+const shape = (list: typeof candles) => list.map((c) => candlePath(x(candles.indexOf(c)), wide, 1.6, { high: y(c.high), low: y(c.low), open: y(c.open), close: y(c.close) })).join("");
+const [rising, falling] = [shape(candles.filter((c) => c.close >= c.open)), shape(candles.filter((c) => c.close < c.open))];
 function Candles({ grey }: { grey: boolean }) {
-  return candles.map((c, i) => {
-    const ink = grey ? "#7b7f8e" : c.close >= c.open ? "var(--up)" : "var(--down)";
-    return (
-      <g key={i}>
-        <path d={`M${x(i)} ${y(c.high)}V${y(c.low)}`} stroke={ink} strokeWidth={1.6} />
-        <rect x={x(i) - wide / 2} y={y(Math.max(c.open, c.close))} width={wide} height={Math.max(1.6, Math.abs(y(c.open) - y(c.close)))} fill={ink} />
-      </g>
-    );
-  });
+  return grey ? (
+    <path d={rising + falling} fill="#7b7f8e" />
+  ) : (
+    <>
+      <path d={rising} fill="var(--up)" />
+      <path d={falling} fill="var(--down)" />
+    </>
+  );
 }
 /** Chart paper with a price scale, like the charts people will really use. */
 const grid = Array.from({ length: 10 }, (_, i) => 85 + i * 6);
@@ -97,9 +99,7 @@ export function Lens({ at, words: w, only }: { at: number; words: LensWords; /**
           <path d={`M${x(22.3)} ${y(122)}L${x(28)} ${y(116.5)}M${x(22.3)} ${y(116.5)}L${x(28)} ${y(109.5)}`} stroke="var(--gold)" strokeWidth={2.4} strokeLinecap="round" />
         </g>
         <g className="lens-layer" {...on(7)}>
-          {candles.map((_, i) => (
-            <rect key={i} x={x(i) - wide / 2} y={H - 8 - 10 - ((i * 37) % 23) - i * 0.9} width={wide} height={10 + ((i * 37) % 23) + i * 0.9} fill="var(--sky-7)" opacity={0.6} />
-          ))}
+          <path d={candles.map((_, i) => `M${(x(i) - wide / 2).toFixed(1)} ${H - 8}h${wide.toFixed(1)}v${-(10 + ((i * 37) % 23) + i * 0.9).toFixed(1)}h${-wide.toFixed(1)}z`).join("")} fill="var(--sky-7)" opacity={0.6} />
         </g>
       </svg>
       <b className="lens-ticket" {...say(1)}>

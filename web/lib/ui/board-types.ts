@@ -33,11 +33,11 @@ export type Art =
   | { kit: "candle"; open: number; high: number; low: number; close: number; /** People move the price themselves. */ build?: boolean; money: string; words: Record<"open" | "high" | "low" | "close" | "green" | "red" | "drag" | /** Says that the line beside the candle is only one way it could have gone. */ "path", string> }
   /** Two charts on top of each other with a line to pull between them. */
   | { kit: "swipe"; left: { name: string; chart: ChartData }; right: { name: string; chart: ChartData }; drag: string }
-  /** The price, and the wall that wipes you out. More leverage pulls the wall up. */
+  /** The price, and the line where your money is gone. More leverage pulls the line up. */
   | { kit: "wall"; price: number; grip: Grip; words: { price: string; wall: string; gap: string } }
   /** Every case or day as one square. With more than one set, buttons switch between them. */
   | { kit: "count"; total: number; unit: string; sets: { name: string; parts: { n: number; ink: Ink; word: string }[] }[]; chance?: { at: number; word: string } }
-  /** A see-saw: the wider the stop, the smaller the trade. The loss never changes. */
+  /** Two sizes side by side: the wider the stop, the smaller the trade. The loss never changes. */
   | { kit: "scale"; risk: number; costs: number; grip: Grip; words: { trade: string; loss: string } }
   /** A road with stops. One stop per beat. It can end in a fork with different endings. */
   | { kit: "road"; stops: { name: string; say?: string; ink?: Ink }[]; ends?: { name: string; value: string; ink: Ink }[] }

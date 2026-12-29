@@ -1,12 +1,14 @@
-# Academy: the one idea
+# Academy: every idea is a picture you can touch
 
-**One climb, from night to sunrise.** The course starts on a street at 3 am and ends above the clouds with the sun up.
+For adults who trade with their own money: dark, precise charts, thin lines, gold, green and red only. No cartoon objects, no bouncing, no quizzes, no scores.
 
-- **Eight skies.** Every level has its own light and scenery. They live in `lib/ui/sky.ts`. A lesson, its opening scene, its reading blocks and the door to the next lesson all take the light of their level.
-- **The tower.** `/academy` is a spiral stair of 40 burning candles, one per lesson. Scrolling climbs it. Lessons you finished burn gold. The PRO levels are the top, above the clouds.
-- **A lesson is a film you control.** The opening scene is built from that lesson's own numbers and plays as you scroll. Then the text and a large pinned picture move together.
-- **Patterns are solid objects** in a dark hall. **Glossary words** each have a small moving drawing.
-- **One small 3D engine** (`components/academy/glow/gl.ts`) draws everything, so no page needs the big 3D library.
+- **A lesson** (`components/academy/board-lesson.tsx`) opens with one picture that is complete at once and then moves. Then one picture per "## heading", with short captions, something to drag, the common mistake, and a one-screen summary people can save.
+- **What a lesson shows** is written in `lib/ui/boards/<slug>.ts`, one file per free lesson, in English and Hinglish. Each picture names the heading it belongs to (`part`). The full lesson text comes from `content/` and always stays in the page.
+- **The kit** (`components/academy/kit/`, types in `lib/ui/board-types.ts`) holds the kinds of pictures. Pick the one that explains the idea best. `tests/lesson-boards.test.ts` checks every board.
+- **Honest labels.** Invented numbers carry "Example". Measured numbers name their source and years.
+- **PRO lessons** show the title, the promise, the opening and what is inside. The body comes only from the server.
+- **Words and guides** open with a fitting picture from the same kit (`lib/ui/library-art.ts`). Without one, an example chart is used.
+- **Each kind of page loads only its own styles**: `hub.css`, `lesson.css`, `shelf.css`, `blocks.css`, `kit/kit.css`, on top of `base.css`.
 
 ## Reading blocks
 `lib/ui/blocks.ts` looks at the structure of the Markdown, never at its words, and picks a form. New lessons get the same treatment without extra work.
@@ -29,8 +31,7 @@
 - **Gallery** (`components/patterns/library.tsx`, `projector.ts`): one shared 3D drawing paints every card, only while the card is near the screen. The tested result stays on each card, next to chance.
 - **Pattern stage** (`components/patterns/stage.tsx`): the pattern builds candle by candle up to the signal, and scrolling plays the ending. "It works" and "It fails" have equal weight. A flat chart is one press away.
 - **Glossary** (`components/academy/word-list.tsx`): a deck that deals one word at a time, then a shelf of drawings by level. There are no questions and no scores.
-- **Word and guide pages** use the lesson film and the same reading blocks. `lib/ui/openings.ts` picks the picture. A guide that is not listed there gets an example chart.
-- **Safety pages** look like paper notices, so they are not mistaken for lessons.
+- **Safety guides** stand apart from the others, with red titles.
 
 ## Calm version
-With reduced motion every 3D scene is a finished still picture and nothing is pinned. Without JavaScript the flat drawings stand in for the 3D ones and all text is there.
+With reduced motion every picture stands finished and nothing is pinned. Without JavaScript the pictures and all text are in the page.

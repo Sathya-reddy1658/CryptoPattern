@@ -35,15 +35,16 @@ export function Grid({ x = 0, y, w = 400, h, rows = 6, cols = 8 }: { x?: number;
   return <path d={across + down} stroke="#fff" strokeOpacity={0.07} strokeWidth={0.8} />;
 }
 
+const n = (v: number) => +v.toFixed(1);
+/** Wick and body of a candle as one shape with short numbers. A page holds hundreds of them. Heights in picture units. */
+export function candlePath(x: number, w: number, line: number, c: { high: number; low: number; open: number; close: number }) {
+  const [top, bottom] = [Math.min(c.open, c.close), Math.max(c.open, c.close)];
+  return `M${n(x - w / 2)} ${n(top)}h${n(w)}v${n(Math.max(1.2, bottom - top))}h${-n(w)}zM${n(x - line / 2)} ${n(c.high)}h${n(line)}V${n(c.low)}h${-n(line)}z`;
+}
+
 /** One flat candle: thin wick, sharp body. */
 export function Candle({ x, w, high, low, open, close, className, on, delay = 0 }: { x: number; w: number; /** All in picture units, so high is the smaller number. */ high: number; low: number; open: number; close: number; className?: string; on?: boolean; delay?: number }) {
-  const ink = close <= open ? "var(--up)" : "var(--down)";
-  return (
-    <g className={className} data-on={on} style={className ? { transitionDelay: `${delay}ms` } : undefined}>
-      <path d={`M${x} ${high}V${low}`} stroke={ink} strokeWidth={Math.max(0.9, Math.min(1.8, w * 0.14))} />
-      <rect x={x - w / 2} y={Math.min(open, close)} width={w} height={Math.max(1.2, Math.abs(open - close))} fill={ink} />
-    </g>
-  );
+  return <path className={className} data-on={on} style={className && delay ? { transitionDelay: `${delay}ms` } : undefined} d={candlePath(x, w, Math.max(0.9, Math.min(1.8, w * 0.14)), { high, low, open, close })} fill={close <= open ? "var(--up)" : "var(--down)"} />;
 }
 
 /** Pushes labels apart so they never sit on each other. Takes and returns heights in the same order. */

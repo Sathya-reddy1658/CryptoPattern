@@ -32,7 +32,6 @@ const SAFETY_SKY = 5;
 
 export function GuidesView({ locale }: { locale: Locale }) {
   const g = academyCopy[locale].guides;
-  const m = more[locale];
   const guides = listDocs("guides", locale);
   const lead = guides.find((d) => d.meta.slug === STUDY);
   const to = (slug: string) => href(locale, `/academy/guides/${slug}`);

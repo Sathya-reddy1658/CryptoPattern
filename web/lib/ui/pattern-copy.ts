@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/contracts";
 
 /** Words of the pattern gallery and pattern pages that are about the page itself. The lessons are in content/. */
 const en = {
-  title: "45 patterns. Walk in. Pull one out.",
+  title: "45 chart patterns. Walk in. Pull one out.",
   titleText: "A pattern is a shape that price keeps drawing on the chart. Each one here is explained in plain words and tested on nine years of real prices.",
   shows: { all: "All", first: "Learn first", candlestick: "Candles", chart: "Chart shapes", bullish: "Points up", bearish: "Points down", neutral: "Either way" },
   spinHint: "Drag to spin. Tap one to pull it out.",
@@ -87,7 +87,7 @@ const en = {
   modelFails: "It fails",
 };
 const hinglish: typeof en = {
-  title: "45 patterns. Andar aao. Ek bahar nikaalo.",
+  title: "45 chart patterns. Andar aao. Ek bahar nikaalo.",
   titleText: "Pattern matlab woh shape jo price chart par baar baar banata hai. Yahan har ek seedhe shabdon mein samjhaya hai aur nau saal ke asli prices par test kiya hai.",
   shows: { all: "Saare", first: "Pehle yeh seekho", candlestick: "Candles", chart: "Chart shapes", bullish: "Upar", bearish: "Neeche", neutral: "Dono taraf" },
   spinHint: "Kheencho aur ghumao. Tap karke ek bahar nikaalo.",

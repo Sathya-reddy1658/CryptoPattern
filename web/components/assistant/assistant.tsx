@@ -51,8 +51,8 @@ export function Assistant({ locale, words, test }: { locale: Locale; test: boole
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   const [near, setNear] = useState(false);
-  /** Null: the full button. A number: the slim tab, this many pixels higher. Infinity: no free place on this screen. */
-  const [tab, setTab] = useState<number | null>(null);
+  /** Null: the full button. A number: the slim tab, this many pixels higher. Infinity: no free place on this screen, or not looked yet. */
+  const [tab, setTab] = useState<number | null>(Infinity);
   const [focus, setFocus] = useState("");
   const button = useRef<HTMLButtonElement>(null);
   const { signedIn, pro } = accountStore.use();

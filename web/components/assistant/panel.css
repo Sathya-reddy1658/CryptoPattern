@@ -70,13 +70,6 @@
     z-index: 45;
     background: rgb(0 0 0 / 0.6);
   }
-  /* The candle key stands a little above the bar. */
-  .chat:not([data-typing]) .chat-foot {
-    padding-bottom: 1.5rem;
-  }
-  .chat:not([data-typing]) .chat-body:last-child {
-    padding-bottom: 1.75rem;
-  }
   .chat[data-typing] .chat-note {
     display: none;
   }

@@ -16,7 +16,8 @@ import type { RoomId } from "./room-preview";
 // The pictures and live previews are only fetched when somebody reaches for a menu. The links are always in the page.
 const load = () => import("./room-preview");
 const RoomPreview = dynamic(() => load().then((m) => m.RoomPreview), { ssr: false });
-const Art = dynamic(() => import("./art").then((m) => m.Art), { ssr: false });
+const art = () => import("./art");
+const Art = dynamic(() => art().then((m) => m.Art), { ssr: false });
 const NextLesson = dynamic(() => load().then((m) => m.NextLessonLine), { ssr: false });
 
 const under = (path: string, i: NavItem) => path === i.href || path.startsWith(`${i.href}/`);
@@ -133,6 +134,12 @@ interface PhoneWords {
 /** Four keys and, in the middle under the thumb, the candle that opens everything. */
 export function PhoneNav({ items, tiles, words, locale, text }: { items: NavItem[]; tiles: NavItem[]; words: NavItem[]; locale: Locale; text: PhoneWords }) {
   const sheet = useRef<HTMLDialogElement>(null);
+  // The pictures are small: they come once the page is quiet, so the menu is never empty when it opens.
+  useEffect(() => {
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const timer = window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(() => void art()) : void art()), 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [path, setPath] = useState("");
   const page = currentOf(path, [...items, ...tiles, ...words]);
   const [opened, setOpened] = useState(false);
@@ -158,7 +165,7 @@ export function PhoneNav({ items, tiles, words, locale, text }: { items: NavItem
               type="button"
               aria-haspopup="dialog"
               className="m-key m-key-menu"
-              onPointerDown={() => void load()}
+              onPointerDown={() => void Promise.all([art(), load()])}
               onClick={() => {
                 setOpened(true);
                 sheet.current?.showModal();

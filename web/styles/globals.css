@@ -1087,3 +1087,46 @@ a:is(:hover, :focus-visible) > .mini-chart g {
     transition: none;
   }
 }
+
+/* The assistant's candle. */
+.candle-open {
+  opacity: 0;
+  transform-origin: 22px 31px;
+}
+.candle-awake .candle-open {
+  opacity: 1;
+  animation: candle-blink 4.5s infinite;
+}
+.candle-awake .candle-shut {
+  opacity: 0;
+}
+.candle-awake .candle-wick {
+  filter: drop-shadow(0 0 5px #ffc53d);
+}
+.candle-thinking {
+  animation: candle-think 0.9s ease-in-out infinite alternate;
+}
+@keyframes candle-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes candle-think {
+  from {
+    transform: translateY(2px) scaleY(0.94);
+  }
+  to {
+    transform: translateY(-2px) scaleY(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .candle-awake .candle-open,
+  .candle-thinking {
+    animation: none;
+  }
+}

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import assistantEn from "@/content/en/copy/assistant.json";
+import assistantHi from "@/content/hinglish/copy/assistant.json";
 import { brand, isSet, taglineIn } from "@/config/brand";
 import type { Locale } from "@/lib/contracts";
 import { homeCopy } from "@/lib/ui/home-copy";
@@ -7,12 +9,15 @@ import { href, langTag } from "@/lib/ui/i18n";
 import { navItems } from "@/lib/ui/nav";
 import { AccountMenu } from "@/components/account/account-menu";
 import { AccountSync } from "@/components/account/account-sync";
+import { Assistant } from "@/components/assistant/assistant";
 import { CursorTrail } from "./cursor-trail";
 import { LogoMark } from "./logo";
 import { MotionSwitch } from "./motion-switch";
 import { DesktopNav, PhoneNav } from "./nav";
 import { LanguageSwitch, PageLanguage } from "./page-state";
 import { RiskNote } from "./risk-note";
+
+const assistantCopy = { en: assistantEn, hinglish: assistantHi };
 
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const en = locale === "en";
@@ -46,6 +51,9 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       <RiskNote locale={locale} />
       <Suspense fallback={null}>
         <PhoneNav items={items.phone} more={items.more} locale={locale} words={{ signIn: nav.signIn, quick: en ? "Quick links" : "Seedhe links", more: nav.more, close: nav.close }} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Assistant locale={locale} words={{ label: assistantCopy[locale].button.label, open: assistantCopy[locale].button.aria }} />
       </Suspense>
       <footer className="relative z-10 bg-bg max-lg:pb-20">
         <div className="shell grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">

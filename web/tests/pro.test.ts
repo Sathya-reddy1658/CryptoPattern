@@ -190,7 +190,8 @@ describe("journal", () => {
     expect(await codeOf(await save(cookie, { paper: false }, practice))).toEqual([409, "LIMIT_REACHED"]);
 
     // Full does not mean frozen.
-    const [{ id }] = (await list(cookie)).trades;
+    // All were opened at the same moment, so the practice trade can come first in the list.
+    const { id } = (await list(cookie)).trades.find((t: { paper: boolean }) => !t.paper)!;
     expect((await save(cookie, { note: "changed" }, id)).status).toBe(200);
     expect((await remove(cookie, id)).status).toBe(200);
     expect((await list(cookie)).canAdd).toBe(true);

@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Hub } from "@/components/academy/hub";
@@ -25,7 +26,9 @@ export function AcademyView({ locale }: { locale: Locale }) {
     <div data-room="academy" className="academy">
       <JsonLd data={hubBreadcrumbData(locale, "lessons")} />
       <Hub levels={cards} words={hubWords(locale)} lens={lensWords(locale)} note={{ text: c.proNote, href: href(locale, c.proButton.href), label: c.proButton.label }}>
-        <h1>{c.hero}</h1>
+        <h1>
+          <Title>{c.hero}</Title>
+        </h1>
         <p className="lead max-w-[34ch]">{x.hubLead}</p>
       </Hub>
       <SideDoors locale={locale} />

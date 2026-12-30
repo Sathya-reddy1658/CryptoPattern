@@ -318,13 +318,7 @@
   }
 }
 .hook .lesson-title {
-  font-size: clamp(2.8rem, 1.5rem + 5.4vw, 7.2rem);
-  font-weight: 900;
-  font-stretch: 66%;
-  line-height: 0.88;
-  letter-spacing: -0.022em;
-  word-spacing: 0.07em;
-  text-wrap: balance;
+  font-size: clamp(2.2rem, 1.3rem + 3.3vw, 4.8rem);
 }
 .hook-lead {
   margin-top: 1rem;

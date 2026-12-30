@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useDeferredValue, useState, type CSSProperties, type ReactNode } from "react";
 import { skyVars } from "@/lib/ui/sky";
@@ -60,7 +61,9 @@ export function WordPlay({ groups, art, words: w, children }: { groups: WordGrou
       {groups.map((g, i) => (
         <section key={g.id} className="word-floor" hidden={!shown.some((s) => s.id === g.id)} style={skyVars(i + 1)}>
           <div className="shell">
-            <h2>{g.name}</h2>
+            <h2>
+              <Title>{g.name}</Title>
+            </h2>
             <ul>
               {g.words.map((x, k) => (
                 <li key={x.slug} hidden={!found.some((f) => f.slug === x.slug)} style={{ "--i": k } as CSSProperties}>

@@ -39,8 +39,18 @@ a:is(:hover, :focus-visible) > .drawing path,
 main :is(h3, .display) {
   word-spacing: 0.1em;
 }
-/* The heavy headline of the homepage, on every page of the Academy. */
-.academy :is(h1, .display, .part-title, .next h2, .task h2) {
+/* Page and section titles: the wide headline of the whole site. Its one serif word is styled in globals.css. */
+.academy :is(h1, .part-title, .panel-title, .scene-head h2, .cliff h2, .next h2, .task h2, .word-floor h2) {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 114%;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  word-spacing: normal;
+  text-wrap: balance;
+}
+/* Big lines that are not titles stay in the narrow, heavy cut. */
+.academy .display {
   font-family: var(--font-display);
   font-weight: 900;
   font-stretch: 68%;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { LessonCard, LevelCardData } from "@/lib/ui/course";
@@ -52,7 +53,7 @@ export function Hub({ levels, words: w, lens, note, children }: Props) {
         <div className="shell">
           <div className="path-head">
             <h2 id="path-title" className="panel-title">
-              {w.pathTitle}
+              <Title>{w.pathTitle}</Title>
             </h2>
             <p className="lead">{fill(w.pathSub, { n: minutes })}</p>
           </div>

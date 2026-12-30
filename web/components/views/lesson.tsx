@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -77,7 +78,9 @@ export function LessonView({ slug, locale }: { slug: string; locale: Locale }) {
       {task && end && (
         <section id={task.id} className={story ? "task task-story" : "task"}>
           <div className="shell">
-            <h2>{task.heading}</h2>
+            <h2>
+              <Title>{task.heading}</Title>
+            </h2>
             <Mdx source={end.body} designed className="lead-prose mt-7" />
             {story?.task}
             <TaskDone
@@ -124,7 +127,9 @@ function LessonTitle({ locale, level, order, title, promise, pro = false }: { lo
         <span className="num">{fill(c.lesson.number, { n: order })}</span>
         {pro && <span className="tag tag-example">PRO</span>}
       </p>
-      <h1 className="lesson-title mt-1">{title}</h1>
+      <h1 className="lesson-title mt-1">
+        <Title>{title}</Title>
+      </h1>
       <p className="film-promise">
         <span>{c.lesson.promise}: </span>
         {promise}
@@ -168,7 +173,9 @@ function ProGate({ slug, locale }: { slug: string; locale: Locale }) {
     <div className="pro-gate">
       {inside.length > 0 && (
         <div>
-          <h2 className="part-title">{x.inside}</h2>
+          <h2 className="part-title">
+            <Title>{x.inside}</Title>
+          </h2>
           <ol className="pro-inside">
             {inside.map((line, i) => (
               <li key={line} style={{ "--i": i } as CSSProperties}>
@@ -179,7 +186,9 @@ function ProGate({ slug, locale }: { slug: string; locale: Locale }) {
         </div>
       )}
       <div className="pro-pass">
-        <h2 className="part-title">{x.rest}</h2>
+        <h2 className="part-title">
+          <Title>{x.rest}</Title>
+        </h2>
         <p className="mt-3">{x.restText}</p>
         <Link href={href(locale, "/pro")} className="btn btn-solid mt-6">
           {x.see}

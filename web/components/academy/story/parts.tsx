@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Mdx } from "@/components/content/mdx";
@@ -49,7 +50,9 @@ export function Scene({ part, words, set, className = "", children }: { part: Se
   return (
     <section className={`scene ${className}`}>
       <div className="scene-head shell">
-        <h2 id={part.id}>{part.heading}</h2>
+        <h2 id={part.id}>
+          <Title>{part.heading}</Title>
+        </h2>
         {set && <p>{set}</p>}
       </div>
       {children}
@@ -145,7 +148,9 @@ export function Cliff({ w, eyebrow, title, to, children }: { w: Story["next"]; e
         </p>
         <p className="cliff-next">{eyebrow}</p>
         <h2>
-          <Link href={to}>{title}</Link>
+          <Link href={to}>
+            <Title>{title}</Title>
+          </Link>
         </h2>
         {children}
         <span aria-hidden className="btn btn-solid cliff-go">

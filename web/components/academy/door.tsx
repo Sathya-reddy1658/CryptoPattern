@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { Locale } from "@/lib/contracts";
@@ -14,7 +15,9 @@ export function Door({ eyebrow, title, to, art, style, children }: { eyebrow: st
         <div className="shell">
           <p className="eyebrow">{eyebrow}</p>
           <h2>
-            <Link href={to}>{title}</Link>
+            <Link href={to}>
+              <Title>{title}</Title>
+            </Link>
           </h2>
           {children}
           <span aria-hidden className="next-arrow">

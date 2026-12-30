@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import { Drawing } from "@/components/academy/drawing";
 import { more } from "@/components/academy/library-words";
 import { WordPlay } from "@/components/academy/word-list";
@@ -19,7 +20,9 @@ export function GlossaryView({ locale }: { locale: Locale }) {
     <div data-room="academy" className="academy">
       <JsonLd data={hubBreadcrumbData(locale, "glossary")} />
       <WordPlay groups={groups} art={art} words={{ search: g.search, none: m.noWord, another: m.another, open: m.open }}>
-        <h1>{g.hero}</h1>
+        <h1>
+          <Title>{g.hero}</Title>
+        </h1>
         <p className="lead mt-4 max-w-[40ch]">{g.sub}</p>
       </WordPlay>
     </div>

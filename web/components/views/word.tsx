@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BoardHook } from "@/components/academy/board-lesson";
@@ -60,7 +61,7 @@ export function WordView({ slug, locale }: { slug: string; locale: Locale }) {
         {sections.map((s) => (
           <section key={s.id} className="part">
             <h2 id={s.id} className="part-title">
-              {s.heading}
+              <Title>{s.heading}</Title>
             </h2>
             <Mdx source={s.md} designed className="mt-6" />
           </section>

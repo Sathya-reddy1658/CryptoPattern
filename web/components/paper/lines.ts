@@ -6,9 +6,8 @@ import { shapeOfPlan, shapeOfTrade } from "@/lib/paper/shape";
 import { atTargets, ifStopped } from "@/lib/paper/simple";
 import type { Handle } from "./chart";
 import type { ChartMark, ChartShape } from "./draw";
-import { usdt, whole } from "./format";
+import { whole } from "./format";
 import type { PaperHost } from "./host";
-import type { Order } from "./order";
 import { put, type PaperWords } from "./words";
 
 /** Lines of a running trade, while they are dragged and until the change is saved. */
@@ -23,29 +22,28 @@ interface Input {
   moving: Moving;
   setMoving: Dispatch<SetStateAction<Moving>>;
   act: PaperHost["act"];
-  /** The simple panel always has a stop and a target, so its lines cannot be removed. */
-  simple?: boolean;
+  /** A trade is being planned. Its lines come before those of the running one. */
+  planning: boolean;
   /** Something was moved and saved. */
   onMoved?: (what: "stop" | "target" | "order", id: string) => void;
   words: PaperWords;
 }
 
 /** Every line on the chart: the trade being planned, and the one that runs. */
-export function linesOf({ draft, setDraft, plan, shown, moving, setMoving, act, simple = false, onMoved, words: w }: Input): Handle[] {
+export function linesOf({ draft, setDraft, plan, shown, moving, setMoving, act, planning, onMoved, words: w }: Input): Handle[] {
   const edit = (next: Partial<Draft>) => setDraft((old) => ({ ...old, ...next }));
   const handles: Handle[] = [];
   /** A single target needs no number. */
-  const named = (n: number, of: number) => (of > 1 ? put(w.target, { n }) : w.aim);
-  const wins = (n: number, of: number) => (of > 1 ? put(w.edge.target, { n }) : w.edge.make);
-  /** What the trade ends with at the stop. A stop beyond the entry makes money. The currency is said here, once. */
-  const atStop = (result: number) => (result < 0 ? { text: w.edge.lose, detail: `${whole(-result)} USDT` } : { text: w.edge.safe, detail: `${whole(result)} USDT` });
-  const planning = draft.stop !== "" || draft.targets.length > 0 || draft.type !== "market";
+  const named = (n: number, of: number) => (of > 1 ? put(w.target, { n }) : w.target1);
+  const sum = (result: number) => `${result < 0 ? "−" : "+"}${whole(Math.abs(result))}`;
+  /** What the trade ends with at the stop. The currency is said here, once. */
+  const atStop = (result: number) => ({ text: w.stop, detail: `${sum(result)} USDT` });
   if (planning && plan.entry !== null) {
     const typed = Number(draft.price);
-    if (draft.type === "market") handles.push({ id: "d:entry", price: plan.entry, tone: "gold", dashed: true, label: w.entry });
+    if (draft.type === "market") handles.push({ id: "d:entry", price: plan.entry, tone: "gold", dashed: true, label: w.entry, text: w.entry });
     else if (typed > 0)
       handles.push({ id: "d:entry", price: typed, tone: "gold", dashed: true, label: w.entry, text: w.types[draft.type], onMove: (p) => edit({ price: priceText(p) }) });
-    if (!simple && plan.liquidation !== null && plan.value > 0) handles.push({ id: "d:wipe", price: plan.liquidation, tone: "wipe", dashed: true, label: w.liquidation, text: w.liquidation });
+    if (draft.leverage > 1 && plan.liquidation !== null && plan.value > 0) handles.push({ id: "d:wipe", price: plan.liquidation, tone: "wipe", dashed: true, label: w.liquidation, text: w.liquidation });
     if (Number(draft.stop) > 0)
       handles.push({
         id: "d:stop",
@@ -55,7 +53,6 @@ export function linesOf({ draft, setDraft, plan, shown, moving, setMoving, act, 
         label: w.stop,
         ...(plan.risk !== null ? atStop(-plan.risk) : { text: w.stop }),
         onMove: (p) => edit({ stop: priceText(p) }),
-        onRemove: simple ? undefined : () => edit({ stop: "" }),
       });
     draft.targets.forEach((t, i) => {
       if (Number(t) > 0)
@@ -65,10 +62,9 @@ export function linesOf({ draft, setDraft, plan, shown, moving, setMoving, act, 
           tone: "up",
           dashed: true,
           label: named(i + 1, draft.targets.length),
-          text: wins(i + 1, draft.targets.length),
-          detail: whole(((plan.atTarget[i] ?? 0) * SHARES[draft.targets.length][i]) / 100),
+          text: named(i + 1, draft.targets.length),
+          detail: sum(((plan.atTarget[i] ?? 0) * SHARES[draft.targets.length][i]) / 100),
           onMove: (p) => setDraft((old) => ({ ...old, targets: old.targets.map((x, n) => (n === i ? priceText(p) : x)) })),
-          onRemove: simple ? undefined : () => setDraft((old) => ({ ...old, targets: old.targets.filter((_, n) => n !== i) })),
         });
     });
   }
@@ -89,9 +85,9 @@ export function linesOf({ draft, setDraft, plan, shown, moving, setMoving, act, 
           ),
     });
     if (t.status === "open") {
-      handles.push({ id: "entry", price: Number(t.entry), tone: "gold", label: w.yourEntry });
+      handles.push({ id: "entry", price: Number(t.entry), tone: "gold", label: w.entry, text: w.entry });
       if (!planning) {
-        if (t.liquidation && (!simple || !t.stop)) handles.push({ id: t.stop ? "wipe" : "bare", price: Number(t.liquidation), tone: "wipe", label: w.liquidation, ...(!t.stop ? { text: w.edge.bare, detail: `${whole(Number(t.margin) - Number(t.realised))} USDT` } : { text: w.liquidation }) });
+        if (t.liquidation && (t.leverage > 1 || !t.stop)) handles.push({ id: t.stop ? "wipe" : "bare", price: Number(t.liquidation), tone: "wipe", label: w.liquidation, ...(!t.stop ? { text: w.bare, detail: `−${whole(Number(t.margin) - Number(t.realised))} USDT` } : { text: w.liquidation }) });
         if (t.stop) handles.push({ id: "stop", price: at("stop", t.stop), tone: "down", label: w.stop, ...atStop(ifStopped(t, String(at("stop", t.stop))) ?? 0), ...line("stop", (stop) => (c) => c.edit(t.id, { stop })) });
         const ahead = t.targets.filter((x) => x.hitAt === null);
         const gains = atTargets(t, ahead.map((x, i) => at(`t${i}`, x.price)));
@@ -103,8 +99,8 @@ export function linesOf({ draft, setDraft, plan, shown, moving, setMoving, act, 
             price: at(key, x.price),
             tone: "up",
             label: named(n, t.targets.length),
-            text: wins(n, t.targets.length),
-            detail: whole(gains[i]),
+            text: named(n, t.targets.length),
+            detail: sum(gains[i]),
             ...line(key, (price) => (c) => c.edit(t.id, { targets: ahead.map((y, k) => ({ price: k === i ? price : y.price, share: y.share })) })),
           });
         });
@@ -127,23 +123,16 @@ interface ShapeInput {
   moving: Moving;
   /** Money that makes one unit of area: 1% of the balance. */
   unit: number;
-  pull?: Order["pull"];
-  words: PaperWords;
+  planning: boolean;
 }
 /** The planned trade, otherwise the one that is shown, as red and green areas. What they are worth stands on their edges. */
-export function shapeOnChart({ draft, plan, shown, moving, unit, pull, words: w }: ShapeInput): ChartShape | null {
-  if (draft.stop !== "" || draft.targets.length > 0) {
+export function shapeOnChart({ draft, plan, shown, moving, unit, planning }: ShapeInput): ChartShape | null {
+  if (planning) {
     const shape = shapeOfPlan(draft, plan);
     if (!shape) return null;
-    return {
-      ...shape,
-      running: false,
-      unit,
-      pull,
-      size: put(w.block.size, { value: usdt(plan.value), risk: usdt(plan.risk ?? Number(plan.margin)) }),
-    };
+    return { ...shape, running: false, unit };
   }
-  if (!shown || draft.type !== "market") return null;
+  if (!shown) return null;
   const at = (key: string, price: string) => moving[`${shown.id}:${key}`] ?? Number(price);
   const shape = shapeOfTrade(shown, at);
   if (!shape) return null;

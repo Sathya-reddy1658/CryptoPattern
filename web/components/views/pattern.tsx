@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -130,7 +131,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           <>
             <Crumb to={href(locale, "/academy/patterns")}>{w.back}</Crumb>
             <ViewTransition name={`pattern-${slug}`} share="morph" default="none">
-              <h1 className="stage-title big" style={{ "--letters": Math.max(9, ...star.name.split(/[\s-]/).map((x) => x.length)) } as CSSProperties}>{star.name}</h1>
+              <h1 className="stage-title big" style={{ "--letters": Math.max(9, ...star.name.split(/[\s-]/).map((x) => x.length)) } as CSSProperties}><Title>{star.name}</Title></h1>
             </ViewTransition>
             <div className="stage-facts">
               <h2 className="ask-small">{w.meansTitle}</h2>
@@ -146,7 +147,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
         }
         chapters={[
           <div key="road">
-            <h2 className="chapter-name">{w.formTitle}</h2>
+            <h2 className="chapter-name"><Title>{w.formTitle}</Title></h2>
             <h3 className="step-name mt-5">{w.road[road][0]}</h3>
             <p className="mt-2 text-lg">{w.road[road][1]}</p>
             <p className="mt-3 text-base">
@@ -167,7 +168,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
           )),
           ...lines.map((x) => (
             <div key={x.name}>
-              <h2 className="chapter-name">{x.title}</h2>
+              <h2 className="chapter-name"><Title>{x.title}</Title></h2>
               <p className="mt-3 border-l-4 pl-4 text-lg" style={{ borderColor: x.tone }}>
                 {x.text}
               </p>
@@ -235,7 +236,7 @@ export function PatternView({ slug, locale }: { slug: string; locale: Locale }) 
               <div className="shell proof-grid">
                 <div>
                   <p className="num text-lg font-semibold">{fill(x.of, { n: x.count.toLocaleString("en-IN") })}</p>
-                  <h2 className="big-3 mt-2">{x.title}</h2>
+                  <h2 className="big-3 mt-2"><Title>{x.title}</Title></h2>
                   <p className="mt-6">{m.onTrade}</p>
                   <p className={`display num mt-1 text-5xl md:text-6xl ${x.c.moveAfterCosts < 0 ? "text-[var(--down-text)]" : "text-up"}`}>
                     {x.c.moveAfterCosts > 0 ? "+" : ""}

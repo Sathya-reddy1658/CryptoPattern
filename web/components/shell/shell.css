@@ -1,22 +1,128 @@
 /* The menu bar, the phone keys and the full menu. It is on every page, so it stays small. Pictures: rooms.css. */
 
-/* The bar is 4.25rem high at every width. Pages count on that. */
+/* A pill of glass floats in a bar that is 4.25rem high at every width. Pages count on that height.
+   The bar itself lets clicks through; only the pill and its menus take them. */
 .bar {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  background: #05060a;
+  height: 4.25rem;
+  pointer-events: none;
   transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
-/* On the way down only its lower edge stays: the line that runs along with your reading. */
-[data-bar="away"] .bar {
-  transform: translateY(calc(-100% + 3px));
-}
-.bar-line {
+/* What scrolls by behind the pill fades into the night. */
+.bar::before {
   position: absolute;
-  inset: auto 0 0;
+  inset: 0 0 -1rem;
+  background: linear-gradient(#05060a 30%, transparent);
+  content: "";
+}
+/* With a menu open it is one solid bar with the menu under it. */
+.bar:has(.m-room[data-open])::before {
+  inset: 0;
+  background: #05060a;
+}
+[data-bar="away"] .bar {
+  transform: translateY(calc(-100% - 1rem));
+}
+.bar-pill {
+  display: grid;
+  width: min(60rem, 100% - 2rem);
+  height: 3.125rem;
+  margin: 1.125rem auto 0;
+  pointer-events: auto;
+}
+/* The glass lies beside the content and not around it: a blurred parent would trap the full-width menus. */
+.bar-pill::before {
+  grid-area: 1 / 1;
+  border: 1px solid rgb(255 214 160 / 0.18);
+  border-radius: 99px;
+  background: rgb(9 10 16 / 0.6);
+  backdrop-filter: blur(18px);
+  content: "";
+}
+.bar-in {
+  z-index: 1;
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding-inline: 1.25rem 0.3125rem;
+}
+.bar-name {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.bar-name .read-mark {
+  width: 0.625rem;
+  height: 1.625rem;
+}
+.bar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.bar-sign-in {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  padding-inline: 1.125rem;
+  border-radius: 99px;
+  background: var(--fg);
+  color: #05060a;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.bar-sign-in:hover {
+  background: #fff;
+}
+.bar-pill a:focus-visible,
+.bar-pill button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* Brand on the left, links in the middle, language and account on the right. */
+@media (min-width: 1024px) {
+  .bar-pill {
+    height: 3.375rem;
+    margin-top: 0.875rem;
+  }
+  .bar-in {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    padding-inline: 1.5rem 0.4375rem;
+  }
+  .bar-name {
+    justify-self: start;
+  }
+  .bar-end {
+    justify-self: end;
+  }
+}
+@media (max-width: 1023px) {
+  .bar-pill {
+    width: auto;
+    margin-inline: 1rem;
+  }
+}
+/* How far the page has been read: a thin line at the very top. It stays when the pill leaves. */
+.bar-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 51;
   height: 3px;
-  background: #1b1d27;
+  pointer-events: none;
 }
 .bar-line i {
   position: absolute;
@@ -81,26 +187,25 @@
 }
 
 /* Four things. The one you are in stands on a lit candle. */
+.m-rooms {
+  margin-inline: 1.25rem 0.75rem;
+}
 .m-rooms > ul {
   display: flex;
-  gap: 0.25rem;
 }
 .m-room-top {
   position: relative;
   display: flex;
   align-items: center;
-  height: 4.25rem;
-  padding-inline: 1rem 0.5rem;
+  height: 3.125rem;
+  padding-inline: 0.8125rem 0.125rem;
 }
 .m-room-top a {
   display: flex;
   align-items: center;
   height: 100%;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.012em;
-  word-spacing: 0.12em;
+  font-size: 0.9375rem;
+  font-weight: 500;
   white-space: nowrap;
   color: #c9c5bc;
   transition: color 0.15s;
@@ -121,7 +226,7 @@
   position: absolute;
   inset: auto 1rem 0;
   z-index: 1;
-  height: 6px;
+  height: 3px;
   background: linear-gradient(90deg, var(--room), var(--room-2));
   transform: scaleX(0);
   transform-origin: left;
@@ -139,18 +244,16 @@
 .m-room[data-open] > .m-room-top svg {
   rotate: 180deg;
 }
-/* PRO is a small gold card. */
+/* PRO is gold. */
 .m-room-pro .m-room-top {
-  padding-inline: 0.75rem;
+  padding-inline: 0.125rem;
 }
 .m-room-pro .m-room-top a {
-  height: 2.25rem;
-  padding-inline: 0.9rem;
-  background: linear-gradient(110deg, #4a340c, #2b1f0a 60%);
-  box-shadow: inset 0 0 0 1px rgb(255 197 61 / 0.65);
+  height: 2.125rem;
+  padding-inline: 0.8rem;
+  border-radius: 99px;
   color: #ffe08a;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 .m-room-pro .m-room-top a:hover,
 .m-room-pro[data-here] .m-room-top a {
@@ -243,8 +346,9 @@
   display: flex;
   min-height: 2.75rem;
   align-items: center;
-  padding-inline: 0.5rem;
-  font-weight: 650;
+  padding-inline: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
   color: #c9c5bc;
 }
 .m-bar-language:hover {

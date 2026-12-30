@@ -1,130 +1,21 @@
 "use client";
 
-import gsap from "gsap";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { BoardCopy } from "@/components/signals/board-card";
-import { stage } from "@/components/stage/stage-state";
 import type { Locale, Signal, SignalsResponse } from "@/lib/contracts";
 import { getSignals } from "@/lib/ui/api";
 import { fill } from "@/lib/ui/fill";
 import type { HomeCopy } from "@/lib/ui/home-copy";
 import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
-import { follow, placeOf } from "@/lib/ui/place";
 import { usePrices } from "@/lib/ui/prices";
 import { isOpen, signedPercent } from "@/lib/ui/signals";
-import { clamp01, mix, ramp, smooth } from "@/lib/ui/trade";
-import { isWide } from "@/lib/ui/wide";
+import { clamp01 } from "@/lib/ui/trade";
 import { BigTitle } from "./lower/big-title";
-import { PriceRide } from "./lower/price-ride";
-import { useStage } from "./stage-host";
 
-/** What a signal is, in three plain lines. The story ends on this ticket and it flies here. Then the price tells the rest. */
-export function LiveSignals({ copy, words: w, board, boardWords, locale, first }: { copy: HomeCopy["scene5Signals"]; words: HomeWords["signal"]; board: BoardCopy; boardWords: HomeWords["board2"]; locale: Locale; first: SignalsResponse | null }) {
-  const { live } = useStage();
-  const section = useRef<HTMLElement>(null);
-  const slot = useRef<HTMLDivElement>(null);
-  const header = useRef<HTMLDivElement>(null);
-  const shock = useRef<HTMLSpanElement>(null);
-
-  const land = useCallback(() => {
-    const [home, box, words] = [slot.current, section.current, header.current];
-    const card = home?.firstElementChild as HTMLElement | null;
-    if (!home || !card || !box || !words) return;
-    const h = window.innerHeight;
-    const wide = isWide();
-    const at = placeOf(home);
-    const appear = smooth(ramp(stage.story, 0.945, 0.985));
-    if (placeOf(box).top > h * 1.02 && appear === 0) {
-      card.style.opacity = "0";
-      return;
-    }
-    // Progress follows the slot, so the card drops first and then slides in under the heading.
-    const e = clamp01((h * (wide ? 1.3 : 1.45) - at.top) / (h * (wide ? 0.72 : 0.7)));
-    const hit = ramp((h * 0.58 - at.top) / h, 0, 0.22);
-    if (shock.current) {
-      shock.current.style.opacity = (hit > 0 && hit < 1 ? 1 - hit : 0).toFixed(3);
-      shock.current.style.transform = `scale(${(1 + hit * 0.25).toFixed(3)}, ${(1 + hit * 0.18).toFixed(3)})`;
-    }
-    if (e === 1) {
-      card.style.transform = card.style.opacity = home.style.zIndex = words.style.clipPath = "";
-      return;
-    }
-    const [drop, slide] = [smooth(clamp01(e * 1.25)), smooth(ramp(e, wide ? 0.6 : 0, 1))];
-    const dx = (window.innerWidth * (wide ? 0.68 : 0.5) - at.left - at.width / 2) * (1 - slide);
-    const dy = (h * (wide ? 0.5 : 0.58) - at.top - at.height / 2) * (1 - drop);
-    // While it hangs in the story it has to fit beside the words, however large its place on the board is.
-    const fits = Math.min(1, (window.innerWidth * (wide ? 0.52 : 0.86)) / at.width, (h * (wide ? 0.8 : 0.62)) / at.height);
-    const size = mix(fits, 1, drop) * mix(0.15, 1, appear);
-    home.style.zIndex = "30";
-    card.style.opacity = appear.toFixed(3);
-    card.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) perspective(1200px) rotateY(${((1 - appear) * -140 + (1 - drop) * -10).toFixed(1)}deg) rotateZ(${(Math.sin(slide * Math.PI) * 4).toFixed(2)}deg) scale(${size.toFixed(3)})`;
-    // The falling card uncovers the heading on a phone, so the two never overlap.
-    const text = placeOf(words);
-    const edge = at.top + at.height / 2 + dy - (at.height * size) / 2 - 14;
-    words.style.clipPath = wide ? "" : `inset(0 -20px ${Math.max(0, text.bottom - edge).toFixed(1)}px -20px)`;
-  }, []);
-
-  useEffect(() => {
-    if (!live) return;
-    const home = slot.current;
-    const words = header.current;
-    const leave = follow(...[section.current, home, words].filter((el) => el !== null));
-    gsap.ticker.add(land);
-    return () => {
-      leave();
-      gsap.ticker.remove(land);
-      words?.removeAttribute("style");
-      home?.firstElementChild?.removeAttribute("style");
-    };
-  }, [live, land]);
-
-  return (
-    <section ref={section} id="signals" data-room="signals" aria-labelledby="signals-title" className="relative z-20 overflow-x-clip pt-16 md:pt-24">
-      <div className="shell grid items-center gap-x-16 gap-y-10 pb-16 lg:grid-cols-[1.5fr_1fr]">
-        <div ref={header}>
-          <BigTitle id="signals-title" text={w.title} />
-          <p className="lead mt-5 max-w-[42ch]">{w.sub}</p>
-        </div>
-        <div ref={slot} className="relative w-full max-w-md max-lg:mx-auto">
-          <dl className="ticket num">
-            <div className="ticket-head">
-              <dt className="display text-4xl">Bitcoin</dt>
-              <dd className="tag tag-example">{board.example}</dd>
-            </div>
-            <div style={{ "--tone": "var(--up)" } as CSSProperties}>
-              <dt>
-                {w.profit} <small>{w.profitTerm}</small>
-              </dt>
-              <dd className="ticket-three">
-                <span>$61,200</span> <span>$62,400</span> <span>$64,200</span>
-              </dd>
-            </div>
-            <div style={{ "--tone": "var(--gold)" } as CSSProperties}>
-              <dt>
-                {w.in} <small>{w.inTerm}</small>
-              </dt>
-              <dd>$60,000</dd>
-            </div>
-            <div style={{ "--tone": "var(--down-text)" } as CSSProperties}>
-              <dt>
-                {w.out} <small>{w.outTerm}</small>
-              </dt>
-              <dd>$58,800</dd>
-            </div>
-          </dl>
-          <span ref={shock} aria-hidden className="shock" />
-        </div>
-      </div>
-      <PriceRide words={w} example={board.example} />
-      <Board copy={copy} words={boardWords} board={board} locale={locale} first={first} />
-    </section>
-  );
-}
-
-/** Every signal as one straight track, from the stop on the left to the last target on the right. */
-function Board({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene5Signals"]; words: HomeWords["board2"]; board: BoardCopy; locale: Locale; first: SignalsResponse | null }) {
+/** What a signal is, shown on three of them: each one straight track, from the stop on the left to the last target on the right. */
+export function LiveSignals({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene5Signals"]; words: HomeWords["board2"]; board: BoardCopy; locale: Locale; first: SignalsResponse | null }) {
   const prices = usePrices();
   const [data, setData] = useState<SignalsResponse | null>(first);
   const [failed, setFailed] = useState(false);
@@ -156,16 +47,16 @@ function Board({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene
   const list = [...(lead ? [lead] : []), ...(over ? [over] : []), ...rest.filter((s) => s.locked).slice(0, 1)];
   const real = list.some((s) => !s.example);
   return (
-    <div className="pb-24 pt-20 md:pb-36 md:pt-28">
+    <section id="signals" data-room="signals" aria-labelledby="signals-title" className="board relative z-20 overflow-x-clip pb-24 pt-20 md:pb-36 md:pt-28">
       <div className="shell grid items-end gap-x-12 gap-y-4 lg:grid-cols-[1.5fr_1fr]">
-        <h3 className="big">{real ? w.title : w.example}</h3>
+        <BigTitle id="signals-title" text={real ? w.title : w.example} />
         <p className="lead max-w-[40ch] lg:pb-3">
           {w.sub} {!real && <strong className="text-gold">{w.exampleSub}</strong>}
         </p>
       </div>
       {failed ? (
         <div role="alert" className="shell mt-8">
-          <h4 className="text-2xl font-bold">{copy.error.title}</h4>
+          <h3 className="text-2xl font-bold">{copy.error.title}</h3>
           <p className="mt-1">{copy.error.text}</p>
           <button type="button" className="btn btn-solid mt-4" onClick={() => setAsked(asked + 1)}>
             {copy.error.button}
@@ -173,7 +64,7 @@ function Board({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene
         </div>
       ) : data && !list.length ? (
         <div className="shell mt-8">
-          <h4 className="text-2xl font-bold">{copy.empty.title}</h4>
+          <h3 className="text-2xl font-bold">{copy.empty.title}</h3>
           <p className="mt-1">{copy.empty.text.split(". ")[0].replace(/\.?$/, ".")}</p>
         </div>
       ) : (
@@ -183,12 +74,15 @@ function Board({ copy, words: w, board, locale, first }: { copy: HomeCopy["scene
           ))}
         </ul>
       )}
-      <div className="shell mt-10">
+      <div className="shell mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
         <Link href={href(locale, "/signals")} className="btn btn-solid">
           {copy.allButton}
         </Link>
+        <Link href={href(locale, "/results")} className="link inline-flex min-h-11 items-center">
+          {w.results}
+        </Link>
       </div>
-    </div>
+    </section>
   );
 }
 

@@ -34,24 +34,26 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         {skipToContent}
       </a>
       <header className="bar">
-        <div className="shell flex min-h-17 items-center justify-between gap-3">
-          <Link href={href(locale, "/")} className="display flex min-h-11 items-center gap-2.5 whitespace-nowrap text-[1.4rem] max-[380px]:text-[1.1rem]">
-            <ReadingMark />
-            <span className="max-[345px]:sr-only">{brand.name}</span>
-          </Link>
-          <DesktopNav rooms={items.rooms} label={en ? "Main" : "Main menu"} locale={locale} />
-          <div className="flex items-center gap-2">
-            <Suspense fallback={null}>
-              <LanguageSwitch locale={locale} />
-              <AccountMenu locale={locale} label={nav.signIn} items={items.account} />
-            </Suspense>
+        <div className="bar-pill">
+          <div className="bar-in">
+            <Link href={href(locale, "/")} className="bar-name">
+              <ReadingMark />
+              <span className="max-[345px]:sr-only">{brand.name}</span>
+            </Link>
+            <DesktopNav rooms={items.rooms} label={en ? "Main" : "Main menu"} locale={locale} />
+            <div className="bar-end">
+              <Suspense fallback={null}>
+                <LanguageSwitch locale={locale} />
+                <AccountMenu locale={locale} label={nav.signIn} items={items.account} />
+              </Suspense>
+            </div>
           </div>
-        </div>
-        <div aria-hidden className="bar-line">
-          <i />
         </div>
         <BarMotion />
       </header>
+      <div aria-hidden className="bar-line">
+        <i />
+      </div>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>

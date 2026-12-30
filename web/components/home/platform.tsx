@@ -9,7 +9,9 @@ import type { HomeCopy } from "@/lib/ui/home-copy";
 import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
 import { useNear } from "@/lib/ui/near";
-import { AcademyRoom, PaperRoom, PatternRoom, ProRoom, SignalRoom, ToolsRoom } from "./rooms";
+import { Lit } from "@/components/ui/lit";
+import { ProRoom, type ProRoomProps } from "./pro-room";
+import { AcademyRoom, PaperRoom, PatternRoom, SignalRoom, ToolsRoom } from "./rooms";
 
 const ROOMS = ["signals", "paper", "patterns", "academy", "tools", "pro"] as const;
 type RoomId = (typeof ROOMS)[number];
@@ -27,7 +29,7 @@ const SIGN: Record<RoomId, string> = {
 };
 
 /** Six doors in a row. The one you pick swings open into a room; the others fold up beside it. */
-export function Platform({ copy, words: w, board, patterns, pro, locale }: { copy: HomeCopy["platform"]; words: HomeWords["board"]; board: BoardCopy; patterns: PatternCard[]; pro: { rows: { name: string; pro: string }[]; price: string }; locale: Locale }) {
+export function Platform({ copy, words: w, board, patterns, pro, locale }: { copy: HomeCopy["platform"]; words: HomeWords["board"]; board: BoardCopy; patterns: PatternCard[]; pro: ProRoomProps; locale: Locale }) {
   const [open, setOpen] = useState<RoomId>("signals");
   const [seen, setSeen] = useState<RoomId[]>(["signals"]);
   const house = useRef<HTMLDivElement>(null);
@@ -57,14 +59,24 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
     if (id === "patterns") return <PatternRoom on={on} patterns={patterns} w={w} />;
     if (id === "academy") return <AcademyRoom w={w.candle} />;
     if (id === "tools") return <ToolsRoom w={w} />;
-    return <ProRoom w={w.vault} {...pro} />;
+    return <ProRoom {...pro} />;
   };
   return (
-    <section id="inside" aria-labelledby="platform-title" className="relative z-10 overflow-x-clip bg-bg/85 py-20 lg:py-24">
+    <section id="inside" aria-labelledby="platform-title" className="rooms">
       <div className="shell">
-        <div className="grid items-end gap-x-12 gap-y-4 lg:grid-cols-[1.6fr_1fr]">
-          <h2 id="platform-title">{copy.title}</h2>
-          <p className="lead">{w.sub}</p>
+        <div className="rooms-head">
+          <h2 id="platform-title" className="wide-title">
+            {copy.title
+              .replace(/\S+$/, "*$&*")
+              .split(/(?<=\.) /)
+              .map((line) => (
+                <span key={line} className="inline-block">
+                  <Lit text={line} />
+                  &nbsp;
+                </span>
+              ))}
+          </h2>
+          <p className="rooms-sub">{w.sub}</p>
         </div>
         <div ref={house} className="house mt-9" style={{ "--light": LIGHT[open] } as CSSProperties}>
           {ROOMS.map((id) => {
@@ -84,17 +96,20 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
                   <div className="door-room">
                     <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
                       <div>
-                        <p aria-hidden className="display text-5xl max-xl:hidden xl:text-6xl">
+                        <p aria-hidden className="door-big max-xl:hidden">
                           {t.title}
                         </p>
                         <p className="text-lg xl:mt-2">{t.line}</p>
                       </div>
-                      <Link href={href(locale, t.to)} className="btn btn-solid max-xl:hidden">
+                      <Link href={href(locale, t.to)} className="pill pill-fire door-way-wide">
                         {t.button}
+                        <span aria-hidden className="pill-arrow">
+                          →
+                        </span>
                       </Link>
                     </header>
                     <div className="door-scene">{seen.includes(id) && scene(id)}</div>
-                    <Link href={href(locale, t.to)} className="btn btn-solid mt-5 w-full xl:hidden">
+                    <Link href={href(locale, t.to)} className="pill pill-fire door-way-small">
                       {t.button}
                     </Link>
                   </div>

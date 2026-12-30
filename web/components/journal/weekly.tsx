@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSignInLink } from "@/components/account/account-menu";
@@ -219,10 +220,10 @@ export function Weekly({ locale, tooFew }: { locale: Locale; tooFew: string }) {
         {t.back}
       </Link>
       {signedIn && pro ? (
-        <h1 className="mt-1 text-3xl">{t.page}</h1>
+        <h1 className="mt-1 text-3xl"><Title>{t.page}</Title></h1>
       ) : (
         <>
-          <h1 className="journal-title mt-2">{t.outTitle}</h1>
+          <h1 className="journal-title mt-2"><Title>{t.outTitle}</Title></h1>
           <p className="lead mt-5 max-w-[50ch]">{t.outText}</p>
         </>
       )}

@@ -1,12 +1,12 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Locale, PaperTrade, ReplayResponse } from "@/lib/contracts";
 import { PaperFailure } from "@/lib/paper/client";
 import { larger, REPLAY_STEPS, type ReplayInterval } from "@/lib/paper/day";
 import { askReplay, createRun, savedDay } from "@/lib/paper/day-run";
-import { suggest } from "@/lib/paper/plan";
 import { FILM_STEPS } from "@/lib/paper/shape";
 import { REPLAY_BEFORE } from "@/lib/paper/rules";
 import { ifClosed, usualMove } from "@/lib/paper/simple";
@@ -14,20 +14,19 @@ import type { PaperState } from "@/lib/paper/session";
 import { getSession } from "@/lib/ui/api";
 import { href } from "@/lib/ui/i18n";
 import { ChartView, type ChartControls } from "./chart";
-import { Desk, isFresh, type DeskTab } from "./desk";
-import { Dock } from "./dock";
-import { coinOf, share, showPrice, signed, toneOf, usdt, when } from "./format";
+import { Desk, type DeskTab } from "./desk";
+import { coinOf, share, showPrice, signed, usdt, when } from "./format";
 import { PaperHostProvider, type PaperHost } from "./host";
 import { TradeFilm } from "./film";
 import { linesOf, marksOf, shapeOnChart, type Moving } from "./lines";
 import { MomentBox, MovedNote } from "./moments";
 import { useOrder } from "./order";
 import { useDeskKeys } from "./keys";
-import { ChartMenu, Figure, Icon, Pop, Purse, Rules } from "./parts";
+import { ChartMenu, Icon, Pop, Purse, Rules } from "./parts";
 import { layout, prefs } from "./prefs";
 import { replayPaperWords, replayWords } from "./replay-words";
-import { Frame, OrderPanel, Split, useSavedRisk, type Sheet } from "./screen";
-import type { PanelProps } from "./simple";
+import { Frame, keepFocus, OrderBar, OrderPanel, Split, useSavedRisk, type Sheet } from "./screen";
+import type { PanelProps } from "./ticket";
 import { problemText, put } from "./words";
 
 const DAY = 86_400_000;
@@ -110,7 +109,7 @@ export function ReplayScreen({ locale, coins }: { locale: Locale; coins: Record<
           />
         ) : (
           <div className="paper-setup">
-            <h1>{r.title}</h1>
+            <h1><Title>{r.title}</Title></h1>
             <p className="lead mt-4">{r.sub}</p>
             {gate === "checking" ? (
               <p role="status" className="mt-8 text-lg">
@@ -229,8 +228,6 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
   const order = useOrder({ symbol, market, money: account, swing: swingNow, act: run.act });
   const { draft, plan } = order;
   const [sheet, setSheet] = useState<Sheet>("none");
-  const [another, setAnother] = useState(false);
-  const simple = order.mode === "simple";
   const [tab, setTab] = useState<DeskTab>("open");
   const [focus, setFocus] = useState<string | null>(null);
   const [moving, setMoving] = useState<Moving>({});
@@ -245,24 +242,18 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
     const type = await order.place();
     if (!type) return;
     setTab(type === "market" ? "open" : "waiting");
-    if (!simple && !deskOpen) layout.set({ ...layout.get(), deskOpen: true });
+    if (!deskOpen) layout.set({ ...layout.get(), deskOpen: true });
     setFocus(null);
     setSheet("none");
-    setAnother(false);
+    keepFocus();
   };
   const pickSide = (side: "long" | "short") => {
     // Time stands still while someone decides.
     run.play(false);
-    if (simple) order.choose(side);
-    else {
-      const next = side === draft.side ? draft : { ...draft, side, stop: "", targets: [] };
-      order.setDraft({ ...next, stop: next.stop || (next.sizing !== "risk" ? "" : suggest(next, "stop", market, swingNow())) });
-      setSheet("ticket");
-      top.current?.scrollIntoView({ block: "start" });
-    }
+    order.choose(side);
+    setSheet("ticket");
+    top.current?.scrollIntoView({ block: "start" });
   };
-  const adjusting = simple && sheet === "ticket";
-  if (adjusting && !order.chosen) setSheet("none");
 
   // Here it only plays when asked, because the day itself is being played.
   const [film, setFilm] = useState<PaperTrade | null>(null);
@@ -281,7 +272,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
   useEffect(() => {
     chart.current?.show(candles);
   }, [candles]);
-  const handles = linesOf({ draft, setDraft: order.setDraft, plan, shown: over ? null : shown, moving, setMoving, act: run.act, simple, onMoved: (what, id) => setMoved({ what, id }), words: w });
+  const handles = linesOf({ draft, setDraft: order.setDraft, plan, shown: over ? null : shown, moving, setMoving, act: run.act, planning: order.chosen, onMoved: (what, id) => setMoved({ what, id }), words: w });
   const marks = useMemo(() => marksOf([...active, ...account.recent]), [active, account.recent]);
 
   const state: PaperState = { status: "ready", guest: false, data: now.view, problem, busy: null, moments, away: [], checking: [], offer: 0, brought: null };
@@ -294,7 +285,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
     order,
     market,
     balance: account.balance,
-    swing: swingNow,
+    available: account.available,
     riskPercent,
     busy: false,
     refusal: over ? "day-over" : problem,
@@ -306,7 +297,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
 
   return (
     <PaperHostProvider value={host}>
-      <Frame sheet={sheet} onSheet={setSheet} mode={order.mode} desk={deskOpen} ref={top}>
+      <Frame sheet={sheet} onSheet={setSheet} desk={deskOpen} ref={top}>
         <header className="paper-head">
           <h1 className="sr-only">{r.title}</h1>
           <b className="paper-coin-name">{coin}</b>
@@ -317,20 +308,11 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             {when(clock)} <span className="paper-only-wide">{day.slice(0, 4)}</span>
           </time>
           <div className="paper-head-end">
-            {!simple && (
-              <dl className="paper-figures">
-                <Figure name={w.free} term="free" words={w}>{usdt(account.available)}</Figure>
-                <Figure name={w.openResult} term="open" words={w}>
-                  <span className={toneOf(open)}>{signed(open)}</span>
-                </Figure>
-              </dl>
-            )}
-            <Purse balance={account.balance} live={simple && running.length > 0 ? usdt(Number(account.balance) + open - running.reduce((sum, t) => sum + Number(t.realised), 0)) : null} words={w} />
+            <Purse balance={account.balance} live={running.length > 0 ? usdt(Number(account.balance) + open - running.reduce((sum, t) => sum + Number(t.realised), 0)) : null} words={w} />
             <ChartMenu times={STEPS} chart={chart} interval={interval} studies={view.studies} onInterval={setSize} onStudy={(key) => prefs.set({ ...view, studies: { ...view.studies, [key]: !view.studies[key] } })} words={w} />
             <Pop label={w.menu} className="paper-tool" button={<Icon name="menu" />}>
               <div className="paper-menu">
                 <button type="button" onClick={leave}>{r.another}</button>
-                <button type="button" onClick={() => order.setMode(simple ? "full" : "simple")}>{simple ? w.toFull : w.toSimple}</button>
                 <a href="#paper-rules" onClick={() => document.querySelector<HTMLDetailsElement>("#paper-rules")?.setAttribute("open", "")}>{w.how}</a>
               </div>
             </Pop>
@@ -367,7 +349,7 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
               </div>
             </section>
           )}
-          {problem && !(simple ? order.chosen : sheet === "ticket") && (
+          {problem && !order.chosen && (
             <p role="alert" className="paper-note flex flex-wrap items-center justify-between gap-3">
               {problemText(w, problem)}
               <button type="button" className="paper-quiet" onClick={() => run.dismissProblem()}>
@@ -379,14 +361,14 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
 
         <section data-keep-clear className="paper-main" aria-label={`${coin}, ${longDay(day)}`}>
           <div className="paper-stage">
-            <ChartView ref={chart} symbol={symbol} coin={coin} interval={interval} studies={view.studies} handles={handles} marks={marks} shape={over ? null : shapeOnChart({ draft, plan, shown, moving, unit: Number(account.balance) / 100, pull: order.pull, words: w })} words={w} live={!over} empty={null} />
+            <ChartView ref={chart} symbol={symbol} coin={coin} interval={interval} studies={view.studies} handles={handles} marks={marks} shape={over ? null : shapeOnChart({ draft, plan, shown, moving, unit: Number(account.balance) / 100, planning: order.chosen })} words={w} live={!over} empty={null} />
             <div className="paper-corner">
               {moved && movedTrade && <MovedNote key={`${moved.id}${moved.what}`} what={movedTrade.status === "pending" ? "order" : moved.what} trade={movedTrade} onDone={doneMoving} words={w} />}
               {!over && !film && sheet !== "ticket" && <MomentBox moments={moments} state={state} locale={locale} onWatch={watch} words={w} />}
             </div>
             {film && <TradeFilm key={film.id} trade={film} unit={Number(account.balance) / 100} onClose={() => setFilm(null)} words={w} />}
           </div>
-          {!over && !film && !(simple && order.chosen) && (
+          {!over && !film && (
             <div role="group" aria-label={r.controls} className="paper-player">
               <button type="button" onClick={() => run.play(!playing)} className="paper-quiet">
                 <Icon name={playing ? "pause" : "play"} className="size-4" /> {playing ? r.pause : r.play}
@@ -408,12 +390,9 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
           )}
         </section>
 
-        {!over && !film && (
-          <Dock panel={panel} trade={!simple && deskOpen ? null : shown} several={active.length > 1} fresh={false} state={state} adjusting={adjusting} onAdjust={() => setSheet(adjusting ? "none" : "ticket")} onPick={pickSide} another={another} onAnother={setAnother} />
-        )}
-        {(!simple || adjusting) && <OrderPanel panel={panel} coin={coin} onClose={() => setSheet("none")} />}
+        {!over && !film && <OrderBar order={order} off={false} onPick={pickSide} onOpen={() => setSheet("ticket")} words={w} />}
+        <OrderPanel panel={panel} onClose={() => setSheet("none")} />
 
-        {!(simple && isFresh(account)) && (
         <div data-keep-clear className="paper-desk">
           <Split panel="desk" label={w.sizeDesk} />
           <Desk
@@ -433,7 +412,6 @@ function Day({ data, locale, onLeave }: { data: ReplayResponse; locale: Locale; 
             words={w}
           />
         </div>
-        )}
       </Frame>
     </PaperHostProvider>
   );

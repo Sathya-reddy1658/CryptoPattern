@@ -71,9 +71,9 @@ export function TradeFilm({ trade, unit, onClose, words: w, children }: { trade:
   const last = trade.fills.at(-1)!;
   const now = useMemo(() => tradeAfter(trade, count), [trade, count]);
   const handles = useMemo<Handle[]>(() => {
-    const list: Handle[] = [{ id: "entry", price: Number(trade.entry), tone: "gold", label: w.yourEntry, text: w.yourEntry }];
+    const list: Handle[] = [{ id: "entry", price: Number(trade.entry), tone: "gold", label: w.entry, text: w.entry }];
     if (trade.firstStop && !(done && last.kind === "stop")) list.push({ id: "stop", price: Number(trade.firstStop), tone: "down", dashed: true, label: w.film.firstStop, text: w.film.firstStop });
-    if (!done) now.targets.forEach((t, i) => t.hitAt === null && list.push({ id: `t${i}`, price: Number(t.price), tone: "up", dashed: true, label: w.aim, text: w.aim }));
+    if (!done) now.targets.forEach((t, i) => t.hitAt === null && list.push({ id: `t${i}`, price: Number(t.price), tone: "up", dashed: true, label: w.target1, text: w.target1 }));
     if (done) list.push({ id: "out", price: Number(last.price), tone: "plain", label: w.film.out, text: w.film.out });
     return list;
   }, [trade, now, done, last, w]);
@@ -94,7 +94,7 @@ export function TradeFilm({ trade, unit, onClose, words: w, children }: { trade:
     <section ref={box} tabIndex={-1} aria-label={w.film.title} className="paper-film" onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), close())}>
       <header className="paper-film-top">
         <b>
-          {w.film.title}: {coinOf(trade.symbol)} {trade.side === "long" ? w.up : w.down}
+          {w.film.title}: {coinOf(trade.symbol)} {trade.side === "long" ? w.long : w.short}
         </b>
         <button type="button" aria-label={w.film.close} title={w.film.close} className="paper-tool ml-auto" onClick={close}>
           <Icon name="close" className="size-4" />

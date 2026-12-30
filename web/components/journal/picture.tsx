@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { GlowScene } from "@/components/account/glow/glow-scene";
@@ -92,7 +93,7 @@ export function Picture({ locale, t, trades, stats, pro, ghost = null }: Props) 
           ) : costly ? (
             <>
               <p className="text-lg font-semibold text-gold">{t.costsMost}</p>
-              <h2 className="picture-answer mt-1">{groupName(t, view, costly.key)}</h2>
+              <h2 className="picture-answer mt-1"><Title>{groupName(t, view, costly.key)}</Title></h2>
               <p className="num mt-3 text-lg">
                 {view === "byMistake" && costly.key && t.explain[costly.key as JournalMistake]} {won(costly)}. {(costly.totalAmount ?? 0) < 0 && <strong className="text-[var(--down-text)]">{fill(t.gone, { sum: rupees(-costly.totalAmount!) })}</strong>}
               </p>

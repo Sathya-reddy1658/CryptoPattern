@@ -22,17 +22,24 @@ export function StageHost({ children }: { children: ReactNode }) {
   const device = useDevice();
   const moving = useMotionAllowed();
   const live = Boolean(device?.webgl) && moving;
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] = useState(false);
   const [ready, setReady] = useState(false);
   const [mount, setMount] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
 
-  // The headline paints first. The 3D code loads after it.
+  // The first screens have no 3D. It loads once the opening trade has played, or as soon as somebody scrolls on.
   useEffect(() => {
-    if (!device?.webgl) return;
-    const timer = setTimeout(() => setMount(true), 60);
-    return () => clearTimeout(timer);
-  }, [device]);
+    if (!live) return;
+    const go = () => {
+      if (window.scrollY > window.innerHeight * 0.25) setMount(true);
+    };
+    const timer = setTimeout(() => setMount(true), 8000);
+    window.addEventListener("scroll", go, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", go);
+    };
+  }, [live]);
 
   useEffect(() => {
     if (!live || device?.light) return;
@@ -91,7 +98,7 @@ export function StageHost({ children }: { children: ReactNode }) {
     const story = document.getElementById("story");
     const after = document.getElementById("signals");
     if (!story || !after) return;
-    let shown = true;
+    let shown = false;
     let faded = "";
     const end = document.getElementById("sunrise");
     const track = () => {
@@ -99,18 +106,14 @@ export function StageHost({ children }: { children: ReactNode }) {
       const top = placeOf(story).top;
       const left = placeOf(after).top;
       const swap = h * 0.55;
-      stage.hero = clamp01(window.scrollY / Math.max(1, top + window.scrollY - swap));
       stage.inStory = top <= swap;
       stage.enter = clamp01((swap - top) / swap);
       const rise = end ? clamp01((h - placeOf(end).top) / (h * 0.7)) : 0;
       stage.dawn = rise;
-      if (rise > 0) {
-        stage.inStory = false;
-        stage.hero = 0;
-      }
-      const now = left > -h * 0.1 || rise > 0;
+      if (rise > 0) stage.inStory = false;
+      const now = (stage.inStory && left > -h * 0.1) || rise > 0;
       if (now !== shown) setRunning((shown = now));
-      const seen = Math.max(rise, clamp01((left + h * 0.1) / (h * 0.8))).toFixed(3);
+      const seen = Math.max(rise, stage.enter * clamp01((left + h * 0.1) / (h * 0.8))).toFixed(3);
       if (shell.current && seen !== faded) {
         shell.current.style.opacity = faded = seen;
         shell.current.style.visibility = seen === "0.000" ? "hidden" : "";
@@ -121,7 +124,7 @@ export function StageHost({ children }: { children: ReactNode }) {
     return () => {
       leave();
       gsap.ticker.remove(track);
-      stage.hero = stage.dawn = 0;
+      stage.dawn = 0;
       stage.inStory = false;
     };
   }, [live]);
@@ -137,15 +140,15 @@ export function StageHost({ children }: { children: ReactNode }) {
     <StageContext value={{ live }}>
       <div aria-hidden className="backdrop">
         <div className="backdrop-grid" />
-        <div ref={shell} className={`${moving ? "absolute inset-0" : "absolute inset-x-0 top-0 h-dvh"}`}>
+        <div ref={shell} className="absolute inset-0">
           <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
-            {mount && device && <Stage light={device.light} running={running} still={!moving} onReady={() => setReady(true)} />}
+            {mount && device && <Stage light={device.light} running={running} onReady={() => setReady(true)} />}
           </div>
         </div>
         <div className="backdrop-glow" />
       </div>
       <div aria-hidden className="grain" />
-      {children}
+      <div>{children}</div>
     </StageContext>
   );
 }

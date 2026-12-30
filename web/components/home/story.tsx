@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -32,7 +33,7 @@ const fade = (el: HTMLElement | null, value: number) => {
 };
 
 /** Scene 4: one trade, driven by the scroll. The 3D stage draws it; this file moves the words and the full-screen hits. */
-export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; example: string }) {
+export function Story({ copy, lines: words, note }: { copy: HomeCopy["scene4Story"]; lines: string[]; note: string }) {
   const { live } = useStage();
   const root = useRef<HTMLElement>(null);
   const title = useRef<HTMLDivElement>(null);
@@ -71,7 +72,7 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
       if (skip.current) skip.current.style.visibility = next < 0.96 ? "hidden" : "";
       fade(title.current, stage.enter * (1 - ramp(p, 0.03, 0.045)));
       fade(noise.current, stage.enter * (1 - ramp(p, 0.09, 0.14)));
-      fade(badge.current, ramp(p, 0.3, 0.33) * (1 - s.collapse));
+      fade(badge.current, ramp(p, 0.1, 0.14));
       if (rail.current) rail.current.style.transform = `scaleY(${p.toFixed(4)})`;
 
       const small = wide ? 0.42 : 0.52;
@@ -85,8 +86,6 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
         el.style.opacity = seen.toFixed(3);
         const slide = (1 - ramp(p, from, from + 0.02)) * 60;
         el.style.transform = `translate3d(0, ${(slide - old * (heights[i] * small + 14)).toFixed(1)}px, 0) scale(${mix(1, small, old).toFixed(3)})`;
-        const note = el.children[1] as HTMLElement | undefined;
-        if (note) note.style.opacity = (1 - old).toFixed(3);
       });
 
       // Targets: a flash and a giant word rushing at the visitor. The stop: a red slam.
@@ -154,8 +153,8 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
                   {copy.partLabels[k]}
                 </span>
               ))}
-              <p ref={badge} className="tag tag-example absolute bottom-20 right-4 opacity-0 wide:bottom-5 wide:right-12">
-                {example}
+              <p ref={badge} data-keep-clear className="tag tag-example absolute bottom-20 right-4 opacity-0 wide:bottom-5 wide:right-12">
+                {note}
               </p>
               <div aria-hidden className="absolute bottom-32 left-0 top-24 w-1 bg-rule wide:bottom-16 wide:left-5">
                 <div ref={rail} className="h-full w-full origin-top bg-gradient-to-b from-gold to-ember shadow-[0_0_16px_var(--ember)]" />
@@ -168,15 +167,16 @@ export function Story({ copy, example }: { copy: HomeCopy["scene4Story"]; exampl
           <div ref={title} className={live ? "absolute inset-x-0 top-1/2 -translate-y-1/2 px-5 text-center opacity-0" : ""}>
             <p className="eyebrow">{copy.eyebrow}</p>
             <h2 id="story-title" className="mt-3 text-balance">
-              {copy.title}
+              <Title>{copy.title}</Title>
             </h2>
           </div>
+          {live && <p className="sr-only">{copy.altText}</p>}
+          {!live && <p className="tag tag-example w-fit">{note}</p>}
           {!live && <StoryStill labels={copy.lineLabels} alt={copy.altText} />}
           <ol className={live ? "" : "beats md:grid-cols-2"}>
             {copy.beatsShort.map((b, i) => (
               <li key={b.id} ref={(el) => void (beats.current[i] = el)} className={live ? "beat inset-x-5 top-[8.25rem] origin-top-left wide:inset-x-auto wide:left-12 wide:top-[32%] wide:w-[27vw] wide:max-w-md" : ""}>
-                <h3 className={live ? "story-text text-[1.75rem] font-black leading-[0.98] md:text-5xl xl:text-6xl" : ""}>{b.line}</h3>
-                {b.id === "fail" && <p className={`mt-2 max-w-[36ch] text-base text-fg/85 ${live ? "story-text" : ""}`}>{copy.costNote}</p>}
+                <h3 className={live ? "story-text text-[1.75rem] font-black leading-[0.98] md:text-5xl xl:text-6xl" : ""}>{words[i]}</h3>
               </li>
             ))}
           </ol>

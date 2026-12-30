@@ -5,7 +5,7 @@ import { stage } from "./stage-state";
 
 const LOOP = 150;
 
-/** The hero: a canyon of candles that never ends, with a sun at the far end and sparks in the air. */
+/** Behind the last line of the page: a canyon of candles that never ends, with a sun at the far end and sparks in the air. */
 export class Canyon {
   readonly group = new Group();
   private readonly walls: GlowBoxes;

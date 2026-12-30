@@ -65,7 +65,7 @@ export function AccountMenu({ locale, label, items }: { locale: Locale; label: s
 
   if (!signedIn)
     return (
-      <Link href={signIn} className="btn btn-solid !min-h-11 shrink-0 whitespace-nowrap !px-3 !text-base sm:!px-5" style={{ "--cut": "9px" } as React.CSSProperties}>
+      <Link href={signIn} className="bar-sign-in">
         {label}
       </Link>
     );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Locale } from "@/lib/contracts";
@@ -380,7 +381,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
     <>
       <section className="ask">
         <div className="shell">
-          <h1 className="big">{t.ask}</h1>
+          <h1 className="big"><Title>{t.ask}</Title></h1>
           <ul className="ask-list">
             {TOOLS.map((id) => (
               <li key={id}>
@@ -405,7 +406,7 @@ export function Calculators({ children, items, locale, falls }: { children: Reac
         <Wall gap={start > 0 && !noWall ? gap : null} falls={signs} sign={(f) => fill(t.sign, { p: percent(f.move, 0), days: daysOf(f.share) })}>
           <div className="shell brink-top">
             <h2 id="liquidation-name" className="big-3">
-              {items.liquidation.name}
+              <Title>{items.liquidation.name}</Title>
             </h2>
             <p className="lead mt-3 max-w-[46ch]">{t.plain.liquidation}</p>
             <p className="mt-2 max-w-[60ch]">{t.plain.words}</p>

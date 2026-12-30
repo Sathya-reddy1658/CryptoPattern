@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PaperScreen } from "@/components/paper/screen";
@@ -15,7 +16,7 @@ export function PaperTradingView({ locale }: { locale: Locale }) {
       <Suspense
         fallback={
           <div className="shell min-h-svh pt-28">
-            <h1>{w.title}</h1>
+            <h1><Title>{w.title}</Title></h1>
             <p className="lead mt-4">{w.virtualLong}</p>
             <p className="mt-4 text-muted">{w.loading}</p>
           </div>
@@ -25,7 +26,7 @@ export function PaperTradingView({ locale }: { locale: Locale }) {
       </Suspense>
       {/* Made on the server, so it is there before the scripts are, and without them. */}
       <section className="shell pb-24 pt-12">
-        <h2>{w.about.title}</h2>
+        <h2><Title>{w.about.title}</Title></h2>
         <p className="mt-4 max-w-[62ch]">{w.about.text}</p>
         <p className="mt-4 flex flex-wrap gap-x-6">
           <Link href={href(locale, "/academy/thirty-day-practice")} className="link inline-flex min-h-11 items-center">

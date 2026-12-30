@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/contracts";
@@ -11,7 +12,7 @@ export function ContactView({ locale }: { locale: Locale }) {
   return (
     <article className="room-light">
       <div className="shell pb-24 pt-28 md:pt-36">
-        <h1 className="lesson-title !max-w-[18ch]">{page.title}</h1>
+        <h1 className="lesson-title !max-w-[18ch]"><Title>{page.title}</Title></h1>
         <p className="lead mt-6 max-w-[48ch]">{page.intro}</p>
         <div className="mt-12">
           {page.sections.map((s) => (

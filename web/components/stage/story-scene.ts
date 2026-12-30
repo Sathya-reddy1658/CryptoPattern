@@ -224,7 +224,6 @@ export class StoryScene {
 
   update(p: number, time: number, pixels: number, camera: PerspectiveCamera, width: number, height: number) {
     const s = storyAt(p);
-    const gone = 1 - smooth(s.collapse);
 
     this.dust.uniforms.uTime.value = time;
     this.dust.uniforms.uGather.value = s.gather;
@@ -233,7 +232,7 @@ export class StoryScene {
     this.dust.uniforms.uAspect.value = width / height;
     this.dust.uniforms.uAppear.value = stage.enter;
     this.dust.uniforms.uFade.value = (1 - s.solid * 0.85) * (1 - ramp(p, 0.3, 0.36));
-    this.floor.uniforms.uSolid.value = s.solid * gone;
+    this.floor.uniforms.uSolid.value = s.solid;
 
     let slot = 0;
     setup.forEach((b, i) => {
@@ -254,13 +253,12 @@ export class StoryScene {
     run(winning, s.win);
     run(losing, s.lose);
     this.bodies.commit();
-    this.bodies.mesh.visible = gone > 0.02;
     this.bodies.material.uniforms.uTime.value = time;
-    this.bodies.material.uniforms.uGain.value = gone;
+    this.bodies.material.uniforms.uGain.value = 1;
 
     this.flagLines.forEach((f, i) => {
       f.u.uGrow.value = smooth(clamp01(s.lines * 1.7 - (2 - i) * 0.35));
-      f.u.uPower.value = (1 - ramp(p, 0.4, 0.46) * 0.75) * gone;
+      f.u.uPower.value = (1 - ramp(p, 0.4, 0.46) * 0.75);
       f.u.uTime.value = time;
     });
 
@@ -272,7 +270,7 @@ export class StoryScene {
       b.u.uTime.value = time;
       const reached = k !== "entry" && k !== "stop" && s.win >= HITS[k];
       const alarm = k === "stop" ? s.struck * (1 + Math.sin(time * 14) * 0.5) * 1.6 : 0;
-      b.u.uPower.value = (reached ? 1.7 : 0.85) * (1 + alarm) * gone;
+      b.u.uPower.value = (reached ? 1.7 : 0.85) * (1 + alarm);
     });
 
     const tip = tipOf(s);
@@ -280,7 +278,7 @@ export class StoryScene {
     this.tip.mesh.position.set(tip.x - 1.6, tip.y, 0.5);
     this.tip.mesh.scale.set(3.2, 0.5, 1);
     this.tip.u.uGrow.value = lit;
-    this.tip.u.uPower.value = lit * 0.9 * gone;
+    this.tip.u.uPower.value = lit * 0.9;
     this.tip.u.uTime.value = time;
 
     for (const k of ["tp1", "tp2", "tp3"] as const) {
@@ -293,11 +291,11 @@ export class StoryScene {
     this.bursts.stop.u.uOut.value = s.struck * 0.999;
     this.bursts.stop.u.uScale.value = pixels * 1.2;
 
-    this.placeLabels(s, place, camera, width, height, gone);
+    this.placeLabels(s, place, camera, width, height);
   }
 
   /** Moves the price tags in the page onto the beams. */
-  private placeLabels(s: ReturnType<typeof storyAt>, place: Record<Label, number>, camera: PerspectiveCamera, width: number, height: number, gone: number) {
+  private placeLabels(s: ReturnType<typeof storyAt>, place: Record<Label, number>, camera: PerspectiveCamera, width: number, height: number) {
     const right = width > height ? 0.93 : 0.97;
     const tags: { el: HTMLElement; y: number }[] = [];
     LABELS.forEach((k, i) => {
@@ -305,7 +303,7 @@ export class StoryScene {
       if (!el) return;
       // The stop tag covers the line it has moved to, so that line's own tag steps aside.
       const covered = k !== "stop" && Math.abs(place[k] - s.stop) < 1.1;
-      const shown = smooth(clamp01(s.beams * 2.2 - 0.7 - i * 0.12)) * gone * (covered ? Math.max(0, Math.abs(place[k] - s.stop) - 0.4) / 0.7 : 1);
+      const shown = smooth(clamp01(s.beams * 2.2 - 0.7 - i * 0.12)) * (covered ? Math.max(0, Math.abs(place[k] - s.stop) - 0.4) / 0.7 : 1);
       el.style.opacity = shown.toFixed(3);
       if (shown === 0) return;
       if (k === "stop") {

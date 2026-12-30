@@ -29,10 +29,6 @@ export interface ChartShape extends Shape {
   over?: boolean;
   /** 1% of the balance takes the same area on every coin and at every zoom. */
   unit: number;
-  /** Leave out when the size cannot change any more. */
-  pull?: () => (factor: number, way?: 1 | -1) => void;
-  /** Said for the handle that changes the size. */
-  size?: string;
 }
 export interface Studies {
   ema: boolean;
@@ -214,7 +210,7 @@ export function drawChart(canvas: HTMLCanvasElement, scene: Scene): Frame | null
   if (shape) {
     // 1% of the balance covers this share of the chart. A phone needs a larger one to stay easy to take hold of.
     const area = (plot.width * plot.height * (small ? 0.075 : 0.045)) / Math.max(shape.unit, 1e-9);
-    const width = Math.round(Math.min(plot.width * 0.55, Math.max(28, widthOf(shape.qty, (high - low) / plot.height, area))));
+    const width = Math.round(Math.min(plot.width * 0.55, Math.max(64, widthOf(shape.qty, (high - low) / plot.height, area))));
     const far = shape.steps.at(-1);
     block = { left: plot.width - width, width, entry: y(shape.entry), floor: shape.floor === null ? null : y(shape.floor), top: far ? y(far.to) : null };
     wants = Math.max(width, scene.names) + 14;

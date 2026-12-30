@@ -1,5 +1,7 @@
 "use client";
 
+import { Lit, Title } from "@/components/ui/lit";
+import { litLines } from "@/lib/ui/lit-words";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, ViewTransition, type CSSProperties } from "react";
 import { BigTitle } from "@/components/home/lower/big-title";
@@ -232,9 +234,9 @@ function Hero({ signal: s, choice, intro, lesson, onPick, copy, locale }: { sign
         </ViewTransition>
         <div className="shell sg-hero-top">
           <h1 className="big sg-title">
-            {w.hero.split(/(?<=\.)\s+/).map((line) => (
+            {litLines(w.hero).map((line) => (
               <span key={line} className="sg-title-line">
-                {line}{" "}
+                <Lit text={line} />{" "}
               </span>
             ))}
           </h1>
@@ -396,7 +398,7 @@ function Empty({ copy, locale }: { copy: SceneCopy; locale: Locale }) {
         <Scene signal={DRAWING} made={DRAWN} tryAt={tryAt} onTry={setTryAt} copy={copy} />
       </div>
       <div className="shell sg-hero-top">
-        <h1 className="big sg-title">{w.empty.title}</h1>
+        <h1 className="big sg-title"><Title>{w.empty.title}</Title></h1>
         <p className="lead mt-4 max-w-[30ch]">{w.empty.text}</p>
       </div>
       <div className="shell sg-hero-low">

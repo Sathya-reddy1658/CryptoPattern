@@ -37,6 +37,8 @@ export function CursorTrail() {
       const [dx, dy] = [e.clientX - last.x, e.clientY - last.y];
       if (e.pointerType !== "mouse" || Math.hypot(dx, dy) < 26) return;
       last = { x: e.clientX, y: e.clientY };
+      // The top of the home page has its own light under the mouse.
+      if ((e.target as Element).closest?.("[data-quiet-cursor]")) return;
       // No canvas of that size before somebody uses a mouse.
       if (!fitted) {
         fitted = true;

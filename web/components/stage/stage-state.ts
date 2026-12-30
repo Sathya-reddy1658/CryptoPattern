@@ -7,11 +7,9 @@ export const PARTS = ["pole", "flag", "breakout"] as const;
 export type Part = (typeof PARTS)[number];
 
 export const stage = {
-  /** 0 at the top of the page, 1 when the hero has scrolled away. */
-  hero: 0,
   /** Position in the scroll story, already smoothed. */
   story: 0,
-  /** True while the story, not the hero, is on screen. */
+  /** True while the story is on screen. */
   inStory: false,
   /** 0 when the story starts to come into view, 1 when it fills the screen. */
   enter: 0,

@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import { notFound } from "next/navigation";
 import { Mdx } from "@/components/content/mdx";
 import { Endings } from "@/components/pages/endings";
@@ -31,7 +32,7 @@ export function WrittenPage({ locale, slug }: { locale: Locale; slug: "about" | 
     <article data-room={slug === "about" ? "academy" : undefined} className="room-light">
       {data}
       <div className="shell pb-24 pt-28 md:pt-36">
-        <h1 className="lesson-title !max-w-[18ch]">{doc.meta.title}</h1>
+        <h1 className="lesson-title !max-w-[18ch]"><Title>{doc.meta.title}</Title></h1>
         <p className="num mt-5 text-muted">
           {t.updated} {shortDate(doc.meta.updated)}
         </p>
@@ -60,7 +61,7 @@ export function HowToView({ locale }: { locale: Locale }) {
     <article data-room="signals" className="room-light">
       {data}
       <div className="shell pb-24 pt-28 md:pt-36">
-        <h1 className="lesson-title !max-w-[18ch]">{doc.meta.title}</h1>
+        <h1 className="lesson-title !max-w-[18ch]"><Title>{doc.meta.title}</Title></h1>
         <Mdx source={intro} className="lead-prose mt-8 max-w-[56ch]" />
         <div className="mt-14 grid gap-x-16 gap-y-14 lg:grid-cols-2">
           <aside className="min-w-0 lg:sticky lg:top-28 lg:order-2 lg:self-start">
@@ -103,7 +104,7 @@ export function FaqView({ locale }: { locale: Locale }) {
     <article className="room-light">
       {data}
       <div className="shell pb-24 pt-28 md:pt-36">
-        <h1 className="lesson-title !max-w-[18ch]">{doc.meta.title}</h1>
+        <h1 className="lesson-title !max-w-[18ch]"><Title>{doc.meta.title}</Title></h1>
         <Mdx source={intro} className="lead-prose mt-6 max-w-[56ch]" />
         <div className="mt-10">
           <FaqList groups={groups} label={words[locale].search} none={words[locale].none} />

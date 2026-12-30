@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSignInLink } from "@/components/account/account-menu";
@@ -71,7 +72,7 @@ export function Journal({ locale }: { locale: Locale }) {
       <>
         <div className="journal-head">
           <div>
-            <h1 className="journal-title">{t.outTitle}</h1>
+            <h1 className="journal-title"><Title>{t.outTitle}</Title></h1>
             <p className="lead mt-5 max-w-[46ch]">{t.outText}</p>
           </div>
           <div className="max-w-[26rem] lg:justify-self-end">
@@ -90,7 +91,7 @@ export function Journal({ locale }: { locale: Locale }) {
   if (!data)
     return (
       <div role="status" className="min-h-[44rem]">
-        <h1 className="journal-title">{t.title}</h1>
+        <h1 className="journal-title"><Title>{t.title}</Title></h1>
         <p className="lead mt-5">{journal.failed ? t.failedLoad : t.loading}</p>
         {journal.failed && (
           <button type="button" className="btn btn-line mt-4" onClick={() => void journal.reload()}>
@@ -162,7 +163,7 @@ function Mine({ locale, t, journal, data, pro, practice, setPractice }: MineProp
     return (
       <div className="first-trade">
         <div>
-          <h1 className="journal-title">{t.firstTitle}</h1>
+          <h1 className="journal-title"><Title>{t.firstTitle}</Title></h1>
           <p className="lead mt-5 max-w-[34ch]">{t.firstText}</p>
           <Link href={href(locale, "/paper-trading")} className="btn btn-line mt-5 text-balance">
             {t.never}
@@ -175,7 +176,7 @@ function Mine({ locale, t, journal, data, pro, practice, setPractice }: MineProp
   return (
     <>
       <div className="journal-head">
-        <h1 className="journal-title">{t.title}</h1>
+        <h1 className="journal-title"><Title>{t.title}</Title></h1>
         <div className="lg:justify-self-end">
           {/* The id is made once per form, so a retry never saves the trade twice. */}
           <button ref={add} type="button" disabled={!data.canAdd} className="btn btn-solid disabled:opacity-50" onClick={() => open({ id: crypto.randomUUID() })}>

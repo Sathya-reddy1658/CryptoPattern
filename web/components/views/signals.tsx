@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import "@/components/scenes/poster.css";
 import "@/components/results/results.css";
@@ -60,12 +61,12 @@ export function ResultsView({ locale }: { locale: Locale }) {
         locale={locale}
         after={
           <Counting rules={c.method.rules} locale={locale}>
-            <h2 className="big">{c.method.title}</h2>
+            <h2 className="big"><Title>{c.method.title}</Title></h2>
             <p className="lead mt-4">{c.method.intro}</p>
           </Counting>
         }
       >
-        <h1 className="big">{c.hero}</h1>
+        <h1 className="big"><Title>{c.hero}</Title></h1>
         <p className="lead mt-5 max-w-[42ch]">{key[locale].sub}</p>
         <Key locale={locale} />
       </Results>

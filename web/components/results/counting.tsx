@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/lib/contracts";
 import { signedPercent } from "@/lib/ui/signals";
@@ -83,7 +84,7 @@ export function Counting({ children, rules, locale }: { children: ReactNode; rul
         <div className="count-all">
           <div className="count-box">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 className="!text-2xl md:!text-3xl">{t.title}</h2>
+              <h2 className="!text-2xl md:!text-3xl"><Title>{t.title}</Title></h2>
               <span className="tag tag-example">{t.tag}</span>
             </div>
             <p className="mt-2 max-w-[44ch] text-muted">{t.text}</p>

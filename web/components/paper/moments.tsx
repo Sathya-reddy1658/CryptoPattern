@@ -10,6 +10,9 @@ import { usePaperHost } from "./host";
 import { Icon } from "./parts";
 import { put, type PaperWords } from "./words";
 
+/** A single take profit needs no number. */
+const which = ({ trade: t, fill: f }: Moment) => (t.targets.length > 1 ? (f.target ?? "") : "");
+
 /** The last fill of a finished trade is the end of its story. */
 export const ends = ({ trade: t, fill: f }: Moment) => t.status === "closed" && f.number === t.fills.length;
 
@@ -48,7 +51,7 @@ export function MomentBox({ moments, state, locale, onWatch, words: w }: { momen
   const several = ended.length > 1;
   const close = () => moments.forEach((x) => dismissMoment(x.key));
   const { fill, trade } = m;
-  // The strip below the chart already shows a trade that has just opened, so this is only for a screen reader.
+  // The list of positions already shows a trade that has just opened, so this is only for a screen reader.
   if (fill.kind === "entry")
     return (
       <p role="status" className="sr-only">
@@ -59,7 +62,7 @@ export function MomentBox({ moments, state, locale, onWatch, words: w }: { momen
     <div role="status" key={m.key} data-tone={TONE(m)} className="paper-moment">
       <div className="flex items-start gap-3">
         <p className="display flex-1">
-          {several ? put(w.several, { n: ended.length }) : `${coinOf(trade.symbol)}: ${put(w.moments[fill.kind], { n: fill.target ?? "" })}`}
+          {several ? put(w.several, { n: ended.length }) : `${coinOf(trade.symbol)}: ${put(w.moments[fill.kind], { n: which(m) })}`}
         </p>
         <button type="button" aria-label={w.close} onClick={close} className="paper-tool -mr-3 -mt-3">
           <Icon name="close" className="size-4" />
@@ -101,7 +104,7 @@ export function Away({ moments, words: w }: { moments: Moment[]; words: PaperWor
         <ul className="num mt-1">
           {moments.slice(-6).map(({ key, trade, fill }) => (
             <li key={key}>
-              {put(w.awayLine[fill.kind], { coin: coinOf(trade.symbol), price: showPrice(Number(fill.price)), n: fill.target ?? "" })}
+              {put(w.awayLine[fill.kind], { coin: coinOf(trade.symbol), price: showPrice(Number(fill.price)), n: which({ key, trade, fill }) })}
               {fill.kind !== "entry" && <b className="ml-2">{signed(Number(fill.pnl) - Number(fill.fee))} USDT</b>}
             </li>
           ))}

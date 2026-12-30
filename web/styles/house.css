@@ -16,11 +16,6 @@
   padding-bottom: 0.22em;
   margin-bottom: -0.18em;
 }
-.big-slot:nth-child(even) .big-line {
-  background: linear-gradient(100deg, var(--room), var(--room-2));
-  background-clip: text;
-  color: transparent;
-}
 .big-line {
   display: block;
   padding-bottom: 0.22em;
@@ -33,6 +28,14 @@
   line-height: 0.9;
   letter-spacing: -0.02em;
   word-spacing: 0.07em;
+}
+
+/* The same names on a headline: wide letters need a smaller size. Numbers and coin names keep the narrow cut above. */
+:is(h1, h2).big {
+  font-size: clamp(2.3rem, 1.15rem + 5vw, 5.75rem);
+}
+:is(h1, h2).big-3 {
+  font-size: clamp(1.85rem, 1.3rem + 2.2vw, 3.4rem);
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

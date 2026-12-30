@@ -366,6 +366,8 @@ h1.big.stage-title {
 }
 @media (max-width: 899px) {
   .stage-hero {
+    display: flex;
+    flex-direction: column;
     padding-top: 6rem;
   }
   .stage-facts {
@@ -375,9 +377,11 @@ h1.big.stage-title {
     margin-top: 0.8rem;
   }
   .stage-still {
-    inset: auto 1.25rem 6.5rem;
+    position: static;
     width: calc(100% - 2.5rem);
-    height: 34%;
+    min-height: 13rem;
+    flex: 1;
+    margin: 1.5rem 1.25rem 6.5rem;
   }
   .stage[data-live] .chapter {
     min-height: 88vh;

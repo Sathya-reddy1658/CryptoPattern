@@ -225,7 +225,8 @@ h1.big.sg-coin { font-size: clamp(3.2rem, 1.6rem + 5.1vw, 6.7rem); margin-top: 0
   .sg-now { --p: var(--now); --in: clamp(-1cqw * var(--x), -50%, 100cqw - 1cqw * var(--x) - 100% + 1.4rem); }
   .sg-scene[data-try] .sg-now { --p: var(--try); }
   .sg-tag { right: auto; left: 0; top: max(-3.7rem, 1.3rem - 1cqh * var(--p)); z-index: 1; translate: var(--in) -50%; padding: 0.2rem 0.55rem 0.25rem; font-size: 1.2rem; }
-  .sg-hint { right: auto; left: 0; top: 2.9rem; translate: var(--in) 0; }
+  /* Under the candle. With no room left there, between it and the note on dollars, it goes above the price. It ends before the names of the levels. */
+  .sg-hint { right: auto; left: 0; top: clamp(-6.4rem, (100cqh - 1cqh * var(--p) - 6.5rem) * 1000, 2.9rem); translate: max(-1cqw * var(--x), -100% + 1.6rem) 0; font-size: 0.8125rem; }
   .sg-candle { scale: 0.85; }
   /* Words and picture no longer overlap here, and the assistant button must see the words to keep off them. */
   .sg-hero-top, .sg-hero-low, .sg-head, .sg-chapters { pointer-events: auto; }
@@ -234,7 +235,7 @@ h1.big.sg-coin { font-size: clamp(3.2rem, 1.6rem + 5.1vw, 6.7rem); margin-top: 0
   .sg-who { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.7rem; }
   .sg-who h2.big-3 { font-size: 1.4rem; }
   .sg-hero { display: flex; min-height: 0; flex-direction: column; }
-  .sg-hero-top { order: 0; padding-block: 4.9rem 0.9rem; }
+  .sg-hero-top { order: 0; padding-block: 5.75rem 0.9rem; }
   .sg-hero-scene { order: 1; }
   .sg-hero-low { order: 2; padding-block: 0.7rem 1.5rem; }
   h1.big.sg-title { font-size: clamp(1.75rem, 7.4vw, 3.4rem); }

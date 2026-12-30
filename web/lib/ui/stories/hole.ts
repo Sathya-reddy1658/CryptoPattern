@@ -1,0 +1,101 @@
+import type { Locale } from "@/lib/contracts";
+
+/** Lesson 26: "gaps always get filled", and what 2,242 of them did. */
+export function holeWords(locale: Locale) {
+  const hi = locale === "hinglish";
+  const t = (e: string, h: string) => (hi ? h : e);
+  const p = hi ? { bottom: 200, top: 206, stop: 197, target: 215, first: 200 } : { bottom: 100, top: 103, stop: 98.5, target: 107.5, first: 100 };
+  return {
+    p,
+    k: hi ? 2 : 1,
+    words: t("Read this part in words", "Yeh hissa shabdon mein padho"),
+    wordsFirst: t("Read the start in words", "Shuruaat shabdon mein padho"),
+    open: {
+      set: t("The price jumped and left a hole. \"It always gets filled,\" says the group. So you wait. Pull.", "Price uchhla aur chhed chhod gaya. Group bola: \"Bharne aayega hi.\" To tum wait karo. Kheencho."),
+      hand: t("Candles waited", "Kitni candle ruke"),
+      later: t("100 candles. More than two weeks. The hole is still there.", "100 candle. Do hafte se zyada. Chhed wahin ka wahin."),
+      ask: t("Always, they said?", "Hamesha, na?"),
+      go: t("Count them", "Ginte hain"),
+      tag: t("Example, not real prices", "Example, asli price nahi"),
+      alt: t("A price leaves an empty space behind and does not come back to it for 100 candles.", "Price khaali jagah chhod ke gaya aur 100 candle tak wapas nahi aaya."),
+    },
+    slip: { a: t("Gaps we counted", "Humne gap gine"), b: t("Still not filled after 100 candles", "100 candle baad bhi nahi bhare"), bs: t("about 1 in 4", "lagbhag har chautha"), rest: t("The proper name is fair value gap. First: what is it, exactly?", "Poora naam fair value gap. Pehle: yeh hai kya?") },
+    three: {
+      set: t("Three candles make a gap. Or not. Pull the lowest price of the third one.", "Teen candle se gap banta hai. Ya nahi. Teesri candle ka low kheencho."),
+      hand: t("Low of candle 3", "Candle 3 ka low"),
+      yes: t("A gap", "Gap hai"),
+      no: t("No gap", "Gap nahi"),
+      yesSay: t("From {a} to {b}. The price passed here only once, in a hurry.", "{a} se {b}. Price yahan se sirf ek baar guzra, bhaagte hue."),
+      noSay: t("Candle 3 came back down to candle 1. No hole left.", "Candle 3 wapas candle 1 tak aa gayi. Chhed bacha hi nahi."),
+      end: t("High of candle 1, low of candle 3. The space between them is the gap.", "Candle 1 ka high, candle 3 ka low. Beech ki khaali jagah gap hai."),
+      why: t("This is the bullish kind. A bearish gap is the same thing upside down.", "Yeh bullish hai. Bearish gap isi ka ulta."),
+      tag: t("Example", "Example"),
+      alt: t("Three candles. The gap lies between the high of the first at 100 and the low of the third at 103.", "Teen candle. Gap pehli ke high 200 aur teesri ke low 206 ke beech."),
+    },
+    care: {
+      set: t("Why do people love this hole? It is a map with three places. Tap them.", "Log is chhed ke peeche kyun hain? Yeh teen jagah wala naksha hai. Dabao."),
+      picks: [t("The top", "Upar ki had"), t("The bottom", "Neeche ki had"), t("Below it", "Uske neeche")],
+      says: [t("Buyers who missed the train want a second chance. Here it begins.", "Jo platform par reh gaye, unka doosra mauka yahan se shuru."), t("Here it ends. The hurried move is fully repaid.", "Yahan khatam. Bhaagne ka hisaab barabar."), t("Here you are wrong. The idea is gone.", "Yahan tum galat ho. Idea khatam.")],
+      none: t("A hurried move leaves unfinished business. That is the idea.", "Bhaagta hua move kaam adhoora chhodta hai. Soch yahi hai."),
+      end: t("A top, a bottom, and a place where you are wrong.", "Upar ki had, neeche ki had, aur jahan tum galat ho."),
+      why: t("That is a lot for one hole. But a map does not tell you who will walk there.", "Ek chhed ke liye kaafi hai. Par naksha yeh nahi batata ki us raaste chalega kaun."),
+      tag: t("Example, not real prices", "Example, asli price nahi"),
+      alt: t("A gap on a chart with its top edge, its bottom edge, and the area below it.", "Chart par ek gap, uska upar ka kinara, neeche ka kinara, aur uske neeche ka hissa."),
+    },
+    count: {
+      set: t("Now the 2,242 real ones. How long do you want to wait?", "Ab 2,242 asli wale. Kitni der rukoge?"),
+      picks: [t("10 candles", "10 candle"), t("30 candles", "30 candle"), t("100 candles", "100 candle")],
+      touched: t("Touched", "Chhua"),
+      filled: t("Filled completely", "Poora bhara"),
+      note: t("Each square is one gap in a hundred. Solid: filled. Outline: only touched. Grey: never reached.", "Har dabba, sau mein ek gap. Bhara hua: poora bhar gaya. Sirf line: chhua bas. Grey: pahuncha hi nahi."),
+      end: t("Usually, yes. Always, no.", "Aksar, haan. Hamesha, nahi."),
+      why: t("If you bet that the price must come back, the one in four is the one you will remember.", "\"Lautega hi\" bol ke baithoge to yehi chautha wala yaad rahega."),
+      tag: t("Bitcoin and Ethereum, 4-hour candles, since August 2017", "Bitcoin aur Ethereum, 4-hour candle, August 2017 se"),
+      alt: t("After 10 candles 73.3% of the gaps were touched and 41.1% filled, after 30 candles 81.9% and 60.8%, after 100 candles 88.6% and 75.7%.", "10 candle mein 73.3% gap chhue gaye aur 41.1% bhare, 30 mein 81.9% aur 60.8%, 100 mein 88.6% aur 75.7%."),
+    },
+    plan: {
+      set: t("Now a plan for one gap. You move the price. The plan answers.", "Ab ek gap ka plan. Price tum hilao, jawaab plan dega."),
+      hand: t("The price comes back to", "Price lauta"),
+      wait: t("Wait", "Wait karo"),
+      waitSay: t("Not in the gap yet. No order, no trade.", "Abhi gap mein nahi. Trade nahi."),
+      in: t("You are in", "Tum andar"),
+      inSay: t("Bought at {e}. Stop at {s}. {r} at risk per coin, about 4.4%.", "{e} par khareeda. Stop {s}. Har coin par {r} ka risk, lagbhag 4.4%."),
+      gone: t("The gap is gone", "Gap khatam"),
+      goneSay: t("A close down here means cancel. If you are already in, the stop is next.", "Yahan band hua to cancel. Andar ho to agla number stop ka."),
+      out: t("Stopped", "Stop laga"),
+      outSay: t("It costs what you planned.", "Utna hi gaya jitna socha tha."),
+      names: ["Target", "Entry", "Stop"],
+      end: t("Wait, enter, or cancel. Decided before it happens.", "Wait, entry, ya cancel. Pehle se tay."),
+      why: t("The target is the same distance up, or the last high if that is further.", "Target utni hi doori upar, ya pichhla high, agar woh door hai."),
+      tag: t("Example, before costs", "Example, kharche se pehle"),
+      alt: t("Entry 103 at the top of the gap, stop 98.50 a little below its bottom, target 107.50.", "Entry 206 gap ke upar, stop 197 uske zara neeche, target 215."),
+    },
+    hard: {
+      set: t("So the price usually comes back to the gap. Then why isn't everybody rich? Here is a real trade.", "To price aksar gap tak lautta hai. Phir sab ameer kyun nahi? Ek asli trade dekho."),
+      run: {
+        hand: t("Go on, candle by candle", "Aage, ek ek candle"),
+        now: t("Your result", "Tumhara result"),
+        entry: "Entry $76,186",
+        stop: "Stop $78,196",
+        end: t("It came back to the gap. It did not bounce from it.", "Gap tak lauta. Gap se uchhla nahi."),
+        why: t("Those are two different things. The first is common. The second is what pays. So we tested the second one, too.", "Yeh do alag baatein hain. Pehli aam hai. Paisa doosri mein hai. To humne doosri bhi test ki."),
+        tag: t("Bitcoin, September 2026, real prices, ₹20,000, costs included", "Bitcoin, September 2026, asli price, ₹20,000, kharcha juda hua"),
+        alt: t("Real Bitcoin candles. A bearish gap gave a short trade at $76,186. The stop at $78,196 was hit within three days: about −₹587.", "Asli Bitcoin candle. Bearish gap par short $76,186. Stop $78,196 teen din ke andar laga: lagbhag −₹587."),
+      },
+      end: t("The bounce: no clear difference to random entries.", "Uchhaal: tukke se koi saaf fark nahi."),
+      why: t("1,330 first returns. 44.4% worked, random entries 45.5%. Use gaps as places to pay attention, together with trend and structure.", "1,330 pehli waapsi. 44.4% chali, tukka 45.5%. Gap ko dhyan dene ki jagah samjho, trend aur structure ke saath."),
+      tag: t("Bitcoin and Ethereum, 2017 to 2026", "Bitcoin aur Ethereum, 2017 se 2026"),
+    },
+    answer: { line: t("Always? No. Often. And coming back is not the same as bouncing.", "Hamesha? Nahi. Aksar. Aur lautna, uchhalna nahi hota."), a: t("Filled within 100 candles", "100 candle mein bhare"), b: t("Bounced as hoped", "Umeed ke jaisa uchhle"), rest: t("One hole in a chart is not a plan.", "Chart ka ek chhed poora plan nahi hota.") },
+    keep: t("Keep this one sentence", "Bas yeh ek baat yaad rakho"),
+    task: { look: t("Five gaps. How many were filled?", "Paanch gap. Kitne bhare?") },
+    next: {
+      lines: [t("Five different coins, ₹10,000 in each.", "Paanch alag coin, har ek mein ₹10,000."), t("You read that you should spread your risk. So you did.", "Kaha tha risk baant do. Baant diya.")],
+      big: t("Then comes one Thursday in February.", "Phir aaya February ka ek Thursday."),
+      ask: t("How many bets were that?", "Yeh kitne daav the?"),
+      go: t("Go to lesson 27", "Lesson 27 kholo"),
+      alt: t("Five lines rise and fall separately, then all five drop at the same moment.", "Paanch line alag alag chalti hain, phir paanchon ek saath girti hain."),
+    },
+  };
+}
+export type HoleWords = ReturnType<typeof holeWords>;

@@ -1,12 +1,15 @@
 import type { Locale } from "@/lib/contracts";
+import block from "./block";
 import calm from "./calm";
 import candle from "./candle";
 import coins from "./coins";
 import crowd from "./crowd";
 import dots from "./dots";
+import five from "./five";
 import first from "./first";
 import frames from "./frames";
 import gauge from "./gauge";
+import hole from "./hole";
 import keys from "./keys";
 import leave from "./leave";
 import levels from "./levels";
@@ -22,6 +25,7 @@ import setup from "./setup";
 import shapes from "./shapes";
 import signal from "./signal";
 import size from "./size";
+import storm from "./storm";
 import temper from "./temper";
 import trend from "./trend";
 
@@ -50,6 +54,10 @@ const stories: Record<string, (locale: Locale, p: StoryProps) => Story> = {
   "breakouts-and-retests": leave,
   indicators: gauge,
   liquidity: pile,
+  "order-blocks": block,
+  "fair-value-gaps": hole,
+  "bitcoin-and-altcoins": five,
+  "news-and-big-moves": storm,
   "leverage-and-liquidation": leverage,
 };
 

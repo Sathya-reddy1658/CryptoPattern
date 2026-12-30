@@ -1,0 +1,93 @@
+import type { Locale } from "@/lib/contracts";
+
+/** Lesson 27: five coins bought to be safe, and one Thursday. */
+export function fiveWords(locale: Locale) {
+  const t = (e: string, h: string) => (locale === "hinglish" ? h : e);
+  return {
+    words: t("Read this part in words", "Yeh hissa shabdon mein padho"),
+    wordsFirst: t("Read the start in words", "Shuruaat shabdon mein padho"),
+    open: {
+      set: t("₹50,000. Do not put it all in one coin, they say. So spread it.", "₹50,000. Sab ek coin mein mat daalo, sab bolte hain. To baant do."),
+      add: t("Put ₹10,000 in {c}", "{c} mein ₹10,000 daalo"),
+      day: t("Now the next day", "Ab agla din"),
+      now: t("Worth", "Keemat"),
+      later: t("5 February 2026. Five coins, one day: −₹7,860. Bitcoin alone would have cost ₹7,010.", "5 February 2026. Paanch coin, ek din: −₹7,860. Sirf Bitcoin mein ₹7,010 jaate."),
+      ask: t("How many bets were that?", "Yeh kitne daav the?"),
+      go: t("Count them", "Ginte hain"),
+      tag: t("Real daily prices, before costs", "Asli daily price, kharche se pehle"),
+      alt: t("Five coins with ₹10,000 each. On 5 February 2026 all five fell between 14% and 20%.", "Paanch coin, har ek mein ₹10,000. 5 February 2026 ko paanchon 14% se 20% gire."),
+    },
+    slip: { a: t("Five coins", "Paanch coin"), b: t("Only Bitcoin", "Sirf Bitcoin"), rest: t("Being spread out made it slightly worse that day.", "Baant ke rakha tha, aur us din thoda zyada hi gaya.") },
+    string: {
+      set: t("87 days since 2021 on which Bitcoin fell 5% or more. Tap a coin: on which of them did it fall too?", "2021 se 87 din jab Bitcoin 5% ya zyada gira. Coin dabao: unme se kitne din woh bhi gira?"),
+      all: t("All five together", "Paanchon ek saath"),
+      fell: t("Fell too", "Yeh bhi gira"),
+      average: t("Average on those days", "Un dinon ka average"),
+      of: t("{n} of 87", "87 mein {n}"),
+      end: t("On ordinary days, too, all five were red together 27% of the time.", "Aam dinon ko mila lo to bhi paanchon saath laal 27% baar."),
+      why: t("Five separate coin tosses would manage about 3%.", "Paanch alag sikke uchhaalte to lagbhag 3% hota."),
+      tag: t("Real days, January 2021 to September 2026", "Asli din, January 2021 se September 2026"),
+      alt: t("87 marks for the 87 bad days of Bitcoin. Ether fell on all 87, Solana on 79, XRP on 83, Dogecoin on 85, Cardano on 85, all five together on 76.", "Bitcoin ke 87 kharab din. Ether 87 din gira, Solana 79, XRP 83, Dogecoin 85, Cardano 85, paanchon ek saath 76 din."),
+    },
+    why: {
+      set: t("What ties them together? Three strings. Pull each one.", "Inhe baandhta kya hai? Teen dhaage. Ek ek dabao."),
+      picks: [t("Big holders", "Bade log"), t("One account", "Ek hi account"), t("The mood", "Mood")],
+      says: [t("When they get nervous, they sell what they can. Not only what they would like to.", "Ghabraate hain to jo bik sakta hai woh bechte hain. Jo bechna chahte hain, sirf wahi nahi."), t("Many people hold several coins on one account. One loss forces them to sell the others.", "Bahut log ek account mein kai coin rakhte hain. Ek mein chot, to doosra bechna padta hai."), t("Nobody opens a chart to check whether Cardano deserved it.", "Koi chart khol ke nahi dekhta ki bechare Cardano ki galti thi ya nahi.")],
+      none: t("Most of the money sits in Bitcoin.", "Sabse zyada paisa Bitcoin mein baitha hai."),
+      end: t("The day you need them to be different is usually the day they aren't.", "Jis din alag hone ki zaroorat hoti hai, usi din sab ek ho jaate hain."),
+      why: t("Coins do have their own stories. Dogecoin has gone its own way more often than Ether.", "Har coin ki apni kahani bhi hai. Dogecoin, Ether se zyada baar apni marzi chalata hai."),
+      alt: t("Bitcoin in the middle, tied to Ether, Solana, XRP, Dogecoin and Cardano.", "Beech mein Bitcoin, dhaagon se juda Ether, Solana, XRP, Dogecoin aur Cardano se."),
+    },
+    day: {
+      set: t("Look at that Thursday again. ₹50,000, three ways.", "Us Thursday ko phir dekho. ₹50,000, teen tarah."),
+      picks: [t("Five altcoins", "Paanch altcoin"), t("Only Bitcoin", "Sirf Bitcoin"), t("Five, on a usual bad day", "Paanch, aam kharab din")],
+      lost: t("You lost", "Gaye"),
+      end: t("Spread out, and still one fall.", "Baanta hua, phir bhi ek hi girawat."),
+      why: t("A usual bad day is gentler: on average the five lost 8.6%.", "Aam kharab din thoda naram hota hai: paanchon ka average −8.6%."),
+      tag: t("5 February 2026, real daily prices, before costs", "5 February 2026, asli daily price, kharche se pehle"),
+      alt: t("Losses on 5 February 2026: Bitcoin 14.0%, Ether 15.0%, Solana 14.9%, XRP 19.7%, Dogecoin 14.8%, Cardano 14.3%.", "5 February 2026 ka loss: Bitcoin 14.0%, Ether 15.0%, Solana 14.9%, XRP 19.7%, Dogecoin 14.8%, Cardano 14.3%."),
+    },
+    cap: {
+      set: t("You are careful: a stop on every trade. Open some that all lean the same way.", "Tum sambhal ke chalte ho: har trade par stop. Ab ek hi taraf ke kuch trade kholo."),
+      open: t("Open trades", "Khule trade"),
+      each: t("Risk on each", "Har ek par risk"),
+      you: t("You think", "Tum sochte ho"),
+      market: t("The market counts", "Market ginta hai"),
+      under: t("Inside your limit of ₹1,000.", "₹1,000 ki hadd ke andar."),
+      over: t("Over your limit. The next signal is not a chance. It is a no.", "Hadd paar. Agla signal mauka nahi. Jawaab \"nahi\" hai."),
+      end: t("Set one limit for everything that leans one way.", "Ek taraf ke saare trade ki ek hadd rakho."),
+      why: t("For example ₹1,000 on a ₹50,000 account: two trades at ₹500, or four at ₹250, or one you really believe in.", "Maan lo ₹50,000 ke account par ₹1,000: ₹500 ke do, ya ₹250 ke chaar, ya ek hi jis par sach mein yakeen hai."),
+      tag: t("Example", "Example"),
+      alt: t("Trades that lean the same way are added up. Five trades of ₹500 count as one bet of ₹2,500.", "Ek taraf ke trade jud jaate hain. ₹500 ke paanch trade matlab ₹2,500 ka ek daav."),
+    },
+    before: {
+      set: t("Four looks before you buy an altcoin.", "Altcoin lene se pehle chaar nazar."),
+      of: [[t("Bitcoin first", "Pehle Bitcoin"), t("Look at its 4-hour chart. Is it right under a big level? Then your altcoin trade is really a Bitcoin trade.", "Uska 4 ghante ka chart dekho. Bade level ke theek neeche? To tumhara altcoin trade asal mein Bitcoin ka trade hai.")], [t("What else is open?", "Aur kya khula hai?"), t("Everything that leans the same way counts as one.", "Ek taraf ke sab, ek hi daav.")], [t("A bigger swing", "Jhoola bada"), t("So the stop is wider. So the trade is smaller. The rupees at risk stay the same.", "To stop door. To trade chhota. Risk ke rupaye wahi.")], [t("Does anyone trade it?", "Koi trade karta bhi hai?"), t("In a thin coin the price can fall straight through your stop.", "Khaali market mein price stop ke paar seedha nikal jaata hai.")]],
+      end: t("Four short looks. Thirty seconds.", "Chaar chhoti nazar. Tees second."),
+      alt: t("Four small charts, one for each look.", "Chaar chhote chart, har nazar ke liye ek."),
+    },
+    help: {
+      set: t("Does anything help? Take the same Thursday. Change what you hold.", "To kaam kya aata hai? Wahi Thursday. Badlo ki tumhare paas kya hai."),
+      cash: t("Kept in cash", "Cash mein rakha"),
+      sixth: t("Add a sixth coin", "Chhatha coin jodo"),
+      less: t("Take it out again", "Wapas nikaalo"),
+      lost: t("Lost that day", "Us din gaye"),
+      sixSay: t("Nothing changes. If it falls like the others, you only own one more of the same.", "Kuch nahi badla. Woh bhi baaki jaisa gira to bas ek aur wahi cheez."),
+      say: t("An altcoin you have not bought cannot fall on you.", "Jo altcoin khareeda hi nahi, woh tum par gir nahi sakta."),
+      end: t("Cash helps. Fewer trades help. A sixth coin does not.", "Cash kaam aata hai. Kam trade kaam aate hain. Chhatha coin nahi."),
+      tag: t("₹50,000 on 5 February 2026, before costs", "₹50,000, 5 February 2026, kharche se pehle"),
+      alt: t("The more of the ₹50,000 stays in cash, the smaller the loss: ₹7,860 with no cash, ₹3,930 with half in cash.", "₹50,000 mein se jitna cash, utna kam loss: bina cash ₹7,860, aadha cash to ₹3,930."),
+    },
+    answer: { line: t("How many bets were that? One.", "Yeh kitne daav the? Ek."), a: t("Coins", "Coin"), b: t("Bad days on which all five fell", "Kharab din jab paanchon gire"), bs: t("76 of 87", "87 mein 76"), rest: t("Add up what leans the same way. That is your real bet.", "Jo ek taraf jhuke hain, sab jodo. Asli daav wahi hai.") },
+    keep: t("Keep this one sentence", "Bas yeh ek baat yaad rakho"),
+    task: { look: t("Lost at the stop, only what leans one way:", "Stop laga to loss, sirf ek taraf wale:"), total: t("My real bet", "Mera asli daav") },
+    next: {
+      lines: [t("13 March 2020, 5:30 am in India. Bitcoin: $4,800.", "13 March 2020, subah 5:30. Bitcoin: $4,800."), t("By 9:30 it has been to $3,782 and to $5,523.", "9:30 tak $3,782 bhi ho aaya, $5,523 bhi.")],
+      big: t("One candle. Most of India was asleep.", "Ek hi candle. Aadha India so raha tha."),
+      ask: t("Out of nowhere?", "Achaanak tha?"),
+      go: t("Go to lesson 28", "Lesson 28 kholo"),
+      alt: t("One very tall candle from $3,782 to $5,523.", "Ek bahut lambi candle, $3,782 se $5,523 tak."),
+    },
+  };
+}
+export type FiveWords = ReturnType<typeof fiveWords>;

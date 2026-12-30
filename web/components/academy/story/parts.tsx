@@ -92,6 +92,27 @@ export const Answer = ({ line, slip }: { line: string; slip: [string, string?][]
   </section>
 );
 
+/** A whole story: opening, title, one scene per part, and the answer to the opening's question. */
+export function Told({ look, words, title, intro, parts, open, slip, scenes, answer }: Pick<StoryProps, "title" | "intro" | "parts"> & { look: [name: string, css: string]; words: { words: string; wordsFirst: string }; open: ReactNode; slip: [string, string?][]; scenes: { set: string; art: ReactNode }[]; answer: { line: string; slip: [string, string?][] } }) {
+  return (
+    <>
+      <Look name={look[0]} css={look[1]} />
+      {open}
+      <Receipt title={title} slip={slip}>
+        <Words label={words.wordsFirst}>
+          <Mdx source={intro} designed />
+        </Words>
+      </Receipt>
+      {scenes.map(({ set, art }, i) => (
+        <Scene key={parts[i].id} part={parts[i]} words={words.words} set={set}>
+          <div className="shell">{art}</div>
+        </Scene>
+      ))}
+      <Answer {...answer} />
+    </>
+  );
+}
+
 /** One sentence to keep. The two others stay smaller, and all three go into the picture. */
 export function KeepOne({ head, slug, title, lines, note, glow, save }: { head: string; slug: string; title: string; lines: string[]; note: string; glow: string; save: { save: string; saved: string } }) {
   return (

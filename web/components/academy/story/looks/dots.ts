@@ -1,37 +1,14 @@
-/** Styles of one kind of scene. Only the lessons that use it send them. */
+/** Styles of lesson 14. */
 const css = `
-.cliff-dots {
-  aspect-ratio: 100 / 160;
-  width: 100%;
-  background: radial-gradient(circle, var(--gold) 34%, transparent 40%) 0 0 / calc(100% / 100) calc(100% / 160);
-  mask-image: linear-gradient(#000 70%, rgb(0 0 0 / 0.15));
-}
-@media (min-width: 900px) {
-  .cliff-dots {
-    position: absolute;
-    z-index: -1;
-    right: 0;
-    top: 0;
-    aspect-ratio: 160 / 100;
-    width: 62%;
-    background-size: calc(100% / 160) calc(100% / 100);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.08), #000 60%);
-  }
-}
-@media (min-width: 900px) {
-  .cliff .shell {
-    min-height: 40vw;
-  }
-}
-@media (max-width: 899px) {
-  .cliff .shell {
-    margin-top: -52%;
-    padding-top: 0;
-    background: linear-gradient(transparent, #06070b 16%);
-  }
-  .cliff .cliff-set {
-    padding-top: 5rem;
-  }
-}
+.top::after { display: none; }
+@media (scripting: enabled) { .top[data-stage="wait"] .open-then { display: none; } }
+@media (max-width: 599px) { .top .plot { height: 28svh; } }
+.top-count { min-height: 2.4rem; font-weight: 600; }
+.top-count b { font-family: var(--font-display); font-size: 1.9rem; font-weight: 900; font-stretch: 66%; }
+.top[data-stage="asked"] .top-count { display: none; }
+
+.shape .verdict, .shift .verdict { min-height: 5.8rem; }
+@media (max-width: 599px) { .shape .plot { height: 26svh; } }
+
 `;
 export default css;

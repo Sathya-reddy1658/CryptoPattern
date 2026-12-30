@@ -417,11 +417,14 @@ b[data-ink="up"] {
 }
 .open-ask {
   color: var(--gold);
+  /* One glow behind the whole question: a text-shadow would darken the tails of the line above. */
+  filter: drop-shadow(0 0 6px #07080d) drop-shadow(0 0 12px #07080d);
+  text-shadow: none;
   font-family: var(--font-display);
   font-size: clamp(3rem, 1.8rem + 5.4vw, 7rem);
   font-weight: 900;
   font-stretch: 66%;
-  line-height: 0.9;
+  line-height: 1.02;
   letter-spacing: -0.02em;
   word-spacing: 0.07em;
 }

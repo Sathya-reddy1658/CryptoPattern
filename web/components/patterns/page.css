@@ -435,3 +435,7 @@ h1.big.stage-title {
     display: none;
   }
 }
+/* A wide table scrolls inside its own part and never pushes the page. */
+.read-part > * {
+  min-width: 0;
+}

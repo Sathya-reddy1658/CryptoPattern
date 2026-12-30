@@ -16,6 +16,8 @@ const CHOSEN: Record<string, string> = {
   "How much should I put in?": "much",
   "What does the tax look like?": "tax",
   "This page is not here": "not",
+  "Where to get in. When to get out.": "out",
+  "Stop anywhere. Carry on from there.": "anywhere",
   "Signal aise dikhte hain.": "Signal",
   "45 pattern. Ghumao. Khol ke dekho.": "Ghumao",
   "Poora board, kuch dhaka hua nahi.": "Poora",
@@ -37,15 +39,18 @@ const CHOSEN: Record<string, string> = {
   "Tax kitna banega?": "Tax",
   "Yeh page yahan nahi hai": "nahi",
 };
+/** Small words that carry no meaning of their own. */
+const SMALL = new Set("hai hain ho karo karna hua hue hi bhi ka ki ke ko se mein par pe na the a an it is are do in out up to of there here you".split(" "));
 const MONEY_OR_NUMBER = /[\d₹$%]/;
 
 /** Puts stars round the chosen word, with the full stop that follows it. The stars never reach the page: Lit takes them away. */
 export function litLines(text: string): string[] {
   const lines = text.split(/(?<=[.!?])\s+/);
-  if (text.includes("*")) return lines;
+  // A title of one word stays whole in the wide cut.
+  if (text.includes("*") || !/\s/.test(text.trim())) return lines;
   const words = text.split(/\s+/).map((w) => w.replace(/^[("“]+|[.,!?:;)"”]+$/g, ""));
   // Without a choice it is the last word. A number or an amount of money is never the one.
-  const word = CHOSEN[text] ?? words.findLast((w) => w.length > 1 && !MONEY_OR_NUMBER.test(w));
+  const word = CHOSEN[text] ?? words.findLast((w) => w.length > 1 && !MONEY_OR_NUMBER.test(w) && !SMALL.has(w.toLowerCase()));
   if (!word) return lines;
   const at = lines.findLastIndex((l) => l.split(/\s+/).some((w) => w.replace(/^[("“]+|[.,!?:;)"”]+$/g, "") === word));
   return lines.map((l, i) => {

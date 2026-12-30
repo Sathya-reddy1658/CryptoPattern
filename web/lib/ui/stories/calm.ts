@@ -45,7 +45,7 @@ const en = {
     alt: "A price that rises, goes sideways and falls, with its average. Price above a rising line, price below a falling line, and in between no clear side.",
   },
   cross: {
-    set: "\"Buy when it crosses!\" We counted every cross. Here is what happened to 100 of them.",
+    set: "\"Buy when the price crosses the line!\" We counted every cross. Here is what happened to 100 of them.",
     picks: ["4 hours, 20 candles", "1 day, 200 days"],
     back: "back within 5 candles",
     still: "still on the new side",
@@ -57,7 +57,7 @@ const en = {
     alt: "100 marks. 56 crosses of the 20 average were back within five candles, 44 were not. For the 200-day average it was 33 of 64.",
   },
   death: {
-    set: "14 August 2026. The \"death cross\": the short line falls below the long one. You bet ₹20,000 on a fall. Let it run.",
+    set: "14 August 2026. A famous alarm rings: the average of 50 candles falls below the average of 200. It is called a death cross. You bet ₹20,000 on a fall. Let it run.",
     hand: "Let it run",
     now: "Your result, with costs",
     entry: "You enter $62,991",
@@ -132,7 +132,7 @@ const hinglish: CalmWords = {
     alt: "Price chadhta hai, sideways jaata hai, phir girta hai, saath mein average. Chadhti line ke upar price, girti line ke neeche price, aur beech mein koi side nahi.",
   },
   cross: {
-    set: "\"Cross hua, khareed lo!\" Humne har cross gina. 100 cross ke saath yeh hua.",
+    set: "\"Price ne line cross ki, khareed lo!\" Humne har cross gina. 100 cross ke saath yeh hua.",
     picks: ["4 ghante, 20 candle", "1 din, 200 din"],
     back: "5 candle mein wapas",
     still: "nayi side par tike",
@@ -144,7 +144,7 @@ const hinglish: CalmWords = {
     alt: "100 nishaan. 20 average ke 56 cross paanch candle mein wapas, 44 nahi. 200 din wale average par 64 mein se 33.",
   },
   death: {
-    set: "14 August 2026. \"Death cross\": chhoti line lambi line ke neeche. Tumne ₹20,000 lagaye ki girega. Chalne do.",
+    set: "14 August 2026. Mashhoor alarm baja: 50 candle ka average 200 wale ke neeche. Naam: death cross. Tumne ₹20,000 lagaye ki girega. Chalne do.",
     hand: "Chalne do",
     now: "Tumhara result, kharche ke saath",
     entry: "Entry $62,991",

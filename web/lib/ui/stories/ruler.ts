@@ -17,7 +17,7 @@ const en = {
   },
   slip: { hope: "Your hope", hopeSay: "came first", line: "The line", lineSay: "came second", rest: "This lesson turns that order around." },
   third: {
-    set: "Two rising lows, one line. Pull on, until the price comes back to it.",
+    set: "Two turns, one line. Pull on, until the price comes back to it.",
     hand: "Let the price run",
     picks: ["Rising market", "Falling market"],
     says: ["Two points. Anyone can join two points.", "It comes back. Now watch.", "Third touch, and it turns away."],
@@ -96,7 +96,7 @@ const hinglish: RulerWords = {
   },
   slip: { hope: "Tumhara mann", hopeSay: "pehle aaya", line: "Line", lineSay: "baad mein aayi", rest: "Is lesson mein yeh order ulta karenge." },
   third: {
-    set: "Do uthte low, ek line. Kheencho jab tak price wapas line par na aaye.",
+    set: "Do mod, ek line. Kheencho jab tak price wapas line par na aaye.",
     hand: "Price ko chalne do",
     picks: ["Market chadh raha", "Market gir raha"],
     says: ["Do point. Do point to koi bhi jod dega.", "Wapas aa raha hai. Ab dekho.", "Teesri baar chhua, aur mud gaya."],

@@ -53,7 +53,7 @@ export function Mood({ w, name, candles }: { w: TrendWords["mood"]; name: string
 
 /** The two checks, candle by candle. The first 19 candles only feed the average. */
 export function Rule({ w, candles }: { w: TrendWords["rule"]; candles: Ohlc[] }) {
-  const [n, setN] = useState(19);
+  const [n, setN] = useState(23);
   const line = averageOf(candles, 20);
   const [one, two] = [candles[n].close > line[n - 19], candles[n].close > candles[n - 10].close];
   const state = one && two ? "up" : one || two ? "neither" : "down";
@@ -77,7 +77,7 @@ export function Rule({ w, candles }: { w: TrendWords["rule"]; candles: Ohlc[] })
         <path d={lineOf(line.slice(0, n - 18).map(y), (i) => x(i + 19))} fill="none" stroke="var(--gold)" strokeWidth={3} vectorEffect="non-scaling-stroke" />
         <path d={`M${x(n - 10)} ${y(candles[n - 10].close)}H${x(n)}`} stroke="#a9b6f0" strokeWidth={2.5} strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />
       </svg>
-      <Pull name={w.hand} say={w.names[state]} min={19} max={candles.length - 1} step={1} value={n} on={setN} />
+      <Pull name={w.hand} say={w.names[state]} min={23} max={candles.length - 1} step={1} value={n} on={setN} />
       <p className="note">{w.tag}</p>
       <End end={w.end} why={w.why} />
     </figure>

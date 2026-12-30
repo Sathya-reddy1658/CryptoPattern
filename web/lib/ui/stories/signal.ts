@@ -76,7 +76,7 @@ const en = {
   },
   ends: {
     set: "It can end in five ways. Follow each road.",
-    picks: ["Never came back", "Straight to the stop", "TP1, then entry", "TP1, TP2, then TP1", "All three"],
+    picks: ["You never got in", "Straight to the stop", "One target, then back", "Two targets, then back", "All three targets"],
     result: "Result after fees",
     end: "No trade, no loss.",
     why: "New traders count the first ending as a failure. It is the cheapest one here. Half is sold at TP1, a quarter at TP2, a quarter at TP3. After TP1 the stop moves to entry, after TP2 to TP1.",
@@ -176,7 +176,7 @@ const hinglish: SignalWords = {
   },
   ends: {
     set: "Paanch tarah se khatam ho sakta hai. Har raasta dekho.",
-    picks: ["Wapas aaya hi nahi", "Seedha stop", "TP1, phir entry", "TP1, TP2, phir TP1", "Teeno target"],
+    picks: ["Tum ghuse hi nahi", "Seedha stop", "Ek target, phir wapas", "Do target, phir wapas", "Teeno target"],
     result: "Fees ke baad result",
     end: "Trade nahi hua, paisa bhi nahi gaya.",
     why: "Naye log pehli ending ko haar ginte hain. Jabki sabse sasti wahi hai. Aadha TP1 par bikta hai, chauthai TP2 par, chauthai TP3 par. TP1 ke baad stop entry par, TP2 ke baad TP1 par.",

@@ -20,7 +20,7 @@ const en = {
     set: "Three feelings, one evening. Pick one. Then use the small rule on it.",
     picks: ["Missing out", "Revenge", "The moving stop"],
     quotes: ["\"Everyone is making money except me.\"", "\"I will get it back.\"", "\"Just a little more room.\""],
-    feel: ["A coin is up 30%. The group is full of rockets. You buy at the top.", "You lost ₹500. Now you throw in ₹10,000, fast, without checking anything.", "Your exit is ₹94. The price reaches ₹94.50, and you change it to ₹92."],
+    feel: ["A coin is up 30%. The group is full of rockets. You buy at the top.", "You lost ₹500. Now you throw in ₹10,000, fast, without checking anything. Every dot is one more trade.", "Your exit is ₹94. The price reaches ₹94.50, and you change it to ₹92."],
     rules: ["Heard about it today? Then not today. Write it down, look again tomorrow.", "Two losses, and the app stays closed until tomorrow.", "The stop may only move to where the loss gets smaller."],
     show: ["Use the small rule", "Back to the feeling"],
     end: "Knowing the risk does not stop anybody. A rule does.",
@@ -45,7 +45,7 @@ const en = {
   bored: {
     set: "The market is quiet. Nothing happens. And the button is right there. What do you do?",
     picks: ["Press buy", "Read an old chart", "Mark some swings", "Make tea"],
-    cost: "It costs you",
+    cost: "On ₹20,000 it costs you",
     end: "Boredom is a feeling too.",
     why: "A quiet market is dangerous because your finger wants something to do. A practice trade on paper costs ₹0.",
     tag: "Example, ₹20,000 trade, 0.30% costs",
@@ -60,7 +60,7 @@ const en = {
   },
   answer: { line: "What changed? You did. So the rule must be written by the calm you.", one: "Heard about it today", oneSay: "not today", two: "Two losses", twoSay: "app closed", three: "The stop", threeSay: "only one way" },
   keep: "Keep this one sentence",
-  task: { look: "One note, on your screen, today:", rules: ["Heard it today? Not today.", "Two losses: close the app.", "The stop only makes the loss smaller."] },
+  task: { look: "One note, on your screen, today:", rules: ["Heard it today? Not today.", "Two losses: close the app.", "Move the stop only to lose less."] },
   next: { lines: ["5:32 pm. Your phone lights up. A signal.", "You see it at 6:05. The price has moved."], big: "Everybody in the group is happy.", ask: "Do you buy?", go: "Go to lesson 20", alt: "A price jumps from 3,000 to 3,050 while you were busy." },
 };
 export type TemperWords = typeof en;
@@ -84,7 +84,7 @@ const hinglish: TemperWords = {
     set: "Teen feeling, ek raat. Ek chuno. Phir uspar chhota rule lagao.",
     picks: ["Chhoot jaane ka darr", "Badla", "Khisakta stop"],
     quotes: ["\"Sab kama rahe hain, main hi reh gaya.\"", "\"Wapas le ke rahunga.\"", "\"Bas thodi si jagah aur.\""],
-    feel: ["Coin 30% upar. Group mein rocket hi rocket. Tumne top par khareeda.", "₹500 gaye. Ab gusse mein ₹10,000 aur, bina kuch dekhe.", "Exit ₹94 par tha. Price ₹94.50 aaya, tumne ₹92 kar diya."],
+    feel: ["Coin 30% upar. Group mein rocket hi rocket. Tumne top par khareeda.", "₹500 gaye. Ab gusse mein ₹10,000 aur, bina kuch dekhe. Har dot ek aur trade.", "Exit ₹94 par tha. Price ₹94.50 aaya, tumne ₹92 kar diya."],
     rules: ["Naam aaj suna? To aaj nahi. Likh lo, kal dobara dekho.", "Do loss, aur app kal tak band.", "Stop sirf wahan khisak sakta hai jahan loss kam ho."],
     show: ["Chhota rule lagao", "Wapas feeling par"],
     end: "\"Risky hai\" jaanne se koi nahi rukta. Rule rokta hai.",
@@ -109,7 +109,7 @@ const hinglish: TemperWords = {
   bored: {
     set: "Market shaant hai. Kuch ho nahi raha. Aur button saamne hai. Kya karoge?",
     picks: ["Buy dabao", "Purana chart padho", "Swing mark karo", "Dost ko phone karo"],
-    cost: "Kharcha",
+    cost: "₹20,000 par kharcha",
     end: "Boriyat bhi feeling hai.",
     why: "Shaant market khatarnaak hai kyunki ungli ko kuch karna hai. Kaagaz wala trade ₹0 ka hota hai.",
     tag: "Example, ₹20,000 ka trade, 0.30% kharcha",

@@ -38,7 +38,7 @@ function Dots({ w, name, title, intro, parts }: StoryProps & { w: DotWords }) {
   );
 }
 
-const three = walkThrough([60, 72, 64, 77, 68, 82, 73], 5, 4);
+const three = walkThrough([60, 72, 64, 77, 68, 82, 73, 80], 5, 4);
 const Sheet = ({ w }: { w: DotWords["task"] }) => (
   <figure className="task-look">
     <figcaption>{w.look}</figcaption>

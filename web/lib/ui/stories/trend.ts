@@ -16,7 +16,7 @@ const en = {
   },
   slip: { you: "You own it", youSay: "it rises", sold: "You sold it", soldSay: "it falls", line: "Without a rule, a trend is only a mood." },
   rule: {
-    set: "Two checks, always the same ones. Pull through five days and watch them answer.",
+    set: "Two checks, always the same ones. The gold line is the average of the last 20 closing prices. Pull through the days.",
     hand: "Pull through the days",
     one: "Above the gold line?",
     two: "Above the close 10 candles ago?",

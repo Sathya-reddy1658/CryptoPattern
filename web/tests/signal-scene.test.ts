@@ -172,7 +172,8 @@ describe("every state", () => {
     expect(room([s])).toContain(`/signals/${s.id}`);
   });
   it("shows a drawing marked as an example when there is no signal yet", () => {
-    const page = room([]);
+    // One word of the headline stands in its own tag. What counts is that the words are there.
+    const page = room([]).replace(/<\/?em>/g, "");
     for (const text of [w.empty.title, w.empty.note, boardCopy("en").example, w.givesUp, w.buys]) expect(page).toContain(text);
     // The drawing is not a signal, so nothing may lead to it.
     expect(page).not.toContain("/signals/drawing");

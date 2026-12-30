@@ -29,7 +29,7 @@ export function stormWords(locale: Locale) {
       alt: t("96 of the 100 biggest candles came after a restless day, 4 after a quiet one. For any candle it is about 48 of 100.", "100 sabse badi candle mein 96 bechain din ke baad, 4 shaant din ke baad. Kisi bhi candle ke liye 100 mein lagbhag 48."),
     },
     look: {
-      set: t("The knock, in one look. The last six candles against the usual size. Make them bigger.", "Ek nazar ka test. Pichhli chhe candle, aam size ke saamne. Inhe bada karo."),
+      set: t("The knock, in one look. The last six candles against the usual size. Four or more bigger ones mean restless. Make them grow.", "Ek nazar ka test. Pichhli chhe candle, aam size ke saamne. Chaar ya zyada badi, to din bechain. Inhe bada karo."),
       hand: t("How wild it is", "Kitni halchal"),
       usual: t("Usual size", "Aam size"),
       quiet: t("Quiet", "Shaant"),
@@ -68,7 +68,7 @@ export function stormWords(locale: Locale) {
       times: [[t("6:00 pm", "Shaam 6:00"), t("11:30 pm", "Raat 11:30")], [t("7:00 pm", "Shaam 7:00"), t("12:30 am", "Raat 12:30")]],
       end: t("Five minutes on Sunday, and you know next week's wild hours.", "Sunday ke paanch minute, aur agle hafte ke tez ghante pata."),
       why: t("Search for \"US economic calendar\" and write the dates on your wall. Other news has no timetable: a hack, a ban, a famous person with a phone. That is what small size is for.", "\"US economic calendar\" search karo, tareekh deewar par chipka do. Baaki news bina ghanti ke aati hai: hack, ban, ya kisi mashhoor aadmi ke haath mein phone. Uske liye chhota size hai."),
-      tag: t("Usual times in India", "India mein aksar yahi time"),
+      tag: t("Usual times in India. US summer time runs from March to November", "India mein aksar yahi time. US ki garmi wala time March se November"),
       alt: t("An evening from 5 pm to 1 am. Inflation and jobs numbers at 6 pm, in the US winter at 7 pm. Rate decision at 11:30 pm, in the US winter at 12:30 am.", "Shaam 5 se raat 1 baje tak. Mehngai aur naukri ke number 6 baje, unki sardi mein 7. Byaaj dar 11:30, unki sardi mein 12:30."),
     },
     traps: {

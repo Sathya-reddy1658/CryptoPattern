@@ -51,9 +51,9 @@ const en = {
   },
   cheat: {
     set: "Three ways people cheat with a ruler. Pick one, then show the honest line.",
-    picks: ["The ugly wick", "Two neighbours", "The moved line"],
+    picks: ["The skipped wick", "Two neighbours", "The moved line"],
     show: ["Show the honest line", "Show the cheat"],
-    cheats: ["It runs straight over a thin line that did not fit.", "Two lows three candles apart. That is one low with a hiccup.", "The line broke, so somebody drew a new one lower down."],
+    cheats: ["It runs straight over a thin line that did not fit.", "Two lows only three candles apart. That is really one low.", "The line broke, so somebody drew a new one lower down."],
     honest: ["The wick counts. The line gets flatter.", "Two lows with space between them.", "It broke here. It stays broken."],
     end: "Choose your rule first. Then draw.",
     why: "A wick is the thin line of a candle: how far the price really went. Use wicks or closing prices, but decide at the start and stay with it.",

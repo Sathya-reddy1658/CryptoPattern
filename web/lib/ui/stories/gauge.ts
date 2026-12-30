@@ -81,7 +81,7 @@ export function gaugeWords(locale: Locale) {
       tag: t("Example, costs of 0.30% included", "Example, 0.30% kharcha juda hua"),
       alt: t("With 1.5 ordinary candles of room the stop stands at ₹482, 3.6% away, and the trade is about ₹10,256.", "1.5 aam candle ki jagah par stop ₹770, 3.75% door, aur trade lagbhag ₹9,877."),
     },
-    answer: { line: t("What did it not know? The next candle. It only knows the old ones.", "Use kya nahi pata tha? Agli candle. Use sirf purani pata hain."), a: t("Good for", "Kaam ka"), as: t("direction, size", "direction, size"), b: t("Not good for", "Bekaar"), bs: t("\"buy now\"", "\"abhi khareed\""), rest: t("Keep one. Know what it cannot see.", "Ek rakho. Jaano woh kya nahi dekh sakta.") },
+    answer: { line: t("What did it not know? The next candle. It only knows the old ones.", "Use kya nahi pata tha? Agli candle. Use sirf purani pata hain."), a: t("Good for", "Kaam ka"), as: t("direction, size", "direction, size"), b: t("Not good for", "Bekaar"), bs: t("\"buy now\"", "\"abhi khareed\""), rest: t("Keep one gauge. Know what it cannot see.", "Ek meter rakho. Jaano woh kya nahi dekh sakta.") },
     keep: t("Keep this one sentence", "Bas yeh ek baat yaad rakho"),
     task: { look: t("One day with only candles. What did you miss?", "Ek din sirf candles. Kiski kami lagi?"), row: t("I put it back because", "Wapas lagaya kyunki") },
     next: {

@@ -34,9 +34,9 @@ export function sheetWords(locale: Locale) {
       of: [
         [t("What I trade", "Kya trade karunga"), t("Bitcoin and Ethereum, spot only", "Bitcoin aur Ethereum, sirf spot")],
         [t("When I look", "Kab dekhunga"), t("4-hour chart, once, 9:35 pm", "4-hour chart, raat 9:35 par ek baar")],
-        [t("I enter only if", "Tabhi ghusunga jab"), t("the trend is rising by both checks, and it closed above a zone I drew before today", "dono check se trend chadhe, aur price aaj se pehle bane zone ke upar band ho")],
+        [t("I enter only if", "Tabhi ghusunga jab"), t("both trend checks of lesson 12 say rising, and it closed above a zone I drew before today", "lesson 12 ke dono check bolein chadh raha hai, aur price aaj se pehle bane zone ke upar band ho")],
         [t("I exit with a loss if", "Loss mein tab niklunga jab"), t("a 4-hour candle closes back below the zone. The order is already placed", "4-hour candle zone ke neeche band ho. Order pehle se laga hai")],
-        [t("I exit otherwise", "Warna tab niklunga"), t("after 30 candles, whatever the price", "30 candle ke baad, price jo bhi ho")],
+        [t("If nothing happens, I exit", "Kuch na ho to niklunga"), t("after 30 candles, whatever the price", "30 candle ke baad, price jo bhi ho")],
         [t("I risk per trade", "Ek trade ka risk"), t("₹400, never more than two trades open", "₹400, ek waqt mein do se zyada trade nahi")],
         [t("I stop for the day", "Aaj ke liye band"), t("after two losses, or if I need to \"get it back\"", "do loss ke baad, ya \"wapas lena hai\" lage")],
         [t("I do nothing if", "Kuch nahi karunga jab"), t("I slept badly, I am travelling, or I can't explain the trade in one sentence", "neend kharab, safar mein, ya trade ek line mein samjha na paun")],
@@ -46,7 +46,7 @@ export function sheetWords(locale: Locale) {
       tag: t("Example", "Example"),
     },
     friend: {
-      set: t("Test a line: send it to a friend who may not call you. Where would they buy?", "Line ka test: dost ko bhejo, jo tumhe phone nahi kar sakta. Woh kahan khareedega?"),
+      set: t("Test a line. Send it to a friend. They must know where to buy without asking you anything.", "Line ka test. Dost ko bhejo. Bina tumse kuch poochhe pata chalna chahiye ki kahan khareedna hai."),
       picks: [t("\"Enter when it looks strong\"", "\"Strong lage to lo\""), t("\"Enter after a 4-hour close above ₹90\"", "\"₹90 ke upar 4-hour close ke baad lo\"")],
       big: [t("Fails", "Fail"), t("Passes", "Pass")],
       says: [t("Five candles look strong. Your friend is calling you.", "Paanch candle strong lagti hain. Dost ka phone aa raha hai."), t("One candle. No call.", "Ek candle. Koi phone nahi.")],

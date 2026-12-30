@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/contracts";
+import { betWords } from "@/lib/ui/stories/bet";
 import { real } from "@/lib/ui/boards/pieces";
 import { holeWords, type HoleWords } from "@/lib/ui/stories/hole";
 import { triesWords } from "@/lib/ui/stories/tries";
@@ -54,7 +55,7 @@ export default function story(locale: Locale, p: StoryProps): Story {
             art: (
               <>
                 {/* The close that starts the trade stands at 24 in the study's candles, the stop at 40. */}
-                <RunTrade w={w.hard.run} candles={real("fair-value-gap", "failed", 8, 43)} from={16} out={32} entry={trade.entry} stop={trade.stop} exit={trade.exit} short amount={20_000} cost={facts.settings.costs} />
+                <RunTrade w={w.hard.run} candles={real("fair-value-gap", "failed", 8, 43)} from={16} out={32} entry={trade.entry} stop={trade.stop} exit={trade.exit} short={betWords(locale)} amount={20_000} cost={facts.settings.costs} />
                 <div className="second">
                   <Tries w={triesWords(locale)} of={testedCases("fair-value-gap-4h")} end={w.hard.end} why={w.hard.why} tag={w.hard.tag} />
                 </div>

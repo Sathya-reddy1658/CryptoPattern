@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/contracts";
 import { real } from "@/lib/ui/boards/pieces";
+import { betWords } from "@/lib/ui/stories/bet";
 import { blockWords, type BlockWords } from "@/lib/ui/stories/block";
 import { triesWords } from "@/lib/ui/stories/tries";
 import { failed as trade } from "@/study/examples/order-block.json";
@@ -50,7 +51,7 @@ export default function story(locale: Locale, p: StoryProps): Story {
           { set: w.weak.set, art: <WeakList w={w.weak} /> },
           { set: w.back.set, art: <ComesBack w={w.back} p={w.p} k={w.k} /> },
           // The close that starts the trade stands at 26 in the study's candles, the stop at 37.
-          { set: w.real.set, art: <RunTrade w={w.real} candles={real("order-block", "failed", 2, 39)} from={24} out={35} entry={trade.entry} stop={trade.stop} exit={trade.exit} short amount={20_000} cost={facts.settings.costs} /> },
+          { set: w.real.set, art: <RunTrade w={w.real} candles={real("order-block", "failed", 2, 39)} from={24} out={35} entry={trade.entry} stop={trade.stop} exit={trade.exit} short={betWords(locale)} amount={20_000} cost={facts.settings.costs} /> },
           { set: w.test.set, art: <Tries w={triesWords(locale)} of={testedCases("order-block-4h")} end={w.test.end} why={w.test.why} tag={w.test.tag} /> },
         ]}
         answer={{ line: w.answer.line, slip: [[w.answer.a, "40.2%"], [w.answer.b, "45.6%"], [w.answer.rest]] }}

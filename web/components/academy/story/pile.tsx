@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/contracts";
+import { betWords } from "@/lib/ui/stories/bet";
 import { real } from "@/lib/ui/boards/pieces";
 import { pileWords, type PileWords } from "@/lib/ui/stories/pile";
 import { triesWords } from "@/lib/ui/stories/tries";
@@ -55,7 +56,7 @@ export default function story(locale: Locale, props: StoryProps): Story {
             art: (
               <>
                 {/* The close that starts the trade stands at 29 in the study's candles, the stop at 31. */}
-                <RunTrade w={w.trade.run} candles={real("liquidity-sweep", "failed", 6, 34)} from={23} out={25} entry={trade.entry} stop={trade.stop} exit={trade.exit} short amount={20_000} cost={facts.settings.costs} />
+                <RunTrade w={w.trade.run} candles={real("liquidity-sweep", "failed", 6, 34)} from={23} out={25} entry={trade.entry} stop={trade.stop} exit={trade.exit} short={betWords(locale)} amount={20_000} cost={facts.settings.costs} />
                 <figure className="sweep-sum">
                   <figcaption>{w.trade.sizeName}</figcaption>
                   <dl className="num">

@@ -35,7 +35,7 @@ export function diaryWords(locale: Locale) {
       again: t("New page", "Naya panna"),
       before: t("Before", "Pehle"),
       after: t("After", "Baad mein"),
-      of: [[t("Plan", "Plan"), t("Entry, stop, target", "Entry, stop, target")], [t("Reason, one sentence", "Wajah, ek line"), t("\"Closed above the level.\"", "\"Level ke upar band hua.\"")], [t("Risk in rupees", "Risk, rupaye mein"), "₹300"], [t("Result in R", "Result, R mein"), "+1.5R"], [t("Followed the plan?", "Plan follow kiya?"), t("Yes", "Haan")], [t("Felt, one word", "Mood, ek shabd"), calm]],
+      of: [[t("Plan", "Plan"), t("Entry, stop, target", "Entry, stop, target")], [t("Reason, one sentence", "Wajah, ek line"), t("\"Closed above the level.\"", "\"Level ke upar band hua.\"")], [t("Risk in rupees", "Risk, rupaye mein"), "₹300"], [t("Result in R (explained next)", "Result, R mein (agle hisse mein)"), "+1.5R"], [t("Followed the plan?", "Plan follow kiya?"), t("Yes", "Haan")], [t("Felt, one word", "Mood, ek shabd"), calm]],
       end: t("The first three, before. Always.", "Pehli teen, pehle. Hamesha."),
       why: t("Afterwards, everyone's reason was brilliant. And \"mostly followed\" means no.", "Baad mein sabki wajah shaandaar hoti hai. Aur \"lagbhag follow kiya\" matlab nahi."),
       tag: t("Example", "Example"),

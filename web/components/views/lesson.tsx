@@ -155,7 +155,7 @@ function ProLesson({ slug, locale }: { slug: string; locale: Locale }) {
   const next = lessons[at + 1];
   return (
     <article data-room="pro" className="academy lesson lesson-gold film-lesson" style={skyVars(lesson.level)}>
-      <ProOpening slug={slug} locale={locale} name={lesson.title[locale]} title={<LessonTitle locale={locale} level={levels[lesson.level - 1]} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} pro />} lead={lesson.opening?.[locale] ?? ""} />
+      <ProOpening slug={slug} locale={locale} name={`PRO · ${lesson.title[locale]}`} title={<LessonTitle locale={locale} level={levels[lesson.level - 1]} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} pro />} lead={lesson.opening?.[locale] ?? ""} />
       <div className="pro-body shell">
         <Suspense fallback={<ProGate slug={slug} locale={locale} />}>
           <ProBody slug={slug} locale={locale} />

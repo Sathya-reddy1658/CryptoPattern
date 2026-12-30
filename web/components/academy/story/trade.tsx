@@ -7,7 +7,7 @@ import { End, Pull, signed, Sums } from "./hands";
 
 export type TradeWords = { hand: string; now: string; entry: string; stop: string; end: string; why: string; tag: string; alt: string };
 /** A real trade, candle by candle. It starts at the close of candle `from` and ends at the price `exit` in candle `out`. */
-export function RunTrade({ w, candles, from, out, entry, stop, exit, short = false, amount, cost, room = [0, 0] }: { w: TradeWords; candles: Ohlc[]; from: number; out: number; entry: number; stop: number; exit: number; short?: boolean; amount: number; cost: number; room?: [number, number] }) {
+export function RunTrade({ w, candles, from, out, entry, stop, exit, short, amount, cost, room = [0, 0] }: { w: TradeWords; candles: Ohlc[]; from: number; out: number; entry: number; stop: number; exit: number; short?: string; amount: number; cost: number; room?: [number, number] }) {
   const [n, setN] = useState(from);
   const price = n >= out ? exit : candles[n].close;
   const result = amount * (((short ? entry - price : price - entry) / entry) - cost);
@@ -24,6 +24,7 @@ export function RunTrade({ w, candles, from, out, entry, stop, exit, short = fal
       <div aria-live="polite">
         <Sums rows={[{ name: w.now, sum: signed(result), ink: result < 0 ? "down" : "up" }]} />
       </div>
+      {short && <p className="note run-bet">{short}</p>}
       <div className="lined num">
         <Plot
           of={candles}
@@ -38,7 +39,7 @@ export function RunTrade({ w, candles, from, out, entry, stop, exit, short = fal
           )}
         />
         {label(entry, "", w.entry, !short)}
-        {label(stop, "down", w.stop, short)}
+        {label(stop, "down", w.stop, !!short)}
       </div>
       <Pull name={w.hand} say={signed(result)} min={from} max={out} step={1} value={n} on={setN} />
       <p className="note">{w.tag}</p>

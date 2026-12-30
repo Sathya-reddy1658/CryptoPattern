@@ -71,7 +71,7 @@ export function holeWords(locale: Locale) {
       alt: t("Entry 103 at the top of the gap, stop 98.50 a little below its bottom, target 107.50.", "Entry 206 gap ke upar, stop 197 uske zara neeche, target 215."),
     },
     hard: {
-      set: t("So the price usually comes back to the gap. Then why isn't everybody rich? Here is a real trade.", "To price aksar gap tak lautta hai. Phir sab ameer kyun nahi? Ek asli trade dekho."),
+      set: t("So the price usually comes back to the gap. Then why isn't everybody rich? Here is a real trade at an upside-down gap.", "To price aksar gap tak lautta hai. Phir sab ameer kyun nahi? Ulte gap ka ek asli trade dekho."),
       run: {
         hand: t("Go on, candle by candle", "Aage, ek ek candle"),
         now: t("Your result", "Tumhara result"),

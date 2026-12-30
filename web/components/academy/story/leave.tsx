@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/contracts";
 import { real } from "@/lib/ui/boards/pieces";
+import { betWords } from "@/lib/ui/stories/bet";
 import { leaveWords, type LeaveWords } from "@/lib/ui/stories/leave";
 import { triesWords } from "@/lib/ui/stories/tries";
 import { failed as trade } from "@/study/examples/breakout-retest.json";
@@ -39,7 +40,7 @@ export default function story(locale: Locale, p: StoryProps): Story {
           { set: w.wait.set, art: <ChaseOrWait w={w.wait} k={w.k} /> },
           { set: w.fake.set, art: <Twins w={w.fake} /> },
           // The close that starts the trade stands at 37 in the study's candles, the stop at 39.
-          { set: w.real.set, art: <RunTrade w={w.real} candles={real("breakout-retest", "failed", 10, 42)} from={27} out={29} entry={trade.entry} stop={trade.stop} exit={trade.exit} short amount={20_000} cost={facts.settings.costs} /> },
+          { set: w.real.set, art: <RunTrade w={w.real} candles={real("breakout-retest", "failed", 10, 42)} from={27} out={29} entry={trade.entry} stop={trade.stop} exit={trade.exit} short={betWords(locale)} amount={20_000} cost={facts.settings.costs} /> },
           { set: w.test.set, art: <Tries w={triesWords(locale)} of={testedCases("breakout-retest-4h")} end={w.test.end} why={w.test.why} tag={w.test.tag} /> },
         ]}
         answer={{ line: w.answer.line, slip: [[`${w.answer.a}, ${w.answer.per}`, `₹${7 * w.k}`], [`${w.answer.b}, ${w.answer.per}`, `₹${(3.5 * w.k).toFixed(2).replace(".00", "")}`], [w.answer.rest]] }}

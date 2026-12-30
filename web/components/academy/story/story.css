@@ -161,6 +161,9 @@
   gap: 0.8rem;
   width: min(100%, 44rem);
 }
+.cold .open-hand {
+  padding-top: 1rem;
+}
 .cold .pull {
   width: 100%;
   text-align: left;

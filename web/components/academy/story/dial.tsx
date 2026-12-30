@@ -13,7 +13,7 @@ export const Dial = ({ value, alt }: { value: number; alt: string }) => (
         </text>
       );
     })}
-    <path d={`M200 190L${spot(value, 142)}`} stroke="#f6f1e8" strokeWidth={4} strokeLinecap="round" />
+    <path d={`M200 190L${spot(value, 92)}`} stroke="#f6f1e8" strokeWidth={4} strokeLinecap="round" />
     <circle cx={200} cy={190} r={8} fill="#f6f1e8" />
   </svg>
 );

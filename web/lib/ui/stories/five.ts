@@ -7,7 +7,7 @@ export function fiveWords(locale: Locale) {
     words: t("Read this part in words", "Yeh hissa shabdon mein padho"),
     wordsFirst: t("Read the start in words", "Shuruaat shabdon mein padho"),
     open: {
-      set: t("₹50,000. Do not put it all in one coin, they say. So spread it.", "₹50,000. Sab ek coin mein mat daalo, sab bolte hain. To baant do."),
+      set: t("₹50,000. Do not put it all in one coin, they say. So spread it over five altcoins: coins other than Bitcoin.", "₹50,000. Sab ek coin mein mat daalo, sab bolte hain. To paanch altcoin mein baant do, yaani Bitcoin ke alawa coin."),
       add: t("Put ₹10,000 in {c}", "{c} mein ₹10,000 daalo"),
       day: t("Now the next day", "Ab agla din"),
       now: t("Worth", "Keemat"),
@@ -72,7 +72,7 @@ export function fiveWords(locale: Locale) {
       sixth: t("Add a sixth coin", "Chhatha coin jodo"),
       less: t("Take it out again", "Wapas nikaalo"),
       lost: t("Lost that day", "Us din gaye"),
-      sixSay: t("Nothing changes. If it falls like the others, you only own one more of the same.", "Kuch nahi badla. Woh bhi baaki jaisa gira to bas ek aur wahi cheez."),
+      sixSay: t("The sixth coin changes nothing. If it falls like the others, you only own one more of the same.", "Chhathe coin se kuch nahi badla. Woh bhi baaki jaisa gira to bas ek aur wahi cheez."),
       say: t("An altcoin you have not bought cannot fall on you.", "Jo altcoin khareeda hi nahi, woh tum par gir nahi sakta."),
       end: t("Cash helps. Fewer trades help. A sixth coin does not.", "Cash kaam aata hai. Kam trade kaam aate hain. Chhatha coin nahi."),
       tag: t("₹50,000 on 5 February 2026, before costs", "₹50,000, 5 February 2026, kharche se pehle"),

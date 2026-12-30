@@ -60,7 +60,7 @@ const en = {
     set: "14 August 2026. A famous alarm rings: the average of 50 candles falls below the average of 200. It is called a death cross. You bet ₹20,000 on a fall. Let it run.",
     hand: "Let it run",
     now: "Your result, with costs",
-    entry: "You enter $62,991",
+    entry: "Your price $62,991",
     stop: "Your stop $63,974",
     end: "Three days later: −₹372.",
     why: "The averages told the truth about the past. The past was over. We tested 212 of these crosses of the 50 and the 200 average: 46.2% were right. Entering at random with the same stops: 45.5%.",

@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/contracts";
 import { real } from "@/lib/ui/boards/pieces";
+import { betWords } from "@/lib/ui/stories/bet";
 import { fill } from "@/lib/ui/fill";
 import { calmWords, type CalmWords } from "@/lib/ui/stories/calm";
 import { walkThrough } from "@/lib/ui/walk";
@@ -43,7 +44,7 @@ export default function story(locale: Locale, p: StoryProps): Story {
     { set: w.use.set, art: <WhichSide w={w.use} /> },
     { set: w.cross.set, art: <Crosses w={w.cross} counts={counts} /> },
     // 12 to 17 August 2026. The cross stands at 11, the candle that reaches the stop at 29.
-    { set: w.death.set, art: <RunTrade w={w.death} candles={real("ma-cross-50-200", "failed", 9, 38)} from={11} out={29} entry={trade.entry} stop={trade.stop} exit={trade.exit} short amount={20_000} cost={facts.settings.costs} /> },
+    { set: w.death.set, art: <RunTrade w={w.death} candles={real("ma-cross-50-200", "failed", 9, 38)} from={11} out={29} entry={trade.entry} stop={trade.stop} exit={trade.exit} short={betWords(locale)} amount={20_000} cost={facts.settings.costs} /> },
     { set: w.filter.set, art: <Filter w={w.filter} /> },
   ];
   return {

@@ -53,7 +53,7 @@ export function pileWords(locale: Locale) {
     wait: {
       set: t("The candle is still open. Four hours. Pull the clock. When do you know what it is?", "Candle abhi khuli hai. Chaar ghante. Ghadi kheencho. Kab pata chalega yeh kya hai?"),
       hand: t("Time", "Time"),
-      picks: [t("One ending", "Ek ending"), t("Another ending", "Doosri ending")],
+      picks: [t("Ending 1", "Ending 1"), t("Ending 2", "Ending 2")],
       open: t("Nobody knows", "Kisi ko nahi pata"),
       openSay: t("Anyone who says \"this is a sweep\" is guessing out loud.", "Jo \"yeh sweep hai bhai\" bol raha, woh zor se tukka laga raha."),
       done: [t("A sweep", "Sweep"), t("A real break", "Sach mein toota")],

@@ -694,6 +694,19 @@ b[data-ink="up"] {
   margin-inline: auto;
 }
 
+/* A phone, the opening finished: the button into the lesson stays above the menu. */
+@media (max-width: 599px) and (scripting: enabled) {
+  #top[data-stage="asked"] .open-words {
+    padding-top: 5.1rem;
+  }
+  #top[data-stage="asked"] .open-name {
+    margin-bottom: 0.4rem;
+  }
+  #top.live .open-ask {
+    font-size: 2.7rem;
+  }
+}
+
 /* A very small phone: the thing to press belongs on the first screen. */
 @media (max-width: 599px) and (max-height: 700px) and (scripting: enabled) {
   #top.open {
@@ -739,5 +752,74 @@ b[data-ink="up"] {
   }
   #top .day-chart {
     top: 11.5rem;
+  }
+  /* Finished: the question is long, so the picture gives way. */
+  #top[data-stage="asked"] .open-words {
+    padding-top: 4.1rem;
+  }
+  #top[data-stage="asked"] .open-later {
+    font-size: 1.15rem;
+  }
+  #top[data-stage="asked"] .open-ask {
+    font-size: 2.35rem;
+  }
+  #top[data-stage="asked"] :is(.column > div, .stack) {
+    height: 5.6rem;
+  }
+  #top.two[data-stage="asked"] .two-tank {
+    height: 1.9rem;
+  }
+  #top.live[data-stage="asked"] .live-clock {
+    font-size: 1.8rem;
+  }
+  #top.live[data-stage="asked"] .evening {
+    max-height: 6.5rem;
+  }
+  #top.hours[data-stage="asked"] .both {
+    max-height: 6.6rem;
+  }
+  #top:is(.hours, .zoom)[data-stage="asked"] .sums {
+    margin-block: 0.2rem;
+  }
+  #top:is(.hours, .zoom)[data-stage="asked"] .sums b {
+    font-size: 1.9rem;
+  }
+  #top:is(.hours, .zoom)[data-stage="asked"] .hold {
+    margin-top: 0;
+  }
+  #top.lone[data-stage="asked"] .lone-candle {
+    height: 9.5rem;
+  }
+  #top.zoom[data-stage="asked"] .zoom-mid svg {
+    height: 5.4rem;
+  }
+  #top.mood[data-stage="asked"] svg {
+    height: 10.5rem;
+  }
+  #top.chat[data-stage="asked"] .chat-who,
+  #top.case[data-stage="asked"] .case-app > p:first-child {
+    display: none;
+  }
+  #top.chat[data-stage="asked"] .bubble {
+    padding: 0.4rem 0.8rem;
+    font-size: 1rem;
+  }
+  #top.chat[data-stage="asked"] .chat-sum b {
+    font-size: 2.9rem;
+  }
+  #top.case[data-stage="asked"] .case-app {
+    margin-block: 0.7rem;
+    padding: 0.9rem 1.1rem;
+  }
+  #top.case[data-stage="asked"] .case-app b {
+    font-size: 2.9rem;
+  }
+  #top.case[data-stage="asked"] .case-take {
+    min-height: 2.75rem;
+    margin-top: 0.7rem;
+  }
+  #top.case[data-stage="asked"] .case-day {
+    margin-top: 0.5rem;
+    font-size: 1.3rem;
   }
 }

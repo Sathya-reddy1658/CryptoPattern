@@ -4,6 +4,7 @@ import { LiveSignals } from "@/components/home/live-signals";
 import { Ascent } from "@/components/home/lower/ascent";
 import { BigTitle, Wipe } from "@/components/home/lower/big-title";
 import { Magnetic } from "@/components/home/magnetic";
+import type { Perk, PerkId } from "@/components/home/pro-room";
 import { Platform } from "@/components/home/platform";
 import { StageHost } from "@/components/home/stage-host";
 import { Story } from "@/components/home/story";
@@ -29,6 +30,9 @@ import "@/styles/big.css";
 import "@/styles/home.css";
 import "@/styles/home-top.css";
 
+/** The rows of the comparison in home.json, in their order there. */
+const BASE_PERKS: PerkId[] = ["signals", "course", "journal", "alerts"];
+
 export function HomeView({ locale }: { locale: Locale }) {
   const copy = homeCopy[locale];
   const w = homeWords[locale];
@@ -36,7 +40,12 @@ export function HomeView({ locale }: { locale: Locale }) {
   const cards = patternCards(locale);
   const shown = ["bull-flag", "head-and-shoulders", "ascending-triangle", "double-bottom"].flatMap((s) => cards.filter((c) => c.slug === s));
   const pro = copy.scene11Pro;
-  const rows = [...pro.compare.rows, ...pro.compare.whenReady.filter((r) => ready.has(r.feature as Feature))].map((r) => ({ name: r.name, free: withPlan(r.free), pro: withPlan(r.pro) }));
+  const inWords = (r: { name: string; free: string; pro: string }) => ({ name: r.name, free: withPlan(r.free), pro: withPlan(r.pro) });
+  const perks: Perk[] = [
+    ...pro.compare.rows.map((r, i) => ({ id: BASE_PERKS[i], ...inWords(r) })),
+    ...pro.compare.whenReady.filter((r) => ready.has(r.feature as Feature)).map((r) => ({ id: r.feature as PerkId, ...inWords(r) })),
+  ];
+  const rows = perks.map(inWords);
   const { faq, final } = copy.scene12Final;
   return (
     <StageHost className={topFonts}>
@@ -45,7 +54,7 @@ export function HomeView({ locale }: { locale: Locale }) {
       <div className="tape">
         <TickerBar copy={copy.scene3Ticker} locale={locale} />
       </div>
-      <Platform copy={copy.platform} words={w.board} board={board} patterns={shown} pro={{ rows: rows.map((r) => ({ name: r.name, pro: r.pro })), price: withPlan(pro.priceMonthly) }} locale={locale} />
+      <Platform copy={copy.platform} words={w.board} board={board} patterns={shown} pro={{ perks, labels: { free: pro.compare.free, pro: pro.compare.pro }, price: withPlan(pro.priceMonthly) }} locale={locale} />
       <Story copy={copy.scene4Story} lines={w.story.beats} note={w.story.note} />
       <LiveSignals copy={copy.scene5Signals} words={w.board2} board={board} locale={locale} first={process.env.NEXT_PUBLIC_API_MODE === "live" ? null : sampleSignals({})} />
       <Ascent copy={copy.scene7Academy} words={w.climb} levels={courseCards(locale)} locale={locale} />

@@ -10,7 +10,8 @@ import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
 import { useNear } from "@/lib/ui/near";
 import { Lit } from "./top/wide-title";
-import { AcademyRoom, PaperRoom, PatternRoom, ProRoom, SignalRoom, ToolsRoom } from "./rooms";
+import { ProRoom, type ProRoomProps } from "./pro-room";
+import { AcademyRoom, PaperRoom, PatternRoom, SignalRoom, ToolsRoom } from "./rooms";
 
 const ROOMS = ["signals", "paper", "patterns", "academy", "tools", "pro"] as const;
 type RoomId = (typeof ROOMS)[number];
@@ -28,7 +29,7 @@ const SIGN: Record<RoomId, string> = {
 };
 
 /** Six doors in a row. The one you pick swings open into a room; the others fold up beside it. */
-export function Platform({ copy, words: w, board, patterns, pro, locale }: { copy: HomeCopy["platform"]; words: HomeWords["board"]; board: BoardCopy; patterns: PatternCard[]; pro: { rows: { name: string; pro: string }[]; price: string }; locale: Locale }) {
+export function Platform({ copy, words: w, board, patterns, pro, locale }: { copy: HomeCopy["platform"]; words: HomeWords["board"]; board: BoardCopy; patterns: PatternCard[]; pro: ProRoomProps; locale: Locale }) {
   const [open, setOpen] = useState<RoomId>("signals");
   const [seen, setSeen] = useState<RoomId[]>(["signals"]);
   const house = useRef<HTMLDivElement>(null);
@@ -58,7 +59,7 @@ export function Platform({ copy, words: w, board, patterns, pro, locale }: { cop
     if (id === "patterns") return <PatternRoom on={on} patterns={patterns} w={w} />;
     if (id === "academy") return <AcademyRoom w={w.candle} />;
     if (id === "tools") return <ToolsRoom w={w} />;
-    return <ProRoom w={w.vault} {...pro} />;
+    return <ProRoom {...pro} />;
   };
   return (
     <section id="inside" aria-labelledby="platform-title" className="rooms">

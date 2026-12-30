@@ -985,9 +985,6 @@ a:is(:hover, :focus-visible) > .mini-chart g {
   min-height: 12rem;
   transform-style: preserve-3d;
 }
-.vault {
-  cursor: pointer;
-}
 
 /* The end: the same canyon, with the sun up. */
 .sunrise {

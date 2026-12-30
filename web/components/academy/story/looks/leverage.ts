@@ -7,7 +7,7 @@ const css = `
 .day:is([data-stage="bought"], [data-stage="asked"]) .day-wall { opacity: 1; }
 .day-dot { position: absolute; z-index: 1; padding: 0.15rem 0.5rem; background: #f6f1e8; color: #0a0b10; font-size: 1.05rem; font-weight: 800; transform: translate(0.9rem, -50%); }
 :is(.day-in, .day-out) { position: absolute; left: 1.25rem; font-size: 1rem; font-weight: 700; text-shadow: 0 0 6px #07080d, 0 0 6px #07080d; }
-.day-in { color: var(--gold); transform: translateY(-1.7rem); }
+.day-in { left: auto; right: 1.25rem; color: var(--gold); transform: translateY(-1.7rem); }
 .day-out { color: var(--down-text); transform: translateY(-1.7rem); }
 .day::after { height: 17rem; background: linear-gradient(transparent, #07080d 30%); }
 .day .open-cash b { color: color-mix(in oklab, #f6f1e8, var(--down-text) calc(var(--pain) * 100%)); }
@@ -17,10 +17,12 @@ const css = `
 @media (scripting: none) { .day { min-height: max(100svh, 58rem); } .day-chart { top: 27rem; } }
 @media (scripting: enabled) {
   .day[data-stage="bought"] .open-ask { visibility: hidden; }
+  /* The label waits until the price has left the line, so it never lies on the candles. */
+  .day-in { animation: say 0.5s 3s both; }
   .day:is([data-stage="bought"], [data-stage="asked"]) .open-later { animation: say 0.5s both; }
   .day[data-stage="asked"] .open-ask { animation-delay: 0s; }
 }
-@media (min-width: 1024px) { .day-chart { inset: 30svh 0 16.5rem 0; } .day::after { width: 100%; } }
+@media (min-width: 1024px) { .day-chart { inset: clamp(17rem, 36svh, 24rem) 0 16.5rem 0; } .day .open-now { max-width: 58rem; } .day::after { width: 100%; } }
 
 .lever { padding-top: 1rem; }
 .lever-head { font-family: var(--font-display); font-size: clamp(2.2rem, 1.5rem + 2.7vw, 4.2rem); font-weight: 900; font-stretch: 66%; line-height: 0.95; }

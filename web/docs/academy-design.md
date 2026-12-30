@@ -2,11 +2,11 @@
 
 For adults who trade with their own money: dark, precise charts, thin lines, gold, green and red only. No cartoon objects, no bouncing, no quizzes, no scores.
 
-- **A lesson** (`components/academy/board-lesson.tsx`) opens with one picture that is complete at once and then moves. Then one picture per "## heading", with short captions, something to drag, the common mistake, and a one-screen summary people can save.
-- **What a lesson shows** is written in `lib/ui/boards/<slug>.ts`, one file per free lesson, in English and Hinglish. Each picture names the heading it belongs to (`part`). The full lesson text comes from `content/` and always stays in the page.
-- **The kit** (`components/academy/kit/`, types in `lib/ui/board-types.ts`) holds the kinds of pictures. Pick the one that explains the idea best. `tests/lesson-boards.test.ts` checks every board.
+- **A lesson** is a story (see below). Every part has something to do or an exact picture, and its full text stays in the page under "Read this part in words".
+- **The boards** (`lib/ui/boards/<slug>.ts`, drawn by `components/academy/kit/`) are the earlier picture version. Word pages and guides still borrow their pictures through `lib/ui/library-art.ts`, and `tests/lesson-boards.test.ts` checks them.
 - **Honest labels.** Invented numbers carry "Example". Measured numbers name their source and years.
-- **PRO lessons** show the title, the promise, the opening and what is inside. The body comes only from the server.
+- **PRO lessons** open with something to do as well (`components/academy/story/pro.tsx`, words in `lib/ui/stories/pro.ts`), made only from the title, the promise, the opening and the list of what is inside, which are public anyway. The body comes only from the server.
+- **Titles** use the wide headline of the site through `<Title>`. Which word is lit is decided in `lib/ui/lit-words.ts`. Big lines and numbers that are not titles stay in the narrow cut.
 - **Words and guides** open with a fitting picture from the same kit (`lib/ui/library-art.ts`). Without one, an example chart is used.
 - **Each kind of page loads only its own styles**: `hub.css`, `lesson.css`, `shelf.css`, `blocks.css`, `kit/kit.css`, on top of `base.css`.
 
@@ -29,8 +29,8 @@ For adults who trade with their own money: dark, precise charts, thin lines, gol
 ## The main page
 `components/academy/hub.tsx`. One example chart, before and after, with three plain labels. Level 1 stands large with one button. The other levels open on a tap or from a link such as `/academy#level-3`; their text is always in the page. `lib/ui/plain-lines.ts` holds the plain lines for levels 1 to 3.
 
-## The story form (sample: lesson 1)
-Only `what-is-crypto-trading` uses it so far. Words: `lib/ui/stories/first-buy.ts`. Scenes: `components/academy/story/`. `components/views/lesson.tsx` chooses it by slug; the picture version in `lib/ui/boards/` is kept.
+## The story form
+All 32 free lessons use it. For each lesson: words in `lib/ui/stories/<name>.ts` (English and Hinglish side by side), scenes for the hand in `components/academy/story/<name>-hands.tsx`, the order of the scenes in `<name>.tsx`, its styles in `looks/<name>.ts`, and one line in `story/index.ts`. Scenes belong to the "## headings" by their order, so a new heading in `content/` needs a new scene. `tests/lesson-stories.test.ts` checks that.
 
 1. Open with a moment, before the title. The reader acts first.
 2. Leave a question open, and answer it near the end.

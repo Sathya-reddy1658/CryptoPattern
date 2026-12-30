@@ -15,11 +15,11 @@
 .stage-view {
   display: none;
 }
-.stage-title {
+h1.big.stage-title {
   max-width: 9ch;
   /* A long word sets the size, so it never breaks in the middle. */
   min-width: min-content;
-  font-size: calc(clamp(4rem, 1.7rem + 10vw, 10.5rem) * 10 / max(10, var(--letters, 9)));
+  font-size: calc(clamp(2.6rem, 1.1rem + 6.4vw, 6.75rem) * 10 / max(10, var(--letters, 9)));
   overflow-wrap: break-word;
 }
 .stage-facts {
@@ -47,7 +47,7 @@
   max-width: 34rem;
 }
 .chapter-name {
-  font-size: clamp(2.6rem, 1.8rem + 3vw, 4.8rem);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3.1rem);
   font-weight: 900;
   font-stretch: 70%;
   line-height: 0.92;

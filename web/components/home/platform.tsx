@@ -9,7 +9,7 @@ import type { HomeCopy } from "@/lib/ui/home-copy";
 import type { HomeWords } from "@/lib/ui/home-words";
 import { href } from "@/lib/ui/i18n";
 import { useNear } from "@/lib/ui/near";
-import { Lit } from "./top/wide-title";
+import { Lit } from "@/components/ui/lit";
 import { ProRoom, type ProRoomProps } from "./pro-room";
 import { AcademyRoom, PaperRoom, PatternRoom, SignalRoom, ToolsRoom } from "./rooms";
 

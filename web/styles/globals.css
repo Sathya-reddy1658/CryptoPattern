@@ -94,18 +94,16 @@
     text-wrap: balance;
   }
   h1 {
-    font-size: clamp(2.9rem, 1.7rem + 5vw, 6.2rem);
-    font-stretch: 100%;
-    line-height: 0.94;
-    letter-spacing: -0.024em;
-    word-spacing: 0.06em;
+    font-size: clamp(2.4rem, 1.5rem + 4.1vw, 5.2rem);
+    font-stretch: 114%;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
   }
   h2 {
-    font-size: clamp(2.2rem, 1.5rem + 2.9vw, 4.2rem);
-    font-stretch: 100%;
-    line-height: 0.98;
-    letter-spacing: -0.02em;
-    word-spacing: 0.06em;
+    font-size: clamp(1.95rem, 1.35rem + 2.5vw, 3.7rem);
+    font-stretch: 114%;
+    line-height: 1;
+    letter-spacing: -0.04em;
   }
   h3 {
     font-size: clamp(1.4rem, 1.25rem + 0.5vw, 1.75rem);
@@ -796,10 +794,10 @@ a:is(:hover, :focus-visible) > .mini-chart g {
 
 .lesson-title {
   max-width: 17ch;
-  font-size: clamp(2.6rem, 1.7rem + 3.9vw, 5rem);
+  font-size: clamp(2.3rem, 1.5rem + 3.4vw, 4.4rem);
 }
 .part-title {
-  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.6rem);
+  font-size: clamp(1.55rem, 1.35rem + 1vw, 2.3rem);
   line-height: 1.06;
 }
 .lead-prose {
@@ -991,4 +989,42 @@ a:is(:hover, :focus-visible) > .mini-chart g {
   background:
     linear-gradient(var(--night), transparent 26%, transparent 70%, rgb(5 6 10 / 0.6)),
     radial-gradient(70% 60% at 50% 42%, rgb(255 150 50 / 0.34), transparent 75%);
+}
+
+/* The headline look of the whole site: wide, heavy Archivo, and one word in the serif italic, from ember to gold.
+   Page titles and section titles only. Numbers, buttons, labels and text keep their own fonts. */
+.wide-title,
+:is(h1, h2):is(
+    .big,
+    .big-3,
+    .chapter-name,
+    .press-title,
+    .final-title,
+    .journal-title,
+    .picture-answer,
+    .gate-title,
+    .base-title,
+    .lesson-title,
+    .part-title,
+    .chat-hello
+  ) {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 114%;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  word-spacing: normal;
+}
+:is(h1, h2) em {
+  padding-right: 0.08em;
+  background: linear-gradient(100deg, var(--lit-from, var(--ember)), var(--lit-to, var(--gold)) 70%);
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-serif), serif;
+  font-size: 1.06em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: none;
 }

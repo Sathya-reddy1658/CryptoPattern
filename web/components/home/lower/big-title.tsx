@@ -1,10 +1,15 @@
+import { Lit } from "@/components/ui/lit";
+import { litLines } from "@/lib/ui/lit-words";
+
 /** A headline the size of a poster. Each sentence rises out of its own slot, tied to the scroll. */
 export function BigTitle({ id, text, className = "", as: Tag = "h2" }: { id: string; text: string; className?: string; as?: "h1" | "h2" }) {
   return (
     <Tag id={id} className={`big ${className}`}>
-      {text.split(/(?<=[.!?])\s+/).map((line, i) => (
+      {litLines(text).map((line, i) => (
         <span key={i} className="big-slot">
-          <span className="big-line">{line} </span>
+          <span className="big-line">
+            <Lit text={line} />{" "}
+          </span>
         </span>
       ))}
     </Tag>

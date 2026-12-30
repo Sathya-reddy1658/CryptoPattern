@@ -18,7 +18,7 @@ const StageContext = createContext({ live: false });
 export const useStage = () => useContext(StageContext);
 
 /** Holds the 3D canvas, smooth scrolling and the cursor light, and tells the stage where the page is. */
-export function StageHost({ className, children }: { className: string; children: ReactNode }) {
+export function StageHost({ children }: { children: ReactNode }) {
   const device = useDevice();
   const moving = useMotionAllowed();
   const live = Boolean(device?.webgl) && moving;
@@ -148,7 +148,7 @@ export function StageHost({ className, children }: { className: string; children
         <div className="backdrop-glow" />
       </div>
       <div aria-hidden className="grain" />
-      <div className={className}>{children}</div>
+      <div>{children}</div>
     </StageContext>
   );
 }

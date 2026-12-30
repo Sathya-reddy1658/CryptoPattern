@@ -2,26 +2,6 @@
    One language for all three: night, glass with a thin warm edge, wide Archivo with one serif word, small mono labels.
    Without JavaScript, or with motion off, a still picture of the surface stands behind finished words. */
 
-.wide-title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 114%;
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-}
-.wide-title em {
-  padding-right: 0.08em;
-  background: linear-gradient(100deg, var(--ember), var(--gold) 70%);
-  background-clip: text;
-  color: transparent;
-  font-family: var(--font-serif), serif;
-  font-size: 1.06em;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
 .pill {
   position: relative;
   display: inline-flex;

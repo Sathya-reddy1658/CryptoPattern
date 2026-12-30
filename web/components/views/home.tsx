@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { Behind, ProCompare, StaySafe } from "@/components/home/closing";
 import { LiveSignals } from "@/components/home/live-signals";
@@ -9,7 +10,6 @@ import { Platform } from "@/components/home/platform";
 import { StageHost } from "@/components/home/stage-host";
 import { Story } from "@/components/home/story";
 import { TickerBar } from "@/components/home/ticker";
-import { topFonts } from "@/components/home/top/fonts";
 import { Hero } from "@/components/home/top/hero";
 import { Wall } from "@/components/home/wall";
 import { MemberCard } from "@/components/pro/member-card";
@@ -48,7 +48,7 @@ export function HomeView({ locale }: { locale: Locale }) {
   const rows = perks.map(inWords);
   const { faq, final } = copy.scene12Final;
   return (
-    <StageHost className={topFonts}>
+    <StageHost>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(homeData(locale)) }} />
       <Hero topic={w.topic} words={w.top} locale={locale} />
       <div className="tape">
@@ -62,7 +62,7 @@ export function HomeView({ locale }: { locale: Locale }) {
       <Wipe to="#0a0508" />
       <section data-room="pro" aria-labelledby="pro-title" className="vault-room relative z-10 overflow-clip pt-24 md:pt-32">
         <div className="shell">
-          <BigTitle id="pro-title" text={pro.title} className="gold-title mx-auto text-center" />
+          <BigTitle id="pro-title" text={pro.title} className="mx-auto text-center" />
           <div className="grid items-start gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.5fr]">
             <div className="lg:sticky lg:top-24">
               <div className="card-turn">
@@ -105,7 +105,7 @@ export function HomeView({ locale }: { locale: Locale }) {
       <section id="sunrise" aria-labelledby="final-title" className="sunrise relative z-10">
         <div className="shell flex min-h-svh flex-col items-center justify-end pb-20 pt-32 text-center">
           <h2 id="final-title" className="final-title story-text">
-            {final.title}
+            <Title>{final.title}</Title>
           </h2>
           <p className="lead story-text mt-4">{final.sub}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">

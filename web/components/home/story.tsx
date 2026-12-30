@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -166,7 +167,7 @@ export function Story({ copy, lines: words, note }: { copy: HomeCopy["scene4Stor
           <div ref={title} className={live ? "absolute inset-x-0 top-1/2 -translate-y-1/2 px-5 text-center opacity-0" : ""}>
             <p className="eyebrow">{copy.eyebrow}</p>
             <h2 id="story-title" className="mt-3 text-balance">
-              {copy.title}
+              <Title>{copy.title}</Title>
             </h2>
           </div>
           {live && <p className="sr-only">{copy.altText}</p>}

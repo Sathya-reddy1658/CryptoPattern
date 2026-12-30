@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { BoardCopy } from "@/components/signals/board-card";
@@ -126,7 +127,7 @@ export function Results({ children, copy, board, locale, after }: { children: Re
         )}
         {empty && (
           <div className="mt-8 max-w-xl">
-            <h2 className="text-3xl md:text-4xl">{copy.empty.title}</h2>
+            <h2 className="text-3xl md:text-4xl"><Title>{copy.empty.title}</Title></h2>
             <p className="lead mt-3">{copy.empty.text}</p>
             <Link href={href(locale, copy.empty.href)} className="btn btn-solid mt-6">
               {copy.empty.button}
@@ -219,7 +220,7 @@ export function Results({ children, copy, board, locale, after }: { children: Re
 
       {data && !empty && trades.length > 0 && (
         <section id="list" className="shell pb-20">
-          <h2 className="big">{t.list}</h2>
+          <h2 className="big"><Title>{t.list}</Title></h2>
           {label && <div className="mt-5">{label}</div>}
           <p className="mt-4 max-w-[62ch]">{t.words.join(" ")}</p>
           <ul className="num rows">

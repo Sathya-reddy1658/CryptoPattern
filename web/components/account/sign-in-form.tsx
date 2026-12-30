@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -256,13 +257,13 @@ export function SignInForm({ locale }: { locale: Locale }) {
       <LessonPath side="left" done={EXAMPLE} next={14} heat={fill} run={inside} first={t.first} last={t.last} here={inside ? t.lit : t.seat} />
       <div className="shell gate-in">
         <div className="gate-words">
-          <h1 className="gate-title">{t.title}</h1>
+          <h1 className="gate-title"><Title>{t.title}</Title></h1>
           <p className="mt-2 max-w-[34ch] lg:mt-6 lg:text-xl [text-shadow:0_0_12px_var(--night),0_0_4px_var(--night)]">{t.text}</p>
         </div>
         <div className="gate-panel">
           {inside ? (
             <div role="status" className="arrive min-h-72 py-10">
-              <h2 className="fire-text">{t.welcome}</h2>
+              <h2><Title>{t.welcome}</Title></h2>
               <p className="lead mt-4">{t.welcomeText}</p>
             </div>
           ) : (

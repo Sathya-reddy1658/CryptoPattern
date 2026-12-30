@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Locale, PaperTrade, ReplayResponse } from "@/lib/contracts";
@@ -108,7 +109,7 @@ export function ReplayScreen({ locale, coins }: { locale: Locale; coins: Record<
           />
         ) : (
           <div className="paper-setup">
-            <h1>{r.title}</h1>
+            <h1><Title>{r.title}</Title></h1>
             <p className="lead mt-4">{r.sub}</p>
             {gate === "checking" ? (
               <p role="status" className="mt-8 text-lg">

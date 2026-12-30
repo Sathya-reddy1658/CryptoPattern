@@ -79,9 +79,8 @@
 :is(.sg-hero-top, .sg-hero-low) :is(a, button, li) { pointer-events: auto; }
 .sg-hero-top { padding-top: 6.25rem; }
 .sg-hero-low { align-self: end; padding-block: 1.5rem 2rem; }
-.sg-title { font-size: clamp(3rem, 1.4rem + 4.7vw, 6rem); line-height: 0.92; text-shadow: none; filter: drop-shadow(0 2px 14px rgb(5 6 10 / 0.75)); }
+h1.big.sg-title { font-size: clamp(2.1rem, 0.9rem + 3vw, 3.9rem); line-height: 0.92; text-shadow: none; filter: drop-shadow(0 2px 14px rgb(5 6 10 / 0.75)); }
 .sg-title-line { display: block; padding-bottom: 0.2em; margin-bottom: -0.2em; }
-.sg-title-line:nth-child(even) { background: linear-gradient(100deg, #fff3b0, var(--gold) 55%, #ff8a2a); background-clip: text; color: transparent; }
 :is(.sg-hero, .sg-story) :is(.btn, .tag, .big, .big-3) { text-shadow: none; }
 :is(.sg-hero, .sg-story) :is(.big, .big-3) { filter: drop-shadow(0 2px 14px rgb(5 6 10 / 0.75)); }
 .sg-read { display: grid; min-height: 12.5rem; align-items: end; }
@@ -188,7 +187,7 @@
 .sg-stage { z-index: 0; overflow: clip; }
 .sg-head, .sg-chapters { position: relative; z-index: 5; width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: 1.25rem; pointer-events: none; text-shadow: 0 0 18px rgb(5 6 10 / 0.95), 0 0 4px rgb(5 6 10 / 0.7); }
 :is(.sg-head, .sg-chapters) :is(a, button, summary, details) { pointer-events: auto; }
-.sg-coin { font-size: clamp(5rem, 2.5rem + 8vw, 10.5rem); margin-top: 0.25rem; }
+h1.big.sg-coin { font-size: clamp(3.2rem, 1.6rem + 5.1vw, 6.7rem); margin-top: 0.25rem; }
 .sg-say { position: absolute; z-index: 6; padding: 0.7rem 1rem; font-size: 1.2rem; font-weight: 750; line-height: 1.25; color: #fff; background: #0b0d14; border: 1px solid rgb(255 255 255 / 0.3); }
 .sg-next { position: relative; z-index: 6; background: #08090d; border-top: 1px solid var(--hair); padding-block: clamp(5rem, 9vw, 8rem) clamp(6rem, 10vw, 9rem); }
 .sg-row-two .sg-row-coin { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.8rem); }
@@ -233,12 +232,12 @@
   .sg-hero-scene { position: relative; inset: auto; height: clamp(20.5rem, 39svh, 34rem); }
   .sg-key { left: 1.25rem; bottom: 0.4rem; }
   .sg-who { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.7rem; }
-  .sg-who .big-3 { font-size: 1.9rem; }
+  .sg-who h2.big-3 { font-size: 1.4rem; }
   .sg-hero { display: flex; min-height: 0; flex-direction: column; }
   .sg-hero-top { order: 0; padding-block: 4.9rem 0.9rem; }
   .sg-hero-scene { order: 1; }
   .sg-hero-low { order: 2; padding-block: 0.7rem 1.5rem; }
-  .sg-title { font-size: clamp(2.7rem, 11.6vw, 5.2rem); }
+  h1.big.sg-title { font-size: clamp(1.75rem, 7.4vw, 3.4rem); }
   .sg-read { min-height: 6.4rem; align-items: start; }
   .sg-read .sg-tell { margin-top: 0.35rem; align-items: start; }
   .sg-read .sg-number { display: flex; align-items: center; gap: 0.8rem; font-size: 3.2rem; }

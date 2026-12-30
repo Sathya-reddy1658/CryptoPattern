@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { useDevice } from "@/lib/ui/capable";
@@ -294,7 +295,7 @@ export function Sky({ stars, words: w, head, wallHead, skyHead }: { stars: Star[
       <div className="shell pb-10">
         {two.length === 2 && (
           <section ref={arena} aria-label={w.faceOff} className="arena">
-            <h2 className="text-center">{w.faceOff}</h2>
+            <h2 className="text-center"><Title>{w.faceOff}</Title></h2>
             <div className="arena-stage">
               {two.map((p) => (
                 <div key={p.slug} data-arena={p.slug} className="arena-slot" onPointerDown={spin} onPointerMove={spin}>
@@ -305,7 +306,7 @@ export function Sky({ stars, words: w, head, wallHead, skyHead }: { stars: Star[
             <Versus two={two} w={w} />
           </section>
         )}
-        <h2 className="big-3 pt-12">{w.shelf}</h2>
+        <h2 className="big-3 pt-12"><Title>{w.shelf}</Title></h2>
         <p role="status" className="num mt-3 text-muted">
           {shown.length ? `${shown.length} / ${stars.length}` : w.none}
         </p>

@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import type { Locale } from "@/lib/contracts";
 import type { Text } from "@/lib/ui/i18n";
 
@@ -28,7 +29,7 @@ export function TermsView({ locale }: { locale: Locale }) {
   return (
     <article className="room-light">
       <div className="shell pb-24 pt-28 md:pt-36">
-        <h1 className="lesson-title">{terms.title[locale]}</h1>
+        <h1 className="lesson-title"><Title>{terms.title[locale]}</Title></h1>
         <p className="lead mt-5">{terms.description[locale]}</p>
         <p className="mt-5 max-w-[66ch] border-l-4 border-gold bg-gold/10 px-4 py-3 font-semibold">
           {locale === "en" ? "Draft: a lawyer has not reviewed this page yet." : "Draft: yeh page abhi lawyer ne review nahi kiya hai."}

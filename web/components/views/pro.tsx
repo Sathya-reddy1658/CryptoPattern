@@ -1,3 +1,4 @@
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { Lock, MistakeStill, ReplayStill, TwoPlates } from "@/components/pro/glass";
 import { NotForPro, PriceSwitch, Waitlist } from "@/components/pro/parts";
@@ -78,7 +79,7 @@ export function ProView({ locale }: { locale: Locale }) {
       <section className="pro-top">
         <div className="shell">
           <h1 className="big" data-locale={locale}>
-            {w.title}
+            <Title>{w.title}</Title>
           </h1>
           <div className="pro-offer">
             <p>{w.plain}</p>
@@ -117,7 +118,7 @@ export function ProView({ locale }: { locale: Locale }) {
         <section className="pro-replay">
           <div className="shell">
             <div className="pro-replay-words">
-              <h2 className="big">{w.replay[0]}</h2>
+              <h2 className="big"><Title>{w.replay[0]}</Title></h2>
               <div>
                 <p className="lead">{w.replay[1]}</p>
                 {member("/paper-trading/replay", w.go.replay)}
@@ -132,7 +133,7 @@ export function ProView({ locale }: { locale: Locale }) {
         <div className="shell">
           <MistakeStill locale={locale} />
           <div>
-            <h2 className="big">{w.journal[0]}</h2>
+            <h2 className="big"><Title>{w.journal[0]}</Title></h2>
             <p className="lead">{w.journal[1]}</p>
             <p className="pro-note">
               <i className="tag tag-example">{example}</i> {w.journal[2]}
@@ -145,7 +146,7 @@ export function ProView({ locale }: { locale: Locale }) {
       <section className="pro-lessons">
         <div className="shell">
           <div>
-            <h2 className="big">{w.lessons[0]}</h2>
+            <h2 className="big"><Title>{w.lessons[0]}</Title></h2>
             <p className="lead">{w.lessons[1]}</p>
             {member(`/academy/${first.slug}`, w.go.lessons)}
           </div>
@@ -180,7 +181,7 @@ export function ProView({ locale }: { locale: Locale }) {
 
       <section className="pro-honest">
         <div className="shell">
-          <h2 className="big">{p.honest.title}</h2>
+          <h2 className="big"><Title>{p.honest.title}</Title></h2>
           <ol>
             {p.honest.items.map((x) => (
               <li key={x}>{x}</li>
@@ -199,7 +200,7 @@ export function ProView({ locale }: { locale: Locale }) {
       <section id="compare" className="pro-compare">
         <div className="shell">
           <h2 className="big">
-            {free.name} / {pro.name}
+            {free.name} / <em>{pro.name}</em>
           </h2>
           <table>
             <thead>
@@ -233,7 +234,7 @@ export function ProView({ locale }: { locale: Locale }) {
       <section className="pro-ask">
         <div className="shell">
           <div>
-            <h2 className="big-3">{p.faq.title}</h2>
+            <h2 className="big-3"><Title>{p.faq.title}</Title></h2>
             {faq.map((f) => (
               <details key={f.id}>
                 <summary>{f.q}</summary>
@@ -243,7 +244,7 @@ export function ProView({ locale }: { locale: Locale }) {
           </div>
           <NotForPro>
             <div id="waitlist" className="pane pro-join">
-              <h2 className="big-3">{p.waitlist.title}</h2>
+              <h2 className="big-3"><Title>{p.waitlist.title}</Title></h2>
               <p>{p.waitlist.text}</p>
               <Waitlist copy={p.waitlist} locale={locale} />
             </div>

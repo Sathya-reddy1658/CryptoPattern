@@ -8,7 +8,7 @@
   background: linear-gradient(#050407, #0b080d);
 }
 .ask h1 {
-  font-size: clamp(3.3rem, 1.7rem + 5.4vw, 6.4rem);
+  font-size: clamp(2.2rem, 1.2rem + 3.5vw, 4.2rem);
 }
 .ask-list {
   display: grid;

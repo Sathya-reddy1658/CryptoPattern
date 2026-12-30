@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { NotForPro } from "@/components/pro/parts";
@@ -120,7 +121,7 @@ export function Behind({ copy, words: w, tested, locale }: { copy: Pick<HomeCopy
       <div className="shell">
         <div className="press-top">
           <h2 id="behind-title" className="press-title">
-            {copy.title}
+            <Title>{copy.title}</Title>
           </h2>
         </div>
         <div className="press-fold">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Title } from "@/components/ui/lit";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useDone } from "@/components/academy/climb";
@@ -227,7 +228,7 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
   if (!session && (!signedIn || failed))
     return (
       <div className="shell min-h-[92svh] pt-28 md:pt-40" role="status">
-        <h1 className="base-title">{t.title}</h1>
+        <h1 className="base-title"><Title>{t.title}</Title></h1>
         <p className="lead mt-6 max-w-[48ch]">{failed ? t.offline : t.loading}</p>
         {failed && (
           <button type="button" className="btn btn-solid mt-6" onClick={() => setAttempt(attempt + 1)}>
@@ -263,7 +264,7 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
           <div className="shell base-in">
             <div className="base-words arrive">
               <p className="eyebrow">{gone ? t.title : t.out}</p>
-              <h1 className="base-title mt-3">{gone ? t.gone : t.signedOutTitle}</h1>
+              <h1 className="base-title mt-3"><Title>{gone ? t.gone : t.signedOutTitle}</Title></h1>
               <div aria-hidden className="base-gap" />
               {!gone && <p className="lead mt-6 max-w-[40ch]">{t.outText}</p>}
               {!gone && count > 0 && <p className="num mt-4 max-w-[44ch] font-semibold text-gold">{count === 1 ? t.onPhoneOne : fill(t.onPhone, { n: count })}</p>}
@@ -294,7 +295,7 @@ export function AccountPage({ locale, levels }: { locale: Locale; levels: LevelC
         <div className="shell base-in">
           <div className="base-words arrive">
             <p className="eyebrow">{t.title}</p>
-            <h1 className="base-title num mt-3">{count === 0 ? t.hello : count === all.length ? t.all : fill(t.climbed, { n: count, left: all.length - count })}</h1>
+            <h1 className="base-title num mt-3"><Title>{count === 0 ? t.hello : count === all.length ? t.all : fill(t.climbed, { n: count, left: all.length - count })}</Title></h1>
             <p className="mt-4 break-all text-lg text-muted">{session?.email ?? t.loading}</p>
             <div aria-hidden className="base-gap" />
             {next?.href ? (

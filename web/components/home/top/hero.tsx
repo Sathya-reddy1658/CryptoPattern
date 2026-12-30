@@ -10,7 +10,7 @@ import { href } from "@/lib/ui/i18n";
 import { useMotionAllowed } from "@/lib/ui/motion";
 import { away, EXAMPLE, place, price, Wander } from "./example";
 import type { Surface } from "./surface";
-import { Lit } from "./wide-title";
+import { Lit } from "@/components/ui/lit";
 
 /** The still picture behind the words shows this second, so the moving one takes over without a jump. */
 const START = 4;

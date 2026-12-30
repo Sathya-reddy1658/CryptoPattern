@@ -40,6 +40,7 @@ const BAD: Record<string, [Partial<typeof GOOD>, string]> = {
   "the database password used again": [{ EMAIL_API_KEY: "Pw-9fK2mQ7x" }, "the database password are the same"],
   "emails printed on the screen": [{ EMAIL_TRANSPORT: "console" }, "EMAIL_TRANSPORT"],
   "no way to send email": [{ EMAIL_API_KEY: "" }, "EMAIL_API_KEY"],
+  "no email and no Google": [{ EMAIL_TRANSPORT: "off" }, "EMAIL_TRANSPORT"],
   "the pretend assistant": [{ ASSISTANT_FAKE: "1" }, "ASSISTANT_FAKE"],
   "an address without https": [{ SITE_URL: "http://site.example" }, "SITE_URL"],
   "half of Google": [{ GOOGLE_CLIENT_ID: "x" }, "GOOGLE_CLIENT_ID"],
@@ -49,6 +50,9 @@ describe("a real site", () => {
   it("starts with good settings", async () => {
     expect(await start()).toBe("starts");
     expect(await start({ VERCEL: "1", NODE_ENV: "test" })).toBe("starts");
+  });
+  it("starts without email when people can use Google", async () => {
+    expect(await start({ EMAIL_TRANSPORT: "off", EMAIL_API_KEY: "", EMAIL_FROM: "", GOOGLE_CLIENT_ID: "x", GOOGLE_CLIENT_SECRET: "gK4vB8nM2cX6zL1w" })).toBe("starts");
   });
   it.each(Object.entries(BAD))("does not start with %s, and never prints a value", async (_name, [change, word]) => {
     for (const where of [{}, { VERCEL: "1" }]) {

@@ -11,7 +11,8 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: optional,
   EMAIL_API_KEY: optional,
   EMAIL_FROM: optional,
-  EMAIL_TRANSPORT: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["resend", "console"]).default("resend")),
+  /** "off": the site sends no email, so people sign in with Google only. */
+  EMAIL_TRANSPORT: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["resend", "console", "off"]).default("resend")),
   CRON_SECRET: optional,
   /** The assistant's key at Anthropic. Without it the assistant only searches the lessons. */
   ANTHROPIC_API_KEY: optional,
@@ -55,6 +56,7 @@ function unsafe(e: Env): string[] {
     // Printing sign-in codes to a public host's logs would let anyone with log access sign in.
     e.EMAIL_TRANSPORT === "console" && "EMAIL_TRANSPORT: console is for local use only",
     e.EMAIL_TRANSPORT === "resend" && !(e.EMAIL_API_KEY && e.EMAIL_FROM) && "EMAIL_API_KEY and EMAIL_FROM: needed, or nobody can sign in",
+    e.EMAIL_TRANSPORT === "off" && !(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET) && "EMAIL_TRANSPORT: off needs Google sign-in, or nobody can sign in",
     Boolean(e.GOOGLE_CLIENT_ID) !== Boolean(e.GOOGLE_CLIENT_SECRET) && "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET: set both or none",
     e.ASSISTANT_FAKE && "ASSISTANT_FAKE: is for local use only",
   ].filter((p) => typeof p === "string");

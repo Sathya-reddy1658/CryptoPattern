@@ -21,7 +21,8 @@ export function googleEnabled() {
 }
 
 export function signInMethods(): SignInMethod[] {
-  return googleEnabled() ? ["email", "google"] : ["email"];
+  const google: SignInMethod[] = googleEnabled() ? ["google"] : [];
+  return env().EMAIL_TRANSPORT === "off" ? google : ["email", ...google];
 }
 
 function createAuth() {

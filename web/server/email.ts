@@ -2,6 +2,8 @@ import { brand } from "@/config/brand";
 import { env } from "./env";
 import { HttpError } from "./http";
 
+export const emailUnavailable = () => new HttpError(503, "EMAIL_UNAVAILABLE", "Email is not available right now. Please try again later.");
+
 /**
  * Sends a plain-text email. Resend ignores a second email with the same idempotencyKey for 24 hours, which covers
  * a crash between sending and saving that it was sent.
@@ -13,7 +15,8 @@ export async function sendEmail(message: { to: string; subject: string; text: st
     console.log(`[email to ${message.to}] ${message.subject}\n${message.text}`);
     return;
   }
-  const unavailable = new HttpError(503, "EMAIL_UNAVAILABLE", "Email is not available right now. Please try again later.");
+  const unavailable = emailUnavailable();
+  if (EMAIL_TRANSPORT === "off") throw unavailable;
   if (!EMAIL_API_KEY || !EMAIL_FROM) {
     console.error("EMAIL_API_KEY and EMAIL_FROM are not set, so no email was sent.");
     throw unavailable;

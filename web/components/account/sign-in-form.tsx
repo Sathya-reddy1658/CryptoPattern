@@ -222,6 +222,8 @@ export function SignInForm({ locale }: { locale: Locale }) {
       window.location.assign(await googleUrl(here, consents));
     });
 
+  // Off only while the site sends no email; Google is then the one way in.
+  const byEmail = session?.signInMethods.includes("email") ?? true;
   const inside = lit || session?.signedIn === true;
   const emailFine = /^\S+@\S+\.\S+$/.test(email.trim());
   const fill = step === "code" ? 0.5 + code.length * 0.07 : (adult ? 0.12 : 0) + (privacy ? 0.12 : 0) + (emailFine ? 0.16 : 0);
@@ -281,33 +283,37 @@ export function SignInForm({ locale }: { locale: Locale }) {
                         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 14 KB file needs no resizing */}
                         <img src="/google-sign-in.png" alt={t.google} width={234} height={52} />
                       </button>
-                      <p className="or-line">{t.or}</p>
+                      {byEmail && <p className="or-line">{t.or}</p>}
                     </div>
                   )}
-                  <div>
-                    <label htmlFor="email" className="block font-semibold">
-                      {t.email}
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      className="field mt-1.5"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      aria-describedby="email-hint form-note"
-                      aria-invalid={note?.text === t.badEmail}
-                    />
-                    <p id="email-hint" className="mt-1.5 text-base text-muted">
-                      {t.hint}
-                    </p>
-                  </div>
-                  <button type="submit" className="btn btn-solid" disabled={busy}>
-                    {t.send}
-                  </button>
+                  {byEmail && (
+                    <div>
+                      <label htmlFor="email" className="block font-semibold">
+                        {t.email}
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        className="field mt-1.5"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        aria-describedby="email-hint form-note"
+                        aria-invalid={note?.text === t.badEmail}
+                      />
+                      <p id="email-hint" className="mt-1.5 text-base text-muted">
+                        {t.hint}
+                      </p>
+                    </div>
+                  )}
+                  {byEmail && (
+                    <button type="submit" className="btn btn-solid" disabled={busy}>
+                      {t.send}
+                    </button>
+                  )}
                   {answer}
                 </div>
               ) : (

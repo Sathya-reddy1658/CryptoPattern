@@ -370,6 +370,9 @@ h1.big.stage-title {
     flex-direction: column;
     padding-top: 6rem;
   }
+  h1.big.stage-title {
+    max-width: 100%;
+  }
   .stage-facts {
     margin-top: 1rem;
   }

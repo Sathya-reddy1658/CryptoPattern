@@ -85,7 +85,7 @@ export function proofWords(locale: Locale) {
       picks: [t("Old charts", "Purana chart"), t("Weeks 1 and 2", "Pehle do hafte"), t("After that", "Uske baad")],
       says: [t("This shows whether the idea is alive.", "Yeh batata hai idea zinda hai ya nahi."), t("On paper only. Same rules, same clock times. This shows whether you can follow it.", "Sirf kaagaz par. Wahi rule, wahi time. Yeh batata hai tum follow kar sakte ho ya nahi."), t("If you go real: an amount you would not mind losing entirely.", "Asli paisa lagana hi hai to itna, jo poora jaaye to bhi neend aa jaaye.")],
       marks: [t("The idea", "Idea"), t("You", "Tum"), t("Fear", "Darr")],
-      end: t("Paper does not teach fear. Let the lesson cost ₹200.", "Kaagaz darr nahi sikhata. Asli wala ₹200 ka hi rehne do."),
+      end: t("Paper does not teach fear. Let the first real loss be ₹50 to ₹100.", "Kaagaz darr nahi sikhata. Pehla asli loss ₹50 se ₹100 ka hi rakho."),
       why: t("Bigger size comes from a record, not from a good mood.", "Size record dekh ke badhta hai, mood dekh ke nahi."),
       alt: t("Three stations on a line: old charts test the idea, paper trades test you, a tiny real trade shows you fear.", "Ek line par teen station: purana chart idea ko, paper trade tumhe, aur chhota asli trade darr ko dikhata hai."),
     },

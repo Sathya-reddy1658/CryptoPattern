@@ -6,6 +6,7 @@ import { BoardHook, BoardParts, boardWords, Keepsake } from "@/components/academ
 import { Door, Related } from "@/components/academy/door";
 import { getStory } from "@/components/academy/story";
 import { Cliff, KeepOne } from "@/components/academy/story/parts";
+import { ProOpening } from "@/components/academy/story/pro";
 import { Track } from "@/components/academy/kit/track";
 import { MatchingSignal, TaskDone } from "@/components/academy/task";
 import { cardWords, extra } from "@/components/academy/words";
@@ -15,7 +16,6 @@ import { LessonVideo } from "@/components/content/video";
 import type { Locale } from "@/lib/contracts";
 import { articleData, breadcrumbData, getPage, toJsonLd } from "@/lib/seo";
 import { getBoard } from "@/lib/ui/boards";
-import { proHook } from "@/lib/ui/boards/pro";
 import { getDoc } from "@/lib/ui/content";
 import { academyCopy } from "@/lib/ui/copy";
 import { lessonHref, lessons, levels } from "@/lib/ui/course";
@@ -150,7 +150,7 @@ function ProLesson({ slug, locale }: { slug: string; locale: Locale }) {
   const next = lessons[at + 1];
   return (
     <article data-room="pro" className="academy lesson lesson-gold film-lesson" style={skyVars(lesson.level)}>
-      <BoardHook hook={proHook(slug, locale)!} name={lesson.title[locale]} title={<LessonTitle locale={locale} level={levels[lesson.level - 1]} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} pro />} lead={lesson.opening?.[locale] ?? ""} />
+      <ProOpening slug={slug} locale={locale} name={lesson.title[locale]} title={<LessonTitle locale={locale} level={levels[lesson.level - 1]} order={lesson.order} title={lesson.title[locale]} promise={lesson.promise[locale]} pro />} lead={lesson.opening?.[locale] ?? ""} />
       <div className="pro-body shell">
         <Suspense fallback={<ProGate slug={slug} locale={locale} />}>
           <ProBody slug={slug} locale={locale} />

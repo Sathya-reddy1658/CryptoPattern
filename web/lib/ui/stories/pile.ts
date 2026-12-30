@@ -1,0 +1,110 @@
+import type { Locale } from "@/lib/contracts";
+
+/** Lesson 24: the price takes your stop and flies. */
+export function pileWords(locale: Locale) {
+  const hi = locale === "hinglish";
+  const t = (e: string, h: string) => (hi ? h : e);
+  const p = hi ? { low: 500, dip: 490, buy: 520, atr: 15, entry: 504, stop: 488, lose: 400, size: 11_520, risk: "3.2%", round: 550 } : { low: 200, dip: 196, buy: 208, atr: 6, entry: 202, stop: 195, lose: 500, size: 13_260, risk: "3.5%", round: 220 };
+  return {
+    p,
+    words: t("Read this part in words", "Yeh hissa shabdon mein padho"),
+    wordsFirst: t("Read the start in words", "Shuruaat shabdon mein padho"),
+    open: {
+      set: t(`You buy at ₹${p.buy}. The old low is ₹${p.low}. Put your stop where you like.`, `Tumne ₹${p.buy} par khareeda. Purana low ₹${p.low}. Stop jahan mann ho rakho.`),
+      hand: t("Your stop", "Tumhara stop"),
+      go1: t("Leave it there and wait", "Rakh diya, ab dekho"),
+      hit: t("₹{s} was hit. Then the price flew, exactly where you said.", "₹{s} lag gaya. Phir price udd gaya, theek wahin jahan tumne bola tha."),
+      held: t("Yours held at ₹{s}. Most people stood just under the low. They are out.", "Tumhara ₹{s} wala bach gaya. Zyada tar log low ke theek neeche the. Woh bahar."),
+      ask: t("How did it find the stops?", "Stop mile kaise?"),
+      go: t("Find out", "Pata karo"),
+      tag: t("Example, not real prices", "Example, asli price nahi"),
+      alt: t(`The price dips to ₹${p.dip}, just under the old low at ₹${p.low}, and then rises steeply.`, `Price ₹${p.dip} tak gaya, purane low ₹${p.low} ke zara neeche, phir tezi se chadha.`),
+    },
+    slip: { a: t("The old low", "Purana low"), b: t("The price went to", "Price gaya"), rest: t("It feels personal. It is not.", "Lagta hai dushmani hai. Hai nahi.") },
+    mean: {
+      set: t("Somebody wants to buy 1,000 coins at once. For that, others must sell. Where do they find enough?", "Kisi ko ek saath 1,000 coin khareedne hain. Uske liye koi bechne wala chahiye. Itne kahan milenge?"),
+      picks: [t("In a quiet spot", "Kisi shaant jagah"), t("Under the old low", "Purane low ke neeche")],
+      found: t("Coins for sale", "Bikne ke liye coin"),
+      says: [t("Not enough. The rest gets more and more expensive.", "Kam pad gaye. Baaki mehnge milenge."), t("Enough. Every stop down there is an order to sell.", "Ho gaya. Wahan ka har stop asal mein bechne ka order hai.")],
+      end: t("Liquidity is simply the orders waiting to be filled.", "Liquidity matlab woh order jo poore hone ke wait mein baithe hain."),
+      why: t("If you bought, your stop is a sell order. Many stops in one place are many sellers in one place. You do not need a villain in this story. A crowd is enough.", "Tumne khareeda hai to tumhara stop ek sell order hai. Ek jagah bahut saare stop, matlab ek jagah bahut saare bechne wale. Villain ki zaroorat nahi. Bheed kaafi hai."),
+      tag: t("Example with made-up amounts", "Example, ginti banayi hui"),
+      alt: t("A buyer needs 1,000 coins. In a quiet spot 240 are for sale, under the old low 1,000 and more.", "Kisi ko 1,000 coin chahiye. Shaant jagah par 240 bik rahe hain, purane low ke neeche 1,000 se zyada."),
+    },
+    where: {
+      set: t("Four places where the crowd puts its stops. Tap them.", "Chaar jagah jahan bheed stop rakhti hai. Dabao."),
+      picks: [t("Old low", "Purana low"), t("Old high", "Purana high"), t("Two equal lows", "Do barabar low"), t("Round number", "Gol number")],
+      says: [t("Just below it. Traders call it a swing low.", "Zara neeche. Ise swing low kehte hain."), t("Just above it. Here stand those who bet on a fall.", "Zara upar. Yahan woh hain jinhone girne par lagaya."), t("The prettiest place, so the biggest pile.", "Sabse sundar jagah, isliye sabse bada dher."), t(`₹${p.round} is easy to remember. For everybody.`, `₹${p.round} yaad rakhna aasaan hai. Sabke liye.`)],
+      none: t("Where would you put yours?", "Tum kahan rakhte?"),
+      end: t("The prettier the level, the bigger the pile.", "Level jitna sundar, dher utna bada."),
+      why: t("Your perfect double bottom is also a perfect map of everyone's stops.", "Tumhara perfect double bottom sabke stop ka naksha bhi hai."),
+      tag: t("Example. The size of the piles is only a sketch", "Example. Dher ka size sirf andaaza hai"),
+      alt: t("A chart with piles of stops under an old low, above an old high, under two equal lows and at a round number.", "Chart par stop ke dher: purane low ke neeche, purane high ke upar, do barabar low ke neeche, aur gol number par."),
+    },
+    sweep: {
+      set: t("Now the moment itself, in three steps.", "Ab woh pal, teen kadam mein."),
+      hand: t("Next step", "Agla kadam"),
+      again: t("Start again", "Phir se shuru"),
+      steps: [[t("A clear old low", "Ek saaf purana low"), t("Not broken yet. The pile is waiting.", "Abhi tak toota nahi. Dher taiyaar.")], [t("Down through it", "Uske neeche"), t("The stops fire. Everybody sells.", "Stop phat-te hain. Sab bech rahe.")], [t("Back above it", "Wapas upar band"), t("The same candle closes above the low. The price could not stay down.", "Wahi candle low ke upar band. Price neeche tik nahi paaya.")]],
+      end: t("Below, and back above, in one candle. That is a sweep.", "Neeche, phir wapas upar, ek hi candle mein. Yahi sweep hai."),
+      why: t("Its full name is liquidity sweep. Above an old high it is the mirror image.", "Poora naam liquidity sweep. Purane high ke upar iska ulta."),
+      alt: t("Three steps: an old low, a candle that trades below it, and the same candle closing back above it.", "Teen kadam: purana low, ek candle uske neeche, aur wahi candle wapas upar band."),
+    },
+    wait: {
+      set: t("The candle is still open. Four hours. Pull the clock. When do you know what it is?", "Candle abhi khuli hai. Chaar ghante. Ghadi kheencho. Kab pata chalega yeh kya hai?"),
+      hand: t("Time", "Time"),
+      picks: [t("One ending", "Ek ending"), t("Another ending", "Doosri ending")],
+      open: t("Nobody knows", "Kisi ko nahi pata"),
+      openSay: t("Anyone who says \"this is a sweep\" is guessing out loud.", "Jo \"yeh sweep hai bhai\" bol raha, woh zor se tukka laga raha."),
+      done: [t("A sweep", "Sweep"), t("A real break", "Sach mein toota")],
+      doneSay: [t("It closed back above the old low.", "Wapas purane low ke upar band."), t("It closed below the old low.", "Purane low ke neeche band.")],
+      end: t("At the close, and not one minute earlier.", "Close par, ek minute pehle nahi."),
+      why: t("A close back inside is a sweep. A close outside is a break.", "Andar band to sweep. Bahar band to toot gaya."),
+      alt: t("The path of a price inside one four-hour candle. It is below the old low for a long time. Only the close decides.", "Ek chaar ghante ki candle ke andar price ka raasta. Der tak purane low ke neeche. Faisla sirf close karta hai."),
+    },
+    trade: {
+      set: t("A real one: 21 September 2026. Bitcoin goes above an old high and closes back below it. You bet on a fall.", "Ek asli: 21 September 2026. Bitcoin purane high ke upar gaya aur wapas neeche band. Tumne girne par lagaya."),
+      sizeName: t("And in rupees, for a sweep of a low", "Aur rupaye mein, low ke sweep par"),
+      size: [t("Old low", "Purana low"), t("The candle goes to", "Candle gayi"), t("It closes, you buy", "Band hui, tumne khareeda"), t("Your stop", "Tumhara stop"), t("The distance", "Doori"), t(`Trade for ₹${p.lose} of risk`, `₹${p.lose} risk par trade`)],
+      run: {
+        hand: t("Go on, candle by candle", "Aage, ek ek candle"),
+        now: t("Your result", "Tumhara result"),
+        entry: "Entry $81,425",
+        stop: "Stop $82,780",
+        end: t("A perfect sweep, and it failed.", "Perfect sweep, phir bhi fail."),
+        why: t("It was over within eight hours. The stop is part of the idea, not an insult to it.", "Aath ghante mein khatam. Stop idea ka hissa hai, uski beizzati nahi."),
+        tag: t("Real prices, 4-hour candles, ₹20,000, costs included", "Asli price, 4-hour candle, ₹20,000, kharcha juda hua"),
+        alt: t("Real Bitcoin candles. The short trade starts at $81,425 and ends at the stop at $82,780: about −₹393.", "Asli Bitcoin candle. Short $81,425 par shuru, stop $82,780 par khatam: lagbhag −₹393."),
+      },
+      sizeTag: t("Example, costs of 0.30% included", "Example, 0.30% kharcha juda hua"),
+    },
+    test: {
+      set: t("Is it a cheat code? Here are all 811 sweeps since 2017.", "Cheat code hai kya? 2017 se saare 811 sweep yahan hain."),
+      end: t("A little above random. Too close to call.", "Tukke se zara sa upar. Itna nahi ki jashn manayein."),
+      why: t("47.5% worked, random entries 45.4%. After costs the average was still slightly negative. Worth understanding. Not a cheat code.", "47.5% chale, tukka 45.4%. Kharche ke baad average thoda ghaata hi raha. Samajhna zaroori. Cheat code nahi."),
+      tag: t("Bitcoin and Ethereum, 2017 to 2026", "Bitcoin aur Ethereum, 2017 se 2026"),
+    },
+    move: {
+      set: t("Same dip as at the start. Give your stop some space below the low.", "Wahi shuruaat wala dip. Stop ko low ke neeche thodi jagah do."),
+      hand: t("Space, in ordinary candles", "Jagah, aam candle mein"),
+      size: t(`Trade for ₹${p.lose} of risk`, `₹${p.lose} risk par trade`),
+      stop: "Stop",
+      hit: t("Taken by this dip.", "Is dip ne le liya."),
+      held: t("This dip did not reach it.", "Yeh dip wahan tak nahi pahuncha."),
+      end: t("Further away, and smaller. The loss in rupees stays the same.", "Thoda door, aur trade chhota. Loss ke rupaye wahi."),
+      why: t("About half to one ordinary candle is common. A deeper dip can still reach it. But never leave the stop out because \"they hunt stops\". A trade with no stop does not get hunted. It gets eaten.", "Aadhi se ek aam candle jitni jagah aam baat hai. Gehra dip phir bhi pahunch sakta hai. Par \"stop hunt hota hai\" bol ke stop hatana sabse mehnga idea hai. Bina stop ke shikaar nahi hota, seedha antim sanskaar."),
+      alt: t("The dip goes two thirds of an ordinary candle below the old low. A stop further away is not reached, and the trade is smaller.", "Dip purane low se do tihaai aam candle neeche gaya. Usse door wala stop bach jaata hai, aur trade chhota hota hai."),
+    },
+    answer: { line: t("How did it find the stops? Everybody put them in the same place.", "Stop mile kaise? Sabne ek hi jagah rakhe the."), a: t("The crowd", "Bheed"), as: t("just under the low", "low ke theek neeche"), b: t("You", "Tum"), bs: t("some space, smaller", "thoda door, chhota"), rest: t("No villain. Just a pile.", "Villain nahi. Bas ek dher.") },
+    keep: t("Keep this one sentence", "Bas yeh ek baat yaad rakho"),
+    task: { look: t("Two equal lows on a real chart:", "Asli chart par do barabar low:"), rows: [t("The crowd's stop", "Bheed ka stop"), t("My stop", "Mera stop"), t("My new size", "Mera naya size")] },
+    next: {
+      lines: [t("Before a big green rocket stands one boring red candle.", "Bade green rocket se pehle ek boring red candle."), t("Some traders wait for days until the price comes back to it.", "Kuch traders dino tak wait karte hain ki price us tak laute.")],
+      big: t("To exactly that one.", "Theek usi tak."),
+      ask: t("Why there?", "Wahin kyun?"),
+      go: t("Go to lesson 25", "Lesson 25 kholo"),
+      alt: t("Several quiet candles, one small red one, then a steep rise.", "Kuch shaant candle, ek chhoti red, phir tez chadhai."),
+    },
+  };
+}
+export type PileWords = ReturnType<typeof pileWords>;

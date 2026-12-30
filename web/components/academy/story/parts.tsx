@@ -103,9 +103,9 @@ export function Told({ look, words, title, intro, parts, open, slip, scenes, ans
           <Mdx source={intro} designed />
         </Words>
       </Receipt>
-      {scenes.map(({ set, art }, i) => (
-        <Scene key={parts[i].id} part={parts[i]} words={words.words} set={set}>
-          <div className="shell">{art}</div>
+      {parts.map((part, i) => (
+        <Scene key={part.id} part={part} words={words.words} set={scenes[i]?.set}>
+          {scenes[i] && <div className="shell">{scenes[i].art}</div>}
         </Scene>
       ))}
       <Answer {...answer} />

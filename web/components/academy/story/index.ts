@@ -6,12 +6,16 @@ import crowd from "./crowd";
 import dots from "./dots";
 import first from "./first";
 import frames from "./frames";
+import gauge from "./gauge";
 import keys from "./keys";
+import leave from "./leave";
 import levels from "./levels";
 import leverage from "./leverage";
 import money from "./money";
+import names from "./names";
 import orders from "./orders";
 import type { Story, StoryProps } from "./parts";
+import pile from "./pile";
 import plan from "./plan";
 import ruler from "./ruler";
 import setup from "./setup";
@@ -42,6 +46,10 @@ const stories: Record<string, (locale: Locale, p: StoryProps) => Story> = {
   "risk-and-position-size": size,
   "trading-psychology": temper,
   "follow-a-signal": signal,
+  "chart-patterns": names,
+  "breakouts-and-retests": leave,
+  indicators: gauge,
+  liquidity: pile,
   "leverage-and-liquidation": leverage,
 };
 

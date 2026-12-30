@@ -10,7 +10,6 @@ const css = `
 .cold.clock .plot { height: clamp(4rem, 12svh, 14rem); }
 .placeall .verdict .num { white-space: nowrap; }
 
-.road-say { min-height: 3.2rem; margin-top: 0.6rem; font-size: 1.1rem; font-weight: 650; line-height: 1.35; }
 .tworoads svg { display: block; width: 100%; max-height: 32svh; margin-block: 0.4rem 0.8rem; font-size: 20px; font-weight: 750; }
 .tonight .plot, .fiveroads .plot { height: 26svh; }
 @media (min-width: 1000px) { .tonight .plot, .fiveroads .plot { height: 48svh; } }

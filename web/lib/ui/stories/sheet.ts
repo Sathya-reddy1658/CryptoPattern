@@ -1,0 +1,100 @@
+import type { Locale } from "@/lib/contracts";
+
+/** Lesson 31: at 11 pm somebody else should decide. The plan was written by the calm one. */
+export function sheetWords(locale: Locale) {
+  const t = (e: string, h: string) => (locale === "hinglish" ? h : e);
+  return {
+    words: t("Read this part in words", "Yeh hissa shabdon mein padho"),
+    wordsFirst: t("Read the start in words", "Shuruaat shabdon mein padho"),
+    open: {
+      set: t("Your trade. Your evening. Pull it towards 11 pm and listen to yourself.", "Tumhara trade, tumhari shaam. Raat 11 tak kheencho, aur khud ko suno."),
+      hand: t("Time", "Time"),
+      hours: [t("7 pm", "Shaam 7"), t("8 pm", "Raat 8"), t("9 pm", "Raat 9"), t("10 pm", "Raat 10"), t("11 pm", "Raat 11")],
+      think: [t("\"All good.\"", "\"Sab theek.\""), t("\"It will come back.\"", "\"Wapas aayega.\""), t("\"I'll wait a little more.\"", "\"Thoda aur rukta hoon.\""), t("\"I can't sell now.\"", "\"Ab kaise bechun.\""), t("\"I'll buy more.\"", "\"Aur khareed leta hoon.\"")],
+      later: t("Nobody makes a worse decision than you at 11 pm, with a trade going wrong.", "Raat 11 baje, ulte trade ke saath, tumse kharab faisla koi nahi leta."),
+      ask: t("Then who decides?", "To faisla kaun lega?"),
+      go: t("Ask the calm one", "Shaant wale se poochho"),
+      tag: t("Example, not real prices", "Example, asli price nahi"),
+      alt: t("A price that falls through the evening, from 7 pm to 11 pm.", "Shaam 7 se raat 11 tak price girta hai."),
+    },
+    slip: { a: t("Who decides", "Faisla kaun leta hai"), as: t("you, while calm", "tum, jab shaant ho"), b: t("How long", "Kitna lamba"), bs: t("one page", "ek page"), rest: t("That is a trading plan. If it needs ten pages, you will not follow it.", "Yahi trading plan hai. Das page ka banaoge to khud nahi maanoge.") },
+    blank: {
+      set: t("Eight questions. Tap one: what happens at 11 pm if it has no answer?", "Aath sawaal. Dabao: jawaab na ho to raat 11 baje kya hota hai?"),
+      none: t("One line each. If it needs ten pages, you will not follow it.", "Har ek ki ek line. Das page ka banaya to khud nahi maanoge."),
+      says: [
+        t("You trade whatever is moving.", "Jo hil raha hai, wahi trade kar lete ho."), t("You look every five minutes.", "Har paanch minute mein dekhte ho."), t("Everything looks like a chance.", "Sab kuch mauka lagta hai."), t("\"I'll wait a little more.\"", "\"Thoda aur rukta hoon.\""),
+        t("Nothing happens, and you stay for months.", "Kuch hota nahi, aur mahino pade rehte ho."), t("The size comes from your mood.", "Size mood se aata hai."), t("You try to get it back.", "Wapas lene mein lag jaate ho."), t("You trade tired.", "Thake hue trade karte ho."),
+      ],
+      end: t("Eight short answers. That is the whole plan.", "Aath chhote jawaab. Bas itna hi plan."),
+    },
+    lines: {
+      set: t("Now a filled-in page. Write it line by line, while nothing is burning.", "Ab bhara hua panna. Ek ek line likho, jab sab shaant hai."),
+      hand: t("Write line {n}", "Line {n} likho"),
+      again: t("Start again", "Phir se shuru"),
+      of: [
+        [t("What I trade", "Kya trade karunga"), t("Bitcoin and Ethereum, spot only", "Bitcoin aur Ethereum, sirf spot")],
+        [t("When I look", "Kab dekhunga"), t("4-hour chart, once, 9:35 pm", "4-hour chart, raat 9:35 par ek baar")],
+        [t("I enter only if", "Tabhi ghusunga jab"), t("the trend is rising by both checks, and it closed above a zone I drew before today", "dono check se trend chadhe, aur price aaj se pehle bane zone ke upar band ho")],
+        [t("I exit with a loss if", "Loss mein tab niklunga jab"), t("a 4-hour candle closes back below the zone. The order is already placed", "4-hour candle zone ke neeche band ho. Order pehle se laga hai")],
+        [t("I exit otherwise", "Warna tab niklunga"), t("after 30 candles, whatever the price", "30 candle ke baad, price jo bhi ho")],
+        [t("I risk per trade", "Ek trade ka risk"), t("₹400, never more than two trades open", "₹400, ek waqt mein do se zyada trade nahi")],
+        [t("I stop for the day", "Aaj ke liye band"), t("after two losses, or if I need to \"get it back\"", "do loss ke baad, ya \"wapas lena hai\" lage")],
+        [t("I do nothing if", "Kuch nahi karunga jab"), t("I slept badly, I am travelling, or I can't explain the trade in one sentence", "neend kharab, safar mein, ya trade ek line mein samjha na paun")],
+      ],
+      end: t("This shows how to write a plan. It is not a strategy to copy.", "Yeh likhne ka tareeka hai. Copy karne wali strategy nahi."),
+      why: t("We do not claim that it makes money.", "Paisa banega, aisa koi daava nahi."),
+      tag: t("Example", "Example"),
+    },
+    friend: {
+      set: t("Test a line: send it to a friend who may not call you. Where would they buy?", "Line ka test: dost ko bhejo, jo tumhe phone nahi kar sakta. Woh kahan khareedega?"),
+      picks: [t("\"Enter when it looks strong\"", "\"Strong lage to lo\""), t("\"Enter after a 4-hour close above ₹90\"", "\"₹90 ke upar 4-hour close ke baad lo\"")],
+      big: [t("Fails", "Fail"), t("Passes", "Pass")],
+      says: [t("Five candles look strong. Your friend is calling you.", "Paanch candle strong lagti hain. Dost ka phone aa raha hai."), t("One candle. No call.", "Ek candle. Koi phone nahi.")],
+      end: t("If a line needs your mood, it is not a rule yet.", "Jis line ko mood chahiye, woh abhi rule nahi."),
+      tag: t("Example, not real prices", "Example, asli price nahi"),
+      alt: t("A chart. \"Looks strong\" fits five candles. \"A close above ₹90\" fits exactly one.", "Ek chart. \"Strong lage\" paanch candle par fit. \"₹90 ke upar close\" sirf ek par."),
+    },
+    five: {
+      set: t("Line 5. Everyone plans for right and wrong. Pull through 30 candles of neither.", "Line 5. Sahi aur galat sab sochte hain. Ab 30 candle kheencho, jab kuch hua hi nahi."),
+      hand: t("Candles", "Candle"),
+      wait: t("Still open", "Abhi khula hai"),
+      waitSay: t("Neither the target nor the stop.", "Na target, na stop."),
+      out: t("Time is up. Out", "Time khatam. Bahar"),
+      outSay: t("Without this line it becomes a \"long-term investment\", by accident.", "Yeh line na ho to galti se \"long term investment\" ban jaata hai."),
+      names: ["Target", "Stop"],
+      end: t("For some patterns about one case in seven ended like this.", "Kuch patterns mein lagbhag saat mein ek case aise hi latka."),
+      why: t("Still undecided after 30 candles, in our own pattern study.", "Hamari pattern study mein, 30 candle ke baad bhi faisla nahi."),
+      tag: t("Example, not real prices", "Example, asli price nahi"),
+      alt: t("A price that drifts between target and stop for 30 candles.", "Price 30 candle tak target aur stop ke beech ghoomta hai."),
+    },
+    eight: {
+      set: t("Line 8 is the one that saves money. How many doubtful ₹20,000 trades do you skip?", "Line 8 paisa bachati hai. Doubt wale ₹20,000 ke kitne trade chhodoge?"),
+      hand: t("Skipped", "Chhode"),
+      saved: t("Costs you did not pay", "Kharcha jo bacha"),
+      plus: t("Plus the mistakes", "Plus galtiyan"),
+      end: t("Costs are certain. Profits are not.", "Kharcha pakka hai, profit nahi."),
+      why: t("₹60 for each trade, plus whatever the mistake would have cost.", "Har trade ke ₹60, aur galti ka paisa alag."),
+      alt: t("Each skipped trade of ₹20,000 saves ₹60 in costs.", "₹20,000 ka har chhoda hua trade ₹60 kharcha bachata hai."),
+    },
+    change: {
+      set: t("Something should change. How many lines do you touch?", "Kuch badalna hai. Kitni line chhedoge?"),
+      picks: [t("One line", "Ek line"), t("Three at once", "Teen ek saath")],
+      big: [t("You know why", "Pata hai kyun"), t("You are guessing", "Andaaza laga rahe ho")],
+      says: [t("The next trades went better? It was this line.", "Agle trade behtar gaye? Isi line se."), t("It went better. Which of the three was it?", "Behtar gaya. Par teen mein se kisse?")],
+      end: t("On a weekend. Never during a trade.", "Weekend par. Trade chalte hue kabhi nahi."),
+      why: t("And write the reason in your journal.", "Aur wajah journal mein likho."),
+      alt: t("The eight lines of the plan. One is changed, or three at the same time.", "Plan ki aath line. Ek badli, ya teen ek saath."),
+    },
+    answer: { line: t("Who decides at 11 pm? You did. Hours ago, while calm.", "Raat 11 baje kaun faisla lega? Tumne le liya. Ghanton pehle, shaant dimaag se."), a: t("The page", "Panna"), as: t("8 lines", "8 line"), b: t("If the trade does not fit the page", "Trade panne mein fit nahi"), bs: t("the trade goes", "trade jaayega"), rest: t("Your order is already placed. You can go to sleep.", "Order pehle se laga hai. So jao.") },
+    keep: t("Keep this one sentence", "Bas yeh ek baat yaad rakho"),
+    task: { look: t("On real paper, today:", "Asli kaagaz par, aaj:"), short: [t("What", "Kya"), t("When", "Kab"), t("In if", "Andar jab"), t("Out if wrong", "Galat to bahar"), t("Out if nothing", "Kuch nahi to bahar"), t("Risk", "Risk"), t("Stop for today", "Aaj band"), t("Do nothing if", "Kuch nahi jab")] },
+    next: {
+      lines: [t("Day 17 with your plan. Nothing has happened for three days.", "Plan ka satrahva din. Teen din se kuch nahi hua."), t("A friend sends you a screenshot of a profit.", "Dost ne profit ka screenshot bhej diya.")],
+      big: t("Your page is on the wall.", "Tumhara panna deewar par hai."),
+      ask: t("Do you still follow it?", "Ab bhi maanoge?"),
+      go: t("Go to lesson 32", "Lesson 32 kholo"),
+      alt: t("Thirty squares. Sixteen are ticked, the seventeenth is empty.", "Tees khaane. Solah tick, satrahva khaali."),
+    },
+  };
+}
+export type SheetWords = ReturnType<typeof sheetWords>;
